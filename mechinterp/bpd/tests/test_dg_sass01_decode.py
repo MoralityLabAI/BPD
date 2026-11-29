@@ -569,3 +569,17 @@ def test_task_loss_suffix_matches_full_replay_at_every_logical_visit():
     exact_gate(a,b)
     assert len(masks)==len(visits)
     assert all(ids.numel()==1 for _,ids in masks)
+
+
+def test_task_loss_diagnostics_count_families_and_exclude_numerical_ties():
+    from mechinterp.bpd.experiments.dg_sass01.task_loss_routing import diagnostic_summary
+    rows=[
+        {"family_id":"a","target":.02,"predictions":{"loss":.01,"energy":-.01}},
+        {"family_id":"a","target":.03,"predictions":{"loss":.01,"energy":-.01}},
+        {"family_id":"b","target":-.02,"predictions":{"loss":.01,"energy":-.01}},
+        {"family_id":"c","target":.00001,"predictions":{"loss":.01,"energy":.01}},
+    ]
+    got=diagnostic_summary(rows)
+    assert got["n_families"]==3 and got["resolved_families"]==2
+    assert got["resolved_pairs"]==3
+    assert got["family_mean_sign_accuracy"]=={"loss":.5,"energy":.5}
