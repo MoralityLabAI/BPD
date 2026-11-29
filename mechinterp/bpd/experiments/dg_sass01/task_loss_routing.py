@@ -385,7 +385,8 @@ def save_policy(path,energy,loss,structural,meta):
     return hashlib.sha256(blob).hexdigest(),len(blob)
 
 
-def evaluate(base,make,development,jobs,args,*,primary="loss_visit",comparators=APPROX):
+def evaluate(base,make,development,jobs,args,*,primary="loss_visit",comparators=APPROX,
+             work_fn=None,timing_audit=None):
     rows,failures=[],[]
     for task in development:
         prepared=prepare_prefix(base,task,base.device)
@@ -409,9 +410,12 @@ def evaluate(base,make,development,jobs,args,*,primary="loss_visit",comparators=
                 for _ in range(args.repeats):
                     out,_,_,gu,hu=decision(model,task,base.device,measure=True,prepared=prepared)
                     exact_gate(out,live)
+                    if timing_audit is not None:
+                        timing_audit(model,masks)
                     times.append((gu,hu))
                 kind=arm if arm in ("all","certified") else "all" if arm in ("dense","dense_sham") else "sketch"
-                work=weight_work(base.visits,base.w,args.structural,kind,fraction)
+                work=(weight_work(base.visits,base.w,args.structural,kind,fraction)
+                      if work_fn is None else work_fn(base,arm,fraction,masks,args))
                 rows.append({"root_id":task.root_id,"family_id":task.family_id,
                     "arm":arm,"fraction":fraction,"answer_id":task.answer,
                     "verification_ref":task.verification_ref,"prompt_tokens":len(task.prompt),
