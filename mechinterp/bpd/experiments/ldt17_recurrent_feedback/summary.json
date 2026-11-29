@@ -1,0 +1,150 @@
+{
+  "evidence": "executed synthetic CPU pilot; fixed-weight channel edit on toy model, no native BPD claim",
+  "seeds": [
+    81,
+    82
+  ],
+  "updates_per_arm": 128,
+  "batch": 48,
+  "positions_per_arm": 129024,
+  "exposures_per_arm": 6144,
+  "neural_parameters": 9189,
+  "shared_transition_logits": 128,
+  "test_roots_per_panel": 64,
+  "words_per_root": 32,
+  "panels": [
+    "short",
+    "long",
+    "extra_long",
+    "blocked",
+    "alternating"
+  ],
+  "accuracy_percent": {
+    "baseline": [
+      93.481445,
+      72.973633,
+      72.77832,
+      69.750977,
+      70.703125
+    ],
+    "none": [
+      93.994141,
+      72.460938,
+      72.314453,
+      70.263672,
+      67.089844
+    ],
+    "learned": [
+      93.969727,
+      72.558594,
+      72.192383,
+      70.288086,
+      66.894531
+    ],
+    "shuffled": [
+      94.067383,
+      72.485352,
+      72.241211,
+      70.214844,
+      66.870117
+    ],
+    "chain": [
+      97.045898,
+      80.175781,
+      81.298828,
+      83.71582,
+      76.635742
+    ],
+    "oracle": [
+      97.045898,
+      80.175781,
+      81.298828,
+      83.71582,
+      76.635742
+    ]
+  },
+  "transition_cells_correct": [
+    32,
+    32
+  ],
+  "hard_prefix_positions_checked": 777728,
+  "edits": {
+    "learned": {
+      "long": {
+        "n": 4096,
+        "clean_correct": 2972,
+        "norm_shuffle": {
+          "correct": 2976,
+          "recovered": 11,
+          "corrupted": 7
+        },
+        "zero_correct": 2974
+      },
+      "blocked": {
+        "n": 4096,
+        "clean_correct": 2879,
+        "norm_shuffle": {
+          "correct": 2878,
+          "recovered": 14,
+          "corrupted": 15
+        },
+        "zero_correct": 2870
+      }
+    },
+    "chain": {
+      "long": {
+        "n": 4096,
+        "clean_correct": 3284,
+        "norm_shuffle": {
+          "correct": 3050,
+          "recovered": 37,
+          "corrupted": 271
+        },
+        "zero_correct": 3048
+      },
+      "blocked": {
+        "n": 4096,
+        "clean_correct": 3429,
+        "norm_shuffle": {
+          "correct": 3050,
+          "recovered": 11,
+          "corrupted": 390
+        },
+        "zero_correct": 3024
+      }
+    }
+  },
+  "preflight": {
+    "learned": {
+      "decision": "REDESIGN_OR_PILOT_ONLY",
+      "mean_pilot_effect": -0.000732421875,
+      "mechanistic_variation_floor": 0.0625
+    },
+    "chain": {
+      "decision": "REDESIGN_OR_PILOT_ONLY",
+      "mean_pilot_effect": 0.031494140625,
+      "mechanistic_variation_floor": 0.15625
+    }
+  },
+  "source_blobs": {
+    "experiment.py": "f7e17cb559bc90f25ae6de77267ac00ad5b79566",
+    "audit.py": "4c6d3e15f372a0c20352e2cecc9356f94e0b0e25",
+    "preflight_current.py": "0ff062f76f5534d9f18425f986ae3e750397f50c"
+  },
+  "sha256": {
+    "experiment.py": "20de4140cf14bf774ab65bd8e2b0145e5a07798227ff77b61b240b707d34e52c",
+    "audit.py": "9c37aa710f728dbfe33667dad24136f46d3ca665e52541e541657bd081f76ed7",
+    "preflight_current.py": "c2621a7900930f81ed53799ce439ee1c8f2d7006918a04ef57b5381630d15494",
+    "run/receipt.json": "b7807638528f0a608be4c99da179477fe4274dbeb4a41ea4b7141439844f46c7",
+    "run/edit_receipt.json": "8430ce263903d538c0f33e1764d2e2d7bc3373fe2deb98d94e80c63c47744279",
+    "run/preflight_input.json": "7bdf3a3454076ecbdea68ca53151a2269113ef0b285a0cdeb40caf05877c31bb",
+    "run/edit_preflight_input.json": "31a783142fd7433eda657331e9371660f0147f8ddd9e24abc4ce2d58b136f186",
+    "run/current_preflight_result.json": "61045e77fc81a430ebc25370e1828bc7590e0c5d4b4152c4a6a265dbe6446cce",
+    "run/current_edit_preflight_result.json": "27a98ba4058745944661dcd989eb39d6a9ae8adbf03e1a61816076944900e128",
+    "prior/ldt15/exact.py": "0416276ce3b29f7a7070d948a98726df7ef2d0b19c065559ddc8f90225fb547e",
+    "prior/ldt15/neural.py": "b9ad87fe91bf7fb605a2e708c63ba2bc4b20efc5e32be26815d94bc1aa5f9a26",
+    "prior/ldt15/regularize_receipt.json": "2ef2dead4a164f018e7fc6162ec9bec22622ed9488506d1b45f371554b3652f0",
+    "prior/ldt16/state/81-state.pt": "b42d13ba27764062a206555ad39bc2f4b4bfd94b38ceffd443dc445ca9119c5b",
+    "prior/ldt16/state/82-state.pt": "3e44dde84cf685b8c7bef8f6dbdfab2abc1577a1293d30f585accd549b16bfd3"
+  }
+}
