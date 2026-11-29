@@ -37,3 +37,38 @@ def test_timing_and_effect():
     for rows in ([], [0], [float("nan")]):
         with pytest.raises(ValueError):
             summarize(rows)
+
+
+def test_q4_pack_layout_and_zero():
+    from mechinterp.bpd.experiments.dg_sass01.q4_projection import pack, unpack
+    w = np.zeros((2, 64), dtype=np.float32)
+    w[0, :4] = [7, -7, -1, 1]
+    p, s = pack(w)
+    assert p[0, 0] == 0x1F
+    assert p[0, 1] == 0x97
+    assert np.all(p[1] == 0x88)
+    assert np.array_equal(unpack(p, s), w)
+
+
+def test_q4_fixture_oracle_and_shape():
+    from mechinterp.bpd.experiments.dg_sass01.q4_projection import (
+        fixture, oracle, unpack, verify, SHAPES,
+    )
+    p, s, x = fixture(17, 128, 2026, chunk=5)
+    q, t, z = fixture(17, 128, 2026, chunk=5)
+    assert np.array_equal(p, q) and np.array_equal(s, t) and np.array_equal(x, z)
+    ref = oracle(p, s, x, chunk=3)
+    assert verify(unpack(p, s) @ x, ref) < 2e-5
+    assert SHAPES["core_down"] == (2048, 8960)
+    with pytest.raises(ValueError):
+        verify(ref + 1, ref)
+
+
+def test_q4_rejects_bad_geometry():
+    from mechinterp.bpd.experiments.dg_sass01.q4_projection import pack, unpack
+    with pytest.raises(ValueError):
+        pack(np.zeros((2, 63), dtype=np.float32))
+    with pytest.raises(ValueError):
+        pack(np.full((2, 64), np.inf, dtype=np.float32))
+    with pytest.raises(ValueError):
+        unpack(np.zeros((2, 32), dtype=np.uint8), np.zeros((2, 2), dtype=np.float16))
