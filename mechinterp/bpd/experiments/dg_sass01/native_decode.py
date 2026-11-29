@@ -39,6 +39,17 @@ class TiedDecoder:
     def embedding(self, ids):
         return F.embedding(ids, self.w["embed.weight"])
 
+    def project_qkv(self, z, physical):
+        prefix = f"blocks.{physical}."
+        return tuple(self.lin(z, self.w[prefix + name + ".weight"])
+                     for name in ("q", "kp", "v"))
+
+    def project_swiglu(self, z, physical):
+        prefix = f"blocks.{physical}."
+        gate = self.lin(z, self.w[prefix + "gate.weight"])
+        up = self.lin(z, self.w[prefix + "up.weight"])
+        return F.silu(gate) * up
+
     def rotary(self, start, length):
         f = 10000.0 ** (-torch.arange(0, self.d, 2, device=self.device, dtype=torch.float32) / self.d)
         phase = torch.arange(start, start + length, device=self.device, dtype=torch.float32)[:, None] * f
@@ -55,9 +66,10 @@ class TiedDecoder:
             return self.w[prefix + name + ".weight"]
         b, t, d = x.shape
         z = self.norm(x, w("n1"))
-        q = self.rope(self.lin(z, w("q")).view(b, t, self.heads, self.d).transpose(1, 2), table)
-        k = self.rope(self.lin(z, w("kp")).view(b, t, self.kv, self.d).transpose(1, 2), table)
-        v = self.lin(z, w("v")).view(b, t, self.kv, self.d).transpose(1, 2)
+        q, k, v = self.project_qkv(z, physical)
+        q = self.rope(q.reshape(b, t, self.heads, self.d).transpose(1, 2), table)
+        k = self.rope(k.reshape(b, t, self.kv, self.d).transpose(1, 2), table)
+        v = v.reshape(b, t, self.kv, self.d).transpose(1, 2)
         if cache is not None:
             ck, cv = cache
             ck[:, :, start:start+t].copy_(k)
@@ -75,7 +87,7 @@ class TiedDecoder:
             a = F.scaled_dot_product_attention(q, k, v, is_causal=True)
         x = x + self.lin(a.transpose(1, 2).reshape(b, t, d), w("o")).float()
         z = self.norm(x, w("n2"))
-        return x + self.lin(F.silu(self.lin(z, w("gate"))) * self.lin(z, w("up")), w("down")).float()
+        return x + self.lin(self.project_swiglu(z, physical), w("down")).float()
 
     def cache(self, batch, capacity):
         if min(batch, capacity) <= 0:
