@@ -514,3 +514,86 @@ The five projection arms and optional execution modes are exposed
 engineering development, outside the frozen A/B comparison family.
 Do not promote a selected schedule without fresh session-level
 registration and the independent EvalMath gate.
+
+
+## H. Conditional Q4 FFN group execution (implemented, unqualified)
+
+    python -m mechinterp.bpd.experiments.dg_sass01.conditional \
+      --checkpoint /local/native/model.safetensors --sha256 <trusted-sha> \
+      --contexts 128 512 --steps 8 --fractions .5 .75 .875 \
+      --out runs/dg_sass01/h_conditional.json
+
+Stage G is the dense execution baseline. Stage D and G must pass
+hardware arithmetic qualification first; optional --tiled-prefill
+requires Stage F qualification. This stage uses eager, teacher-forced
+single-token decode to hold the token history and physical intervention
+dose fixed; multi-token prefill, QKV/attention and all 24 logical
+visits remain unchanged. CUDA Graph capture is not supported here.
+
+The FFN is partitioned into contiguous 64-neuron groups, aligned to
+the Q4 down-projection scale groups. An active group computes its
+gate/up rows, paired FP32 SwiGLU and corresponding down-projection
+columns. The compact GPU kernels read only selected group weights;
+they reduce into the full residual dimension. Retention is rounded
+to an integer number of groups per physical block, with the exact
+active counts and logical-visit work recorded.
+
+Selectors:
+- all: full group retention, mandatory same-function positive control;
+- certified: eliminate a group only if every channel has a zero
+  represented gate row, up row, or down column. This is an algebraic
+  zero-contribution certificate for finite activations; numerical
+  floating-point agreement must still pass. Zero entire FFNs use a
+  zero residual update. Record the certified group count per block;
+  trained dense weights may have no certified zeros at all;
+- random: fixed, seeded per-block group ordering, same retention;
+- static: rank groups by summed product of gate-row, up-row and
+  down-column L2 norms; a structural proxy, not a causal bound;
+- sketch: choose representatives with large down-column norms,
+  estimate their gate/up activations from a fixed seeded subset of
+  input coordinates, and rank group contributions by absolute
+  estimated SwiGLU times down-column norm. Default two
+  representatives per group, 64 coordinates. Top-k selection is
+  included in timed execution. The proxy is untrained.
+
+Each policy/fraction gets a dense masked reference (compute every
+gate/up row, zero excluded activations, compute full down projection)
+and compact execution using the same selected mask. First freeze the
+dense masked reference's complete per-visit group decisions and replay
+them through the compact path, gate logits against the reference, and
+require equal top-1. Then run the compact policy live; retain the
+complete live decisions, mask matches, and logit drift both from
+the masked reference and from the unrestricted dense model. Live
+dynamic selections can diverge after arithmetic perturbations.
+The all and certified arms must also pass unrestricted dense parity;
+random/static/sketch at partial retention are approximate, with
+unrestricted model fidelity reported descriptively rather than
+silently gated into an exact-equivalence claim.
+
+Timing uses live selection, never the frozen trace. For every job
+shuffle dense, dense sham, masked dense and compact arms within each
+trial. Timing includes selector, index construction, active FFN kernels
+and the rest of each decode step. Prefill is outside decode timing.
+Each timed final logit must reproduce its respective qualified live
+trace. No timing score is admitted if the job fails. Save every
+failure; a failure of all or certified blocks the run. GPU allocator
+peaks include qualification buffers and selector storage; report
+preparation time and selector storage separately. Work counts refer to
+the gate/up/down matrix elements selected across logical visits;
+these are analytical counts, not measured bandwidth or FLOPs.
+
+The CPU fixtures use independent dense compact-row/column arithmetic
+to test structural zeros, sorted equal-dose group selection, frozen
+mask replay and full tied-model logit parity. They do not compile
+the GPU kernels. The dynamic sketch is BPD-inspired, not the learned
+BPD factorization in mechinterp/bpd/components.py: there is no
+factor-to-neuron-group alignment, trained selector, certified
+approximate group, or task-quality evidence yet. Synthetic token
+histories support arithmetic and latency diagnostics only. Before
+learning a true BPD selector or claiming preserved reasoning, register
+disjoint calibration/development/held-out task roots, a matched
+selection and physical compute budget (including selector FLOPs),
+random/static/shuffled controls, task accuracy/NLL and latency
+noninferiority targets, and the EvalMath independent-unit preflight.
+Keep the complete search exposure and failed outcomes. H is outside
+the frozen A/B comparison family and remains development-only.
