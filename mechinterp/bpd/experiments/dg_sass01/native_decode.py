@@ -36,6 +36,9 @@ class TiedDecoder:
     def lin(self, x, w):
         return F.linear(x.to(w.dtype), w)
 
+    def embedding(self, ids):
+        return F.embedding(ids, self.w["embed.weight"])
+
     def rotary(self, start, length):
         f = 10000.0 ** (-torch.arange(0, self.d, 2, device=self.device, dtype=torch.float32) / self.d)
         phase = torch.arange(start, start + length, device=self.device, dtype=torch.float32)[:, None] * f
@@ -91,7 +94,7 @@ class TiedDecoder:
         if cache is not None and (len(cache) != len(self.visits) or
                                   start + ids.shape[1] > cache[0][0].shape[2]):
             raise ValueError("cache capacity exceeded")
-        x = F.embedding(ids, self.w["embed.weight"]).float()
+        x = self.embedding(ids).float()
         table = self.rotary(start, ids.shape[1])
         for visit, physical in enumerate(self.visits):
             x = self.block(x, physical, start, table, None if cache is None else cache[visit])
