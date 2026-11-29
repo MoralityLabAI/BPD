@@ -902,3 +902,100 @@ sets are extrapolation from the small calibration dose, with no
 safe-removal certificate. GPU qualification and real-task results
 remain outstanding; independent held-out scientific confirmation
 requires separate prospective registration and EvalMath preflight.
+
+
+## L. Directed cross-visit interaction learning (implemented, GPU unqualified)
+
+    python -m mechinterp.bpd.experiments.dg_sass01.cross_visit_routing \
+      --checkpoint /local/native/model.safetensors --sha256 <checkpoint-sha> \
+      --calibration /local/calibration.jsonl --calibration-sha <calibration-sha> \
+      --development /local/development.jsonl --development-sha <development-sha> \
+      --tokenizer-sha <tokenizer-sha> --cross-pairs 2 --cross-dose 1 \
+      --diagnostic-doses 1 4 --dev-cross-pairs 1 \
+      --policy-out runs/dg_sass01/l_policy.safetensors \
+      --out runs/dg_sass01/l_cross_visit.json
+
+The ten directed edges are logical visits (1,11), ..., (10,20), each
+joining two visits to the same physical block. No arbitrary cross-block
+edges or multi-token sparse generation. Preserve all original logical
+visits and the dense prefix. D/G/H hardware qualification and verified,
+disjoint calibration/development task families remain prerequisites.
+
+For each edge, sample a dropped set A at its earlier visit and equal-sized
+late sets B=A (same physical group identities) and B disjoint from A.
+Measure L0, L_A, L_B and L_AB, where losses are choice NLL on the same
+verified task. Record I = L_AB - L_A - L_B + L0. After applying A, capture
+the late FFN boundary before removing B, including the changed group
+features. Compute joint loss by replay from this conditional snapshot.
+All suffix replays retain the exact prefix KV; each subsequent logical
+visit overwrites its final-token slot. At two cyclic edges per calibration
+root, audit early-only, conditional no-drop, same-group joint and
+disjoint-group joint against full forwards or the appropriate early-only
+reference. Gate on Stage J's numerical parity and NLL tolerance.
+Require coverage of every edge for all four audit kinds.
+
+Refit the Stage K additive and within-visit predictors on the same
+calibration roots. For each late B, evaluate the frozen within-visit
+objective on the original dense state and the state after A, using
+the same group IDs. Call that change S. Fit the residualized normalized
+target (I-S)/d^2, where d=|A|=|B|. This subtraction is a model-based
+attempt to avoid double-counting the changed live hidden state, not a
+causal mediation identity. The raw-interaction comparator fits I/d^2
+without subtracting S.
+
+For each repeated-block edge fit a directed 5x5 matrix M (25 coefficients)
+and one same-group overlap coefficient gamma. The design uses the
+outer product of the early and conditional-late mean augmented features,
+plus |A intersect B|/d^2. Family-weighted ridge regularizes every
+coefficient. Directional matrices need not be symmetric. Default
+calibration dose one estimates local finite differences; larger bundles
+can include higher-order effects. At the live late visit add to each
+candidate group's removal cost:
+
+    correction_g = (sum_{a in earlier_drops} psi_a)^T M psi_g
+                   + gamma * 1[g in earlier_drops].
+
+The five-feature sum and earlier drop indicator are computed when the
+earlier mask is chosen, retained only within the current final-token
+forward, and cleared at the first logical visit. The late policy uses
+the actual live state and bounded Stage K within-visit optimizer.
+All later masks are fixed-cardinality and all selection work is timed.
+This is a forward greedy history correction, not a joint optimization
+over past and future decisions. No guarantee of task loss reduction.
+
+Six history arms: edge-specific residualized fit, pooled residualized
+fit, zero matrix/overlap with the same history overhead, family-sign
+sham, wrong-history (cyclically shifted earlier group IDs), and raw fit.
+The zero control must reproduce the within-visit Stage K arm's masks,
+answer predictions and NLL at every matched root/retention; otherwise
+block the reported frontier. Compare also the within-visit interaction,
+additive loss, local-energy, random, static and sketch policies.
+Default: 12 approximate policies times three retention levels plus
+four full-budget controls = 40 jobs. All use the same prefix, group
+geometry and rounded physical budget. Same-mask numerical replay,
+complete roots and mandatory controls are required; no survivor-only
+aggregate. The wrong-history arm is evaluated end-to-end rather than
+on the pair diagnostic, whose stored features are for the actual mask.
+
+Default calibration uses 216 Stage K suffix calls plus three no-drop
+audits per root, and 100 cross-visit suffix calls plus two conditional
+no-drop audits per root. Reserve the conservative suffix-call budget
+before model loading using the maximum development root count, report
+full-forward audits separately, and stop if the cap is exceeded.
+Freeze all fits in one create-only safetensors before opening development.
+On development, measure fresh pairs at doses 1 and 4, separated by dose
+and relation; report family-weighted MSE/MAE and resolved sign accuracy
+of the extra correction, alongside raw interaction and state-shift
+magnitudes. The 4e-4 residual NLL screen is only numerical, not an
+independent scientific effect floor. Preserve every label and audit.
+No automatic selection or confirmation access.
+
+CPU contracts cover directional coefficient recovery, family weighting,
+residualization, direct versus compact history correction, joint suffix
+replay, zero-history equivalence, history reset and exact-mask replay.
+They do not exercise GPU code. Calibration removes groups at isolated
+edges while live routing drops groups throughout the model. Consequently
+large drop sets and multi-visit histories are extrapolation; neither
+cross-block interactions nor higher-order terms are identified. Task
+fidelity and GPU speed remain unmeasured; EvalMath preflight and separate
+confirmation authorization are required before scientific claims.
