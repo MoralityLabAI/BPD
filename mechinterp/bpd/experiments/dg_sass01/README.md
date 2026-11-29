@@ -1,0 +1,149 @@
+# DG-SASS-01: SM120 kernel-discovery gym
+
+**Status: implemented development harness; GPU qualification pending.**
+No native Baby Goblin speedup, mechanistic BPD effect or hardware timings
+are claimed. No existing sealed cohort is accessed.
+
+## A. Reproduce exact-shape GEMV
+
+Source: [GoedelMachines/last-kernel at 74867c2](https://github.com/GoedelMachines/last-kernel/tree/74867c26eebf965d3fdf2d7705084e85aca278d2).
+The upstream FP32 4096x4096 GEMV reports 56.0 us vs 62.3 us MAGMA on a
+different SM120 GPU, cold cache, minimum of five; warm-cache GEMV loses.
+Its cubin entry is mm, (y,A,x), grid 512x1, block 128.
+The benchmark has no upstream executable harness. We pin the cubin hash,
+and never fetch or load it automatically. Apache-2.0 upstream attribution;
+no external binaries vendored. Review the listing and binary in an isolated
+local environment before enabling execution; a digest proves identity only.
+
+From the repository root:
+
+    python -m pytest mechinterp/bpd/tests/test_dg_sass01.py -q
+    mkdir -p runs/dg_sass01
+    python -m mechinterp.bpd.experiments.dg_sass01.bench --ptx --out runs/dg_sass01/a.json
+
+Optional Triton (local CUDA/Triton installation required):
+
+    python -m mechinterp.bpd.experiments.dg_sass01.bench --ptx --triton --out runs/dg_sass01/a_triton.json
+
+Only after human review of the external cubin, on a local SM120 session with
+an exclusive GPU lease, no secrets or unrelated GPU work, and an explicitly
+supplied file:
+
+    python -m mechinterp.bpd.experiments.dg_sass01.bench --ptx --triton --cubin /reviewed/gemv4096.cubin --allow-reviewed-external-cubin --out runs/dg_sass01/a_sass.json
+
+Do not run on TPU, shared production GPU, or a machine with a conflicting
+lease. No download, network call, paid call or driver installation by the
+runner. CUDA compatibility is an empirical gate, even with matching compute
+capability. The PTX arm is independently authored and JIT-compiled by the
+local driver; it is not a direct-SASS emitter.
+
+### Arms and correctness
+
+| Arm | Implementation | Status |
+| --- | --- | --- |
+| A | torch.mv (local CUDA library path) | implemented |
+| A-sham | identical torch.mv, independent timing slots | implemented |
+| B | one-row Triton GEMV | optional implemented |
+| C | one-warp-per-row PTX | optional implemented |
+| D | exact upstream SASS cubin | optional, review + hash required |
+| E | persistent tied recurrence | separate matched workload, below |
+
+Exact bounded-integer inputs: every product and partial sum is exactly
+representable in FP32; require equality to independently computed FP64
+reference. Real-valued inputs: require elementwise atol 2e-3, rtol 1e-4
+against FP64. Repeat each output and require deterministic values. These
+checks do not reproduce the upstream per-instruction FP32 summation tree.
+All arms use the same inputs and preallocated outputs; TF32 disabled.
+Randomize arm order per trial with fixed seed. Keep warm and eviction-proxy
+cache results separate; the 256 MiB streaming buffer is not proof of cold L2.
+Archive host and CUDA-event timing, minimum, median and p95; event/host
+overhead differs from upstream synchronization timing. Do not compare the
+5080 directly to PRO 6000 raw latency as a causal speedup. MAGMA, CUTLASS,
+and autotuned Triton are follow-up strong baselines; current torch and
+single-config Triton arms are engineering controls only.
+
+## B. Persistent recurrence (synthetic first)
+
+    python -m mechinterp.bpd.experiments.dg_sass01.recurrent --out runs/dg_sass01/b.json
+
+Sweep block width 16/32 (64 optional), loop depth 1/4/8 (2/12 optional),
+dense and fixed-half masks, 2048 independent state blocks per invocation.
+For each block, h[t+1] = clip(W h[t]+b,-1,1) if mask[t] is true,
+otherwise h[t+1]=h[t]. Weight infinity norm is bounded by .8.
+The same weights, masks, loop counts and states are shared by all arms.
+An independent FP64 oracle verifies final states against all arms.
+Torch eager is a broad baseline. Triton split vs persistent uses the
+same kernel arithmetic and changes only the launch/fusion boundary.
+A split-vs-identical-split sham measures timing variation. Depth one is
+the fusion-negative control. Fixed-half masks are externally supplied,
+not a learned BPD selector. No claim about actual transformer attention
+or dense cross-block synchronization follows from this toy.
+
+## Registered development protocol / EvalMath gate
+
+- Primary engineering endpoint A: median GPU-event latency at 4096x4096
+  warm-cache GEMV, each candidate vs torch.mv. Report evicted cache and
+  host latency separately. Actual best-library claim needs matched MAGMA,
+  cuBLAS and tuned Triton on the same device; do not select only wins.
+- Primary engineering endpoint B: persistent vs split, dense width 32,
+  depth 8; identical work and output semantics. Other widths, depths and
+  masks are development diagnostics. Include all attempted arms and failures.
+- Effect = (median baseline - median candidate) / max(median baseline,
+  median candidate). Positive favors candidate. Minimum meaningful effect
+  .10; target .20; provisional resolution .01 (raise it if observed
+  timing resolution is worse). No inference from single-launch minima.
+- Independent hardware unit: independently initialized, exclusive,
+  controlled benchmark session. Seeds, blocks, repeated launches and
+  cache modes in one session are repeated measurements, not independent
+  units. Keep GPU, driver, OS, power limit, clocks, temperature, lease,
+  software versions and exact source hashes in operator metadata.
+- Physical dose: identical shape, datatype, inputs and work (B uses
+  identical masks and loop count); fusion boundaries differ. Matched
+  sham: repeated identical baseline in randomized slots in each session.
+  BPD policy changes require an independently matched control including
+  selector cost, task fidelity and actual active computation.
+- Planned comparison family: A's three optional candidates vs A, plus
+  B's persistent vs split, total four; alpha .05. Other exploration
+  disclosed. Before a held-out engineering or native causal claim,
+  gather at least 59 genuinely independent development-session sham
+  magnitudes for nonparametric 95/95 calibration, measure independent
+  paired effects, pin all candidates and use separately sealed held-out
+  sessions. 64 provisional confirmation sessions per registered comparison,
+  subject to preflight and actual independence; none authorized.
+- Run the pinned [EvalMath skill](https://github.com/MoralityLabAI/EvalMath/tree/main/skills/evalmath-mechinterp-power)
+  preflight on actual independent development-session rows (never fabricate
+  rows or count launches as roots). Use its schema v1, signed decimal-string
+  paired_effect and sham_effects, alpha .05, scientific_min_effect .10,
+  target_effect .20, measurement_resolution >=.01, sham_quantile .95,
+  sham_confidence .95, planned_comparisons 4. Set independence, sealed
+  and development-only flags only after independent operator audit.
+  Run --strict and preserve the input, script SHA and output.
+- Current n_units=0 hardware sessions; n_cases=0 measured; sham floor,
+  resolution and power unmeasured. Verdict DEVELOPMENT_ONLY/BLOCKED
+  pending hardware. No confirmation release or native causal claim.
+
+## C. Native Baby Goblin extension (not implemented)
+
+Inventory actual checkpoint shapes, precisions, KV layout, pass count,
+active-block granularity and GPU lease. Trace batch-one decode at context
+128/512/2048, then profile projection, quantized GEMV, normalization,
+attention, loop control and launch overhead. Freeze matched prompts
+and sampling; compare logits, greedy token equality and verified task
+success. Test CUDA Graphs as a strong launch baseline before claiming
+persistent fusion. Profile exact bytes moved and register/shared-memory
+occupancy; full dense weights do not fit on-chip.
+
+Search PTX/Triton schedules (warp tile, vectors, prefetch, unroll, CTA
+shape, register budget), quantized dequant+GEMV fusion, block-local
+persistent execution, then BPD active-set dispatch. For a learned mask,
+compare same-dose random, fixed and dense controls and report cost of
+selection. Export every proposal, accepted/rejected parity receipt,
+paired timings, hardware identity, source hash, exposure and rationale
+as research candidates, not automatically admitted pretraining data.
+
+Reward for parity-qualified candidates = log(baseline median / candidate
+median); invalid candidates receive rejection, never a timing score.
+Budget each search arm equally in compilation attempts and exclusive
+GPU seconds. Hold out workloads and seeds from candidate selection;
+archive failures and freeze the winning code before held-out evaluation.
+No direct-SASS generator or native quantized fused kernel is included yet.
