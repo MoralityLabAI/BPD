@@ -72,3 +72,42 @@ def test_q4_rejects_bad_geometry():
         pack(np.full((2, 64), np.inf, dtype=np.float32))
     with pytest.raises(ValueError):
         unpack(np.zeros((2, 32), dtype=np.uint8), np.zeros((2, 2), dtype=np.float16))
+
+
+def test_aleph_geometry_and_visit_identity():
+    from mechinterp.bpd.experiments.dg_sass01.checkpoint import (
+        geometry, PARAMETERS, PROJECTION_KEYS, VISITS,
+    )
+    from mechinterp.bpd.experiments.dg_sass01.q4_projection import SHAPES
+    import math
+    shapes = geometry()
+    assert len(shapes) == 128
+    assert sum(math.prod(x) for x in shapes.values()) == PARAMETERS
+    assert VISITS == (0, *range(1, 11), *range(1, 11), 11, 12, 13)
+    for shape, keys in PROJECTION_KEYS.items():
+        assert all(shapes[k] == SHAPES[shape] for k in keys)
+
+
+def test_checkpoint_digest_schema_and_streaming(tmp_path):
+    from mechinterp.bpd.experiments.dg_sass01.checkpoint import (
+        open_checkpoint, validate, pack_projection, verified_path,
+    )
+    from mechinterp.bpd.experiments.dg_sass01.bench import digest
+    from mechinterp.bpd.experiments.dg_sass01.q4_projection import pack
+    from safetensors.numpy import save_file
+    w = np.random.default_rng(5).standard_normal((7, 64), dtype=np.float32)
+    p = tmp_path / "native.safetensors"
+    save_file({"w": w}, str(p))
+    sha = digest(p)
+    with pytest.raises(ValueError):
+        verified_path(p, "0"*64)
+    with open_checkpoint(p, sha) as reader:
+        validate(reader, {"w": (7, 64)})
+        with pytest.raises(ValueError):
+            validate(reader, {"w": (8, 64)})
+        with pytest.raises(ValueError):
+            validate(reader, {"z": (7, 64)})
+        a, b, x = pack_projection(reader, "w", 1, chunk=3)
+    c, d = pack(w)
+    assert np.array_equal(a, c) and np.array_equal(b, d)
+    assert x.shape == (64,)
