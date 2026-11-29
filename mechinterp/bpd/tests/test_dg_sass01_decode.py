@@ -973,3 +973,117 @@ def test_global_budget_calibration_replay_and_actual_work():
     for kind in ("loss","quad"):
         assert all(torch.equal(a[1],b[1]) for a,b in
                    zip(captured["static_"+kind],captured["online_expected_"+kind]))
+
+
+def test_history_budget_expected_moments_and_forecast_dp():
+    from itertools import product
+    from mechinterp.bpd.experiments.dg_sass01.history_budget import (
+        expected_moments,expected_correction,ForecastRuntime,
+    )
+    from mechinterp.bpd.experiments.dg_sass01.cross_visit_routing import CrossFit,history,correction
+    from mechinterp.bpd.experiments.dg_sass01.interaction_routing import DIM
+    from mechinterp.bpd.experiments.dg_sass01.task_loss_routing import LossFit
+    from mechinterp.bpd.experiments.dg_sass01.global_budget import make_plan
+    g=torch.Generator().manual_seed(621)
+    visits=(0,1,0,1)
+    n=4
+    phis=[[torch.randn(n,DIM-1,generator=g) for _ in range(3)] for v in visits]
+    add={v:LossFit(torch.randn(n,generator=g),torch.randn(DIM-1,generator=g)) for v in range(4)}
+    moments=expected_moments(phis,["a","a","b"],add,visits)
+    fit=CrossFit(torch.randn(DIM,DIM,generator=g)*.1,torch.tensor([.2]))
+    h=history(phis[0][0],torch.tensor([0,2]),2)
+    adj=expected_correction(moments[2],h,fit)
+    for k in range(n+1):
+        values=[]
+        for phi in phis[2]:
+            drop=torch.argsort(add[2].scores(phi),stable=True)[:n-k]
+            values.append(float(correction(phi,h,fit)[drop].sum()))
+        want=.25*values[0]+.25*values[1]+.5*values[2]
+        assert abs(float(adj[k])-want)<2e-6
+        assert abs(float(moments[2].inclusion[k].sum())-(n-k))<1e-12
+    curves=tuple(torch.tensor([(n-k)**2*(v+1)*.1 for k in range(n+1)],dtype=torch.float64)
+                 for v in visits)
+    plan=make_plan(curves,(n,)*4,.5,1,.25,11)
+    rt=ForecastRuntime(plan,"cpu",moments)
+    parent={2:0,3:1}
+    models={2:fit,3:fit}
+    # At visit 1 only history from visit 0 exists. Visit 3 must not
+    # receive a counterfactual correction from the not-yet-chosen visit 1.
+    tail=rt.future_value(1,parent,{0:h},models)
+    for b in range(plan.budget+1):
+        feasible=[float(curves[2][k]+adj[k]+curves[3][l])
+                  for k,l in product(*plan.allowed[2:]) if k+l==b]
+        if feasible:
+            assert abs(float(tail[b])-min(feasible))<1e-10
+        else:
+            assert torch.isinf(tail[b])
+    zero=CrossFit(torch.zeros(DIM,DIM),torch.zeros(1))
+    torch.testing.assert_close(rt.future_value(1,parent,{0:h},{2:zero,3:zero}),
+                               plan.future[2],rtol=0,atol=0)
+    assert rt.choose_forecast(1,6,curves[1],parent,{0:h},{2:zero,3:zero})==rt.choose(1,6,curves[1])
+
+
+def test_history_budget_tied_live_and_frozen_replay():
+    from types import SimpleNamespace
+    from mechinterp.bpd.experiments.dg_sass01.q4_projection import pack
+    from mechinterp.bpd.experiments.dg_sass01.q4_decode import PackedMatrix
+    from mechinterp.bpd.experiments.dg_sass01.fusion import regroup,FusedDecoder
+    from mechinterp.bpd.experiments.dg_sass01.conditional import build_policies,compact_oracle,exact_gate
+    from mechinterp.bpd.experiments.dg_sass01.learned_routing import Task,prepare_prefix,decision
+    from mechinterp.bpd.experiments.dg_sass01.task_loss_routing import LossFit
+    from mechinterp.bpd.experiments.dg_sass01.interaction_routing import DIM
+    from mechinterp.bpd.experiments.dg_sass01.cross_visit_routing import CrossFit
+    from mechinterp.bpd.experiments.dg_sass01.global_budget import BudgetDecoder,make_plan,timing_audit
+    from mechinterp.bpd.experiments.dg_sass01.history_budget import (
+        HistoryBudgetDecoder,ForecastRuntime,expected_moments,work_audit,HISTORY_ARMS,
+    )
+    g=torch.Generator().manual_seed(622)
+    shapes=geometry(width=64,vocab=64,heads=4,kv=2,core_ff=256,
+                    shell_ff=256,blocks=2,core_start=1,core_end=2)
+    weights={}
+    for key,shape in shapes.items():
+        if len(shape)==1:
+            weights[key]=torch.ones(shape)
+        else:
+            p,s=pack((torch.randn(shape,generator=g)*.1).numpy())
+            weights[key]=PackedMatrix(torch.from_numpy(p),torch.from_numpy(s))
+    visits=(0,1,0,1)
+    groups=regroup(weights,visits)
+    structural=build_policies(weights,visits,21,8,2)
+    kw=dict(heads=4,kv=2,visits=visits,arm="grouped")
+    base=FusedDecoder(weights,groups,**kw)
+    add={v:LossFit(torch.arange(4,dtype=torch.float32)*.1,torch.zeros(DIM-1)) for v in range(4)}
+    within={v:torch.zeros(DIM,DIM) for v in range(4)}
+    anchors={v:0. for v in range(4)}
+    phis=[[torch.randn(4,DIM-1,generator=g) for _ in range(2)] for v in visits]
+    moments=expected_moments(phis,["a","b"],add,visits)
+    curves=tuple(torch.tensor([(4-k)**2*(v+1)*.1 for k in range(5)],dtype=torch.float64)
+                 for v in visits)
+    plan=make_plan(curves,(4,)*4,.5,1,.25,21)
+    rt=ForecastRuntime(plan,"cpu",moments)
+    args=SimpleNamespace(structural=structural,plans={("quad",.5):plan})
+    cross={kind:{v:CrossFit(torch.zeros(DIM,DIM),torch.tensor([overlap])) for v in (2,3)}
+           for kind,overlap in (("cross_visit",.25),("cross_zero",0.),("cross_sign_sham",-.25))}
+    def active(p,s,dp,ds,x,ids,compact,out,rows,tile,warps):
+        out.copy_(compact_oracle(x,PackedMatrix(p,s),PackedMatrix(dp,ds),ids))
+    task=Task("dev","dev",(1,4,9),(10,11),11,"fixture")
+    pref=prepare_prefix(base,task,"cpu")
+    common=dict(fraction=.5,mode="compact",active_kernel=active,**kw)
+    m=BudgetDecoder(weights,groups,structural,add,within,anchors,rt,selector="online_quad",**common)
+    a,baseline,*_=decision(m,task,"cpu",capture=True,prepared=pref)
+    for arm in HISTORY_ARMS:
+        live=HistoryBudgetDecoder(weights,groups,structural,add,within,anchors,rt,cross,
+                                  selector=arm,**common)
+        shadow=HistoryBudgetDecoder(weights,groups,structural,add,within,anchors,rt,cross,
+                                    selector=arm,**{**common,"mode":"masked_dense"})
+        b,masks,*_=decision(live,task,"cpu",capture=True,prepared=pref)
+        ref,*_=decision(shadow,task,"cpu",replay=masks,prepared=pref)
+        exact_gate(b,ref)
+        work=work_audit(base,arm,.5,masks,args)
+        assert work["active_groups"]==plan.budget
+        again,*_=decision(live,task,"cpu",prepared=pref)
+        exact_gate(again,b)
+        timing_audit(live,masks)
+        if arm.endswith("_zero"):
+            exact_gate(a,b)
+            assert all(torch.equal(x[1],y[1]) for x,y in zip(baseline,masks))
