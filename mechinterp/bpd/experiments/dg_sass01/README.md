@@ -237,3 +237,61 @@ NumPy, safetensors and pytest, avoiding the parent conftest. Preserve the
 failed collection runs 46267676367 (parent conftest requires torch) and
 46269927660 (package-level import also requires torch). Neither produced
 actual test outcomes. GPU work is still local lease-gated.
+
+
+## D. Real-weight tied Q4 decode and CUDA Graph window (implemented; unqualified)
+
+    python -m mechinterp.bpd.experiments.dg_sass01.q4_decode \
+      --checkpoint /local/native/model.safetensors --sha256 <trusted-sha> \
+      --contexts 128 512 --steps 8 --graph --compare-original \
+      --out runs/dg_sass01/d_q4.json
+
+The exact native FP32 export is packed using the documented group-64
+Q4 code and FP16 scale. Embedding lookup decodes only selected rows;
+the same packed matrix supplies the tied output head. Each projection
+during batch-one single-token decode reads packed bytes directly using
+a new Triton kernel: one load of a byte contributes two adjacent input
+coordinates, with a multi-row tile and FP32 accumulation. The default
+schedule is 4 output rows, 256 packed bytes per reduction tile, 4 warps;
+it is a preregistered engineering default, not a measured winner.
+The CLI permits rows 1/2/4/8, tile bytes 128/256/512, warps 4/8 for
+exposed development searches. It does not select the best result silently.
+
+All physical matrices are packed once; all 24 logical visits retain
+independent FP32 KV. The model's multi-token prefill uses per-projection
+materialization to FP32, not a native quantized prefill GEMM. The
+independent NumPy dequantization builds a resident dense representation
+of the same Q4 weights, one row chunk at a time. The dense model uses
+the same tied schedule and full causal recompute at every decode prefix.
+Compare each cached logit vector to this full reference. Gate relative L2
+<= .002 and cosine >= .99999; report top-1 equality for every position.
+An optional original FP32 model gives descriptive logit drift/top-1
+agreement attributable to quantization, not a task benchmark. These
+references are held alongside the packed model, so total peak allocator
+memory is a harness footprint, not the standalone production footprint.
+Report exact packed and reference weight bytes separately.
+
+Arms:
+- resident dense same-Q4 reference, cached;
+- fused packed eager decode;
+- optional CUDA Graph captured fixed teacher-forced multi-token window,
+  using the same packed decoder, cache offsets, static token buffer,
+  output semantics, and a separate per-visit cache.
+
+The graph is captured after warmup and replays an entire fixed window
+of decode calls, with prefill/reset outside capture. Capture time is
+reported separately. One host synchronization per window for every
+arm. This isolates launch/dispatch overhead, but a fixed teacher-forced
+graph is not a dynamic autoregressive serving graph. No greedy
+throughput or graph-serving claim. Graph capture or parity failures
+are recorded; a failed arm receives no timing score. CUDA runtime
+failure may invalidate the session and block the whole run.
+
+The CPU tests check the packed embedding/head tie, independent dequant,
+same-Q4 full and cached logits, and the single-token fused dispatch API
+via an independent CPU stand-in. They cannot qualify Triton machine code.
+Actual CUDA qualification, same-checkpoint matched-format llama.cpp CUDA,
+dynamic CUDA Graph decoding, optimized quantized prefill, and a standalone
+VRAM/throughput benchmark remain open. This is development-only;
+C/D schedules are outside the frozen A/B comparison family and require
+separate prospective independent-session registration before confirmation.
