@@ -501,11 +501,17 @@ def run(args):
                 control=f"{arm}/{fraction}"
                 if control in complete:
                     contrasts[f"{key} vs {control}"]=paired_summary(group,complete[control])
-    return {"experiment":"DG-SASS-01-I","evidence":"exposed_development_only",
+    controls_complete=all(key in complete for key in ("dense/1","dense_sham/1","all/1","certified/1"))
+    return {"experiment":"DG-SASS-01-I","evidence":"exposed_development_only" if controls_complete else "failed_or_blocked",
+            "controls_complete":controls_complete,
             "checkpoint_sha256":args.sha256.lower(),"tokenizer_sha256":args.tokenizer_sha.lower(),
             "calibration_sha256":args.calibration_sha.lower(),"development_sha256":args.development_sha.lower(),
             "policy_sha256":policy_sha,"policy_file_bytes":policy_file_bytes,
-            "source_sha256":digest(__file__),"gpu":torch.cuda.get_device_name(0),
+            "source_sha256":digest(__file__),
+            "dependency_sha256":{name:digest(Path(__file__).with_name(name)) for name in
+                ("conditional.py","sparse_ffn_kernel.py","q4_kernel.py","q4_prefill_kernel.py",
+                 "fusion.py","native_decode.py","q4_decode.py","graph_decode.py","checkpoint.py","q4_projection.py")},
+            "gpu":torch.cuda.get_device_name(0),
             "torch":torch.__version__,"triton":triton.__version__,"cuda":torch.version.cuda,
             "visits":list(VISITS),"packed_weight_bytes":before,"setup_seconds":setup_seconds,
             "calibration_roots":len(calibration),"calibration_families":len({t.family_id for t in calibration}),
@@ -513,7 +519,7 @@ def run(args):
             "calibration_root_order":[t.root_id for t in calibration],"shuffled_family_donors":donors,
             "task_labels_externally_supplied":True,"learned_bpd_factorization":False,
             "jobs":[{"arm":a,"fraction":f} for a,f in jobs],"rows":rows,"failures":failed,"summary":summary,
-            "paired_family_contrasts":contrasts,"descriptive_frontier":descriptive_frontier(summary),
+            "paired_family_contrasts":contrasts,"descriptive_frontier":descriptive_frontier(summary) if controls_complete else [],
             "confirmation_authorized":False}
 
 
@@ -555,7 +561,7 @@ def main():
         raise
     with a.out.open("x") as f:
         json.dump(result,f,indent=2,allow_nan=False)
-    if result["failures"]:
+    if result["failures"] or result["evidence"]=="failed_or_blocked":
         raise SystemExit(2)
 
 
