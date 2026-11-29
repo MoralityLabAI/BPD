@@ -702,3 +702,140 @@ def test_interaction_joint_suffix_and_live_routing():
     b,*_=decision(shadow,task,"cpu",replay=masks,prepared=pref)
     exact_gate(a,b)
     assert len(masks)==len(visits) and all(ids.numel()==2 for _,ids in masks)
+
+
+def test_cross_visit_directional_design_and_residualized_fit():
+    from mechinterp.bpd.experiments.dg_sass01.cross_visit_routing import (
+        DIM, CrossFit, design, fit_cross, repeated_edges, cross_samples,
+        residualize, history, correction,
+    )
+    from mechinterp.bpd.experiments.dg_sass01.task_loss_routing import LossFit
+    from mechinterp.bpd.experiments.dg_sass01.checkpoint import VISITS
+    from mechinterp.bpd.experiments.dg_sass01.interaction_routing import augment
+    assert repeated_edges(VISITS)==tuple((i,i+10) for i in range(1,11))
+    assert repeated_edges((0,1,1,2,1))==((1,2),(2,4))
+    pairs=cross_samples(8,2,6,23)
+    assert pairs==cross_samples(8,2,6,23)
+    assert all(a==b and len(a)==2 and not set(a)&set(c) for a,b,c in pairs)
+    g=torch.Generator().manual_seed(415)
+    truth=CrossFit(torch.randn(DIM,DIM,generator=g)*.1,torch.tensor([.22]))
+    coef=torch.randn(DIM-1,generator=g)*.1
+    add={2:LossFit(torch.zeros(8),coef)}
+    within={2:torch.zeros(DIM,DIM)}
+    rows=[]
+    for f in range(8):
+        for i in range(16):
+            ea=torch.randn(1,DIM-1,generator=g)
+            dense=torch.randn(1,DIM-1,generator=g)
+            live=torch.randn(1,DIM-1,generator=g)
+            row=dict(family_id=str(f),early=1,late=2,dose=1,drop_a=[0],
+                     drop_b=[0 if i%2 else 1],early_phi=ea.tolist(),
+                     late_dense_phi=dense.tolist(),late_cond_phi=live.tolist())
+            shift=float((live-dense).flatten()@coef)
+            row["raw_interaction"]=truth.predict(row)+shift
+            row["raw_target"]=row["raw_interaction"]
+            rows.append(row)
+    residualize(rows,add,within)
+    for row in rows:
+        assert abs(row["target"]-truth.predict(row))<2e-6
+        assert design(row).numel()==DIM*DIM+1
+    fitted=fit_cross(rows,1e-7)
+    torch.testing.assert_close(fitted.matrix,truth.matrix,rtol=0,atol=2e-5)
+    torch.testing.assert_close(fitted.overlap,truth.overlap,rtol=0,atol=2e-5)
+    dup=rows+[r for r in rows if r["family_id"]=="0"]
+    torch.testing.assert_close(fit_cross(dup,1e-7).matrix,fitted.matrix,rtol=0,atol=2e-6)
+    phi=torch.randn(8,DIM-1,generator=g)
+    late=torch.randn(8,DIM-1,generator=g)
+    keep=torch.tensor([0,2,4,5,6,7])
+    hist=history(phi,keep,6)
+    got=correction(late,hist,truth)
+    psi,pl=augment(phi),augment(late)
+    ref=torch.stack([sum(psi[i]@truth.matrix@pl[j] for i in (1,3))
+                     +truth.overlap[0]*int(j in (1,3)) for j in range(8)])
+    torch.testing.assert_close(got,ref,rtol=1e-6,atol=1e-6)
+    wrong=history(phi,keep,6,wrong=True)
+    assert wrong[1].nonzero().flatten().tolist()==[2,4]
+    assert history(phi,torch.arange(8),8)[0].abs().sum()==0
+
+
+def test_cross_visit_joint_replay_and_online_history_control():
+    from types import SimpleNamespace
+    from mechinterp.bpd.experiments.dg_sass01.q4_projection import pack
+    from mechinterp.bpd.experiments.dg_sass01.q4_decode import PackedMatrix
+    from mechinterp.bpd.experiments.dg_sass01.fusion import regroup,FusedDecoder
+    from mechinterp.bpd.experiments.dg_sass01.conditional import build_policies,compact_oracle,exact_gate
+    from mechinterp.bpd.experiments.dg_sass01.learned_routing import Task,group_gram,prepare_prefix,decision
+    from mechinterp.bpd.experiments.dg_sass01.task_loss_routing import LossFit,label_audit
+    from mechinterp.bpd.experiments.dg_sass01.interaction_routing import DIM,InteractionDecoder
+    from mechinterp.bpd.experiments.dg_sass01.cross_visit_routing import (
+        CrossTeacher, CrossDecoder, CrossFit, collect_cross, residualize, fit_crosses, diagnose,
+    )
+    g=torch.Generator().manual_seed(416)
+    shapes=geometry(width=64,vocab=64,heads=4,kv=2,core_ff=256,
+                    shell_ff=256,blocks=3,core_start=1,core_end=2)
+    weights={}
+    for key,shape in shapes.items():
+        if len(shape)==1:
+            weights[key]=torch.ones(shape)
+        else:
+            p,s=pack((torch.randn(shape,generator=g)*.1).numpy())
+            weights[key]=PackedMatrix(torch.from_numpy(p),torch.from_numpy(s))
+    visits=(0,1,2,1)
+    groups=regroup(weights,visits)
+    structural=build_policies(weights,visits,21,8,2)
+    grams={b:group_gram(weights[f"blocks.{b}.down.weight"]) for b in set(visits)}
+    kw=dict(heads=4,kv=2,visits=visits,arm="grouped")
+    teacher=CrossTeacher(weights,groups,structural,grams,**kw)
+    base=FusedDecoder(weights,groups,**kw)
+    task=Task("root","family",(1,2,9),(10,11),10,"fixture")
+    pref=prepare_prefix(base,task,"cpu")
+    old=[(k[:,:,:pref.n].clone(),v[:,:,:pref.n].clone()) for k,v in pref.cache]
+    dense,snaps=teacher.capture_dense(pref)
+    early,late=1,3
+    la,cond=teacher.early_suffix(pref,snaps,early,late,(0,))
+    label_audit(la,teacher.full_cross(pref,early,late,(0,),()),task)
+    label_audit(la,teacher.late_suffix(pref,cond,late,()),task)
+    for b in ((0,),(1,)):
+        label_audit(teacher.late_suffix(pref,cond,late,b),
+                    teacher.full_cross(pref,early,late,(0,),b),task)
+    for (k,v),(bk,bv) in zip(pref.cache,old):
+        torch.testing.assert_close(k[:,:,:pref.n],bk,rtol=0,atol=0)
+        torch.testing.assert_close(v[:,:,:pref.n],bv,rtol=0,atol=0)
+    args=SimpleNamespace(audit_edges=1,cross_dose=1,cross_pairs=1,
+                         diagnostic_doses=[1,2],dev_cross_pairs=1,seed=9)
+    rows,audits=collect_cross(teacher,task,pref,0,args)
+    assert len(rows)==2 and {r["relation"] for r in rows}=={"same","disjoint"}
+    assert {a["kind"] for a in audits}=={"early_full","conditional_no_drop","joint_same","joint_disjoint"}
+    task2=Task("root2","family2",(1,3,9),(10,11),11,"fixture")
+    pref2=prepare_prefix(base,task2,"cpu")
+    other,_=collect_cross(teacher,task2,pref2,1,args)
+    rows+=other
+    additive={j:LossFit(torch.arange(4,dtype=torch.float32)*.1,torch.zeros(DIM-1))
+              for j in range(len(visits))}
+    within={j:torch.zeros(DIM,DIM) for j in range(len(visits))}
+    residualize(rows,additive,within)
+    cross=fit_crosses(rows,visits,.1,{"family":1,"family2":-1})
+    dev,_=collect_cross(teacher,task2,pref2,1,args,development=True)
+    residualize(dev,additive,within)
+    assert set(diagnose(dev,cross)["cells"])=={"1/same","1/disjoint","2/same","2/disjoint"}
+    def active(p,s,dp,ds,x,ids,compact,out,rows,tile,warps):
+        out.copy_(compact_oracle(x,PackedMatrix(p,s),PackedMatrix(dp,ds),ids))
+    common=dict(fraction=.5,mode="compact",active_kernel=active,**kw)
+    k=InteractionDecoder(weights,groups,structural,additive,{"interaction_visit":within},
+                         selector="interaction_visit",**common)
+    z=CrossDecoder(weights,groups,structural,additive,within,cross,
+                   selector="cross_zero",**common)
+    a,km,*_=decision(k,task2,"cpu",capture=True,prepared=pref2)
+    b,zm,*_=decision(z,task2,"cpu",capture=True,prepared=pref2)
+    exact_gate(a,b)
+    assert all(torch.equal(x[1],y[1]) for x,y in zip(km,zm))
+    live=CrossDecoder(weights,groups,structural,additive,within,cross,
+                      selector="cross_visit",**common)
+    shadow=CrossDecoder(weights,groups,structural,additive,within,cross,
+                        selector="cross_visit",**{**common,"mode":"masked_dense"})
+    a,masks,*_=decision(live,task2,"cpu",capture=True,prepared=pref2)
+    b,*_=decision(shadow,task2,"cpu",replay=masks,prepared=pref2)
+    exact_gate(a,b)
+    again,masks2,*_=decision(live,task2,"cpu",capture=True,prepared=pref2)
+    exact_gate(again,a)
+    assert len(masks)==len(visits) and all(torch.equal(x[1],y[1]) for x,y in zip(masks,masks2))
