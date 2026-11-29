@@ -364,3 +364,221 @@ def save_models(path,energy,additive,within,cross,structural,meta):
     with path.open("xb") as f:
         f.write(blob)
     return hashlib.sha256(blob).hexdigest(),len(blob)
+
+
+@torch.inference_mode()
+def run(args):
+    import triton
+    from .q4_kernel import launch,launch_swiglu
+    from .q4_prefill_kernel import launch as gemm
+    from .sparse_ffn_kernel import launch as active
+    if not torch.cuda.is_available() or torch.cuda.get_device_capability(0)!=(12,0):
+        raise RuntimeError("local SM120 GPU required")
+    torch.cuda.set_device(0)
+    torch.set_float32_matmul_precision("highest")
+    torch.backends.cuda.matmul.allow_tf32=False
+    calibration=load_tasks(args.calibration,args.calibration_sha,args.tokenizer_sha,
+                           "calibration",args.max_roots)
+    edges=repeated_edges(VISITS)
+    if not edges:
+        raise ValueError("no repeated-block edges")
+    # Stage K: three suffix interventions per pair, one no-drop suffix
+    # per audited visit. Stage L: early suffix plus two late-only and
+    # two joint suffixes per cross sample, one conditional-no-drop audit.
+    cal_suffix=len(calibration)*(len(VISITS)*args.pairs*3+args.audit_visits
+                                 +len(edges)*args.cross_pairs*5+args.audit_edges)
+    dev_suffix=args.max_roots*len(edges)*args.dev_cross_pairs*len(args.diagnostic_doses)*5
+    budget=cal_suffix+dev_suffix
+    full_audits=len(calibration)*(1+3*args.audit_visits+3*args.audit_edges)
+    if budget>args.max_suffix_calls:
+        raise ValueError(f"planned suffix calls {budget} exceed cap {args.max_suffix_calls}")
+    start=time.monotonic()
+    with open_checkpoint(args.checkpoint,args.sha256) as reader:
+        validate(reader)
+        weights=make_packed_only(reader,"cuda")
+    before=storage_bytes(weights)
+    groups=regroup(weights,VISITS)
+    if unique_storage_bytes(weights,groups)!=before:
+        raise ValueError("changed packed storage")
+    structural=build_policies(weights,VISITS,args.seed,args.sketch_width,args.representatives)
+    args.structural=structural
+    if any(2*d>min(p.groups for p in structural.values())
+           for d in (args.drop_groups,args.cross_dose,*args.diagnostic_doses)):
+        raise ValueError("dose exceeds disjoint group capacity")
+    kwargs=dict(arm="swiglu",kernel=launch,swiglu_kernel=launch_swiglu,
+                rows=args.rows,tile=args.tile,warps=args.warps)
+    if args.tiled_prefill:
+        kwargs.update(prefill_kernel=gemm,prefill_tile=(32,64,32,4),prefill_precision="tf32x3")
+    grams={b:group_gram(weights[f"blocks.{b}.down.weight"]) for b in sorted(set(VISITS))}
+    teacher=CrossTeacher(weights,groups,structural,grams,**kwargs)
+    samples=[[] for _ in VISITS]
+    within_labels,cross_labels,within_audits,cross_audits,diag=[],[],[],[],[]
+    meta={"experiment":"DG-SASS-01-L","checkpoint_sha256":args.sha256.lower(),
+          "calibration_sha256":args.calibration_sha.lower(),"tokenizer_sha256":args.tokenizer_sha.lower(),
+          "source_sha256":digest(__file__),"visits":list(VISITS),"edges":[list(e) for e in edges],
+          "packed_weight_bytes":before,"seed":args.seed,"rounds":args.rounds,
+          "sketch_width":args.sketch_width,"representatives":args.representatives,
+          "within_pairs":args.pairs,"within_dose":args.drop_groups,
+          "cross_pairs":args.cross_pairs,"cross_dose":args.cross_dose,
+          "dev_cross_pairs":args.dev_cross_pairs,"diagnostic_doses":args.diagnostic_doses,
+          "ridge_group":args.ridge_group,"ridge_feature":args.ridge_feature,
+          "energy_ridge":args.energy_ridge,"interaction_ridge":args.interaction_ridge,
+          "cross_ridge":args.cross_ridge,"feature_names":list(FEATURE_NAMES),
+          "suffix_calls_reserved":budget,"full_forward_audits_reserved":full_audits,
+          "calibration_root_order":[t.root_id for t in calibration],
+          "learned_bpd_factorization":False,"confirmation_authorized":False}
+    def blocked(error,root=None,policy_sha=None):
+        return {**meta,"evidence":"failed_or_blocked","policy_sha256":policy_sha,
+                "within_labels":within_labels,"cross_labels":cross_labels,
+                "within_audits":within_audits,"cross_audits":cross_audits,
+                "development_cross_rows":diag,"failures":[{"root_id":root,"error":error}]}
+    for i,task in enumerate(calibration):
+        try:
+            prepared=prepare_prefix(teacher,task,"cuda")
+            xs,rs,audits=collect_root(teacher,task,prepared,i,args)
+            if len(xs)!=len(VISITS) or len(rs)!=len(VISITS)*args.pairs:
+                raise ValueError("incomplete within-visit calibration")
+            for v,x in enumerate(xs):
+                samples[v].append(x)
+            within_labels.extend(rs)
+            within_audits.extend(audits)
+            rs,audits=collect_cross(teacher,task,prepared,i,args)
+            if len(rs)!=len(edges)*args.cross_pairs*2:
+                raise ValueError("incomplete cross-visit calibration")
+            cross_labels.extend(rs)
+            cross_audits.extend(audits)
+            del prepared
+        except Exception as exc:
+            return blocked(repr(exc),task.root_id)
+    if {a["visit"] for a in within_audits if a["kind"]=="ab"}!=set(range(len(VISITS))):
+        return blocked("not every within-visit union audited")
+    for kind in ("early_full","conditional_no_drop","joint_same","joint_disjoint"):
+        if {(a["early"],a["late"]) for a in cross_audits if a["kind"]==kind}!=set(edges):
+            return blocked(f"not every edge audited: {kind}")
+    energy,_=fit_policies([(torch.stack([a for a,_ in xs]),torch.stack([b for _,b in xs]))
+                            for xs in samples],VISITS,args.energy_ridge,args.seed,
+                           [t.family_id for t in calibration])
+    del samples
+    additive,signs,cov=fit_task_policies(within_labels,VISITS,{b:p.groups for b,p in structural.items()},
+                                         args.ridge_group,args.ridge_feature,args.seed)
+    within=fit_interactions(within_labels,VISITS,args.interaction_ridge,signs)
+    residualize(cross_labels,additive["loss_visit"],within["interaction_visit"])
+    cross=fit_crosses(cross_labels,VISITS,args.cross_ridge,signs)
+    policy_sha,policy_bytes=save_models(args.policy_out,energy,additive,within,cross,structural,meta)
+    torch.cuda.synchronize()
+    calibration_seconds=time.monotonic()-start
+    # Freeze all learned parameters before opening development.
+    development=load_tasks(args.development,args.development_sha,args.tokenizer_sha,
+                           "development",args.max_roots)
+    disjoint(calibration,development)
+    if args.dev_cross_pairs:
+        for i,task in enumerate(development):
+            try:
+                prepared=prepare_prefix(teacher,task,"cuda")
+                rs,_=collect_cross(teacher,task,prepared,i,args,development=True)
+                if len(rs)!=len(edges)*args.dev_cross_pairs*len(args.diagnostic_doses)*2:
+                    raise ValueError("incomplete development cross diagnostic")
+                residualize(rs,additive["loss_visit"],within["interaction_visit"])
+                diag.extend(rs)
+                del prepared
+            except Exception as exc:
+                return blocked(repr(exc),task.root_id,policy_sha)
+    diagnostics=diagnose(diag,cross)
+    del teacher,grams
+    energy={a:{i:to_device(v,"cuda") for i,v in fs.items()} for a,fs in energy.items()}
+    additive={a:{i:LossFit(v.bias.cuda(),v.coef.cuda()) for i,v in fs.items()} for a,fs in additive.items()}
+    within={a:{i:m.cuda() for i,m in fs.items()} for a,fs in within.items()}
+    cross={a:{i:CrossFit(m.matrix.cuda(),m.overlap.cuda()) for i,m in fs.items()} for a,fs in cross.items()}
+    base=FusedDecoder(weights,groups,**kwargs)
+    def make(arm,fraction,mode):
+        if arm in ("dense","dense_sham"):
+            return base
+        kw=dict(fraction=fraction,mode=mode,active_kernel=active,**kwargs)
+        if arm in CROSS:
+            return CrossDecoder(weights,groups,structural,additive["loss_visit"],
+                                within["interaction_visit"],cross,selector=arm,rounds=args.rounds,**kw)
+        if arm=="interaction_visit":
+            return InteractionDecoder(weights,groups,structural,additive["loss_visit"],within,
+                                      selector=arm,rounds=args.rounds,**kw)
+        if arm=="loss_visit":
+            return LossDecoder(weights,groups,structural,additive,selector=arm,**kw)
+        if arm=="energy_visit":
+            return LearnedDecoder(weights,groups,structural,energy,selector="learned_visit",**kw)
+        return ConditionalDecoder(weights,groups,structural,policy=arm,**kw)
+    jobs=[(a,1.) for a in CONTROLS]+[(a,f) for a in APPROX for f in args.fractions]
+    result=evaluate(base,make,development,jobs,args,primary="cross_visit",comparators=APPROX)
+    return {**meta,"evidence":"exposed_development_only" if result["controls_complete"] else "failed_or_blocked",
+            "development_sha256":args.development_sha.lower(),"policy_sha256":policy_sha,"policy_bytes":policy_bytes,
+            "gpu":torch.cuda.get_device_name(0),"torch":torch.__version__,"triton":triton.__version__,
+            "cuda":torch.version.cuda,"calibration_seconds":calibration_seconds,
+            "calibration_roots":len(calibration),"calibration_families":len({t.family_id for t in calibration}),
+            "development_roots":len(development),"development_families":len({t.family_id for t in development}),
+            "within_labels":within_labels,"cross_labels":cross_labels,"within_audits":within_audits,
+            "cross_audits":cross_audits,"within_coverage":cov,"sham_family_signs":signs,
+            "development_cross_rows":diag,"cross_diagnostics":diagnostics,
+            "dependency_sha256":{n:digest(Path(__file__).with_name(n)) for n in
+              ("interaction_routing.py","task_loss_routing.py","learned_routing.py","conditional.py",
+               "native_decode.py","graph_decode.py","fusion.py","q4_decode.py","q4_kernel.py",
+               "q4_projection.py","q4_prefill_kernel.py","sparse_ffn_kernel.py","checkpoint.py")},
+            "jobs":[{"arm":a,"fraction":f} for a,f in jobs],**result}
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    for name in ("checkpoint","calibration","development","policy-out","out"):
+        p.add_argument("--"+name,type=Path,required=True)
+    for name in ("sha256","calibration-sha","development-sha","tokenizer-sha"):
+        p.add_argument("--"+name,required=True)
+    p.add_argument("--fractions",type=float,nargs="+",default=[.5,.75,.875])
+    p.add_argument("--pairs",type=int,default=3)
+    p.add_argument("--drop-groups",type=int,default=1)
+    p.add_argument("--cross-pairs",type=int,default=2)
+    p.add_argument("--cross-dose",type=int,default=1)
+    p.add_argument("--dev-cross-pairs",type=int,default=1)
+    p.add_argument("--diagnostic-doses",type=int,nargs="+",default=[1,4])
+    p.add_argument("--audit-visits",type=int,default=3)
+    p.add_argument("--audit-edges",type=int,default=2)
+    p.add_argument("--ridge-group",type=float,default=.01)
+    p.add_argument("--ridge-feature",type=float,default=.1)
+    p.add_argument("--energy-ridge",type=float,default=.1)
+    p.add_argument("--interaction-ridge",type=float,default=.1)
+    p.add_argument("--cross-ridge",type=float,default=.1)
+    p.add_argument("--seed",type=int,default=1704)
+    p.add_argument("--rounds",type=int,default=2)
+    p.add_argument("--sketch-width",type=int,default=32)
+    p.add_argument("--representatives",type=int,default=2)
+    p.add_argument("--max-roots",type=int,default=32)
+    p.add_argument("--max-suffix-calls",type=int,default=50000)
+    p.add_argument("--repeats",type=int,default=3)
+    p.add_argument("--rows",type=int,choices=[1,2,4,8],default=4)
+    p.add_argument("--tile",type=int,choices=[128,256,512],default=256)
+    p.add_argument("--warps",type=int,choices=[4,8],default=4)
+    p.add_argument("--tiled-prefill",action="store_true")
+    a=p.parse_args()
+    if (a.out.exists() or a.policy_out.exists() or a.out.resolve()==a.policy_out.resolve()
+            or a.calibration.resolve()==a.development.resolve() or not 8<=a.max_roots<=512
+            or not 1<=a.pairs<=16 or not 1<=a.drop_groups<=16 or not 1<=a.cross_pairs<=16
+            or not 1<=a.cross_dose<=16 or not 0<=a.dev_cross_pairs<=4
+            or not 3<=a.audit_visits<=24 or not 2<=a.audit_edges<=len(repeated_edges(VISITS))
+            or not 1<=a.rounds<=8 or a.max_suffix_calls<1
+            or any(not 1<=d<=32 for d in a.diagnostic_doses) or len(set(a.diagnostic_doses))!=len(a.diagnostic_doses)
+            or a.repeats<3 or not 1<=a.sketch_width<=2048 or not 1<=a.representatives<=GROUP
+            or any(not math.isfinite(v) or v<=0 for v in
+                   (a.ridge_group,a.ridge_feature,a.energy_ridge,a.interaction_ridge,a.cross_ridge))
+            or any(not 0<f<1 for f in a.fractions) or len(set(a.fractions))!=len(a.fractions)):
+        p.error("invalid bounded campaign or existing output")
+    try:
+        result=run(a)
+    except Exception as exc:
+        with a.out.open("x") as f:
+            json.dump({"experiment":"DG-SASS-01-L","evidence":"failed_or_blocked",
+                       "error":repr(exc),"source_sha256":digest(__file__)},f,indent=2)
+        raise
+    with a.out.open("x") as f:
+        json.dump(result,f,indent=2,allow_nan=False)
+    if result["evidence"]=="failed_or_blocked" or result.get("failures"):
+        raise SystemExit(2)
+
+
+if __name__=="__main__":
+    main()
