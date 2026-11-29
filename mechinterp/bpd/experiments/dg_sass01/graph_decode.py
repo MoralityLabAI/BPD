@@ -246,7 +246,14 @@ def run(args):
     with open_checkpoint(args.checkpoint, args.sha256) as reader:
         validate(reader)
         pw = make_packed_only(reader, "cuda")
-    model = DynamicDecoder(pw, kernel=launch, rows=args.rows, tile=args.tile, warps=args.warps)
+    prefill_kwargs = {}
+    if args.tiled_prefill:
+        from .q4_prefill_kernel import launch as prefill_launch
+        prefill_kwargs = {"prefill_kernel": prefill_launch,
+                          "prefill_tile": (32, 64, 32, 4),
+                          "prefill_precision": "tf32x3"}
+    model = DynamicDecoder(pw, kernel=launch, rows=args.rows, tile=args.tile, warps=args.warps,
+                           **prefill_kwargs)
     torch.cuda.synchronize()
     load_info = {"seconds": time.monotonic()-t0, "packed_weight_bytes": storage_bytes(pw),
                  "peak_allocated_bytes": torch.cuda.max_memory_allocated(),
@@ -290,6 +297,11 @@ def run(args):
             "triton": triton.__version__, "cuda": torch.version.cuda, "visits": list(VISITS),
             "schedule": {"rows": args.rows, "tile_bytes": args.tile, "warps": args.warps},
             "load": load_info, "receipts": receipts, "parity": parity, "timings": timings,
+            "prefill": {"mode": "tiled_q4" if args.tiled_prefill else "materialized_q4",
+                        "tile": [32, 64, 32, 4] if args.tiled_prefill else None,
+                        "precision": "tf32x3" if args.tiled_prefill else None,
+                        "source_sha256": digest(Path(__file__).with_name("q4_prefill_kernel.py"))
+                        if args.tiled_prefill else None},
             "summary": summary}
 
 
@@ -307,6 +319,7 @@ def main():
     p.add_argument("--tile", type=int, choices=[128, 256, 512], default=256)
     p.add_argument("--warps", type=int, choices=[4, 8], default=4)
     p.add_argument("--graph", action="store_true")
+    p.add_argument("--tiled-prefill", action="store_true", help="opt-in after Stage F model qualification")
     a = p.parse_args()
     if (a.out.exists() or min(a.steps, a.seeds, a.repeats, *a.contexts) < 1
             or max(a.contexts)+a.steps > 2048 or a.steps > 64
