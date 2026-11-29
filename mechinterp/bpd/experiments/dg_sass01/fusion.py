@@ -148,7 +148,7 @@ def run(args):
             kv_ref = snapshot_cache(oracle.cache, context)
             del oracle
             jobs = [(arm, execution) for arm in args.arms
-                    for execution in (["sliced_eager", "dynamic_graph"] if args.graph else ["sliced_eager"])]
+                    for execution in (["sliced_eager", "fixed_eager", "dynamic_graph"] if args.graph else ["sliced_eager"])]
             random.Random(seed).shuffle(jobs)
             for arm, execution in jobs:
                 model = state = None
