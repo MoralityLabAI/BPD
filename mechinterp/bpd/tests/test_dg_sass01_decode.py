@@ -839,3 +839,137 @@ def test_cross_visit_joint_replay_and_online_history_control():
     again,masks2,*_=decision(live,task2,"cpu",capture=True,prepared=pref2)
     exact_gate(again,a)
     assert len(masks)==len(visits) and all(torch.equal(x[1],y[1]) for x,y in zip(masks,masks2))
+
+
+def test_global_budget_anchors_and_cost_curve():
+    from mechinterp.bpd.experiments.dg_sass01.global_budget import anchored_offsets,cost_curve
+    from mechinterp.bpd.experiments.dg_sass01.task_loss_routing import LossFit
+    from mechinterp.bpd.experiments.dg_sass01.interaction_routing import DIM,augment
+    g=torch.Generator().manual_seed(517)
+    fits={v:LossFit(torch.randn(5,generator=g),torch.randn(DIM-1,generator=g)) for v in range(2)}
+    phi=[torch.randn(5,DIM-1,generator=g) for _ in range(2)]
+    rows=[]
+    for v in range(2):
+        for f in ("a","b","c"):
+            cost=fits[v].scores(phi[v])
+            rows.append(dict(visit=v,family_id=f,drop_a=[1],drop_b=[3],
+                             phi_a=phi[v][1].tolist(),phi_b=phi[v][3].tolist(),
+                             delta_a=float(cost[1])+v+.25,delta_b=float(cost[3])+v+.25))
+    anchors=anchored_offsets(rows,fits,(0,1))
+    assert abs(anchors[0]-.25)<1e-6 and abs(anchors[1]-1.25)<1e-6
+    m=torch.randn(DIM,DIM,generator=g)
+    m=(m+m.T)/2
+    cost=fits[0].scores(phi[0])+anchors[0]
+    order=torch.argsort(cost,stable=True)
+    psi=augment(phi[0]).double()
+    matrix=m.double()
+    for kind in (None,m):
+        curve=cost_curve(cost,phi[0],kind)
+        for k in range(6):
+            drop=order[:5-k].tolist()
+            want=sum(float(cost[i]) for i in drop)
+            if kind is not None:
+                want+=sum(float(psi[i]@matrix@psi[j])
+                          for a,i in enumerate(drop) for j in drop[a+1:])
+            assert abs(float(curve[k])-want)<1e-8
+
+
+def test_global_budget_dp_matches_exhaustive_and_online_expected():
+    from itertools import product
+    from mechinterp.bpd.experiments.dg_sass01.global_budget import make_plan,RuntimePlan
+    capacities=(6,7,6,9)
+    curves=tuple(torch.tensor([(n-k)**2*(v+1)+.13*k for k in range(n+1)],
+                              dtype=torch.float64) for v,n in enumerate(capacities))
+    p=make_plan(curves,capacities,.6,2,.25,21)
+    feasible=[ks for ks in product(*p.allowed) if sum(ks)==p.budget]
+    want=min(feasible,key=lambda ks:(sum(float(c[k]) for c,k in zip(curves,ks)),ks))
+    assert p.static==want
+    assert sum(p.static)==sum(p.shuffled)==sum(p.uniform)==p.budget
+    assert all(k in ks for k,ks in zip(p.shuffled,p.allowed))
+    rt=RuntimePlan(p,"cpu")
+    for expected in (True,False):
+        rem=p.budget
+        counts=[]
+        for v,c in enumerate(curves):
+            live=c if expected else c*(1+v)
+            k=rt.choose(v,rem,live,expected)
+            counts.append(k)
+            rem-=k
+        assert rem==0
+        if expected:
+            assert tuple(counts)==p.static
+
+
+def test_global_budget_calibration_replay_and_actual_work():
+    from types import SimpleNamespace
+    from mechinterp.bpd.experiments.dg_sass01.q4_projection import pack
+    from mechinterp.bpd.experiments.dg_sass01.q4_decode import PackedMatrix
+    from mechinterp.bpd.experiments.dg_sass01.fusion import regroup,FusedDecoder
+    from mechinterp.bpd.experiments.dg_sass01.conditional import build_policies,compact_oracle,exact_gate
+    from mechinterp.bpd.experiments.dg_sass01.learned_routing import Task,group_gram,prepare_prefix,decision
+    from mechinterp.bpd.experiments.dg_sass01.task_loss_routing import CausalTeacher,fit_task_policies
+    from mechinterp.bpd.experiments.dg_sass01.interaction_routing import fit_interactions
+    from mechinterp.bpd.experiments.dg_sass01.global_budget import (
+        ARMS,BudgetDecoder,RuntimePlan,collect_budget_root,anchored_offsets,
+        expected_curves,make_plan,mask_work,timing_audit,
+    )
+    g=torch.Generator().manual_seed(518)
+    shapes=geometry(width=64,vocab=64,heads=4,kv=2,core_ff=384,
+                    shell_ff=256,blocks=2,core_start=1,core_end=2)
+    weights={}
+    for key,shape in shapes.items():
+        if len(shape)==1:
+            weights[key]=torch.ones(shape)
+        else:
+            p,s=pack((torch.randn(shape,generator=g)*.1).numpy())
+            weights[key]=PackedMatrix(torch.from_numpy(p),torch.from_numpy(s))
+    visits=(0,1,1)
+    groups=regroup(weights,visits)
+    structural=build_policies(weights,visits,21,8,2)
+    grams={b:group_gram(weights[f"blocks.{b}.down.weight"]) for b in set(visits)}
+    kw=dict(heads=4,kv=2,visits=visits,arm="grouped")
+    teacher=CausalTeacher(weights,groups,structural,grams,**kw)
+    base=FusedDecoder(weights,groups,**kw)
+    args=SimpleNamespace(audit_visits=3,drop_groups=1,pairs=1,seed=9,structural=structural)
+    rows,phis=[],[[] for _ in visits]
+    for i in range(2):
+        task=Task(f"r{i}",f"f{i}",(1,2+i,9),(10,11),10+i,"fixture")
+        pref=prepare_prefix(teacher,task,"cpu")
+        rs,audits,features=collect_budget_root(teacher,task,pref,i,args)
+        assert len(rs)==len(visits)
+        assert all("phi_a" in r and "phi_b" in r for r in rs)
+        rows.extend(rs)
+        for v,phi in enumerate(features):
+            phis[v].append(phi)
+    fits,signs,_=fit_task_policies(rows,visits,{b:p.groups for b,p in structural.items()},.01,.1,7)
+    add=fits["loss_visit"]
+    within=fit_interactions(rows,visits,.1,signs)["interaction_visit"]
+    anchors=anchored_offsets(rows,add,visits)
+    curves=expected_curves(phis,["f0","f1"],add,within,anchors)
+    capacities=tuple(structural[b].groups for b in visits)
+    plans={(kind,.5):make_plan(cs,capacities,.5,1,.25,13) for kind,cs in curves.items()}
+    args.plans=plans
+    runtime={key:RuntimePlan(p,"cpu") for key,p in plans.items()}
+    task=Task("dev","dev",(1,4,9),(10,11),11,"fixture")
+    pref=prepare_prefix(base,task,"cpu")
+    def active(p,s,dp,ds,x,ids,compact,out,rows,tile,warps):
+        out.copy_(compact_oracle(x,PackedMatrix(p,s),PackedMatrix(dp,ds),ids))
+    captured={}
+    for arm,(kind,_,_) in ARMS.items():
+        common=dict(fraction=.5,active_kernel=active,selector=arm,**kw)
+        live=BudgetDecoder(weights,groups,structural,add,within,anchors,runtime[kind,.5],
+                           mode="compact",**common)
+        shadow=BudgetDecoder(weights,groups,structural,add,within,anchors,runtime[kind,.5],
+                             mode="masked_dense",**common)
+        a,masks,*_=decision(live,task,"cpu",capture=True,prepared=pref)
+        b,*_=decision(shadow,task,"cpu",replay=masks,prepared=pref)
+        exact_gate(a,b)
+        work=mask_work(base,arm,.5,masks,args)
+        assert work["active_groups"]==sum(plans[kind,.5].uniform)
+        again,*_=decision(live,task,"cpu",prepared=pref)
+        exact_gate(a,again)
+        timing_audit(live,masks)
+        captured[arm]=masks
+    for kind in ("loss","quad"):
+        assert all(torch.equal(a[1],b[1]) for a,b in
+                   zip(captured["static_"+kind],captured["online_expected_"+kind]))
