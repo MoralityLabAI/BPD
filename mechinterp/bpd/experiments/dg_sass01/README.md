@@ -147,3 +147,42 @@ Budget each search arm equally in compilation attempts and exclusive
 GPU seconds. Hold out workloads and seeds from candidate selection;
 archive failures and freeze the winning code before held-out evaluation.
 No direct-SASS generator or native quantized fused kernel is included yet.
+
+
+## C1. Aleph-shaped Q4 projection discovery (implemented)
+
+Source geometry: [DataGoblin PR #129, engine.py at 7017ba3](https://github.com/MoralityLabAI/DataGoblin/blob/7017ba397f8f4ab04581fb4023a23094f35fcb09/Agonist/cpu_runner/engine.py)
+and [CPU-LOOP-03](https://github.com/MoralityLabAI/DataGoblin/blob/7017ba397f8f4ab04581fb4023a23094f35fcb09/Agonist/cpu_runner/CPU_LOOP_03_REPORT.md).
+The Aleph 1B checkpoint uses width 2048, 16 Q heads, four KV heads,
+core FF width 8960, shell FF width 8192 and tied 49152-token embedding/head.
+The reported 14 physical blocks are visited 24 times in the default schedule.
+This pilot derives its matrix dimensions from those sources; weights remain
+synthetic and no real checkpoint is loaded.
+
+    python -m mechinterp.bpd.experiments.dg_sass01.q4_projection \
+      --out runs/dg_sass01/c1.json
+
+Default q/o, core gate/up, core down; optional k/v, shell gate/up,
+shell down and lm_head via --shapes. The group-64 format stores adjacent
+Q4 nibbles and FP16 scales, and is deliberately a new, documented layout.
+It is not interchangeable with the CPU engine's packed checkpoint or GGUF.
+The FP64 CPU oracle scores only the representable quantized weights;
+end-to-end accuracy against original weights is a separate future gate.
+
+- Resident FP32 torch.mv baseline over the same represented weights.
+- Identical baseline sham and explicit materialize-Q4-plus-torch.mv baseline.
+- Six fused Triton candidates: tile 256/512/1024 by 4/8 warps.
+- Warm-cache event latency, randomized within-trial order, parity before
+  timing, repeatability, all attempted schedule failures retained on
+  successful receipt. Fatal failures emit a separate blocked/error receipt.
+- Schedule search is exposed development; the four-comparison A/B
+  registration does not cover C1. No confirmation claim without freezing
+  schedules and an independent session-level registration, including strong
+  quantized library baselines (llama.cpp CUDA / equivalent format).
+
+C1 supplies the first geometry-matched quantized kernel work, not a native
+decode runner. Next: pack a SHA-verified local checkpoint into an explicit
+compatible layout, profile real projections and end-to-end decode, compare
+to CUDA Graphs and existing quantized CUDA kernels, and only then integrate
+a selected schedule. Do not reinterpret CPU tok/s as a GPU measurement.
+The CPU contract workflow is GPU-free and requires only NumPy and pytest.
