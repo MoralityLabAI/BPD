@@ -96,3 +96,63 @@ def test_byte_paired_kernel_interface_with_cpu_oracle():
     assert seen == [(4, 256, 4)]
     model.lin(x.expand(1, 2, 64), w)
     assert len(seen) == 1
+
+
+def test_dynamic_device_position_greedy_matches_sliced_and_masks_stale_tail():
+    from mechinterp.bpd.experiments.dg_sass01.q4_decode import PackedMatrix
+    from mechinterp.bpd.experiments.dg_sass01.q4_projection import pack
+    from mechinterp.bpd.experiments.dg_sass01.graph_decode import (
+        DynamicDecoder, GreedyState, expected_trace, verify_trace,
+    )
+    g = torch.Generator().manual_seed(211)
+    shapes = geometry(width=64, vocab=64, heads=4, kv=2, core_ff=128,
+                      shell_ff=64, blocks=3, core_start=1, core_end=2)
+    weights = {}
+    for key, shape in shapes.items():
+        if len(shape) == 1:
+            weights[key] = torch.ones(shape)
+        else:
+            p, s = pack((torch.randn(shape, generator=g)*.1).numpy())
+            weights[key] = PackedMatrix(torch.from_numpy(p), torch.from_numpy(s))
+    m = DynamicDecoder(weights, heads=4, kv=2, visits=(0, 1, 1, 2))
+    prefix = torch.tensor([[1, 2, 3]])
+    expected = expected_trace(m, prefix, 4)
+    state = GreedyState(m, 3, 4, capacity=12)
+    # Exercise stale finite future values and a capacity larger than the prefix.
+    for k, v in state.cache:
+        k.fill_(123.)
+        v.fill_(-456.)
+    for _ in range(2):
+        checks = verify_trace(state, prefix, lambda _: state.step(),
+                              expected, "cpu_fixed_eager", 3, 0)
+        assert len(checks) == 5 and all(row["top1_equal"] for row in checks)
+        assert state.position.tolist() == [7]
+        assert torch.equal(state.generated, expected[2])
+    assert state.cache[1][0].data_ptr() != state.cache[2][0].data_ptr()
+
+
+def test_packed_only_loader_matches_pair_and_has_no_dense_matrices(tmp_path):
+    from safetensors.numpy import save_file
+    from mechinterp.bpd.experiments.dg_sass01.bench import digest
+    from mechinterp.bpd.experiments.dg_sass01.checkpoint import open_checkpoint, validate
+    from mechinterp.bpd.experiments.dg_sass01.q4_decode import PackedMatrix, make_pair, storage_bytes
+    from mechinterp.bpd.experiments.dg_sass01.graph_decode import make_packed_only
+    g = torch.Generator().manual_seed(212)
+    shapes = geometry(width=64, vocab=64, heads=4, kv=2, core_ff=64,
+                      shell_ff=64, blocks=1, core_start=0, core_end=1)
+    data = {k: (torch.ones(s) if len(s) == 1 else torch.randn(s, generator=g)).numpy()
+            for k, s in shapes.items()}
+    path = tmp_path / "weights.safetensors"
+    save_file(data, str(path))
+    with open_checkpoint(path, digest(path)) as reader:
+        validate(reader, shapes)
+        only = make_packed_only(reader, "cpu", chunk=3)
+        pair, dense = make_pair(reader, "cpu", chunk=5)
+    assert storage_bytes(only) == storage_bytes(pair) < storage_bytes(dense)
+    for k, shape in shapes.items():
+        if len(shape) == 2:
+            assert isinstance(only[k], PackedMatrix)
+            torch.testing.assert_close(only[k].codes, pair[k].codes, rtol=0, atol=0)
+            torch.testing.assert_close(only[k].scales, pair[k].scales, rtol=0, atol=0)
+        else:
+            torch.testing.assert_close(only[k], pair[k], rtol=0, atol=0)
