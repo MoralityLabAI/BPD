@@ -202,7 +202,7 @@ def prefill_model(args, weights):
             arms += [(f"{t}/{p}", t, p) for t in args.tiles for p in args.precisions]
             random.Random(seed).shuffle(arms)
             for arm, tile, precision in arms:
-                model = cache = None
+                model = cache = pre = result = trace = None
                 try:
                     torch.cuda.empty_cache()
                     torch.cuda.reset_peak_memory_stats()
@@ -215,17 +215,20 @@ def prefill_model(args, weights):
                     steps = [logit_gate(a, b) for a, b in zip(trace, trace_ref)]
                     if len(steps) != args.steps:
                         raise ValueError("decode trace length mismatch")
-                    checks.append({"context": context, "seed": seed, "arm": arm,
-                                   "prefill": pre_metrics, "kv": kv, "decode": steps})
-                    del pre, trace
+                    check = {"context": context, "seed": seed, "arm": arm,
+                             "prefill": pre_metrics, "kv": kv, "decode": steps}
+                    pre = trace = None
+                    local_records = []
                     # Warmup and parity above are outside timed trials. Record
                     # qualification/setup-inclusive allocator peaks per arm.
                     for trial in range(args.repeats):
                         result, gu, hu = timed(lambda: model.forward(prefix, cache=cache))
                         logit_gate(result, ref)
-                        records.append({"context": context, "seed": seed, "arm": arm,
-                                        "trial": trial, "gpu_us": gu, "host_us": hu})
-                    del result
+                        local_records.append({"context": context, "seed": seed, "arm": arm,
+                                              "trial": trial, "gpu_us": gu, "host_us": hu})
+                    result = None
+                    checks.append(check)
+                    records.extend(local_records)
                     memory.append({"context": context, "seed": seed, "arm": arm,
                                    "peak_allocated_bytes": torch.cuda.max_memory_allocated(),
                                    "peak_reserved_bytes": torch.cuda.max_memory_reserved()})
@@ -234,7 +237,7 @@ def prefill_model(args, weights):
                     if arm.startswith("materialized"):
                         raise
                 finally:
-                    del model, cache
+                    del model, cache, pre, result, trace
                     torch.cuda.synchronize()
             del kv_ref, ref, trace_ref, tokens, prefix
     groups = {}
