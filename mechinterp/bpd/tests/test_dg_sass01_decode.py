@@ -267,3 +267,90 @@ def test_projection_grouping_preserves_bytes_and_fused_model_parity():
     assert projection_launches(VISITS, "grouped")["linear_total"] == 97
     assert projection_launches(VISITS, "swiglu")["separate_activation_ops_per_visit"] == 0
     assert projection_launches(VISITS, "swiglu", single_token=False)["separate_activation_ops_per_visit"] == 2
+
+
+def test_conditional_group_selector_and_compact_oracle():
+    from mechinterp.bpd.experiments.dg_sass01.q4_projection import pack
+    from mechinterp.bpd.experiments.dg_sass01.q4_decode import PackedMatrix
+    from mechinterp.bpd.experiments.dg_sass01.conditional import (
+        channel_ids, compact_oracle, make_policy, retain_count,
+    )
+    g = torch.Generator().manual_seed(501)
+    def pm(w):
+        p, s = pack(w.numpy())
+        return PackedMatrix(torch.from_numpy(p), torch.from_numpy(s))
+    gate = torch.randn(256, 64, generator=g)*.1
+    up = torch.randn(256, 64, generator=g)*.1
+    down = torch.randn(64, 256, generator=g)*.1
+    # Group zero by gate, group one by up, group two by down.
+    gate[:64] = 0
+    up[64:128] = 0
+    down[:, 128:192] = 0
+    gp, u, d = pm(gate), pm(up), pm(down)
+    pair = PackedMatrix(torch.cat((gp.codes, u.codes)), torch.cat((gp.scales, u.scales)))
+    p = make_policy(gp, u, d, 17, sketch_width=32, representatives=2)
+    z = torch.randn(1, 1, 64, generator=g)
+    assert p.certified_active.tolist() == [3]
+    assert retain_count(4, .5) == 2
+    for policy in ("random", "static", "sketch"):
+        ids = p.choose(z, policy, 2)
+        assert ids.tolist() == sorted(set(ids.tolist()))
+        assert ids.numel() == 2
+        assert torch.equal(ids, p.choose(z, policy, 2))
+        a = torch.nn.functional.silu(torch.nn.functional.linear(z, gp.dense()))
+        a = a * torch.nn.functional.linear(z, u.dense())
+        mask = torch.zeros(256, dtype=torch.bool)
+        mask[channel_ids(ids)] = True
+        expected = torch.nn.functional.linear(a.masked_fill(~mask, 0.), d.dense())
+        torch.testing.assert_close(compact_oracle(z, pair, d, ids), expected,
+                                   rtol=2e-5, atol=2e-5)
+    dense = compact_oracle(z, pair, d, torch.arange(4))
+    certified = compact_oracle(z, pair, d, p.certified_active)
+    torch.testing.assert_close(dense, certified, rtol=2e-5, atol=2e-5)
+
+
+def test_conditional_tied_decode_same_mask_replay_and_dense_control():
+    from mechinterp.bpd.experiments.dg_sass01.q4_projection import pack
+    from mechinterp.bpd.experiments.dg_sass01.q4_decode import PackedMatrix
+    from mechinterp.bpd.experiments.dg_sass01.fusion import FusedDecoder, regroup
+    from mechinterp.bpd.experiments.dg_sass01.conditional import (
+        ConditionalDecoder, build_policies, compact_oracle, exact_gate,
+        run_trace, run_trace_baseline, weight_work,
+    )
+    g = torch.Generator().manual_seed(502)
+    shapes = geometry(width=64, vocab=64, heads=4, kv=2, core_ff=128,
+                      shell_ff=128, blocks=3, core_start=1, core_end=2)
+    weights = {}
+    for key, shape in shapes.items():
+        if len(shape) == 1:
+            weights[key] = torch.ones(shape)
+        else:
+            w = torch.randn(shape, generator=g)*.1
+            p, s = pack(w.numpy())
+            weights[key] = PackedMatrix(torch.from_numpy(p), torch.from_numpy(s))
+    visits = (0, 1, 1, 2)
+    groups = regroup(weights, visits)
+    policies = build_policies(weights, visits, 17, 32, 2)
+    kwargs = dict(heads=4, kv=2, visits=visits, arm="grouped")
+    def active(p, s, dp, ds, x, ids, compact, out, rows, tile, warps):
+        out.copy_(compact_oracle(x, PackedMatrix(p, s), PackedMatrix(dp, ds), ids))
+    baseline = FusedDecoder(weights, groups, **kwargs)
+    tokens = torch.tensor([[1, 2, 3, 4, 5]])
+    pre, dense_trace, _ = run_trace_baseline(baseline, tokens, 3)
+    for policy, frac in (("all", 1.), ("certified", 1.), ("sketch", .5)):
+        shadow = ConditionalDecoder(weights, groups, policies, policy=policy, fraction=frac,
+                                    mode="masked_dense", **kwargs)
+        candidate = ConditionalDecoder(weights, groups, policies, policy=policy, fraction=frac,
+                                       mode="compact", active_kernel=active, **kwargs)
+        p1, a, frozen = run_trace(shadow, tokens, 3, capture_masks=True)
+        p2, b, _ = run_trace(candidate, tokens, 3, replay=frozen)
+        exact_gate(p1, pre)
+        exact_gate(p2, pre)
+        assert len(frozen) == 2*len(visits)
+        for x, y in zip(a, b):
+            exact_gate(x, y)
+        if policy in ("all", "certified"):
+            for x, y in zip(b, dense_trace):
+                exact_gate(x, y)
+        work = weight_work(visits, weights, policies, policy, frac)
+        assert work["fraction_active"] == frac
