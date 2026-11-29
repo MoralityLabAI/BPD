@@ -239,18 +239,38 @@ class LearnedDecoder(ConditionalDecoder):
         return select_top(scores,count)
 
 
-def decision(model,task,device,*,measure=False,capture=False,replay=None):
+@dataclass
+class PreparedPrefix:
+    prompt: tuple
+    visits: tuple
+    n: int
+    last_token: torch.Tensor
+    cache: list
+
+
+def prepare_prefix(model,task,device):
     tokens = torch.tensor([task.prompt],device=device,dtype=torch.long)
     n = tokens.shape[1]-1
     cache = model.cache(1,n+1)
     model.forward(tokens[:,:n],cache=cache)
+    return PreparedPrefix(task.prompt,tuple(model.visits),n,tokens[:,n:],cache)
+
+
+def decision(model,task,device,*,measure=False,capture=False,replay=None,prepared=None):
+    # Every arm leaves positions < n unchanged and overwrites its own logical
+    # visit's slot n before reading it. Reuse exactly the same dense prefix.
+    # This is a one-token choice benchmark, not multi-token sparse generation.
+    prefix = prepare_prefix(model,task,device) if prepared is None else prepared
+    if prefix.prompt != task.prompt or prefix.visits != tuple(model.visits):
+        raise ValueError("prepared prefix identity mismatch")
+    n,cache = prefix.n,prefix.cache
     if isinstance(model,ConditionalDecoder):
         model.trace = [] if capture else None
         model.replay,model.cursor = replay,0
     if isinstance(model,CalibrationDecoder):
         model.samples = []
     try:
-        call = lambda:model.forward(tokens[:,n:],start=n,cache=cache)
+        call = lambda:model.forward(prefix.last_token,start=n,cache=cache)
         if measure:
             logits,gu,hu = timed(call)
         else:
@@ -381,7 +401,8 @@ def run(args):
     jobs += [(a,f) for a in ARMS[4:] for f in args.fractions]
     rows,failed=[],[]
     for task in development:
-        dense,_,_,_,_=decision(base,task,"cuda")
+        prepared=prepare_prefix(base,task,"cuda")
+        dense,_,_,_,_=decision(base,task,"cuda",prepared=prepared)
         dense_score=score(dense,task)
         order=jobs.copy()
         # Seed from stable root identity, never from its answer.
@@ -390,11 +411,11 @@ def run(args):
         for arm,fraction in order:
             try:
                 model=make(arm,fraction,"compact")
-                live,masks,_,_,_=decision(model,task,"cuda",capture=True)
+                live,masks,_,_,_=decision(model,task,"cuda",capture=True,prepared=prepared)
                 same_mask=None
                 if arm not in ("dense","dense_sham"):
                     shadow=make(arm,fraction,"masked_dense")
-                    ref,_,_,_,_=decision(shadow,task,"cuda",replay=masks)
+                    ref,_,_,_,_=decision(shadow,task,"cuda",replay=masks,prepared=prepared)
                     same_mask=exact_gate(live,ref)
                 if arm in ("dense","dense_sham","all","certified"):
                     exact_gate(live,dense)
@@ -403,7 +424,7 @@ def run(args):
                 times=[]
                 # Includes selector work, excluding prefill and scoring.
                 for _ in range(args.repeats):
-                    out,_,_,gu,hu=decision(model,task,"cuda",measure=True)
+                    out,_,_,gu,hu=decision(model,task,"cuda",measure=True,prepared=prepared)
                     exact_gate(out,live)
                     times.append((gu,hu))
                 work=weight_work(VISITS,weights,structural,
@@ -423,6 +444,7 @@ def run(args):
             except Exception as exc:
                 failed.append({"root_id":task.root_id,"family_id":task.family_id,
                                "arm":arm,"fraction":fraction,"error":repr(exc)})
+        del prepared
     summary={}
     for arm,frac in jobs:
         key=f"{arm}/{frac:g}"
