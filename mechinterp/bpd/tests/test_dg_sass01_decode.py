@@ -583,3 +583,122 @@ def test_task_loss_diagnostics_count_families_and_exclude_numerical_ties():
     assert got["n_families"]==3 and got["resolved_families"]==2
     assert got["resolved_pairs"]==3
     assert got["family_mean_sign_accuracy"]=={"loss":.5,"energy":.5}
+
+
+def test_interaction_cross_design_and_weighted_ridge():
+    from mechinterp.bpd.experiments.dg_sass01.interaction_routing import (
+        DIM, UPPER, augment, cross_design, fit_interaction, matrix_from_vector,
+    )
+    g=torch.Generator().manual_seed(311)
+    theta=torch.randn(len(UPPER),generator=g)*.15
+    matrix=matrix_from_vector(theta)
+    rows=[]
+    for f in range(8):
+        for _ in range(8):
+            phi=torch.randn(4,DIM-1,generator=g)
+            a,b=(0,2),(1,3)
+            psi=augment(phi)
+            want=sum(float(psi[i]@matrix@psi[j]) for i in a for j in b)/4
+            design=cross_design(phi,a,b)
+            assert abs(float(design@theta)-want)<1e-6
+            rows.append({"family_id":str(f),"cross_features":design.tolist(),
+                         "interaction_target":want})
+    got=fit_interaction(rows,1e-7)
+    torch.testing.assert_close(got,matrix,atol=1e-5,rtol=0)
+    dup=rows+[r for r in rows if r["family_id"]=="0"]
+    torch.testing.assert_close(got,fit_interaction(dup,1e-7),atol=1e-6,rtol=0)
+
+
+def test_interaction_optimizer_exact_dose_and_monotone_objective():
+    from mechinterp.bpd.experiments.dg_sass01.interaction_routing import (
+        DIM, augment, complement, interaction_select, removal_objective,
+    )
+    from mechinterp.bpd.experiments.dg_sass01.conditional import select_top
+    cost=torch.tensor([0.,.1,.2])
+    phi=torch.zeros(3,DIM-1)
+    phi[:,0]=torch.tensor([1.,1.,-1.])
+    matrix=torch.zeros(DIM,DIM)
+    matrix[1,1]=1.
+    add=select_top(cost,1)
+    keep=interaction_select(cost,phi,matrix,1)
+    assert add.tolist()==[2] and keep.tolist()==[1]
+    assert torch.equal(interaction_select(cost,phi,torch.zeros_like(matrix),1),add)
+    g=torch.Generator().manual_seed(312)
+    for n in (3,8,17):
+        cost=torch.randn(n,generator=g)
+        phi=torch.randn(n,DIM-1,generator=g)
+        m=torch.randn(DIM,DIM,generator=g)
+        m=(m+m.T)/2
+        for count in (1,n//2,n):
+            add=select_top(cost,count)
+            keep=interaction_select(cost,phi,m,count,3)
+            assert keep.numel()==count and keep.tolist()==sorted(set(keep.tolist()))
+            assert torch.equal(interaction_select(cost,phi,torch.zeros_like(m),count),add)
+            if count<n:
+                d=complement(keep,n,n-count)
+                psi=augment(phi)
+                explicit=sum(float(cost[i]) for i in d)+sum(
+                    float(psi[d[i]]@m@psi[d[j]]) for i in range(len(d)) for j in range(i+1,len(d)))
+                got=float(removal_objective(cost,psi,m,d))
+                assert abs(got-explicit)<1e-3
+                assert got <= float(removal_objective(cost,psi,m,complement(add,n,n-count)))+1e-5
+
+
+def test_interaction_joint_suffix_and_live_routing():
+    from types import SimpleNamespace
+    from mechinterp.bpd.experiments.dg_sass01.q4_projection import pack
+    from mechinterp.bpd.experiments.dg_sass01.q4_decode import PackedMatrix
+    from mechinterp.bpd.experiments.dg_sass01.fusion import regroup,FusedDecoder
+    from mechinterp.bpd.experiments.dg_sass01.conditional import build_policies,compact_oracle,exact_gate
+    from mechinterp.bpd.experiments.dg_sass01.learned_routing import Task,group_gram,prepare_prefix,decision
+    from mechinterp.bpd.experiments.dg_sass01.task_loss_routing import CausalTeacher,fit_task_policies
+    from mechinterp.bpd.experiments.dg_sass01.interaction_routing import (
+        collect_root,fit_interactions,diagnose,InteractionDecoder,
+    )
+    g=torch.Generator().manual_seed(313)
+    shapes=geometry(width=64,vocab=64,heads=4,kv=2,core_ff=256,
+                    shell_ff=256,blocks=2,core_start=1,core_end=2)
+    weights={}
+    for key,shape in shapes.items():
+        if len(shape)==1:
+            weights[key]=torch.ones(shape)
+        else:
+            p,s=pack((torch.randn(shape,generator=g)*.1).numpy())
+            weights[key]=PackedMatrix(torch.from_numpy(p),torch.from_numpy(s))
+    visits=(0,1,1)
+    groups=regroup(weights,visits)
+    structural=build_policies(weights,visits,21,8,2)
+    grams={b:group_gram(weights[f"blocks.{b}.down.weight"]) for b in set(visits)}
+    kw=dict(heads=4,kv=2,visits=visits,arm="grouped")
+    teacher=CausalTeacher(weights,groups,structural,grams,**kw)
+    base=FusedDecoder(weights,groups,**kw)
+    args=SimpleNamespace(audit_visits=3,drop_groups=1,pairs=1,
+                         diagnostic_doses=[1,2],dev_pairs=1,seed=9)
+    rows=[]
+    for i in range(2):
+        task=Task(f"r{i}",f"f{i}",(1,2+i,9),(10,11),10+i,"fixture")
+        pref=prepare_prefix(teacher,task,"cpu")
+        _,rs,audits=collect_root(teacher,task,pref,i,args)
+        assert len(rs)==len(visits)
+        assert len([a for a in audits if a["kind"]=="ab"])==len(visits)
+        for row in rs:
+            assert abs(row["interaction"]-(row["loss_ab"]-row["loss_a"]-row["loss_b"]+row["dense_loss"]))<1e-12
+        rows.extend(rs)
+    add,signs,_=fit_task_policies(rows,visits,{b:4 for b in set(visits)},.01,.1,7)
+    interactions=fit_interactions(rows,visits,.1,signs)
+    task=Task("dev","dev",(1,4,9),(10,11),11,"fixture")
+    pref=prepare_prefix(base,task,"cpu")
+    _,diag,_=collect_root(teacher,task,pref,0,args,development=True)
+    report=diagnose(diag,interactions)
+    assert set(report["doses"])=={"1","2"}
+    assert all(x["n_pairs"]==len(visits) for x in report["doses"].values())
+    def active(p,s,dp,ds,x,ids,compact,out,rows,tile,warps):
+        out.copy_(compact_oracle(x,PackedMatrix(p,s),PackedMatrix(dp,ds),ids))
+    live=InteractionDecoder(weights,groups,structural,add["loss_visit"],interactions,
+                            selector="interaction_visit",fraction=.5,mode="compact",active_kernel=active,**kw)
+    shadow=InteractionDecoder(weights,groups,structural,add["loss_visit"],interactions,
+                              selector="interaction_visit",fraction=.5,mode="masked_dense",**kw)
+    a,masks,*_=decision(live,task,"cpu",capture=True,prepared=pref)
+    b,*_=decision(shadow,task,"cpu",replay=masks,prepared=pref)
+    exact_gate(a,b)
+    assert len(masks)==len(visits) and all(ids.numel()==2 for _,ids in masks)
