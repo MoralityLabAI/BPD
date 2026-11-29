@@ -305,6 +305,70 @@ def calibrate_root(teacher,task,prepared,root_index,args):
     return [(s.x,s.energy) for s in snaps],out,audits,dense_audit
 
 
+def diagnostic_pairs(teacher,task,prepared,energy,loss,args):
+    """Fresh development pairs; scores use the untouched dense pre-FFN state.
+
+    This diagnostic is never used to update/select parameters in the runner.
+    Numerical ties in the measured loss difference have no sign score.
+    """
+    _,snaps=teacher.capture_dense(prepared)
+    rows=[]
+    for visit,s in enumerate(snaps):
+        p=teacher.structural[s.physical]
+        phi=s.group_x
+        # All fitted tensors have already been frozen; diagnostic math on CPU.
+        predictions={
+            "energy_visit":energy["learned_visit"][visit].scores(s.x),
+            "energy_physical":energy["learned_physical"][s.physical].scores(s.x),
+            "energy_intercept":energy["learned_visit"][visit].bias,
+            "static":phi[:,0],
+            "sketch":phi[:,1],
+            "local_energy_oracle":s.energy,
+        }
+        for arm in LOSS_ARMS:
+            fit=loss[arm][s.physical if arm=="loss_physical" else visit]
+            predictions[arm]=fit.scores(phi)
+        pairs=sample_pairs(p.groups,args.drop_groups,args.dev_pairs,
+                           root_seed(task.root_id,visit,args.seed+1000003))
+        for i,(a,b) in enumerate(pairs):
+            la=choice_loss(teacher.suffix_drop(prepared,snaps,visit,a),task)
+            lb=choice_loss(teacher.suffix_drop(prepared,snaps,visit,b),task)
+            target=(la-lb)/len(a)
+            pred={k:float(v[list(a)].mean()-v[list(b)].mean()) for k,v in predictions.items()}
+            if not math.isfinite(target) or not all(math.isfinite(x) for x in pred.values()):
+                raise ValueError("nonfinite development diagnostic")
+            rows.append({"root_id":task.root_id,"family_id":task.family_id,
+                         "visit":visit,"physical":s.physical,"pair":i,
+                         "drop_a":list(a),"drop_b":list(b),"loss_a":la,"loss_b":lb,
+                         "target":target,"predictions":pred})
+    return rows
+
+
+def diagnostic_summary(rows, floor=1e-4):
+    # The floor applies to per-group averaged loss difference. This is an
+    # engineering numerical screen, not an independently calibrated sham floor.
+    families={}
+    for r in rows:
+        families.setdefault(r["family_id"],[]).append(r)
+    by={}
+    for f,rs in sorted(families.items()):
+        resolved=[r for r in rs if abs(r["target"])>floor]
+        result={"n_pairs":len(rs),"resolved_pairs":len(resolved),"sign_accuracy":{}}
+        if resolved:
+            for arm in resolved[0]["predictions"]:
+                result["sign_accuracy"][arm]=sum(
+                    (1. if r["predictions"][arm]*r["target"]>0 else
+                     .5 if r["predictions"][arm]==0 else 0.) for r in resolved)/len(resolved)
+        by[f]=result
+    usable=[v for v in by.values() if v["resolved_pairs"]]
+    arms=list(rows[0]["predictions"]) if rows else []
+    return {"floor":floor,"families":by,"n_families":len(by),
+            "resolved_families":len(usable),"n_pairs":len(rows),
+            "resolved_pairs":sum(x["resolved_pairs"] for x in by.values()),
+            "family_mean_sign_accuracy":{a:sum(v["sign_accuracy"][a] for v in usable)/len(usable)
+                                         for a in arms} if usable else {}}
+
+
 def save_policy(path,energy,loss,structural,meta):
     from safetensors.torch import save
     data={}
@@ -418,7 +482,7 @@ def run(args):
     meta={"experiment":"DG-SASS-01-J","checkpoint_sha256":args.sha256.lower(),
           "calibration_sha256":args.calibration_sha.lower(),"tokenizer_sha256":args.tokenizer_sha.lower(),
           "source_sha256":digest(__file__),"visits":list(VISITS),"packed_weight_bytes":before,
-          "drop_groups":args.drop_groups,"pairs_per_visit":args.pairs,"feature_names":list(FEATURE_NAMES),
+          "drop_groups":args.drop_groups,"pairs_per_visit":args.pairs,"dev_pairs_per_visit":args.dev_pairs,"feature_names":list(FEATURE_NAMES),
           "ridge_group":args.ridge_group,"ridge_feature":args.ridge_feature,"energy_ridge":args.energy_ridge,
           "seed":args.seed,"sketch_width":args.sketch_width,"representatives":args.representatives,
           "calibration_root_order":[t.root_id for t in calibration],
@@ -445,19 +509,35 @@ def run(args):
     energy,_=fit_policies([(torch.stack([a for a,_ in xs]),torch.stack([b for _,b in xs]))
                            for xs in samples],VISITS,args.energy_ridge,args.seed,
                           [t.family_id for t in calibration])
-    del teacher,grams,samples
+    del samples
     loss,signs,cov=fit_task_policies(labels,VISITS,{b:p.groups for b,p in structural.items()},
                                     args.ridge_group,args.ridge_feature,args.seed)
     policy_sha,policy_bytes=save_policy(args.policy_out,energy,loss,structural,
         {k:json.dumps(v) if not isinstance(v,str) else v for k,v in meta.items()})
-    energy={a:{i:to_device(v,"cuda") for i,v in fits.items()} for a,fits in energy.items()}
-    loss={a:{i:LossFit(v.bias.cuda(),v.coef.cuda()) for i,v in fits.items()} for a,fits in loss.items()}
     torch.cuda.synchronize()
     calibration_seconds=time.monotonic()-start
     # No development reads until all calibration policies are frozen on disk.
     development=load_tasks(args.development,args.development_sha,args.tokenizer_sha,
                            "development",args.max_roots)
     disjoint(calibration,development)
+    diag,diag_failures=[],[]
+    if args.dev_pairs:
+        for task in development:
+            try:
+                prepared=prepare_prefix(teacher,task,"cuda")
+                rs=diagnostic_pairs(teacher,task,prepared,energy,loss,args)
+                if len(rs)!=len(VISITS)*args.dev_pairs:
+                    raise ValueError("incomplete development diagnostic")
+                diag.extend(rs)
+                del prepared
+            except Exception as exc:
+                diag_failures.append({"root_id":task.root_id,"family_id":task.family_id,"error":repr(exc)})
+                return {**meta,"evidence":"failed_or_blocked","policy_sha256":policy_sha,
+                        "calibration_labels":labels,"suffix_audits":audits,"coverage":cov,
+                        "development_pair_rows":diag,"failures":diag_failures}
+    del teacher,grams
+    energy={a:{i:to_device(v,"cuda") for i,v in fits.items()} for a,fits in energy.items()}
+    loss={a:{i:LossFit(v.bias.cuda(),v.coef.cuda()) for i,v in fits.items()} for a,fits in loss.items()}
     base=FusedDecoder(weights,groups,**kwargs)
     energy_names={"energy_visit":"learned_visit","energy_physical":"learned_physical",
                   "energy_intercept":"learned_intercept"}
@@ -479,6 +559,7 @@ def run(args):
             "calibration_roots":len(calibration),"calibration_families":len({t.family_id for t in calibration}),
             "development_roots":len(development),"development_families":len({t.family_id for t in development}),
             "calibration_labels":labels,"suffix_audits":audits,"coverage":cov,"sham_family_signs":signs,
+            "development_pair_rows":diag,"development_pair_summary":diagnostic_summary(diag),
             "dependency_sha256":{n:digest(Path(__file__).with_name(n)) for n in
               ("learned_routing.py","conditional.py","native_decode.py","graph_decode.py","fusion.py",
                "q4_decode.py","q4_kernel.py","q4_projection.py","q4_prefill_kernel.py","sparse_ffn_kernel.py","checkpoint.py")},
@@ -494,6 +575,7 @@ def main():
     p.add_argument("--fractions",type=float,nargs="+",default=[.5,.75,.875])
     p.add_argument("--pairs",type=int,default=4)
     p.add_argument("--drop-groups",type=int,default=1)
+    p.add_argument("--dev-pairs",type=int,default=1,help="exposed diagnostic pairs per visit; 0 disables")
     p.add_argument("--audit-visits",type=int,default=3)
     p.add_argument("--ridge-group",type=float,default=.01)
     p.add_argument("--ridge-feature",type=float,default=.1)
@@ -510,7 +592,7 @@ def main():
     a=p.parse_args()
     if (a.out.exists() or a.policy_out.exists() or a.out.resolve()==a.policy_out.resolve()
             or a.calibration.resolve()==a.development.resolve() or not 8<=a.max_roots<=512
-            or not 1<=a.pairs<=16 or not 1<=a.drop_groups<=16 or not 3<=a.audit_visits<=24
+            or not 1<=a.pairs<=16 or not 0<=a.dev_pairs<=4 or not 1<=a.drop_groups<=16 or not 3<=a.audit_visits<=24
             or a.repeats<3 or not 1<=a.sketch_width<=2048 or not 1<=a.representatives<=GROUP
             or any(not math.isfinite(v) or v<=0 for v in (a.ridge_group,a.ridge_feature,a.energy_ridge))
             or any(not 0<f<1 for f in a.fractions) or len(set(a.fractions))!=len(a.fractions)):
