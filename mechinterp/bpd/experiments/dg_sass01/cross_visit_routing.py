@@ -346,6 +346,29 @@ def diagnose(rows,cross,floor=4e-4):
     return {"residual_tie_floor":floor,"cells":out}
 
 
+def zero_control_audit(rows,development,fractions):
+    """Matched history-overhead control must preserve Stage K decisions."""
+    by={(r["root_id"],r["arm"],r["fraction"]):r for r in rows}
+    failures=[]
+    checks=0
+    for task in development:
+        for fraction in fractions:
+            a=by.get((task.root_id,"interaction_visit",fraction))
+            b=by.get((task.root_id,"cross_zero",fraction))
+            if a is None or b is None:
+                failures.append({"root_id":task.root_id,"fraction":fraction,"reason":"missing arm"})
+                continue
+            checks+=1
+            if (a["active_masks"]!=b["active_masks"] or a["predicted_id"]!=b["predicted_id"]
+                    or abs(a["choice_nll"]-b["choice_nll"])>1e-4
+                    or abs(a["full_vocab_nll"]-b["full_vocab_nll"])>1e-4):
+                failures.append({"root_id":task.root_id,"fraction":fraction,
+                                 "reason":"zero history correction changed decision"})
+    return {"checked":checks,"expected":len(development)*len(fractions),
+            "passed":not failures and checks==len(development)*len(fractions),
+            "failures":failures}
+
+
 def save_models(path,energy,additive,within,cross,structural,meta):
     from safetensors.torch import save
     data = {}
@@ -507,7 +530,11 @@ def run(args):
         return ConditionalDecoder(weights,groups,structural,policy=arm,**kw)
     jobs=[(a,1.) for a in CONTROLS]+[(a,f) for a in APPROX for f in args.fractions]
     result=evaluate(base,make,development,jobs,args,primary="cross_visit",comparators=APPROX)
-    return {**meta,"evidence":"exposed_development_only" if result["controls_complete"] else "failed_or_blocked",
+    zero_audit=zero_control_audit(result["rows"],development,args.fractions)
+    if not zero_audit["passed"]:
+        result["descriptive_frontier"]=[]
+    return {**meta,"evidence":"exposed_development_only" if result["controls_complete"] and zero_audit["passed"] else "failed_or_blocked",
+            "zero_control_audit":zero_audit,
             "development_sha256":args.development_sha.lower(),"policy_sha256":policy_sha,"policy_bytes":policy_bytes,
             "gpu":torch.cuda.get_device_name(0),"torch":torch.__version__,"triton":triton.__version__,
             "cuda":torch.version.cuda,"calibration_seconds":calibration_seconds,
