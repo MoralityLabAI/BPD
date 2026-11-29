@@ -56,9 +56,10 @@ class DynamicDecoder(PackedDecoder):
             return self.w[prefix + name + ".weight"]
 
         z = self.norm(x, w("n1"))
-        q = self.rope(self.lin(z, w("q")).view(1, 1, self.heads, self.d).transpose(1, 2), table)
-        k = self.rope(self.lin(z, w("kp")).view(1, 1, self.kv, self.d).transpose(1, 2), table)
-        v = self.lin(z, w("v")).view(1, 1, self.kv, self.d).transpose(1, 2)
+        q, k, v = self.project_qkv(z, physical)
+        q = self.rope(q.reshape(1, 1, self.heads, self.d).transpose(1, 2), table)
+        k = self.rope(k.reshape(1, 1, self.kv, self.d).transpose(1, 2), table)
+        v = v.reshape(1, 1, self.kv, self.d).transpose(1, 2)
         ck, cv = cache
         ck.index_copy_(2, position, k)
         cv.index_copy_(2, position, v)
@@ -68,7 +69,7 @@ class DynamicDecoder(PackedDecoder):
         a = (scores.softmax(-1).to(v.dtype) @ cv.unsqueeze(2)).reshape(1, self.heads, 1, self.d)
         x = x + self.lin(a.transpose(1, 2).reshape(1, 1, self.width), w("o")).float()
         z = self.norm(x, w("n2"))
-        return x + self.lin(F.silu(self.lin(z, w("gate"))) * self.lin(z, w("up")), w("down")).float()
+        return x + self.lin(self.project_swiglu(z, physical), w("down")).float()
 
     @torch.inference_mode()
     def dynamic_forward(self, token, position, tables, positions, cache):
