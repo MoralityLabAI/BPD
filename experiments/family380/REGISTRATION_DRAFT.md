@@ -1,0 +1,17 @@
+# BPD-EXTREMAL-01: intervention selection from partially reliable feedback
+
+Canonical executable suite: [EvalMath family 380 branch](https://github.com/MoralityLabAI/EvalMath/tree/research/family380-certificate-first-20261129/gyms/Family380). Use its exact verifier as environment-owned truth. No protected roots or model rollouts have been used.
+
+## Sources and scope
+
+- [Kalai, 2026-11-28](https://gilkalai.wordpress.com/2026/11/28/the-polynomial-hirsch-conjecture-is-false-and-other-big-news-on-linear-programming/)
+- [OpenAI LP manuscript and source](https://github.com/openai/math/tree/main/preprints/Strongly-polynomial-linear-programming-November-24-2026)
+- [Extremal prices theorem and proof overview](https://github.com/openai/math/blob/main/preprints/Strongly-polynomial-linear-programming-November-24-2026/build/overview.tex)
+- [OpenAI Hirsch manuscript and source](https://github.com/openai/math/tree/main/preprints/Superpolynomial-graph-diameter-of-simple-polytopes-November-24-2026)
+- [Lean formalization scope/comparators](https://github.com/openai/math/blob/main/lean/docs/380.md)
+
+The upstream rational RAM formalization covers feasibility and optimization certificates, polynomial instruction count and polynomial intermediate bit lengths. The paper also claims real-coefficient LP and convex QP, deterministic mean-payoff games in strongly polynomial time, and rational stochastic games in polynomial bit time. The latter extensions are not listed as formalized in the scope document. Hirsch is formalized for bounded simple rational polytopes, including low-dimensional face moves and objective-gap-separated vertices. A long path under one pivot rule does not establish a large graph diameter. A strongly polynomial algorithm need not be a practically fast solver. We reviewed statements/scope and selected proof primitives, not the entire upstream proof or a Lean replay.
+
+Hypothesis: choosing a recurrent intervention based on certificate-relevant progress can improve success under adversarially unreliable local labels. Environment supplies only public price and reply. Fit/select actions using training worlds, compare same-budget ordinary gradient, uniform reinvestment, analytical minimax/entropy, learned selector, shuffled same-dose and no-op. Oracle full-version-space policy is a structural ceiling, never a source of privileged test features. Measure certified completion at fixed oracle and physical compute budget; secondary calls, bit lengths, candidate policy cost, NLL, repair/corruption, actual activation displacement, full-head parity. Proposed minimum +8pp independent-root certificate-valid improvement vs strongest source-safe matched baseline; same displacement radius, physical dose and permitted first-pass information. Counterfactual label shuffle retains legal labels at all maximizers or is explicitly an invalid-oracle control, reported separately. No unapproved use of existing protected roots.
+
+Current n_units=0 native trained models and n_cases=0. Sham floor/dose/preflight/power unavailable. Allocate at least 59 independent development sham worlds for 95/95 floor; run EvalMath strict preflight and register planned comparisons and sealed cohort before native confirmation. All pilot fixtures are selection-exposed. Verdict MODEL_CONFIRMATION_BLOCKED. This draft is a protocol, not a causal result.
