@@ -3,7 +3,7 @@
 // Float64 arithmetic; memory is logical scalar counts, not measured process RAM.
 function campaign() {
   "use strict";
-  const D=32, B=4, W=96, Q=128, ROOTS=24, A=Math.floor((D*D-D*B)/(2*D+2)), AO=Math.floor(D*D/(2*D+2));
+  const D=32, B=4, W=96, Q=128, ROOTS=24, A=Math.floor((D*D-D*B)/(2*D+3)), AO=Math.floor(D*D/(2*D+3));
   function rng(seed) {let x=seed>>>0;return ()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)/4294967296;};}
   const vec=(n,r)=>Array.from({length:n},()=>2*r()-1);
   const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
@@ -54,7 +54,7 @@ function campaign() {
       if(mode==="policy")score=entry.p;
       if(mode==="policy_residual")score=entry.p*e;
       if(mode.startsWith("sham"))score=w.shuffled[Number(mode.slice(4))][entry.id]*e;
-      archive.push({...entry,score});
+      archive.push({id:entry.id,k:entry.k,v:entry.v,uniform:entry.uniform,score});
       archive.sort((a,b)=>b.score-a.score||b.uniform-a.uniform);
       if(archive.length>cap)archive.pop();
     }
@@ -91,7 +91,7 @@ function campaign() {
     summary[regime]={};
     for(const [name,groups,mode,cap] of arms){
       const rows=roots.map(r=>r.regimes[regime][name]), sum=k=>rows.reduce((s,x)=>s+x[k],0);
-      summary[regime][name]={success:sum("good")/sum("n"),nmse:sum("mse")/sum("n"),archive_hit:sum("correct")/sum("n"),accepted:sum("accepted")/sum("n"),exception_success:sum("exceptionGood")/sum("exceptionN"),exact_success:sum("exactGood")/sum("exactN"),logical_words:groups.reduce((s,g)=>s+g.length*g.length,0)+cap*(2*D+2),capacity:cap};
+      summary[regime][name]={success:sum("good")/sum("n"),nmse:sum("mse")/sum("n"),archive_hit:sum("correct")/sum("n"),accepted:sum("accepted")/sum("n"),exception_success:sum("exceptionGood")/sum("exceptionN"),exact_success:sum("exactGood")/sum("exactN"),logical_words:groups.reduce((s,g)=>s+g.length*g.length,0)+cap*(2*D+3),capacity:cap};
     }
   }
   return {schema:"sda-bpd-01-dev-v1",constants:{D,B,W,Q,ROOTS,A,AO},summary,preflight,roots};
