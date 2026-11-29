@@ -186,3 +186,54 @@ compatible layout, profile real projections and end-to-end decode, compare
 to CUDA Graphs and existing quantized CUDA kernels, and only then integrate
 a selected schedule. Do not reinterpret CPU tok/s as a GPU measurement.
 The CPU contract workflow is GPU-free and requires only NumPy and pytest.
+
+
+## C2. Real local checkpoint projection and eager native reference (implemented)
+
+The local checkpoint must be an original native FP32 safetensors export.
+The exact key set, dtype and tensor dimensions of the 128 tensors are
+checked against the registered Aleph geometry (999,352,320 elements).
+Supply the trusted SHA-256 independently; the known CPU-LOOP-03 100M
+checkpoint digest is
+1f226c608302a12b3535a90575342f88a4c4fb7f7acc2caa3b50ce71e1e96991.
+The operator must select the correct digest for newer exports. Never use
+the freshly observed digest of an untrusted file as its authorization.
+The path must remain immutable during the experiment. No model download.
+
+    python -m mechinterp.bpd.experiments.dg_sass01.q4_projection \
+      --checkpoint /local/native/model.safetensors --sha256 <trusted-sha> \
+      --out runs/dg_sass01/c2_real_projection.json
+
+This packs representative real core/shell projections in bounded row
+chunks; deterministic synthetic activation vectors remain the workload.
+For each projection, report quantization loss against the original
+FP32 weights separately from execution parity against the represented
+Q4 weights. The new format does not claim .alephp/GGUF compatibility.
+
+    python -m mechinterp.bpd.experiments.dg_sass01.native_decode \
+      --checkpoint /local/native/model.safetensors --sha256 <trusted-sha> \
+      --dtype fp32 --contexts 128 512 2040 --steps 8 \
+      --out runs/dg_sass01/c2_decode_fp32.json
+
+Repeat with --dtype bf16 and a new receipt path. The maximum registered
+context is 2048 inclusive of decode steps. Eager PyTorch decoder retains
+the exact default cyclic visit order, one tensor per physical weight
+and separate KV caches per logical visit, FP32 residuals/norms, tied
+embedding/head, interleaved RoPE and GQA. Full causal recompute vs cached
+logits are checked at prefill and first two teacher-forced steps.
+FP32 relative L2 <=.002 and cosine >=.99999; BF16 metrics descriptive.
+Top-1 equality is reported. Synthetic token IDs and greedy smoke outputs
+are not task quality evidence. Separate GPU event and synchronized host
+latency are reported, with per-token synchronization; these are not
+production asynchronous-server throughput. CPU-only tiny fixtures test
+full versus cached parity at every position and distinguish changed
+schedules. CPU and GPU cross-device parity against the independent
+DataGoblin runner, CUDA Graphs and matched llama.cpp CUDA comparison
+remain open. Quantized full decode is not implemented. No claim of
+persistent whole-transformer fusion or GPU speedup.
+
+The isolated CI workflow avoids the parent torch-dependent conftest
+for NumPy/safetensors tests and installs CPU-only torch in a separate
+decoder fixture job. Preserve the original failed collection run
+46267676367 (missing torch in parent conftest); no actual test result
+was produced by that run. GPU work is still local lease-gated.
