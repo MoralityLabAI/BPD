@@ -999,3 +999,115 @@ large drop sets and multi-visit histories are extrapolation; neither
 cross-block interactions nor higher-order terms are identified. Task
 fidelity and GPU speed remain unmeasured; EvalMath preflight and separate
 confirmation authorization are required before scientific claims.
+
+
+## M. Globally budgeted logical-visit allocation (implemented, GPU unqualified)
+
+    python -m mechinterp.bpd.experiments.dg_sass01.global_budget \
+      --checkpoint /local/native/model.safetensors --sha256 <checkpoint-sha> \
+      --calibration /local/calibration.jsonl --calibration-sha <calibration-sha> \
+      --development /local/development.jsonl --development-sha <development-sha> \
+      --tokenizer-sha <tokenizer-sha> --fractions .5 .75 .875 \
+      --count-step 4 --min-fraction .25 \
+      --policy-out runs/dg_sass01/m_policy.safetensors \
+      --out runs/dg_sass01/m_global_budget.json
+
+Use disjoint verified local calibration/development families and the exact
+native checkpoint. No confirmation input is accepted. Stages D/G/H GPU
+arithmetic qualification is required before interpreting results. This
+stage refits the Stage K within-visit predictors, not Stage L's cross-visit
+history correction.
+
+### Absolute calibration and cost curves
+
+Stage J's paired contrast fits identify costs only up to a visit-specific
+constant. Such an offset has no effect on a within-visit top-k selection,
+but affects the relative value of spending a group at different visits.
+For every singleton intervention measure the loss delta against the
+unrestricted dense forward. Fit the relative singleton predictor as in J,
+then add a visit-specific offset equal to the family-weighted mean residual
+of the absolute singleton labels. The calibration uses exactly the same
+three intervention losses per pair as K (A, B, and their union).
+Record the absolute feature vectors and check their differences against
+the original fitted pair design. The extra dense capture must agree with
+the original dense choice loss. Audit every logical visit's union replay.
+
+For visit v with n_v groups, estimate a removal-cost curve C_v(k) for
+keeping k groups by dropping the n_v-k lowest additive-cost groups.
+The quadratic curve uses the same nested additive-ranked drop sets,
+including the fitted within-visit pair interaction. Compute their pair
+sums by the five-dimensional prefix identity rather than constructing
+a dense group interaction matrix. The quadratic curve is a feasible
+surrogate, not the exact minimum over subsets. At the selected count,
+the Stage K bounded optimizer can refine the within-visit mask. Average
+each cost curve over calibration roots, giving each task family equal
+weight. Freeze all fits, absolute anchors, curves, schedules and future
+value tables before opening development.
+
+### Exact physical group budget
+
+Every group has 64 FFN channels. Verify that gate/up/down projected
+weight elements per group are the same across all logical visits
+(64 * (2 * input_width + output_width)); otherwise stop. Attention,
+embedding/head and all 24 visits remain intact. For fraction f define
+uniform counts u_v = round(n_v*f), using the existing bounded rounding.
+The global target B is the sum of those integer counts. Each allowed
+count belongs to a lattice congruent to u_v modulo count_step (default 4),
+with a minimum-retention floor (default .25) and upper bound n_v.
+Uniform allocation is always feasible. This lattice reduces the number
+of distinct variable-sized kernel configurations.
+
+Solve the frozen separable cost by backward integer DP:
+V_v(b) = min over allowed k of C_v(k) + V_(v+1)(b-k),
+with V_end(0)=0 and infeasible states infinite. Choose a deterministic
+minimum, using smaller k for a tie. This is exact for the frozen curves
+and lattice, not globally optimal routing in the nonlinear model.
+The static-shuffled control permutes counts only between visits with
+identical allowed-count lattices, preserving total work and the count
+multiset in those strata.
+
+Online allocation observes the live pre-FFN state, forms the corresponding
+live curve, and chooses k minimizing that curve plus the frozen expected
+future value at the remaining budget. It cannot read later live states.
+It must spend exactly B by the last visit. The count is copied to the
+host for the variable-sized compact kernel launch; this synchronization,
+cost-curve formation, DP lookup and all group selection are timed.
+The online-expected control forms the same live curve but uses the
+frozen expected curve for the allocation. Its masks and task predictions
+must agree with the static allocation using the same within-visit selector.
+If any required comparison fails, block the descriptive frontier.
+
+### Arms and audit
+
+At each of the three default fractions compare 11 policies:
+uniform random, uniform additive, uniform quadratic; static and
+stratum-shuffled static allocation with additive or quadratic selection;
+online expected-only and live online allocation with additive or
+quadratic selection. Four mandatory full-budget controls give 37 jobs.
+The allocation-only paired comparisons keep the within-visit selector
+fixed. All partial arms execute the same exact total number of FFN
+groups. Report actual masks, counts per visit, total group count,
+weight-element work, task choice and full-vocabulary NLL, and measured
+GPU/host latency. Group count is a physical FFN work proxy, not a claim
+of identical bytes transferred, total FLOPs or elapsed time.
+
+Reuse the same dense prefix across arms. Every compact mask has a
+masked-dense replay; require numerical and top-1 parity. Qualify each
+live execution before its repeated timings (variable counts can require
+new kernel compilation during qualification). Reject a timed run if
+its count history differs from the qualified run. Keep incomplete arms
+visible as failures; do not infer a survivor-only frontier. The expected-
+only versus static control tests matching masks and answer predictions
+and checks both NLLs to 1e-4. Report actual wall and event time, including
+online host synchronization. Calibration setup, kernel compilation and
+dense prefix preparation are outside that warmed final-token timing.
+
+CPU contracts cover absolute offset recovery, explicit versus compact
+quadratic prefix costs, exhaustive small integer allocations, exact
+online budget expenditure, tied-model calibration and variable-count
+mask replay. Actual GPU compilation/throughput and task-quality effects
+are still unmeasured. Singleton and pair labels do not certify
+large-dose removal or quality noninferiority; frozen future curves
+ignore changes to future states and cross-visit interactions. This is
+an exposed final-token development experiment, not a scientific
+confirmation or a global-optimality claim about the full model.
