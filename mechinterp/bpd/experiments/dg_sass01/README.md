@@ -1111,3 +1111,94 @@ large-dose removal or quality noninferiority; frozen future curves
 ignore changes to future states and cross-visit interactions. This is
 an exposed final-token development experiment, not a scientific
 confirmation or a global-optimality claim about the full model.
+
+
+## N. History-conditioned global allocation (implemented, GPU unqualified)
+
+    python -m mechinterp.bpd.experiments.dg_sass01.history_budget \
+      --checkpoint /local/native/model.safetensors --sha256 <checkpoint-sha> \
+      --calibration /local/calibration.jsonl --calibration-sha <calibration-sha> \
+      --development /local/development.jsonl --development-sha <development-sha> \
+      --tokenizer-sha <tokenizer-sha> --fractions .5 .75 .875 \
+      --count-step 4 --min-fraction .25 --cross-pairs 2 --cross-dose 1 \
+      --policy-out runs/dg_sass01/n_policy.safetensors \
+      --out runs/dg_sass01/n_history_budget.json
+
+Use the same disjoint verified task manifest contract and D/G/H GPU
+qualification as L/M. Only final-token choice is evaluated. No held-out
+confirmation data, factor decomposition, or sparse multi-token generation.
+Refit absolute singleton offsets, additive and within-visit quadratic
+costs (M), and directed residualized cross-visit terms (L) on the same
+calibration roots. Audit all logical visit unions and all ten repeated
+block edges. The absolute offsets cancel in the equal-dose state-shift
+subtraction used for L's residualized fit. Freeze the complete policy,
+cost curves, count lattice and expected moments before reading development.
+
+For an earlier committed drop set A at visit u, the later visit v's
+per-group removal cost is shifted by
+
+    h_g = (sum_{a in A} psi_a)^T M_(u,v) psi_g
+          + gamma_(u,v) 1[g in A].
+
+The history-online arm applies this correction both to the live cost
+curve used for count allocation and to the within-visit mask optimizer.
+History-uniform and history-static retain the original fixed count
+schedules and change only mask selection. All use the same absolute
+anchor, nested-curve approximation and bounded Stage K mask refinement
+as M. History resets on the first visit of each final-token decision.
+
+For forecast allocation, precompute calibration-family-weighted moments
+at every retained count k of each future repeated visit. These are
+E[sum_{g in D(k)} psi_g] and E[1[g in D(k)]], for the uncorrected
+additive-ranked nested drop sets D(k). Given an earlier actual history,
+the expected correction to a future curve is
+
+    Delta C_v(k) = (sum_{a in A} psi_a)^T M_(u,v) E[sum_{g in D(k)} psi_g]
+                   + gamma_(u,v) sum_{g in A} Pr[g in D(k)].
+
+Recompute the Bellman suffix over the affected future visits, starting
+from the original frozen future value after the last pending edge.
+Only histories committed strictly before the current visit can enter
+that forecast. In particular it does not evaluate hypothetical current
+or future masks, use future live activations, or model changes to
+future mask ordering. The Bellman minimum is exact for the modified
+separable expected curves and count lattice; the history-conditioned
+expectations and the full-network objective remain approximations.
+This is a receding-horizon heuristic, not a joint trajectory optimizer.
+
+Vectorized torch transitions precompute allowed-count indices and
+feasibility on the GPU. The forecast includes the memory and
+latency of these tables and Bellman updates; report transition and
+moment storage separately from packed weights. Count readback to the
+host for the variable-sized compact kernel launch remains inside
+timed execution. Forecast overhead may dominate any savings. No
+CUDA Graph capture or speedup claim.
+
+Compare six M reference policies (uniform random/loss/quadratic,
+static quadratic, online expected quadratic and online quadratic)
+with eight history arms (uniform, static, online, online zero,
+forecast, forecast zero, forecast wrong history, forecast family
+sign sham). All history arms use the same fitted additive/within
+models, with the same retention dose and lattice. Default 14 partial
+policies times three fractions, plus four full-budget controls: 46
+jobs. The online-zero arm and forecast-zero arm must reproduce the
+M online quadratic masks, answer predictions and NLL on every root.
+Expected-only online must reproduce static quadratic. All three
+control comparisons gate the frontier. The zero forecast still
+executes history and the affected Bellman updates; the wrong-history
+arm uses shifted earlier IDs as in L. Report matched allocation and
+history contrasts, actual per-visit counts, complete same-mask replay,
+timed count parity and exact total active FFN weight-element work.
+Require every planned arm/root before reporting the descriptive
+frontier; keep failures and individual receipts.
+
+CPU fixtures compare expected moments with direct averaged group
+corrections, the modified Bellman suffix with exhaustive enumeration,
+zero-history values with the original future table, and compact
+variable-count live routing with frozen-mask replay on a tiny tied
+model. The local real-checkpoint campaign, independent GPU timing
+sessions, and scientific noninferiority evaluation remain pending.
+Forecast terms extrapolate from isolated single/small group
+interventions to jointly pruned trajectories, so a lower predicted
+cost does not establish preserved task quality. No confirmation
+authorization is included.
