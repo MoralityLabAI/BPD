@@ -113,7 +113,7 @@ def fused_factory():
     return fused
 
 
-def run(args):
+def run_inner(args, reader=None):
     import torch
     import triton
     if not torch.cuda.is_available() or torch.cuda.get_device_capability(0) != (12, 0):
@@ -123,11 +123,29 @@ def run(args):
     torch.backends.cuda.matmul.allow_tf32 = False
     fused = fused_factory()
     checks, records, failures = [], [], []
-    for name in args.shapes:
-        m, k = SHAPES[name]
+    from .checkpoint import PROJECTION_KEYS, pack_projection
+    tasks = [(name, key) for name in args.shapes
+             for key in (PROJECTION_KEYS[name] if reader is not None else (None,))]
+    quantization = []
+    for shape, key in tasks:
+        m, k = SHAPES[shape]
+        name = key or shape
         for seed in range(args.seeds):
-            p, s, x = fixture(m, k, seed)
+            if reader is None:
+                p, s, x = fixture(m, k, seed)
+            else:
+                p, s, x = pack_projection(reader, key, seed)
             ref = oracle(p, s, x)
+            if reader is not None:
+                # Quantization loss is separate from kernel arithmetic parity.
+                sl = reader.get_slice(key)
+                original = np.empty(m, dtype=np.float64)
+                for i in range(0, m, 128):
+                    original[i:i+128] = sl[i:i+128].astype(np.float64) @ x.astype(np.float64)
+                quantization.append({"key": key, "seed": seed,
+                                     "relative_l2": float(np.linalg.norm(ref-original) /
+                                                          max(np.linalg.norm(original), 1e-30)),
+                                     "max_abs": float(np.max(np.abs(ref-original)))})
             p, s, x = [torch.from_numpy(v).cuda() for v in (p, s, x)]
             def dequant():
                 # Identical representable weights, materialized to FP32.
@@ -186,7 +204,9 @@ def run(args):
     groups = {}
     for row in records:
         groups.setdefault(row["shape"] + "/" + row["arm"], []).append(row["gpu_us"])
-    return {"experiment": "DG-SASS-01-C", "evidence": "synthetic_projection_development_only",
+    return {"experiment": "DG-SASS-01-C", "evidence": ("real_weight_synthetic_activation_development_only" if reader is not None
+                         else "synthetic_projection_development_only"),
+            "checkpoint_sha256": args.sha256, "quantization_loss": quantization,
             "source_sha256": digest(__file__), "gpu": torch.cuda.get_device_name(0),
             "cuda": torch.version.cuda, "torch": torch.__version__, "triton": triton.__version__,
             "shapes": {n: SHAPES[n] for n in args.shapes}, "group": GROUP,
@@ -194,13 +214,26 @@ def run(args):
             "summaries": {k: summarize(v) for k, v in groups.items()}}
 
 
+def run(args):
+    if args.checkpoint is None:
+        return run_inner(args)
+    from .checkpoint import open_checkpoint, validate
+    with open_checkpoint(args.checkpoint, args.sha256) as reader:
+        validate(reader)
+        return run_inner(args, reader)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--checkpoint", type=Path)
+    p.add_argument("--sha256")
     p.add_argument("--shapes", nargs="+", choices=list(SHAPES), default=["q_o", "core_gate_up", "core_down"])
     p.add_argument("--seeds", type=int, default=2)
     p.add_argument("--repeats", type=int, default=30)
     a = p.parse_args()
+    if bool(a.checkpoint) != bool(a.sha256):
+        p.error("checkpoint and trusted SHA-256 must be supplied together")
     if a.seeds < 1 or a.repeats < 5 or a.out.exists():
         p.error("invalid run or existing receipt")
     try:
