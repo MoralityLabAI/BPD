@@ -50,6 +50,10 @@ class TiedDecoder:
         up = self.lin(z, self.w[prefix + "up.weight"])
         return F.silu(gate) * up
 
+    def project_ffn(self, z, physical):
+        return self.lin(self.project_swiglu(z, physical),
+                        self.w[f"blocks.{physical}.down.weight"])
+
     def rotary(self, start, length):
         f = 10000.0 ** (-torch.arange(0, self.d, 2, device=self.device, dtype=torch.float32) / self.d)
         phase = torch.arange(start, start + length, device=self.device, dtype=torch.float32)[:, None] * f
@@ -87,7 +91,7 @@ class TiedDecoder:
             a = F.scaled_dot_product_attention(q, k, v, is_causal=True)
         x = x + self.lin(a.transpose(1, 2).reshape(b, t, d), w("o")).float()
         z = self.norm(x, w("n2"))
-        return x + self.lin(self.project_swiglu(z, physical), w("down")).float()
+        return x + self.project_ffn(z, physical).float()
 
     def cache(self, batch, capacity):
         if min(batch, capacity) <= 0:
