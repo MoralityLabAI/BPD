@@ -265,3 +265,244 @@ def save_policy(path,additive,within,anchors,cross,moments,plans,structural,meta
     with path.open("xb") as fh:
         fh.write(blob)
     return hashlib.sha256(blob).hexdigest(),len(blob)
+
+
+@torch.inference_mode()
+def run(args):
+    import triton
+    from .q4_kernel import launch,launch_swiglu
+    from .q4_prefill_kernel import launch as gemm
+    from .sparse_ffn_kernel import launch as active
+    if not torch.cuda.is_available() or torch.cuda.get_device_capability(0)!=(12,0):
+        raise RuntimeError("local SM120 GPU required")
+    torch.cuda.set_device(0)
+    torch.set_float32_matmul_precision("highest")
+    torch.backends.cuda.matmul.allow_tf32=False
+    calibration=load_tasks(args.calibration,args.calibration_sha,args.tokenizer_sha,
+                           "calibration",args.max_roots)
+    edges=repeated_edges(VISITS)
+    if not edges:
+        raise ValueError("no repeated-block edges")
+    args.drop_groups=1
+    suffix_calls=len(calibration)*(len(VISITS)*args.pairs*3+args.audit_visits
+                                    +len(edges)*args.cross_pairs*5+args.audit_edges)
+    if suffix_calls>args.max_suffix_calls:
+        raise ValueError(f"planned suffix calls {suffix_calls} exceed cap")
+    start=time.monotonic()
+    with open_checkpoint(args.checkpoint,args.sha256) as reader:
+        validate(reader)
+        weights=make_packed_only(reader,"cuda")
+    before=storage_bytes(weights)
+    groups=regroup(weights,VISITS)
+    if unique_storage_bytes(weights,groups)!=before:
+        raise ValueError("changed packed storage")
+    structural=build_policies(weights,VISITS,args.seed,args.sketch_width,args.representatives)
+    args.structural=structural
+    capacities=tuple(structural[b].groups for b in VISITS)
+    units=[GROUP*(2*weights[f"blocks.{b}.gate.weight"].shape[1]+
+                  weights[f"blocks.{b}.down.weight"].shape[0]) for b in VISITS]
+    if len(set(units))!=1 or 2*args.cross_dose>min(capacities):
+        raise ValueError("incompatible physical group budget or cross dose")
+    kwargs=dict(arm="swiglu",kernel=launch,swiglu_kernel=launch_swiglu,
+                rows=args.rows,tile=args.tile,warps=args.warps)
+    if args.tiled_prefill:
+        kwargs.update(prefill_kernel=gemm,prefill_tile=(32,64,32,4),prefill_precision="tf32x3")
+    grams={b:group_gram(weights[f"blocks.{b}.down.weight"]) for b in sorted(set(VISITS))}
+    teacher=CrossTeacher(weights,groups,structural,grams,**kwargs)
+    phis=[[] for _ in VISITS]
+    labels,cross_labels,audits,cross_audits=[],[],[],[]
+    meta={"experiment":"DG-SASS-01-N","checkpoint_sha256":args.sha256.lower(),
+          "calibration_sha256":args.calibration_sha.lower(),"tokenizer_sha256":args.tokenizer_sha.lower(),
+          "source_sha256":digest(__file__),"visits":list(VISITS),"edges":[list(e) for e in edges],
+          "capacities":list(capacities),"packed_weight_bytes":before,"weights_per_group":units[0],
+          "seed":args.seed,"rounds":args.rounds,"sketch_width":args.sketch_width,
+          "representatives":args.representatives,"count_step":args.count_step,
+          "minimum_fraction":args.min_fraction,"within_pairs":args.pairs,"within_dose":1,
+          "cross_pairs":args.cross_pairs,"cross_dose":args.cross_dose,
+          "ridge_group":args.ridge_group,"ridge_feature":args.ridge_feature,
+          "interaction_ridge":args.interaction_ridge,"cross_ridge":args.cross_ridge,
+          "feature_names":list(FEATURE_NAMES),"suffix_calls_reserved":suffix_calls,
+          "full_forward_audits_reserved":len(calibration)*(1+3*args.audit_visits+3*args.audit_edges),
+          "extra_dense_captures_reserved":2*len(calibration),
+          "calibration_root_order":[t.root_id for t in calibration],
+          "learned_bpd_factorization":False,"confirmation_authorized":False}
+    def blocked(error,root=None):
+        return {**meta,"evidence":"failed_or_blocked","within_labels":labels,
+                "cross_labels":cross_labels,"within_audits":audits,"cross_audits":cross_audits,
+                "failures":[{"root_id":root,"error":error}]}
+    for i,task in enumerate(calibration):
+        try:
+            prepared=prepare_prefix(teacher,task,"cuda")
+            rs,checks,features=collect_budget_root(teacher,task,prepared,i,args)
+            if len(rs)!=len(VISITS)*args.pairs or len(features)!=len(VISITS):
+                raise ValueError("incomplete absolute calibration")
+            for v,phi in enumerate(features):
+                phis[v].append(phi)
+            labels.extend(rs)
+            audits.extend(checks)
+            rs,checks=collect_cross(teacher,task,prepared,i,args)
+            if len(rs)!=len(edges)*args.cross_pairs*2:
+                raise ValueError("incomplete cross calibration")
+            cross_labels.extend(rs)
+            cross_audits.extend(checks)
+            del prepared
+        except Exception as exc:
+            return blocked(repr(exc),task.root_id)
+    if {a["visit"] for a in audits if a["kind"]=="ab"}!=set(range(len(VISITS))):
+        return blocked("not every within-visit union audited")
+    for kind in ("early_full","conditional_no_drop","joint_same","joint_disjoint"):
+        if {(a["early"],a["late"]) for a in cross_audits if a["kind"]==kind}!=set(edges):
+            return blocked(f"not every edge audited: {kind}")
+    del teacher,grams
+    fits,signs,cov=fit_task_policies(labels,VISITS,{b:p.groups for b,p in structural.items()},
+                                    args.ridge_group,args.ridge_feature,args.seed)
+    additive=fits["loss_visit"]
+    within=fit_interactions(labels,VISITS,args.interaction_ridge,signs)["interaction_visit"]
+    anchors=anchored_offsets(labels,additive,VISITS)
+    # Absolute visit offsets cancel in the conditional-minus-dense shift
+    # at equal drop count. Use the same relative fit for L residualization.
+    residualize(cross_labels,additive,within)
+    cross=fit_crosses(cross_labels,VISITS,args.cross_ridge,signs)
+    families=[t.family_id for t in calibration]
+    curves=expected_curves(phis,families,additive,within,anchors)
+    moments=expected_moments(phis,families,additive,VISITS)
+    plans={(kind,f):make_plan(cs,capacities,f,args.count_step,args.min_fraction,args.seed)
+           for kind,cs in curves.items() for f in args.fractions}
+    args.plans=plans
+    meta["plans"]={f"{kind}/{f:g}":{"budget_groups":p.budget,"uniform":list(p.uniform),
+        "allowed":[list(ks) for ks in p.allowed],"static":list(p.static)}
+        for (kind,f),p in plans.items()}
+    meta["absolute_anchors"]={str(v):x for v,x in anchors.items()}
+    policy_sha,policy_bytes=save_policy(args.policy_out,additive,within,anchors,cross,
+                                       moments,plans,structural,meta)
+    del phis
+    torch.cuda.synchronize()
+    calibration_seconds=time.monotonic()-start
+    # All weights, expected moments and DP tables frozen before dev open.
+    development=load_tasks(args.development,args.development_sha,args.tokenizer_sha,
+                           "development",args.max_roots)
+    disjoint(calibration,development)
+    additive={v:LossFit(m.bias.cuda(),m.coef.cuda()) for v,m in additive.items()}
+    within={v:m.cuda() for v,m in within.items()}
+    cross={a:{i:CrossFit(m.matrix.cuda(),m.overlap.cuda()) for i,m in fs.items()} for a,fs in cross.items()}
+    runtime={key:(ForecastRuntime(p,"cuda",moments) if key[0]=="quad" else RuntimePlan(p,"cuda"))
+             for key,p in plans.items()}
+    # Exact tensor storage accounted separately from the model weights.
+    forecast_tables_bytes=sum(t.numel()*t.element_size()
+        for rt in runtime.values() if isinstance(rt,ForecastRuntime)
+        for pair in rt.transitions for t in pair)
+    forecast_moments_bytes=sum(t.numel()*t.element_size()
+        for rt in runtime.values() if isinstance(rt,ForecastRuntime)
+        for m in rt.moments.values() for t in (m.psi,m.inclusion))
+    base=FusedDecoder(weights,groups,**kwargs)
+    def make(arm,fraction,mode):
+        if arm in ("dense","dense_sham"):
+            return base
+        kw=dict(fraction=fraction,mode=mode,active_kernel=active,**kwargs)
+        if arm in HISTORY_ARMS:
+            return HistoryBudgetDecoder(weights,groups,structural,additive,within,anchors,
+                runtime["quad",fraction],cross,selector=arm,rounds=args.rounds,**kw)
+        if arm in BASE_ARMS:
+            kind="quad" if arm.endswith("_quad") else "loss"
+            return BudgetDecoder(weights,groups,structural,additive,within,anchors,
+                runtime[kind,fraction],selector=arm,rounds=args.rounds,**kw)
+        return ConditionalDecoder(weights,groups,structural,policy=arm,**kw)
+    jobs=[(a,1.) for a in CONTROLS]+[(a,f) for a in APPROX for f in args.fractions]
+    result=evaluate(base,make,development,jobs,args,primary="history_forecast",comparators=APPROX,
+                    work_fn=work_audit,timing_audit=timing_audit)
+    complete={}
+    for a,f in jobs:
+        rs=[r for r in result["rows"] if r["arm"]==a and r["fraction"]==f]
+        if len(rs)==len(development):
+            complete[a,f]=rs
+    contrasts={}
+    comparisons=(("history_uniform","uniform_quad"),("history_static","static_quad"),
+                 ("history_online","online_quad"),("history_online","history_online_zero"),
+                 ("history_online","history_static"),("history_forecast","history_online"),
+                 ("history_forecast","history_forecast_zero"),
+                 ("history_forecast","history_forecast_wrong"),
+                 ("history_forecast","history_forecast_sign"),
+                 ("history_forecast_zero","history_online_zero"))
+    for f in args.fractions:
+        for a,b in comparisons:
+            if (a,f) in complete and (b,f) in complete:
+                contrasts[f"{a}/{f:g} vs {b}/{f:g}"]=paired_summary(complete[a,f],complete[b,f])
+    audit=zero_audit(result["rows"],development,args.fractions)
+    complete_campaign=len(complete)==len(jobs)
+    passed=result["controls_complete"] and audit["passed"] and complete_campaign
+    if not passed:
+        result["descriptive_frontier"]=[]
+    return {**meta,"evidence":"exposed_development_only" if passed else "failed_or_blocked",
+            "development_sha256":args.development_sha.lower(),"policy_sha256":policy_sha,"policy_bytes":policy_bytes,
+            "gpu":torch.cuda.get_device_name(0),"torch":torch.__version__,"triton":triton.__version__,
+            "cuda":torch.version.cuda,"calibration_seconds":calibration_seconds,
+            "calibration_roots":len(calibration),"calibration_families":len(set(families)),
+            "development_roots":len(development),"development_families":len({t.family_id for t in development}),
+            "within_labels":labels,"cross_labels":cross_labels,"within_audits":audits,
+            "cross_audits":cross_audits,"coverage":cov,"sham_family_signs":signs,
+            "forecast_transition_bytes":forecast_tables_bytes,"forecast_moment_bytes":forecast_moments_bytes,
+            "complete_campaign":complete_campaign,"zero_audit":audit,"allocation_contrasts":contrasts,
+            "dependency_sha256":{n:digest(Path(__file__).with_name(n)) for n in
+              ("global_budget.py","cross_visit_routing.py","interaction_routing.py","task_loss_routing.py",
+               "learned_routing.py","conditional.py","native_decode.py","graph_decode.py","fusion.py",
+               "q4_decode.py","q4_kernel.py","q4_projection.py","q4_prefill_kernel.py",
+               "sparse_ffn_kernel.py","checkpoint.py")},
+            "jobs":[{"arm":a,"fraction":f} for a,f in jobs],**result}
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    for name in ("checkpoint","calibration","development","policy-out","out"):
+        p.add_argument("--"+name,type=Path,required=True)
+    for name in ("sha256","calibration-sha","development-sha","tokenizer-sha"):
+        p.add_argument("--"+name,required=True)
+    p.add_argument("--fractions",type=float,nargs="+",default=[.5,.75,.875])
+    p.add_argument("--count-step",type=int,default=4)
+    p.add_argument("--min-fraction",type=float,default=.25)
+    p.add_argument("--pairs",type=int,default=3)
+    p.add_argument("--cross-pairs",type=int,default=2)
+    p.add_argument("--cross-dose",type=int,default=1)
+    p.add_argument("--audit-visits",type=int,default=3)
+    p.add_argument("--audit-edges",type=int,default=2)
+    p.add_argument("--ridge-group",type=float,default=.01)
+    p.add_argument("--ridge-feature",type=float,default=.1)
+    p.add_argument("--interaction-ridge",type=float,default=.1)
+    p.add_argument("--cross-ridge",type=float,default=.1)
+    p.add_argument("--seed",type=int,default=1706)
+    p.add_argument("--rounds",type=int,default=2)
+    p.add_argument("--sketch-width",type=int,default=32)
+    p.add_argument("--representatives",type=int,default=2)
+    p.add_argument("--max-roots",type=int,default=32)
+    p.add_argument("--max-suffix-calls",type=int,default=20000)
+    p.add_argument("--repeats",type=int,default=3)
+    p.add_argument("--rows",type=int,choices=[1,2,4,8],default=4)
+    p.add_argument("--tile",type=int,choices=[128,256,512],default=256)
+    p.add_argument("--warps",type=int,choices=[4,8],default=4)
+    p.add_argument("--tiled-prefill",action="store_true")
+    a=p.parse_args()
+    if (a.out.exists() or a.policy_out.exists() or a.out.resolve()==a.policy_out.resolve()
+            or a.calibration.resolve()==a.development.resolve() or not 8<=a.max_roots<=512
+            or not 1<=a.pairs<=16 or not 1<=a.cross_pairs<=16 or not 1<=a.cross_dose<=16
+            or not 3<=a.audit_visits<=24 or not 2<=a.audit_edges<=len(repeated_edges(VISITS))
+            or not 1<=a.count_step<=32 or not 0<a.min_fraction<=min(a.fractions)
+            or not 1<=a.rounds<=8 or a.max_suffix_calls<1 or a.repeats<3
+            or not 1<=a.sketch_width<=2048 or not 1<=a.representatives<=GROUP
+            or any(not 0<f<1 for f in a.fractions) or len(set(a.fractions))!=len(a.fractions)
+            or any(not math.isfinite(v) or v<=0 for v in
+                   (a.ridge_group,a.ridge_feature,a.interaction_ridge,a.cross_ridge))):
+        p.error("invalid bounded campaign or existing output")
+    try:
+        result=run(a)
+    except Exception as exc:
+        with a.out.open("x") as f:
+            json.dump({"experiment":"DG-SASS-01-N","evidence":"failed_or_blocked",
+                       "error":repr(exc),"source_sha256":digest(__file__)},f,indent=2)
+        raise
+    with a.out.open("x") as f:
+        json.dump(result,f,indent=2,allow_nan=False)
+    if result["evidence"]=="failed_or_blocked" or result.get("failures"):
+        raise SystemExit(2)
+
+
+if __name__=="__main__":
+    main()
