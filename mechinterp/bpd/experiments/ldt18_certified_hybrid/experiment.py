@@ -66,7 +66,7 @@ def generate(panel, root, table, m):
 def neural(model, table, start, x):
     if not len(x):
         return np.empty(0, int), np.empty(0)
-    z = model(torch.from_numpy(x),'none',table,start)[0][:, -1].sigmoid().numpy()
+    z = model(torch.from_numpy(x), 'none', table, start)[0][:, -1].sigmoid().numpy()
     return (z > .5).astype(int), np.maximum(z, 1-z)
 
 
