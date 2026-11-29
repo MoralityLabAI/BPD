@@ -20,7 +20,6 @@ from .checkpoint import VISITS, VOCAB, open_checkpoint, validate
 from .fusion import FusedDecoder, regroup, unique_storage_bytes
 from .graph_decode import make_packed_only
 from .native_decode import timed
-from .prefill import matrix_metrics
 from .q4_decode import PackedMatrix, storage_bytes
 
 GROUP = 64
@@ -364,6 +363,8 @@ def run(args):
                                    "live_vs_masked_dense":live_vs_shadow,
                                    "live_mask_matches":sum(mask_matches),"mask_decisions":len(mask_matches),
                                    "active_group_counts":[ids.numel() for _,ids in live_masks],
+                                   "frozen_group_ids":[{"physical":b,"groups":ids.cpu().tolist()} for b,ids in frozen],
+                                   "live_group_ids":[{"physical":b,"groups":ids.cpu().tolist()} for b,ids in live_masks],
                                    "work":weight_work(VISITS,weights,policies,policy,fraction)})
                     receipts.append({"context":context,"seed":seed,"job":ident,"status":"qualified_same_mask"})
                     timing.extend(local)
