@@ -295,3 +295,16 @@ dynamic CUDA Graph decoding, optimized quantized prefill, and a standalone
 VRAM/throughput benchmark remain open. This is development-only;
 C/D schedules are outside the frozen A/B comparison family and require
 separate prospective independent-session registration before confirmation.
+
+
+Before full-model D benchmarking, qualify the same byte-paired kernel
+against the independent FP64 projection oracle:
+
+    python -m mechinterp.bpd.experiments.dg_sass01.q4_projection \
+      --checkpoint /local/native/model.safetensors --sha256 <trusted-sha> \
+      --byte-paired --out runs/dg_sass01/d_projection.json
+
+This adds nine byte-paired schedules (rows 2/4/8, byte tiles 128/256/512,
+four warps) to the existing projection baseline arms. All schedule
+outcomes are development-exposed; freeze a selected schedule before
+a separate held-out full-model evaluation. No measured winner yet.
