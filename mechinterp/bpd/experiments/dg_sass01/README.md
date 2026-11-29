@@ -185,7 +185,7 @@ decode runner. Next: pack a SHA-verified local checkpoint into an explicit
 compatible layout, profile real projections and end-to-end decode, compare
 to CUDA Graphs and existing quantized CUDA kernels, and only then integrate
 a selected schedule. Do not reinterpret CPU tok/s as a GPU measurement.
-The CPU contract workflow is GPU-free and requires only NumPy and pytest.
+The CPU contract workflow is GPU-free and installs CPU-only Torch, NumPy, safetensors and pytest.
 
 
 ## C2. Real local checkpoint projection and eager native reference (implemented)
@@ -232,8 +232,8 @@ DataGoblin runner, CUDA Graphs and matched llama.cpp CUDA comparison
 remain open. Quantized full decode is not implemented. No claim of
 persistent whole-transformer fusion or GPU speedup.
 
-The isolated CI workflow avoids the parent torch-dependent conftest
-for NumPy/safetensors tests and installs CPU-only torch in a separate
-decoder fixture job. Preserve the original failed collection run
-46267676367 (missing torch in parent conftest); no actual test result
-was produced by that run. GPU work is still local lease-gated.
+The isolated CI workflow runs both fixture files with CPU-only torch,
+NumPy, safetensors and pytest, avoiding the parent conftest. Preserve the
+failed collection runs 46267676367 (parent conftest requires torch) and
+46269927660 (package-level import also requires torch). Neither produced
+actual test outcomes. GPU work is still local lease-gated.
