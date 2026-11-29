@@ -156,3 +156,53 @@ def test_packed_only_loader_matches_pair_and_has_no_dense_matrices(tmp_path):
             torch.testing.assert_close(only[k].scales, pair[k].scales, rtol=0, atol=0)
         else:
             torch.testing.assert_close(only[k], pair[k], rtol=0, atol=0)
+
+
+def test_prefill_dispatch_and_exact_represented_weight_sample(monkeypatch):
+    import numpy as np
+    from mechinterp.bpd.experiments.dg_sass01.q4_projection import pack, unpack
+    from mechinterp.bpd.experiments.dg_sass01.q4_decode import PackedDecoder, PackedMatrix
+    from mechinterp.bpd.experiments.dg_sass01.prefill import fp64_sample, sample_metrics, matrix_metrics
+    rng = np.random.default_rng(9)
+    p, s = pack(rng.standard_normal((19, 128), dtype=np.float32))
+    w = PackedMatrix(torch.from_numpy(p), torch.from_numpy(s))
+    x = torch.from_numpy(rng.standard_normal((2, 5, 128), dtype=np.float32))
+    dense = torch.from_numpy(unpack(p, s))
+    expected = torch.nn.functional.linear(x, dense)
+    calls = []
+    def gemm(codes, scales, mat, out, bm, bn, bk, warps, precision):
+        calls.append((tuple(mat.shape), bm, bn, bk, warps, precision))
+        out.copy_(mat @ torch.from_numpy(unpack(codes.numpy(), scales.numpy())).T)
+    def gemv(codes, scales, vec, out, rows, tile, warps):
+        calls.append(("gemv", tuple(vec.shape)))
+        out.copy_(torch.from_numpy(unpack(codes.numpy(), scales.numpy())) @ vec)
+    model = PackedDecoder({"embed.weight": w}, heads=4, kv=2, visits=(),
+                          kernel=gemv, prefill_kernel=gemm)
+    def forbidden(self):
+        raise AssertionError("full matrix materialization")
+    monkeypatch.setattr(PackedMatrix, "dense", forbidden)
+    result = model.lin(x, w)
+    torch.testing.assert_close(result, expected, rtol=0, atol=0)
+    assert calls == [((10, 128), 32, 64, 32, 4, "tf32x3")]
+    ir, ic, ref = fp64_sample(p, s, x.reshape(-1, 128).numpy())
+    assert sample_metrics(result.reshape(10, 19), ir, ic, ref) < 3e-5
+    assert matrix_metrics(result, expected)["relative_l2"] == 0
+    torch.testing.assert_close(model.lin(x[0:1, 0:1], w).flatten(), dense @ x[0, 0])
+    assert calls[-1] == ("gemv", (128,))
+
+
+def test_prefill_cache_checks_ignore_unwritten_tail_and_detect_drift():
+    import pytest
+    from mechinterp.bpd.experiments.dg_sass01.prefill import snapshot_cache, cache_metrics, matrix_metrics
+    k = torch.ones(1, 2, 8, 4)
+    v = torch.ones_like(k) * 2
+    cache = [(k, v)]
+    ref = snapshot_cache(cache, 3)
+    k[:, :, 3:] = 123
+    v[:, :, 3:] = float("nan")
+    assert cache_metrics(cache, ref, 3)[0]["k"]["relative_l2"] == 0
+    k[:, :, 0] += 1
+    with pytest.raises(ValueError, match="parity"):
+        cache_metrics(cache, ref, 3)
+    with pytest.raises(ValueError, match="nonfinite"):
+        matrix_metrics(v, v)
