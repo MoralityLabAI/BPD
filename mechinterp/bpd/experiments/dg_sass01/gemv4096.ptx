@@ -1,0 +1,67 @@
+// DG-SASS-01 independent PTX reference; one warp per row.
+// FP32, 4096x4096, row-major packed, 1024 CTAs x 128 threads.
+.version 8.8
+.target sm_120
+.address_size 64
+
+.visible .entry mm(
+    .param .u64 p_y,
+    .param .u64 p_a,
+    .param .u64 p_x
+)
+{
+    .reg .pred %p<3>;
+    .reg .b32 %r<12>;
+    .reg .b64 %rd<9>;
+    .reg .f32 %f<5>;
+
+    ld.param.u64 %rd0, [p_y];
+    ld.param.u64 %rd1, [p_a];
+    ld.param.u64 %rd2, [p_x];
+    mov.u32 %r0, %tid.x;
+    mov.u32 %r1, %ctaid.x;
+    shr.u32 %r2, %r0, 5;
+    mad.lo.u32 %r3, %r1, 4, %r2;
+    and.b32 %r4, %r0, 31;
+    mov.u32 %r5, %r4;
+    mov.f32 %f0, 0f00000000;
+
+LOOP:
+    mad.lo.u32 %r6, %r3, 4096, %r5;
+    mul.wide.u32 %rd3, %r6, 4;
+    mul.wide.u32 %rd4, %r5, 4;
+    add.u64 %rd5, %rd1, %rd3;
+    add.u64 %rd6, %rd2, %rd4;
+    ld.global.f32 %f1, [%rd5];
+    ld.global.f32 %f2, [%rd6];
+    fma.rn.f32 %f0, %f1, %f2, %f0;
+    add.u32 %r5, %r5, 32;
+    setp.lt.u32 %p0, %r5, 4096;
+    @%p0 bra LOOP;
+
+    mov.b32 %r7, %f0;
+    shfl.sync.bfly.b32 %r8, %r7, 16, 31, 0xffffffff;
+    mov.b32 %f3, %r8;
+    add.rn.f32 %f0, %f0, %f3;
+    mov.b32 %r7, %f0;
+    shfl.sync.bfly.b32 %r8, %r7, 8, 31, 0xffffffff;
+    mov.b32 %f3, %r8;
+    add.rn.f32 %f0, %f0, %f3;
+    mov.b32 %r7, %f0;
+    shfl.sync.bfly.b32 %r8, %r7, 4, 31, 0xffffffff;
+    mov.b32 %f3, %r8;
+    add.rn.f32 %f0, %f0, %f3;
+    mov.b32 %r7, %f0;
+    shfl.sync.bfly.b32 %r8, %r7, 2, 31, 0xffffffff;
+    mov.b32 %f3, %r8;
+    add.rn.f32 %f0, %f0, %f3;
+    mov.b32 %r7, %f0;
+    shfl.sync.bfly.b32 %r8, %r7, 1, 31, 0xffffffff;
+    mov.b32 %f3, %r8;
+    add.rn.f32 %f0, %f0, %f3;
+    setp.eq.u32 %p1, %r4, 0;
+    mul.wide.u32 %rd7, %r3, 4;
+    add.u64 %rd8, %rd0, %rd7;
+    @%p1 st.global.f32 [%rd8], %f0;
+    ret;
+}
