@@ -802,3 +802,103 @@ and meaningful effects. The EvalMath preflight requires actual
 development effects and independent sham variation; no
 confirmation is authorized or performed. Hardware execution and
 scientific effect estimates remain pending.
+
+
+## K. Joint-ablation interaction-aware routing (implemented, GPU unqualified)
+
+Use Stage J's local SHA-locked checkpoint and independently verified
+tokenized choice-task manifests. Calibration and development families
+must be disjoint. No confirmation manifest is accepted. D/G/H arithmetic
+qualification is required before interpreting any GPU results.
+
+    python -m mechinterp.bpd.experiments.dg_sass01.interaction_routing \
+      --checkpoint /local/native/model.safetensors --sha256 <checkpoint-sha> \
+      --calibration /local/calibration.jsonl --calibration-sha <calibration-sha> \
+      --development /local/development.jsonl --development-sha <development-sha> \
+      --tokenizer-sha <tokenizer-sha> --pairs 3 --drop-groups 1 \
+      --diagnostic-doses 1 4 --dev-pairs 1 --rounds 2 \
+      --policy-out runs/dg_sass01/k_policy.safetensors \
+      --out runs/dg_sass01/k_interaction.json
+
+At a single logical visit, sample two disjoint, uniformly random
+equal-sized groups/bundles A and B, each of d FFN groups. Measure the
+dense choice loss L0 and the three isolated suffix losses L_A, L_B,
+L_AB. The interaction contrast is
+
+    I(A,B) = L_AB - L_A - L_B + L0.
+
+Record all four losses, masks and feature designs. The additive model
+is refit on the same paired single-bundle measurements, target
+(L_A-L_B)/d. Fit the interaction model to I(A,B)/d^2. Default d=1
+identifies a pairwise finite difference at the particular dense state.
+For d>1 the normalized contrast is a cross-bundle average, which can
+contain higher-order effects; the additive bundle label can also
+include within-bundle interactions.
+
+Reuse Stage J's snapshot/suffix replay. For three cyclic audit visits
+per calibration root, compare no-drop suffix to dense and each of A,
+B and their union to full intervened forwards. Gate numerical parity
+and choice-NLL absolute error <=1e-4; require audit coverage of all 24
+logical visits. Default calibration uses 72 pairs and 216 non-audit
+suffix calls per root, plus three no-drop suffix and ten full-forward
+audits. Reserve an explicit suffix-call cap before loading the model,
+using the maximum possible development root count (default 64).
+Full-forward audits are reported separately. This is a call count,
+not GPU seconds or a guarantee of total runtime.
+
+Augment the four Stage J group features with a constant, yielding
+five-dimensional vectors psi_g. Fit a symmetric 5x5 bilinear matrix
+B (15 distinct coefficients) with family-weighted ridge, using the
+cross-feature average over A x B. Compare a per-logical-visit B, a
+physical-block pooled B, a zero B and a family-sign-shuffled B.
+The four arms all hold the *same* additive per-visit fit fixed. They
+use the same feature/optimizer structure and retention dose; timings
+include all selector work. The zero-B arm executes the interaction
+optimizer rather than a special shortcut and should reproduce the
+additive keep set, including its initial tie decisions.
+
+For the dropped set D at a fixed visit, approximate removal cost:
+
+    C(D) = sum_{g in D} c_g + sum_{g<h in D} psi_g^T B psi_h.
+
+Use the exact algebraic identity for the predicted pair sum:
+
+    S = sum_{g in D} psi_g
+    pair_sum = (S^T B S - sum_{g in D} psi_g^T B psi_g)/2.
+
+No dense G x G interaction matrix is materialized. Starting at the
+additive keep-top-k solution, propose a new fixed-cardinality drop set
+using the current interaction-adjusted marginals, subtracting the
+self-interaction for members of D. Accept only a strictly smaller
+predicted C(D). Default two rounds, on-device; no dynamic-shape
+nonzero or tensor scalar extraction in the selection path.
+This is a bounded heuristic, not a globally optimal solution or
+guarantee of actual task-loss improvement. CPU tests recover a planted
+bilinear model, compare the low-rank objective to explicit unordered
+pairs, check fixed dose and monotone predicted cost, and audit union
+suffix replay and compact-mask parity on a tiny tied model.
+
+Freeze all fit parameters in one create-only safetensors artifact
+before reading development. By default diagnose one fresh matched
+pair per visit at doses one and four on every development root,
+record all predictions, and summarize family-weighted MSE/MAE and
+sign accuracy per dose. The raw interaction tie screen is 4e-4 NLL
+units (not a calibrated scientific effect floor). Zero-B is the
+zero-prediction comparator; report unresolved families and pairs.
+No development update or automatic selection. The larger diagnostic
+dose examines extrapolation but does not validate aggressive pruning.
+
+End-to-end development evaluation uses 11 approximate policies at
+50/75/87.5% retention (33 jobs) plus four full-budget controls.
+Report paired interaction-vs-additive, zero-optimizer, pooled,
+sign-sham, energy, static, sketch and random contrasts with the same
+physical budget. Preserve same-mask replay, full control parity,
+complete family reporting, selector-inclusive synchronized latency
+and the descriptive accuracy/NLL/latency frontier from Stage J.
+All work remains in the final-token choice setting, not multistep
+reasoning. Interaction terms across different logical visits and
+higher-order within-visit interactions are not modeled. Large drop
+sets are extrapolation from the small calibration dose, with no
+safe-removal certificate. GPU qualification and real-task results
+remain outstanding; independent held-out scientific confirmation
+requires separate prospective registration and EvalMath preflight.
