@@ -597,3 +597,104 @@ random/static/shuffled controls, task accuracy/NLL and latency
 noninferiority targets, and the EvalMath independent-unit preflight.
 Keep the complete search exposure and failed outcomes. H is outside
 the frozen A/B comparison family and remains development-only.
+
+
+## I. Learned pass-conditional group routing (implemented, GPU unqualified)
+
+This stage learns a structural FFN-group selector from actual local Aleph
+activation traces. It does **not** fit the BPD component factorization in
+mechinterp/bpd/components.py, certify the safety of approximate removal,
+or show that local residual contribution predicts global reasoning quality.
+
+Inputs are two separately frozen local JSONL manifests, with trusted SHA-256
+digests, and the SHA-256 of the tokenizer identity used to produce the token
+IDs. Every line is one choice task:
+
+    {"split":"calibration","root_id":"example-root","family_id":"example-family","prompt_ids":[1,2,3],"choice_ids":[6,7],"answer_id":6,"verification_ref":"local-independent-oracle-receipt","tokenizer_sha256":"<64-hex-digit-digest>"}
+
+The development manifest uses split "development" and distinct root,
+family and prompt identities. Token IDs above illustrate the schema only,
+not an actual task. The loader checks SHA-256, tokenizer identity, distinct
+choice IDs, valid vocabulary, bounded lengths, exactly one row per root,
+and no exact tokenized prompt duplicates. Require at least eight distinct
+families per manifest for a small engineering pilot; use substantially
+more for inference. A family may contain multiple roots, but cannot cross
+the split. External provenance must establish family independence,
+tokenizer correctness and the independently verified answers; a
+verification_ref string is not proof that these have been audited.
+Never place sealed BPD/EvalMath task roots in either exposed manifest.
+The runner cannot read a confirmation split.
+
+    python -m mechinterp.bpd.experiments.dg_sass01.learned_routing \
+      --checkpoint /local/native/model.safetensors --sha256 <checkpoint-sha> \
+      --calibration /local/calibration.jsonl --calibration-sha <calibration-sha> \
+      --development /local/development.jsonl --development-sha <development-sha> \
+      --tokenizer-sha <tokenizer-sha> --fractions .5 .75 .875 \
+      --policy-out runs/dg_sass01/i_policy.safetensors \
+      --out runs/dg_sass01/i_routing.json
+
+Stage D/G/H hardware parity must precede interpretation; use optional
+--tiled-prefill only after F GPU qualification. Stage I runs the full
+dense prefix, then routes the final prompt token across the unchanged
+logical visits. Single-token answer choice is scored from the resulting
+logits. It is a bounded multiple-choice probe, not multi-token generation,
+tool use or a general reasoning benchmark. The dense baseline's prefix
+cache is shared across dev arms; each logical visit overwrites only the
+final slot before consuming it. CPU fixtures check prefix immutability.
+Prefill is outside the matched final-token timing.
+
+Calibration computes each represented Q4 down-projection group's
+Gram matrix G = W_group^T W_group once, in FP32. For the dense SwiGLU
+activation a, energy a^T G a estimates the squared L2 norm of that group's
+local residual contribution. This is the isolated removal effect at that
+FFN state in real arithmetic, not a bound on joint removal or downstream
+logits. FP32 Gram and activation reductions introduce numerical error.
+Targets are centered log1p of group norms normalized by their mean.
+Features concatenate signed and absolute values of fixed seeded hidden
+coordinates. Defaults: 32 coordinates (64 features), ridge lambda .1,
+two representatives per group for the separate untrained sketch control.
+Each calibration family has equal total fitting weight. The ridge fit uses
+an FP64 centered weighted solve on CPU, then freezes FP32 coefficients.
+
+The calibration targets never use correct-answer labels. A fit per
+logical visit is compared to a fit pooled by physical block, an
+intercept-only per-visit policy, and a shuffled-family per-visit fit.
+The latter uses a seeded bijection of family mean targets from different
+families, preserving equal-family target means and the visit structure,
+but smoothing within-family variation. It is a negative control, not
+an identical empirical target distribution if families have >1 root.
+The policy file is saved before development is opened. This freezes
+the fitted parameters; a later split-validation failure can leave the
+calibration-only artifact but blocks the campaign. Both outputs are
+create-only. Record file and dependency hashes, fit root order, and
+shuffled donor map. No automatic policy selection or release.
+
+At each of 50/75/87.5% retention, compare fixed random, static weight norms,
+untrained sketch, learned per-visit, learned per-physical-block, learned
+intercept, and shuffled-family per-visit (21 jobs). Dense, dense sham,
+all-active compact and structurally certified-zero compact add four
+mandatory controls. Retain actual rounded group budgets and masks.
+Every compact live prediction is replayed with its exact masks through
+the full masked-dense reference. Require same-mask logit parity and top-1
+agreement. Full-retention and structural-zero controls also require
+unrestricted dense parity. Approximate live-vs-dense drift is descriptive.
+Charge live feature extraction, prediction, selection and indexed kernel
+work in the timed final-token call. No frozen-mask timing. Record each
+root, all timing repeats, externally supplied verification reference,
+answer choice, full-vocabulary and choice NLL, dense drift, work count,
+and every failure. Jobs are randomized per root; timing repeats on one
+GPU session do not create independent hardware units.
+
+Report equal-family-weighted accuracy, choice NLL, full-vocabulary NLL,
+paired deltas against dense, and paired learned-vs-control contrasts
+at identical retention. Show a descriptive Pareto set over accuracy,
+choice NLL and host latency; no incomplete arm aggregate or frontier
+if mandatory controls fail. No p-value, confirmation or promotion.
+Future work must reserve fresh externally verified task families, a
+scientifically meaningful accuracy loss margin and matched-dose
+selector benefit, collect independent-session timing data and run
+the EvalMath preflight on actual development effects and shams.
+No confirmation release is authorized. The CPU suite checks weighted
+fit, repeated-visit versus pooled behavior, Gram arithmetic, split
+separation, mask replay and shared prefix identity. It uses dense
+stand-ins, so CUDA compilation, task fidelity and speed remain unknown.
