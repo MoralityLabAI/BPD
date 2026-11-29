@@ -385,7 +385,7 @@ def save_policy(path,energy,loss,structural,meta):
     return hashlib.sha256(blob).hexdigest(),len(blob)
 
 
-def evaluate(base,make,development,jobs,args):
+def evaluate(base,make,development,jobs,args,*,primary="loss_visit",comparators=APPROX):
     rows,failures=[],[]
     for task in development:
         prepared=prepare_prefix(base,task,base.device)
@@ -436,9 +436,9 @@ def evaluate(base,make,development,jobs,args):
     for key,rs in complete.items():
         if key!="dense/1" and "dense/1" in complete:
             contrasts[f"{key} vs dense/1"]=paired_summary(rs,complete["dense/1"])
-        if key.startswith("loss_visit/"):
+        if key.startswith(primary+"/"):
             frac=key.split("/",1)[1]
-            for a in APPROX:
+            for a in comparators:
                 other=f"{a}/{frac}"
                 if other!=key and other in complete:
                     contrasts[f"{key} vs {other}"]=paired_summary(rs,complete[other])
