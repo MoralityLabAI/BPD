@@ -270,7 +270,8 @@ def run(args):
     calibration=load_tasks(args.calibration,args.calibration_sha,args.tokenizer_sha,
                            "calibration",args.max_roots)
     # Reserve worst-case calls without opening the development manifest.
-    suffix_budget=len(calibration)*len(VISITS)*args.pairs*3+args.max_roots*len(VISITS)*args.dev_pairs*len(args.diagnostic_doses)*3
+    suffix_budget=(len(calibration)*(len(VISITS)*args.pairs*3+args.audit_visits)
+                   +args.max_roots*len(VISITS)*args.dev_pairs*len(args.diagnostic_doses)*3)
     if suffix_budget>args.max_suffix_calls:
         raise ValueError(f"planned suffix calls {suffix_budget} exceed cap")
     start=time.monotonic()
@@ -301,7 +302,8 @@ def run(args):
           "pairs_per_visit":args.pairs,"dev_pairs":args.dev_pairs,"diagnostic_doses":args.diagnostic_doses,
           "ridge_group":args.ridge_group,"ridge_feature":args.ridge_feature,
           "energy_ridge":args.energy_ridge,"interaction_ridge":args.interaction_ridge,
-          "suffix_calls_reserved_excluding_audits":suffix_budget,
+          "suffix_calls_reserved_including_no_drop_audits":suffix_budget,
+          "full_forward_audits_reserved":len(calibration)*(1+3*args.audit_visits),
           "feature_names":list(FEATURE_NAMES),"calibration_root_order":[t.root_id for t in calibration],
           "learned_bpd_factorization":False,"confirmation_authorized":False}
     for i,task in enumerate(calibration):
