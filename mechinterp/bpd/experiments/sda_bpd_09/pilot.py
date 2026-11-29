@@ -37,7 +37,7 @@ def teacher(rng,d,kind):
  if kind=='permutation':
   q=rng.permutation(d);sign=rng.choice([-1.,1.],d)
   return p,lambda X:np.ascontiguousarray(X[:,q]*sign)
- s=state(d,4,2,p,rng);s[1][:]=rng.normal(size=s[1].shape);s[1]*=np.sqrt(d)/np.linalg.norm(s[1])
+ s=state(d,4,2,p,rng);s[1][:]=rng.normal(size=s[1].shape);s[1]*=np.sqrt(d)/np.linalg.norm(s[1]);
  if kind in ('rank2','moving'):
   s[1]*=.8;u=unit(rng.normal(size=(2,d)));v=unit(rng.normal(size=(2,d)));energy=np.sum((u@u.T)*(v@v.T));s[2][:]=u*.6*np.sqrt(d/energy);s[3][:]=v
  return p,lambda X:read(s,X)
