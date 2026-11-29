@@ -166,6 +166,13 @@ def run_inner(args, reader=None):
                     def launch(tile=tile, warps=warps):
                         fused[(m,)](p, s, x, dst, k, tile, num_warps=warps)
                     arms[f"fused_t{tile}_w{warps}"] = launch
+            if args.byte_paired:
+                from .q4_kernel import launch as packed_launch
+                for rows in (2, 4, 8):
+                    for tile in (128, 256, 512):
+                        def paired(rows=rows, tile=tile):
+                            packed_launch(p, s, x, dst, rows, tile, 4)
+                        arms[f"byte_paired_r{rows}_t{tile}_w4"] = paired
             valid = {}
             for arm, fn in arms.items():
                 try:
@@ -207,6 +214,8 @@ def run_inner(args, reader=None):
     return {"experiment": "DG-SASS-01-C", "evidence": ("real_weight_synthetic_activation_development_only" if reader is not None
                          else "synthetic_projection_development_only"),
             "checkpoint_sha256": args.sha256, "quantization_loss": quantization,
+            "byte_paired_search": args.byte_paired,
+            "byte_paired_source_sha256": digest(Path(__file__).with_name("q4_kernel.py")) if args.byte_paired else None,
             "source_sha256": digest(__file__), "gpu": torch.cuda.get_device_name(0),
             "cuda": torch.version.cuda, "torch": torch.__version__, "triton": triton.__version__,
             "shapes": {n: SHAPES[n] for n in args.shapes}, "group": GROUP,
@@ -226,6 +235,7 @@ def run(args):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--byte-paired", action="store_true", help="also qualify the D-stage kernel across nine schedules")
     p.add_argument("--checkpoint", type=Path)
     p.add_argument("--sha256")
     p.add_argument("--shapes", nargs="+", choices=list(SHAPES), default=["q_o", "core_gate_up", "core_down"])
