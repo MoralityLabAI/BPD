@@ -184,13 +184,16 @@ class ConditionalDecoder(FusedDecoder):
         self.replay = None
         self.cursor = 0
 
+    def choose_ids(self, z, physical, count):
+        return self.policies[physical].choose(z, self.policy, count)
+
     def project_ffn(self, z, physical):
         if z.numel() != self.width or physical not in self.policies:
             return super().project_ffn(z, physical)
         p = self.policies[physical]
         count = p.count(self.policy, self.fraction)
         if self.replay is None:
-            ids = p.choose(z, self.policy, count)
+            ids = self.choose_ids(z, physical, count)
         else:
             block, ids = self.replay[self.cursor]
             if block != physical or ids.numel() != count:
