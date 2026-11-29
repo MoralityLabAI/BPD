@@ -320,6 +320,44 @@ def family_summary(rows):
                 "correct","choice_nll","full_vocab_nll","accuracy_delta","choice_nll_delta","gpu_us","host_us")}}
 
 
+def paired_summary(candidate, baseline):
+    """Descriptive family-weighted paired contrasts, complete common roots."""
+    c = {r["root_id"]:r for r in candidate}
+    b = {r["root_id"]:r for r in baseline}
+    if not c or set(c)!=set(b) or len(c)!=len(candidate) or len(b)!=len(baseline):
+        return None
+    by = {}
+    for root in sorted(c):
+        a,z = c[root],b[root]
+        if a["family_id"]!=z["family_id"]:
+            raise ValueError("root family identity mismatch")
+        row = {"accuracy_delta":float(a["correct"])-float(z["correct"]),
+               "choice_nll_delta":a["choice_nll"]-z["choice_nll"],
+               "host_latency_reduction":(z["host_us"]-a["host_us"])/max(z["host_us"],a["host_us"]),
+               "gpu_latency_reduction":(z["gpu_us"]-a["gpu_us"])/max(z["gpu_us"],a["gpu_us"])}
+        by.setdefault(a["family_id"],[]).append(row)
+    family = [{"family_id":f,"n_roots":len(g),
+               **{k:sum(x[k] for x in g)/len(g) for k in g[0]}}
+              for f,g in sorted(by.items())]
+    keys = ("accuracy_delta","choice_nll_delta","host_latency_reduction","gpu_latency_reduction")
+    return {"n_families":len(family),"n_roots":len(c),"families":family,
+            **{k:sum(x[k] for x in family)/len(family) for k in keys}}
+
+
+def descriptive_frontier(summary):
+    """Pareto set over accuracy, choice NLL and synchronized host latency."""
+    valid = {k:v for k,v in summary.items() if v is not None and k!="dense_sham/1"}
+    def obj(v):
+        return (-v["correct"],v["choice_nll"],v["host_us"])
+    out = []
+    for name,v in valid.items():
+        a = obj(v)
+        if not any(other!=name and all(x<=y for x,y in zip(obj(w),a))
+                   and any(x<y for x,y in zip(obj(w),a)) for other,w in valid.items()):
+            out.append(name)
+    return sorted(out)
+
+
 def save_policy(path, fitted, structural, visits, meta):
     from safetensors.torch import save
     data = {}
@@ -445,12 +483,24 @@ def run(args):
                 failed.append({"root_id":task.root_id,"family_id":task.family_id,
                                "arm":arm,"fraction":fraction,"error":repr(exc)})
         del prepared
-    summary={}
+    summary,complete={},{}
     for arm,frac in jobs:
         key=f"{arm}/{frac:g}"
         group=[r for r in rows if r["arm"]==arm and r["fraction"]==frac]
         # Never score a survivor-only aggregate after missing/failing roots.
         summary[key]=family_summary(group) if len(group)==len(development) else None
+        if summary[key] is not None:
+            complete[key]=group
+    contrasts={}
+    for key,group in complete.items():
+        if key!="dense/1" and "dense/1" in complete:
+            contrasts[f"{key} vs dense/1"]=paired_summary(group,complete["dense/1"])
+        if key.startswith("learned_visit/"):
+            fraction=key.split("/",1)[1]
+            for arm in ("random","static","sketch","learned_physical","learned_intercept","shuffled_visit"):
+                control=f"{arm}/{fraction}"
+                if control in complete:
+                    contrasts[f"{key} vs {control}"]=paired_summary(group,complete[control])
     return {"experiment":"DG-SASS-01-I","evidence":"exposed_development_only",
             "checkpoint_sha256":args.sha256.lower(),"tokenizer_sha256":args.tokenizer_sha.lower(),
             "calibration_sha256":args.calibration_sha.lower(),"development_sha256":args.development_sha.lower(),
@@ -462,7 +512,9 @@ def run(args):
             "development_roots":len(development),"development_families":len({t.family_id for t in development}),
             "calibration_root_order":[t.root_id for t in calibration],"shuffled_family_donors":donors,
             "task_labels_externally_supplied":True,"learned_bpd_factorization":False,
-            "jobs":[{"arm":a,"fraction":f} for a,f in jobs],"rows":rows,"failures":failed,"summary":summary}
+            "jobs":[{"arm":a,"fraction":f} for a,f in jobs],"rows":rows,"failures":failed,"summary":summary,
+            "paired_family_contrasts":contrasts,"descriptive_frontier":descriptive_frontier(summary),
+            "confirmation_authorized":False}
 
 
 def main():
