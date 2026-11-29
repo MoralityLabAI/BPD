@@ -133,7 +133,7 @@ def evaluate(models,w,seed):
         t=np.zeros(n,int);calls=np.zeros(n,int);active=np.ones(n,bool)
         while active.any():
             j=ids[active];z=t[j];calls[j]+=1
-            q=np.array([w['Q'][tt][jj>>(k-tt)] for tt,jj in zip(j,z)]) if name=='oracle' else pred[name.split('_one')[0]][j,z,1:6]*A
+            q=np.array([w['Q'][tt][jj>>(k-tt)] for tt,jj in zip(z,j)]) if name=='oracle' else pred[name.split('_one')[0]][j,z,1:6]*A
             if name.endswith('_one'):q=q[:,:1]
             h=q.argmax(1);d=np.minimum(np.array(H)[h],k-z);cont=(q[np.arange(len(j)),h]>0)&(d>0);active[j[~cont]]=False;t[j[cont]]+=d[cont]
         score(name,t,calls)
