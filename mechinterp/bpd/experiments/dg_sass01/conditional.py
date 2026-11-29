@@ -187,9 +187,8 @@ class ConditionalDecoder(FusedDecoder):
     def choose_ids(self, z, physical, count):
         return self.policies[physical].choose(z, self.policy, count)
 
-    def project_ffn(self, z, physical):
-        if z.numel() != self.width or physical not in self.policies:
-            return super().project_ffn(z, physical)
+    def select_groups(self, z, physical):
+        """Return (count, ids), overridable by a global budget policy."""
         p = self.policies[physical]
         count = p.count(self.policy, self.fraction)
         if self.replay is None:
@@ -198,6 +197,12 @@ class ConditionalDecoder(FusedDecoder):
             block, ids = self.replay[self.cursor]
             if block != physical or ids.numel() != count:
                 raise ValueError("frozen-mask replay mismatch")
+        return count, ids
+
+    def project_ffn(self, z, physical):
+        if z.numel() != self.width or physical not in self.policies:
+            return super().project_ffn(z, physical)
+        count, ids = self.select_groups(z, physical)
         self.cursor += 1
         if self.trace is not None:
             self.trace.append((physical, ids.detach().clone()))
