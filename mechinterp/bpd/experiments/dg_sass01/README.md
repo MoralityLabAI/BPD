@@ -443,3 +443,74 @@ matrix in its multi-token tiled branch, and tests sampled arithmetic
 and written-cache checks. It uses a stand-in, not compiled GPU code.
 No hardware speed, memory reduction, llama.cpp CUDA or native task
 quality is claimed. Stage F is outside A/B's frozen comparison family.
+
+
+## G. Shared-storage QKV and SwiGLU projection fusion (implemented, unqualified)
+
+    python -m mechinterp.bpd.experiments.dg_sass01.fusion \
+      --checkpoint /local/native/model.safetensors --sha256 <trusted-sha> \
+      --contexts 128 512 --steps 16 --graph --tiled-prefill \
+      --out runs/dg_sass01/g_fusion.json
+
+Run initially without --graph and --tiled-prefill if E/F have not passed
+local GPU qualification. Stage D same-Q4 arithmetic qualification
+remains a prerequisite. The input checkpoint and packed representation
+are unchanged. Each physical block's packed Q/K/V matrices and gate/up
+matrices are concatenated along their output-row dimension once at
+startup. Individual split projections become contiguous views into
+the same backing buffers, so both arms use identical weight bytes.
+The runner checks unique storage by backing-buffer identity, including
+the group views, against the original packed storage. Temporary
+concatenation memory and preparation time are reported separately.
+
+The cumulative development arms are:
+
+| Arm | QKV | Gate/up | Decode activation |
+| --- | --- | --- | --- |
+| split | separate | separate | torch SiLU and multiply |
+| split_sham | separate | separate | identical |
+| qkv | grouped | separate | torch |
+| grouped | grouped | grouped | torch |
+| swiglu | grouped | paired | fused kernel epilogue |
+
+QKV grouping is row concatenation and one projection dispatch; RoPE,
+GQA attention and output projection remain unchanged. It does not prove
+activation load sharing across different CTAs. Gate/up grouping in the
+prefill path is also concatenation, followed by separate SiLU/multiply.
+The single-token SwiGLU kernel loads each activation pair once for the
+matching gate/up row pair, accumulates both FP32 reductions and writes
+only the post-activation result. This increases per-program register
+pressure and may reduce occupancy; the default row/tile/warp schedule
+is an unmeasured starting point. The fused exponential may differ
+numerically from Torch SiLU. All candidate logits and next-token choices
+must pass the registered same-Q4 numerical and greedy trajectory gates.
+The split and fused arms retain the exact same 24 logical visits and
+distinct per-visit KV buffers.
+
+The source-level projection count per generated token is 169 for split,
+121 for QKV-only, and 97 for grouped or fused SwiGLU (including the tied
+head, excluding embedding). The paired epilogue also removes two
+explicit activation operations per visit in the single-token path.
+These are expected dispatch/operation counts, not profiler measurements
+or an end-to-end latency claim. Multi-token prefill still uses separate
+SiLU/multiply even in the swiglu arm.
+
+All arms compare prefill logits, written logical KV and the complete
+greedy trace against the split packed reference. The same-Q4 tolerance
+is inherited from D/E/F; strict next-token equality is required.
+If --graph is requested, also run fixed-capacity eager (the matched
+graph control) and sliced eager (actual-length attention control).
+Jobs are shuffled within context/seed and run serially. Record
+qualified timings and allocator peaks, and every failure. A failed
+baseline blocks the run; candidate failures yield a nonzero exit code
+and retain their receipts. No candidate timing is admitted after
+failed full-trace qualification. CPU fixtures cover regrouping, exact
+represented-weight identity, storage aliasing, and dynamic greedy parity
+with an independent CPU stand-in for the paired epilogue. They do not
+compile or qualify the Triton kernel. GPU sessions and CUDA Graph
+capture remain unmeasured.
+
+The five projection arms and optional execution modes are exposed
+engineering development, outside the frozen A/B comparison family.
+Do not promote a selected schedule without fresh session-level
+registration and the independent EvalMath gate.
