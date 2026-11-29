@@ -24,7 +24,7 @@ from .prefill import matrix_metrics
 from .q4_decode import PackedMatrix, storage_bytes
 
 GROUP = 64
-POLICIES = ("all", "random", "static", "sketch")
+POLICIES = ("all", "certified", "random", "static", "sketch")
 MODES = ("masked_dense", "compact")
 
 
@@ -53,6 +53,7 @@ class GroupPolicy:
     up_sketch: torch.Tensor
     representative_strength: torch.Tensor
     random_order: torch.Tensor
+    certified_active: torch.Tensor
 
     @property
     def groups(self):
@@ -62,7 +63,16 @@ class GroupPolicy:
     def nbytes(self):
         return sum(v.numel()*v.element_size() for v in vars(self).values())
 
+    def count(self, kind, fraction):
+        if kind == "certified":
+            return self.certified_active.numel()
+        return retain_count(self.groups, fraction)
+
     def choose(self, z, kind, count):
+        if kind == "certified":
+            if count != self.certified_active.numel():
+                raise ValueError("certificate count mismatch")
+            return self.certified_active
         if kind == "all":
             if count != self.groups:
                 raise ValueError("all policy requires full retention")
@@ -118,8 +128,15 @@ def make_policy(gate, up, down, seed, sketch_width=64, representatives=2):
     scale = k/sketch_width
     gs = (gate.rows(reps).index_select(1, coords)*scale).contiguous()
     us = (up.rows(reps).index_select(1, coords)*scale).contiguous()
+    # A channel has identically zero contribution if its represented gate
+    # row, up row, or down column is exactly zero. All 64 channels must
+    # satisfy this property before a group may be eliminated exactly.
+    # Nonzero FP16 scales times nonzero integer Q4 codes cannot underflow
+    # when squared in FP32; zero squared norm therefore certifies zero.
+    zero_channel = (gn == 0) | (un == 0) | (d2 == 0)
+    keep = (~zero_channel.reshape(g, GROUP).all(dim=1)).nonzero().flatten().contiguous()
     return GroupPolicy(d, static, coords, gs, us,
-                       d.index_select(0, reps).reshape(g, representatives), random_order)
+                       d.index_select(0, reps).reshape(g, representatives), random_order, keep)
 
 
 def build_policies(weights, visits, seed, sketch_width, representatives):
@@ -172,7 +189,7 @@ class ConditionalDecoder(FusedDecoder):
         if z.numel() != self.width or physical not in self.policies:
             return super().project_ffn(z, physical)
         p = self.policies[physical]
-        count = retain_count(p.groups, self.fraction)
+        count = p.count(self.policy, self.fraction)
         if self.replay is None:
             ids = p.choose(z, self.policy, count)
         else:
@@ -184,7 +201,9 @@ class ConditionalDecoder(FusedDecoder):
             self.trace.append((physical, ids.detach().clone()))
         if self.mode == "masked_dense":
             return masked_ffn(self, z, physical, ids)
-        gate_up, sizes = self.groups[physical, "gate_up"]
+        if count == 0:
+            return torch.zeros_like(z, dtype=torch.float32)
+        gate_up, _ = self.groups[physical, "gate_up"]
         down = self.w[f"blocks.{physical}.down.weight"]
         vec = z.float().contiguous().reshape(self.width)
         compact = torch.empty(count*GROUP, device=z.device, dtype=torch.float32)
@@ -232,13 +251,13 @@ def run_trace(model, tokens, context, *, capture_masks=False, replay=None):
         model.trace, model.replay, model.cursor = None, None, 0
 
 
-def weight_work(visits, weights, fraction):
+def weight_work(visits, weights, policies, policy, fraction):
     dense, active = 0, 0
     for b in visits:
         gate = weights[f"blocks.{b}.gate.weight"]
         down = weights[f"blocks.{b}.down.weight"]
         n, k = gate.shape
-        count = retain_count(n//GROUP, fraction)*GROUP
+        count = policies[b].count(policy, fraction)*GROUP
         dense += n*(2*k+down.shape[0])
         active += count*(2*k+down.shape[0])
     return {"dense_ffn_weights_per_token": dense,
@@ -283,6 +302,7 @@ def run(args):
     policies = build_policies(weights, VISITS, args.policy_seed, args.sketch_width, args.representatives)
     torch.cuda.synchronize()
     load = {"packed_weight_bytes": before, "selector_bytes": sum(p.nbytes for p in policies.values()),
+            "certified_zero_groups_by_block": {str(b): p.groups-p.certified_active.numel() for b,p in policies.items()},
             "setup_seconds": time.monotonic()-t0,
             "setup_peak_allocated_bytes": torch.cuda.max_memory_allocated(),
             "setup_peak_reserved_bytes": torch.cuda.max_memory_reserved()}
@@ -300,7 +320,7 @@ def run(args):
             gen = torch.Generator().manual_seed(seed)
             tokens = torch.randint(VOCAB, (1, context+args.steps), generator=gen).cuda()
             dense_pre, dense_trace, _ = run_trace_baseline(baseline, tokens, context)
-            jobs = [("all",1.), *[(p,f) for p in args.policies for f in args.fractions]]
+            jobs = [("all",1.), ("certified",1.), *[(p,f) for p in args.policies for f in args.fractions]]
             random.Random(seed).shuffle(jobs)
             for policy, fraction in jobs:
                 ident = f"{policy}/{fraction:g}"
@@ -321,7 +341,7 @@ def run(args):
                     mask_matches = [bool(torch.equal(a[1],b[1])) for a,b in zip(frozen,live_masks)]
                     if len(same_mask) != args.steps or len(mask_matches) != args.steps*len(VISITS):
                         raise ValueError("incomplete trace")
-                    if policy == "all":
+                    if policy in ("all", "certified"):
                         for a,b in zip(live_trace,dense_trace):
                             exact_gate(a,b)
                     local = []
@@ -344,12 +364,12 @@ def run(args):
                                    "live_vs_masked_dense":live_vs_shadow,
                                    "live_mask_matches":sum(mask_matches),"mask_decisions":len(mask_matches),
                                    "active_group_counts":[ids.numel() for _,ids in live_masks],
-                                   "work":weight_work(VISITS,weights,fraction)})
+                                   "work":weight_work(VISITS,weights,policies,policy,fraction)})
                     receipts.append({"context":context,"seed":seed,"job":ident,"status":"qualified_same_mask"})
                     timing.extend(local)
                 except Exception as exc:
                     receipts.append({"context":context,"seed":seed,"job":ident,"status":"failed","error":repr(exc)})
-                    if policy == "all":
+                    if policy in ("all", "certified"):
                         return {"experiment":"DG-SASS-01-H","evidence":"failed_or_blocked","load":load,
                                 "receipts":receipts,"checks":checks,"timings":timing}
     grouped = {}
@@ -388,7 +408,7 @@ def main():
     p.add_argument("--steps",type=int,default=8)
     p.add_argument("--seeds",type=int,default=1)
     p.add_argument("--repeats",type=int,default=5)
-    p.add_argument("--policies",nargs="+",choices=POLICIES[1:],default=list(POLICIES[1:]))
+    p.add_argument("--policies",nargs="+",choices=POLICIES[2:],default=list(POLICIES[2:]))
     p.add_argument("--fractions",type=float,nargs="+",default=[.5,.75,.875])
     p.add_argument("--policy-seed",type=int,default=1701)
     p.add_argument("--sketch-width",type=int,default=64)
