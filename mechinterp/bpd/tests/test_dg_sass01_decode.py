@@ -354,3 +354,116 @@ def test_conditional_tied_decode_same_mask_replay_and_dense_control():
                 exact_gate(x, y)
         work = weight_work(visits, weights, policies, policy, frac)
         assert work["fraction_active"] == frac
+
+
+def test_learned_routing_weighted_ridge_visit_vs_pooled():
+    from mechinterp.bpd.experiments.dg_sass01.learned_routing import fit_policies
+    x = torch.tensor([[-2.], [-1.], [1.], [2.]])
+    y = torch.cat((x, -x), dim=1)
+    fits, donors = fit_policies([(x,y),(x,-y)], (1,1), .001, 12, ["a","a","b","c"])
+    assert set(donors) == {"a","b","c"}
+    assert all(k != v for k,v in donors.items())
+    a = fits["learned_visit"][0].scores(torch.tensor([2.]))
+    b = fits["learned_visit"][1].scores(torch.tensor([2.]))
+    assert a.argmax().item() == 0 and b.argmax().item() == 1
+    pooled = fits["learned_physical"][1].scores(torch.tensor([2.]))
+    torch.testing.assert_close(pooled, torch.zeros_like(pooled), atol=1e-6, rtol=0)
+
+
+def test_learned_routing_gram_matches_explicit_local_residual():
+    from mechinterp.bpd.experiments.dg_sass01.q4_projection import pack
+    from mechinterp.bpd.experiments.dg_sass01.q4_decode import PackedMatrix
+    from mechinterp.bpd.experiments.dg_sass01.learned_routing import (
+        group_gram, contribution_energy, targets,
+    )
+    g = torch.Generator().manual_seed(91)
+    p,s = pack(torch.randn(11,128,generator=g).numpy())
+    down = PackedMatrix(torch.from_numpy(p),torch.from_numpy(s))
+    a = torch.randn(128,generator=g)
+    gram = group_gram(down,chunk=3)
+    expected = torch.stack([(down.dense()[:,i:i+64]@a[i:i+64]).square().sum()
+                            for i in (0,64)])
+    got = contribution_energy(a,gram)
+    torch.testing.assert_close(got,expected,rtol=2e-5,atol=2e-5)
+    assert abs(float(targets(got).mean())) < 1e-6
+
+
+def test_learned_routing_split_and_frontier_contract(tmp_path):
+    import hashlib
+    import json
+    import pytest
+    from mechinterp.bpd.experiments.dg_sass01.learned_routing import (
+        load_tasks, disjoint, descriptive_frontier, paired_summary,
+    )
+    tokenizer = "b"*64
+    def manifest(name,split,root,family,prompt):
+        row = dict(split=split,root_id=root,family_id=family,prompt_ids=prompt,
+                   choice_ids=[6,7],answer_id=6,verification_ref="fixture",
+                   tokenizer_sha256=tokenizer)
+        p=tmp_path/name
+        p.write_text(json.dumps(row)+"\n")
+        return load_tasks(p,hashlib.sha256(p.read_bytes()).hexdigest(),tokenizer,split,
+                          min_families=1,vocab=64)
+    a=manifest("a","calibration","a","a",[1,2,3])
+    b=manifest("b","development","b","b",[1,2,4])
+    disjoint(a,b)
+    c=manifest("c","development","c","a",[1,2,5])
+    with pytest.raises(ValueError,match="family"):
+        disjoint(a,c)
+    with pytest.raises(ValueError,match="only exposed"):
+        load_tasks(tmp_path/"a","a"*64,tokenizer,"confirmation")
+    assert descriptive_frontier({"a":dict(correct=.8,choice_nll=.3,host_us=10),
+        "b":dict(correct=.7,choice_nll=.4,host_us=11),
+        "c":dict(correct=.6,choice_nll=.5,host_us=5)}) == ["a","c"]
+    assert paired_summary([],[]) is None
+
+
+def test_learned_routing_calibration_and_live_replay():
+    from mechinterp.bpd.experiments.dg_sass01.q4_projection import pack
+    from mechinterp.bpd.experiments.dg_sass01.q4_decode import PackedMatrix
+    from mechinterp.bpd.experiments.dg_sass01.fusion import regroup,FusedDecoder
+    from mechinterp.bpd.experiments.dg_sass01.conditional import build_policies,compact_oracle,exact_gate
+    from mechinterp.bpd.experiments.dg_sass01.learned_routing import (
+        Task, CalibrationDecoder, LearnedDecoder, group_gram, decision, prepare_prefix,fit_policies,
+    )
+    g=torch.Generator().manual_seed(92)
+    shapes=geometry(width=64,vocab=64,heads=4,kv=2,core_ff=128,
+                    shell_ff=128,blocks=3,core_start=1,core_end=2)
+    weights={}
+    for key,shape in shapes.items():
+        if len(shape)==1:
+            weights[key]=torch.ones(shape)
+        else:
+            p,s=pack((torch.randn(shape,generator=g)*.1).numpy())
+            weights[key]=PackedMatrix(torch.from_numpy(p),torch.from_numpy(s))
+    visits=(0,1,1,2)
+    groups=regroup(weights,visits)
+    structural=build_policies(weights,visits,21,8,2)
+    grams={b:group_gram(weights[f"blocks.{b}.down.weight"]) for b in set(visits)}
+    kwargs=dict(heads=4,kv=2,visits=visits,arm="grouped")
+    teacher=CalibrationDecoder(weights,groups,structural,grams,**kwargs)
+    xs=[[] for _ in visits];ys=[[] for _ in visits]
+    for i in range(3):
+        task=Task(str(i),str(i),(1,2,3+i),(10,11),10,"fixture")
+        _,_,samples,_,_=decision(teacher,task,"cpu")
+        assert len(samples)==len(visits)
+        for j,(x,y) in enumerate(samples):
+            xs[j].append(x);ys[j].append(y)
+    fitted,_=fit_policies([(torch.stack(x),torch.stack(y)) for x,y in zip(xs,ys)],visits,.1,12)
+    def active(p,s,dp,ds,x,ids,compact,out,rows,tile,warps):
+        out.copy_(compact_oracle(x,PackedMatrix(p,s),PackedMatrix(dp,ds),ids))
+    live=LearnedDecoder(weights,groups,structural,fitted,selector="learned_visit",
+                        fraction=.5,mode="compact",active_kernel=active,**kwargs)
+    shadow=LearnedDecoder(weights,groups,structural,fitted,selector="learned_visit",
+                          fraction=.5,mode="masked_dense",**kwargs)
+    base=FusedDecoder(weights,groups,**kwargs)
+    task=Task("dev","dev",(1,2,9),(10,11),10,"fixture")
+    pref=prepare_prefix(base,task,"cpu")
+    before=[(k[:,:,:pref.n].clone(),v[:,:,:pref.n].clone()) for k,v in pref.cache]
+    a,masks,_,_,_=decision(live,task,"cpu",capture=True,prepared=pref)
+    b,_,_,_,_=decision(shadow,task,"cpu",replay=masks,prepared=pref)
+    exact_gate(a,b)
+    assert len(masks)==len(visits)
+    for (k,v),(bk,bv) in zip(pref.cache,before):
+        torch.testing.assert_close(k[:,:,:pref.n],bk,rtol=0,atol=0)
+        torch.testing.assert_close(v[:,:,:pref.n],bv,rtol=0,atol=0)
