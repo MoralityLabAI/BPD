@@ -136,20 +136,25 @@ class Ridge:
         return ((x-self.mean)/self.scale) @ self.coef + self.bias
 
 
-def fit_ridge(x, y, lam):
+def fit_ridge(x, y, lam, weights=None):
     """Closed-form centered ridge, FP64 solve on CPU, frozen FP32 policy."""
     if (x.ndim != 2 or y.ndim != 2 or x.shape[0] != y.shape[0]
             or x.shape[0] < 2 or not math.isfinite(lam) or lam <= 0
             or not torch.isfinite(x).all() or not torch.isfinite(y).all()):
         raise ValueError("invalid ridge inputs")
     x, y = x.cpu().double(), y.cpu().double()
-    mean = x.mean(0)
-    scale = x.std(0, unbiased=False).clamp_min(1e-6)
+    weights = (torch.ones(len(x), dtype=x.dtype) if weights is None else weights.cpu().double())
+    if weights.shape != (len(x),) or not torch.isfinite(weights).all() or (weights <= 0).any():
+        raise ValueError("invalid calibration weights")
+    w = weights/weights.sum()
+    mean = (x*w[:,None]).sum(0)
+    scale = ((x-mean).square()*w[:,None]).sum(0).sqrt().clamp_min(1e-6)
     z = (x-mean)/scale
-    bias = y.mean(0)
-    # Regularizer is per-sample: independent roots, not number of group labels.
-    coef = torch.linalg.solve(z.T@z + lam*x.shape[0]*torch.eye(z.shape[1], dtype=z.dtype),
-                              z.T@(y-bias))
+    bias = (y*w[:,None]).sum(0)
+    # Each family has equal total fitting weight, regardless of root count.
+    wz = z*w[:,None]
+    coef = torch.linalg.solve(z.T@wz + lam*torch.eye(z.shape[1], dtype=z.dtype),
+                              wz.T@(y-bias))
     return Ridge(mean.float(), scale.float(), coef.float(), bias.float())
 
 
@@ -164,23 +169,37 @@ def fit_policies(samples, visits, lam, seed, families=None):
     n = samples[0][0].shape[0]
     if any(x.shape[0] != n or y.shape[0] != n for x,y in samples):
         raise ValueError("unaligned root samples")
-    # One permutation of roots across all visits, preserving target marginals.
-    # Derange by a nonzero rotation of seeded order; no self-label pairs.
-    g = torch.Generator().manual_seed(seed)
+    # One cross-family permutation shared across all visits. To preserve
+    # equal-family weighting exactly, shuffled control matches family means
+    # under a bijection of equally weighted families; each root receives the
+    # donor family's mean target. No donor comes from the same family.
     if n < 2:
         raise ValueError("need >=2 roots")
-    order = torch.randperm(n, generator=g)
-    perm = torch.empty_like(order)
-    perm[order] = order.roll(1)
-    if families is not None and len(families) != n:
+    families = list(range(n)) if families is None else list(families)
+    if len(families) != n:
         raise ValueError("unaligned families")
-    visit_fit = {i:fit_ridge(x,y,lam) for i,(x,y) in enumerate(samples)}
-    shuffled = {i:fit_ridge(x,y[perm],lam) for i,(x,y) in enumerate(samples)}
+    members = {}
+    for i,family in enumerate(families):
+        members.setdefault(family,[]).append(i)
+    if len(members) < 2:
+        raise ValueError("need >=2 families")
+    names = list(members)
+    g = torch.Generator().manual_seed(seed)
+    order = torch.randperm(len(names), generator=g).tolist()
+    donors = {names[i]: names[j] for i,j in zip(order,order[1:]+order[:1])}
+    weights = torch.tensor([1./len(members[f]) for f in families],dtype=torch.float64)
+    visit_fit = {i:fit_ridge(x,y,lam,weights) for i,(x,y) in enumerate(samples)}
+    shuffled = {}
+    for i,(x,y) in enumerate(samples):
+        means = {f:y[ix].mean(0) for f,ix in members.items()}
+        donor_y = torch.stack([means[donors[f]] for f in families])
+        shuffled[i] = fit_ridge(x,donor_y,lam,weights)
     physical = {}
     for b in sorted(set(visits)):
         rows = [samples[i] for i,p in enumerate(visits) if p == b]
-        physical[b] = fit_ridge(torch.cat([x for x,_ in rows]),torch.cat([y for _,y in rows]),lam)
-    return {"learned_visit":visit_fit,"learned_physical":physical,"shuffled_visit":shuffled}, perm
+        physical[b] = fit_ridge(torch.cat([x for x,_ in rows]),torch.cat([y for _,y in rows]),lam,
+                                weights.repeat(len(rows)))
+    return {"learned_visit":visit_fit,"learned_physical":physical,"shuffled_visit":shuffled}, donors
 
 
 class CalibrationDecoder(FusedDecoder):
@@ -210,11 +229,11 @@ class LearnedDecoder(ConditionalDecoder):
         visit = self.cursor % len(self.visits)
         if self.visits[visit] != physical:
             raise ValueError("learned selector visit order mismatch")
+        if self.selector == "learned_intercept":
+            return select_top(self.fitted["learned_visit"][visit].bias,count)
         x = feature(z,self.policies[physical].coords)
         if self.selector == "learned_physical":
             scores = self.fitted[self.selector][physical].scores(x)
-        elif self.selector == "learned_intercept":
-            scores = self.fitted["learned_visit"][visit].scores(x,intercept_only=True)
         else:
             scores = self.fitted[self.selector][visit].scores(x)
         return select_top(scores,count)
@@ -335,7 +354,7 @@ def run(args):
             yrows[i].append(y)
     samples=[(torch.stack(x),torch.stack(y)) for x,y in zip(xrows,yrows)]
     del teacher,grams,xrows,yrows
-    fitted,perm=fit_policies(samples,VISITS,args.ridge,args.seed,
+    fitted,donors=fit_policies(samples,VISITS,args.ridge,args.seed,
                             [t.family_id for t in calibration])
     del samples
     policy_sha,policy_file_bytes=save_policy(args.policy_out,fitted,structural,VISITS,{
@@ -392,6 +411,7 @@ def run(args):
                                  fraction)
                 rows.append({"root_id":task.root_id,"family_id":task.family_id,
                     "arm":arm,"fraction":fraction,"prompt_tokens":len(task.prompt),
+                    "answer_id":task.answer,"verification_ref":task.verification_ref,
                     **quality,"dense_correct":dense_score["correct"],
                     "accuracy_delta":int(quality["correct"])-int(dense_score["correct"]),
                     "choice_nll_delta":quality["choice_nll"]-dense_score["choice_nll"],
@@ -418,7 +438,7 @@ def run(args):
             "visits":list(VISITS),"packed_weight_bytes":before,"setup_seconds":setup_seconds,
             "calibration_roots":len(calibration),"calibration_families":len({t.family_id for t in calibration}),
             "development_roots":len(development),"development_families":len({t.family_id for t in development}),
-            "calibration_root_order":[t.root_id for t in calibration],"shuffled_label_permutation":perm.tolist(),
+            "calibration_root_order":[t.root_id for t in calibration],"shuffled_family_donors":donors,
             "task_labels_externally_supplied":True,"learned_bpd_factorization":False,
             "jobs":[{"arm":a,"fraction":f} for a,f in jobs],"rows":rows,"failures":failed,"summary":summary}
 
