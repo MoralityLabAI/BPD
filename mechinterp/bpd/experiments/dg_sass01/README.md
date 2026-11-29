@@ -370,3 +370,76 @@ share a session, are not independent statistical units, and cannot
 establish a causal mechanism. Record the GPU lease, temperature,
 clocks, power, OS and driver independently. No production speedup
 or comparison to llama.cpp CUDA has been measured.
+
+
+## F. Tiled Q4 prefill (implemented, GPU qualification pending)
+
+Stage F removes whole-matrix FP32 materialization from multi-token
+linear projections. The packed Q4 GEMM reads nibble codes and FP16
+scales per output/reduction tile, forms represented FP32 weights locally,
+then accumulates in FP32. It uses explicit Triton dot precision
+(tf32x3 default; ieee optional). No plain TF32 or FP16 truncation,
+no automatic precision fallback. Availability and arithmetic accuracy
+on SM120 must be tested; tensor-core lowering and speed are not assumed.
+
+First qualify individual projections using the actual local weights:
+
+    python -m mechinterp.bpd.experiments.dg_sass01.prefill \
+      --mode projection --checkpoint /local/native/model.safetensors \
+      --sha256 <trusted-sha> --contexts 16 128 512 \
+      --tiles m16n32k32w4 m32n32k32w4 m32n64k32w4 m32n64k64w4 m64n64k32w4 m64n64k64w8 \
+      --out runs/dg_sass01/f_projection.json
+
+Omit checkpoint and SHA only for the synthetic projection smoke.
+Each tile is compared with resident same-Q4 FP32 GEMM, its identical
+sham, and per-invocation materialization plus GEMM. Inputs are identical.
+A full matrix relative L2 gate of .0002 and a deterministic sample of
+up to 8 token rows x 16 output rows against independent NumPy FP64
+(dot tolerance rtol .0002, atol .00003) precede timing. The candidate
+also must reproduce its output on a repeated launch. Report every
+attempted tile, precision, failure and randomized timing trial.
+The optional ieee precision is a distinct arm, not an implicit repair.
+
+Then qualify end-to-end prefill (default tile below is an unmeasured
+engineering default, choose a tile based on exposed development data):
+
+    python -m mechinterp.bpd.experiments.dg_sass01.prefill \
+      --mode model --checkpoint /local/native/model.safetensors \
+      --sha256 <trusted-sha> --contexts 128 512 2040 --steps 8 \
+      --tiles m32n64k32w4 --out runs/dg_sass01/f_model.json
+
+One packed-only model is resident. Sequential arms share the same
+physical weight storage, exact cyclic visit order and FP32 KV semantics;
+the multi-token projection path is the sole intended change.
+The baseline materializes one full FP32 matrix at a time; tiled arms
+do not. Single-token projection uses the existing qualified Stage D
+GEMV, including the last-token tied head. Store the baseline prefill
+logits, written K/V prefix per logical visit and subsequent teacher-forced
+decode logits on the host. Gate all candidate logits with D's relative
+L2 <= .002 and cosine >= .99999 and require equal top-1; compare each
+written KV tensor with relative L2 <= .002. The cache tail is excluded.
+All timed prefill outputs are checked again. Failed arms receive no
+aggregate latency score. Report per-arm peak CUDA allocator memory,
+including qualification, prefill and decode allocations, not total
+process VRAM. Model parity here is relative to materialized same-Q4
+weights, not original FP32 task accuracy. Stage D remains a prerequisite
+to interpreting the shared single-token GEMV.
+
+After the default tile passes model qualification, the Stage E greedy
+runner can use the fused prefill path:
+
+    python -m mechinterp.bpd.experiments.dg_sass01.graph_decode \
+      --checkpoint /local/native/model.safetensors --sha256 <trusted-sha> \
+      --contexts 128 512 --steps 32 --graph --tiled-prefill \
+      --out runs/dg_sass01/f_greedy.json
+
+Run the same E command without --tiled-prefill in a separate process
+to compare standalone peak allocation and prefill throughput. Stage E
+checks its own greedy baseline; F provides the independent cross-prefill
+parity gate. The integration option selects only the frozen default
+m32n64k32w4/tf32x3. Other tile schedules remain exposed development arms.
+A CPU contract verifies that the dispatcher cannot materialize a full
+matrix in its multi-token tiled branch, and tests sampled arithmetic
+and written-cache checks. It uses a stand-in, not compiled GPU code.
+No hardware speed, memory reduction, llama.cpp CUDA or native task
+quality is claimed. Stage F is outside A/B's frozen comparison family.
