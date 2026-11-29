@@ -206,3 +206,64 @@ def test_prefill_cache_checks_ignore_unwritten_tail_and_detect_drift():
         cache_metrics(cache, ref, 3)
     with pytest.raises(ValueError, match="nonfinite"):
         matrix_metrics(v, v)
+
+
+def test_projection_grouping_preserves_bytes_and_fused_model_parity():
+    from mechinterp.bpd.experiments.dg_sass01.q4_projection import pack
+    from mechinterp.bpd.experiments.dg_sass01.q4_decode import PackedMatrix, storage_bytes
+    from mechinterp.bpd.experiments.dg_sass01.fusion import (
+        ARMS, FusedDecoder, regroup, unique_storage_bytes, projection_launches,
+    )
+    from mechinterp.bpd.experiments.dg_sass01.graph_decode import (
+        GreedyState, expected_trace, verify_trace,
+    )
+    from mechinterp.bpd.experiments.dg_sass01.checkpoint import VISITS
+    g = torch.Generator().manual_seed(401)
+    shapes = geometry(width=64, vocab=64, heads=4, kv=2, core_ff=128,
+                      shell_ff=64, blocks=3, core_start=1, core_end=2)
+    weights = {}
+    for key, shape in shapes.items():
+        if len(shape) == 1:
+            weights[key] = torch.ones(shape)
+        else:
+            p, s = pack((torch.randn(shape, generator=g)*.1).numpy())
+            weights[key] = PackedMatrix(torch.from_numpy(p), torch.from_numpy(s))
+    original = {k: w.dense() if isinstance(w, PackedMatrix) else w.clone()
+                for k, w in weights.items()}
+    visits = (0, 1, 1, 2)
+    before = storage_bytes(weights)
+    groups = regroup(weights, visits)
+    assert len(groups) == 6
+    assert unique_storage_bytes(weights, groups) == before
+    for key, w in weights.items():
+        torch.testing.assert_close(w.dense() if isinstance(w, PackedMatrix) else w,
+                                   original[key], rtol=0, atol=0)
+    for (block, label), (matrix, sizes) in groups.items():
+        names = ("q", "kp", "v") if label == "qkv" else ("gate", "up")
+        expected = torch.cat([original[f"blocks.{block}.{name}.weight"] for name in names])
+        torch.testing.assert_close(matrix.dense(), expected, rtol=0, atol=0)
+        for name in names:
+            view = weights[f"blocks.{block}.{name}.weight"]
+            assert view.codes.untyped_storage().data_ptr() == matrix.codes.untyped_storage().data_ptr()
+
+    calls = []
+    def paired_kernel(codes, scales, x, out, rows, tile, warps):
+        matrix = PackedMatrix(codes, scales).dense()
+        gate, up = (matrix @ x).chunk(2)
+        out.copy_(torch.nn.functional.silu(gate)*up)
+        calls.append(1)
+
+    prefix = torch.tensor([[1, 2, 3]])
+    kwargs = {"heads": 4, "kv": 2, "visits": visits}
+    split = FusedDecoder(weights, groups, arm="split", **kwargs)
+    expected = expected_trace(split, prefix, 3)
+    for arm in ARMS:
+        model = FusedDecoder(weights, groups, arm=arm, swiglu_kernel=paired_kernel, **kwargs)
+        state = GreedyState(model, 3, 3, capacity=10)
+        checks = verify_trace(state, prefix, lambda _: state.step(), expected, arm, 3, 0)
+        assert len(checks) == 4 and all(row["top1_equal"] for row in checks)
+    assert len(calls) == len(visits)*3
+    assert projection_launches(VISITS, "split")["linear_total"] == 169
+    assert projection_launches(VISITS, "grouped")["linear_total"] == 97
+    assert projection_launches(VISITS, "swiglu")["separate_activation_ops_per_visit"] == 0
+    assert projection_launches(VISITS, "swiglu", single_token=False)["separate_activation_ops_per_visit"] == 2
