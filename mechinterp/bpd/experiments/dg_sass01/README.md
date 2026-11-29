@@ -698,3 +698,107 @@ No confirmation release is authorized. The CPU suite checks weighted
 fit, repeated-visit versus pooled behavior, Gram arithmetic, split
 separation, mask replay and shared prefix identity. It uses dense
 stand-ins, so CUDA compilation, task fidelity and speed remain unknown.
+
+
+## J. Downstream task-loss learned group routing (implemented, GPU unqualified)
+
+Use the same independently verified, hash-locked tokenized choice-task
+manifest schema as Stage I. Calibration and development must be distinct
+families, roots and tokenized prompts. Confirmation data is forbidden.
+Run D/G/H GPU arithmetic qualification before interpreting these results.
+No automatic checkpoint download, paid teacher or external SASS execution.
+
+    python -m mechinterp.bpd.experiments.dg_sass01.task_loss_routing \
+      --checkpoint /local/native/model.safetensors --sha256 <checkpoint-sha> \
+      --calibration /local/calibration.jsonl --calibration-sha <calibration-sha> \
+      --development /local/development.jsonl --development-sha <development-sha> \
+      --tokenizer-sha <tokenizer-sha> --pairs 4 --drop-groups 1 --dev-pairs 1 \
+      --policy-out runs/dg_sass01/j_policy.safetensors \
+      --out runs/dg_sass01/j_task_loss.json
+
+The default uses four paired interventions per logical visit per
+calibration root (96 pairs, 192 isolated suffix forwards, plus audits).
+For each pair sample disjoint groups A and B uniformly, with equal
+drop count d; no selection from their measured losses. Hold the dense
+prefix and all other visit computations fixed. At the target visit,
+zero the selected 64-neuron group(s) **after** SwiGLU and before the
+down projection; later visits execute normally with the intervened
+residual. Observe the externally verified answer's choice NLL L_A,
+L_B and unrestricted dense loss L_0. Store both individual deltas
+and the signed training label (L_A-L_B)/d. Default d=1; larger
+d estimates a bundle contrast and assumes additivity only in the fit.
+
+Calibration captures the residual after attention and the dense
+SwiGLU activation at each logical visit. Suffix execution recomputes
+the target FFN output, then reruns every subsequent logical visit
+and the tied head. Previously written prefix KV is immutable; each
+subsequent visit overwrites its current-token KV before reading.
+No earlier visit needs to be rerun. For three cyclic audit visits
+per root, compare no-drop suffix to unrestricted dense and both
+first-pair suffix interventions to complete intervened forwards.
+Every logical visit must be audited at least once. Require the
+Stage H numerical/top-1 gate and choice NLL absolute error <=1e-4.
+Store audits and numerical discrepancies; a failed audit blocks the
+campaign. The CPU fixture audits every visit including a tied block.
+This is a deterministic intervention on the represented Q4 model,
+not evidence of a generally transferable mechanism.
+
+Fit a family-weighted paired ridge model for a group's removal cost:
+score = group bias + shared coefficient dot four cheap group features.
+Features are centered log-normalized static salience and live sketch
+salience, squared sketch and the static/sketch interaction. Use the
+difference of average feature vectors for the two equally sized
+dropped sets, and the difference of their group-indicator vectors.
+Separate positive ridge penalties regularize group biases (.01) and
+feature coefficients (.1). No intercept for the difference design.
+A group never sampled has zero fitted bias; shared features still
+score it. Record family coverage per group and all paired labels/
+design feature differences; sparse coverage limits interpretation.
+
+On the same calibration roots collect Stage I local residual-energy
+targets and fit its per-visit, physical-pooled and intercept-only
+predictors. Compare those with task-loss per-visit, physical-pooled,
+intercept-only and a balanced family sign-flip sham (one sign per
+family, shared across all logical visits). The sign sham preserves
+target magnitudes and intervention/feature design, not necessarily
+the marginal distribution of signed labels. All fits are frozen in
+a single create-only safetensors artifact before the development
+manifest is opened. No development update or policy selection.
+
+Default development diagnostic: one fresh matched pair per visit
+per root, with a distinct seed; predict the signed loss contrast from
+the untouched dense state using frozen energy and task-loss policies,
+static/sketch, and the expensive local-energy oracle. Report
+family-weighted sign accuracy on pairs outside the provisional
+1e-4 numerical tie region, with unresolved pairs/families explicitly
+counted. This threshold is a numerical screen, not a calibrated
+scientific effect floor. Disable with --dev-pairs 0. No diagnostic
+prediction is used to fit the policy or choose a winner.
+
+Development evaluation compares 10 partial-retention policies at
+50/75/87.5% retained FFN groups (30 jobs), plus dense, dense sham,
+all-active compact and exact-zero compact (four controls). The
+dense prefix is shared for all final-token decisions. Compare live
+compact masks to an exact-mask full-computation replay; require
+same-function numerical/top-1 parity. Full controls additionally
+require dense parity. Compare approximate candidates at identical
+rounded budgets against energy, random, static and sketch controls.
+Measure synchronized GPU and host latency including live selector
+overhead, excluding dense prefill, fit and scoring. Keep all
+failures, complete-family paired task accuracy and NLL deltas,
+raw timing, group masks, analytical work, and descriptive Pareto
+frontier only when mandatory controls are complete. This is a
+one-token choice benchmark, not multi-token reasoning generation.
+
+The local contribution energy is not a sufficient statistic for
+task loss. Neither a high paired-sign score nor a lower development
+NLL establishes safe pruning or learned BPD factorization.
+Single-group ablations do not identify interaction terms among
+groups or visits, so large retention changes extrapolate beyond
+the calibration intervention dose. Future experiments should
+measure bundle interactions, match selector time, use independent
+verified task families and pre-register noninferiority margins
+and meaningful effects. The EvalMath preflight requires actual
+development effects and independent sham variation; no
+confirmation is authorized or performed. Hardware execution and
+scientific effect estimates remain pending.
