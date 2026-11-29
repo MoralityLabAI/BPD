@@ -70,7 +70,7 @@ def neural(model, table, start, x):
     return (z > .5).astype(int), np.maximum(z, 1-z)
 
 
-def metric(pred,y):
+def metric(pred, y):
     keep = pred >= 0
     return dict(n=len(y), answered=int(keep.sum()), correct=int(((pred == y) & keep).sum()), errors=int(((pred != y) & keep).sum()))
 
