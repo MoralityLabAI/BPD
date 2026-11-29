@@ -308,3 +308,65 @@ This adds nine byte-paired schedules (rows 2/4/8, byte tiles 128/256/512,
 four warps) to the existing projection baseline arms. All schedule
 outcomes are development-exposed; freeze a selected schedule before
 a separate held-out full-model evaluation. No measured winner yet.
+
+
+## E. Packed-only greedy autoregressive CUDA Graph (implemented; unqualified)
+
+    python -m mechinterp.bpd.experiments.dg_sass01.graph_decode \
+      --checkpoint /local/native/model.safetensors --sha256 <trusted-sha> \
+      --contexts 128 512 1984 --steps 64 --graph \
+      --out runs/dg_sass01/e_greedy.json
+
+This is a separate packed-only process: no resident dense Q4 or original
+FP32 model. Stage D numerical qualification against the independent dense
+Q4 oracle remains a prerequisite for interpreting E. Stage E uses the
+same packed representation and kernel schedule, tied embedding/head,
+24 logical visits and separate FP32 KV per visit.
+
+Arms are existing sliced greedy eager, fixed-capacity masked greedy eager,
+and a one-token CUDA Graph replay of that fixed-capacity operation.
+Greedy argmax, generated-token recording, cache writes, position increment
+and the feedback token buffer stay on-device. The graph captures
+one step, not a teacher-forced token list; every replay consumes its own
+previous prediction. RoPE and mask are selected by device position.
+A host loop launches one replay per generated token and synchronizes once
+per measured window. No end-of-sequence policy or multi-request server
+is included: fixed prompt and generation length, batch one. Cache capacity
+and capture state are fixed for each case. No graph across different prompts
+or context geometries is claimed.
+
+The fixed-capacity attention path scans the full allocated KV capacity
+on every step and masks future positions. The capacity defaults to the
+prompt length plus generation steps; use --capacity 2048 to expose the
+cost of a long reservation even at small contexts. Compare against sliced
+eager as well as fixed eager: graph replay can reduce dispatch cost while
+the fixed-size attention work can negate it. CUDA Graph warmup/capture
+is outside measured decoding and reported separately.
+
+Every arm must agree with the packed sliced greedy reference on the
+complete generated token trajectory, next-token argmax, and each logit
+vector (the D-stage FP32 arithmetic tolerance). Verify every timed
+trajectory as well. CPU fixtures exercise stale finite masked tails,
+position advancement, resets, per-visit cache identity, and packed-only
+loader parity. CUDA kernel, graph capture and GPU parity still need
+local hardware execution. A failed graph arm is retained with no speed
+score. A failed eager arm blocks the run.
+
+Report per-arm allocator peaks after freeing prior arms' caches, with
+one packed model resident. Setup/qualification/prefill/capture allocations
+are included in peaks; allocator values exclude CUDA driver/runtime
+allocations and other processes. Multi-token prefill still materializes
+each projection into FP32. Report packed weight bytes independently.
+For this exact group-64 format, expected unique parameter storage is
+531,111,936 bytes (including FP32 norms); FP32 per-visit K and V at
+capacity 2048 add 201,326,592 bytes, before activation, prefill,
+workspace, graph-pool, allocator and driver memory. Verify actual
+allocation receipts on the device rather than presenting this lower
+bound as observed VRAM.
+
+Randomize arm order within each context/seed but run arms serially
+to avoid resident duplicate caches distorting memory. Trial repeats
+share a session, are not independent statistical units, and cannot
+establish a causal mechanism. Record the GPU lease, temperature,
+clocks, power, OS and driver independently. No production speedup
+or comparison to llama.cpp CUDA has been measured.
