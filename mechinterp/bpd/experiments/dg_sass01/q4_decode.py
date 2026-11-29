@@ -68,11 +68,16 @@ class PackedMatrix:
 
 
 class PackedDecoder(TiedDecoder):
-    def __init__(self, weights, *, kernel=None, rows=4, tile=256, warps=4, **kwargs):
+    def __init__(self, weights, *, kernel=None, rows=4, tile=256, warps=4,
+                 prefill_kernel=None, prefill_tile=(32, 64, 32, 4),
+                 prefill_precision="tf32x3", **kwargs):
         super().__init__(weights, **kwargs)
         if rows not in (1, 2, 4, 8) or tile not in (128, 256, 512) or warps not in (4, 8):
             raise ValueError("unregistered schedule")
         self.kernel, self.rows, self.tile, self.warps = kernel, rows, tile, warps
+        self.prefill_kernel = prefill_kernel
+        self.prefill_tile = tuple(prefill_tile)
+        self.prefill_precision = prefill_precision
 
     def embedding(self, ids):
         return self.w["embed.weight"].rows(ids)
@@ -88,6 +93,12 @@ class PackedDecoder(TiedDecoder):
             vec = x.float().contiguous().reshape(k)
             out = torch.empty(w.shape[0], dtype=torch.float32, device=w.device)
             self.kernel(w.codes, w.scales, vec, out, self.rows, self.tile, self.warps)
+            return out.reshape(*x.shape[:-1], w.shape[0])
+        if self.prefill_kernel is not None and x.numel() > k:
+            mat = x.float().contiguous().reshape(-1, k)
+            out = torch.empty((mat.shape[0], w.shape[0]), dtype=torch.float32, device=w.device)
+            self.prefill_kernel(w.codes, w.scales, mat, out, *self.prefill_tile,
+                                self.prefill_precision)
             return out.reshape(*x.shape[:-1], w.shape[0])
         return F.linear(x.float(), w.dense())
 
