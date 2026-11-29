@@ -467,3 +467,105 @@ def test_learned_routing_calibration_and_live_replay():
     for (k,v),(bk,bv) in zip(pref.cache,before):
         torch.testing.assert_close(k[:,:,:pref.n],bk,rtol=0,atol=0)
         torch.testing.assert_close(v[:,:,:pref.n],bv,rtol=0,atol=0)
+
+
+def test_task_loss_pair_design_and_family_weighted_fit():
+    import pytest
+    from mechinterp.bpd.experiments.dg_sass01.task_loss_routing import (
+        FEATURE_NAMES, sample_pairs, pair_design, fit_loss, coverage, fit_task_policies,
+    )
+    pairs=sample_pairs(8,2,8,9)
+    assert pairs==sample_pairs(8,2,8,9)
+    assert all(len(a)==len(b)==2 and not set(a)&set(b) for a,b in pairs)
+    with pytest.raises(ValueError):
+        sample_pairs(3,2,1,1)
+    g=torch.Generator().manual_seed(79)
+    rows=[]
+    beta=torch.tensor([.2,-.4,.1,.3])
+    for family in range(8):
+        phi=torch.randn(4,len(FEATURE_NAMES),generator=g)
+        for a,b in sample_pairs(4,1,6,family+1):
+            f=pair_design(phi,a,b)
+            y=float(torch.tensor(f)@beta)
+            rows.append(dict(family_id=str(family),visit=0,physical=1,
+                             drop_a=list(a),drop_b=list(b),feature_delta=f,target=y))
+    fit=fit_loss(rows,4,1e-6,1e-6)
+    torch.testing.assert_close(fit.coef,beta,atol=2e-4,rtol=0)
+    torch.testing.assert_close(fit.bias,torch.zeros(4),atol=2e-4,rtol=0)
+    duplicated=rows+[r for r in rows if r["family_id"]=="0"]
+    other=fit_loss(duplicated,4,1e-6,1e-6)
+    torch.testing.assert_close(fit.coef,other.coef,atol=1e-6,rtol=0)
+    assert coverage(rows,4)["observed_groups"]==4
+    fitset,signs,cov=fit_task_policies(rows,(1,),{1:4},.01,.1,17)
+    assert sum(signs.values())==0
+    assert set(fitset)=={"loss_visit","loss_physical","loss_intercept","loss_sign_sham"}
+    assert torch.equal(fitset["loss_intercept"][0].coef,torch.zeros(4))
+    assert cov["0"]["groups_with_at_least_two_families"]==4
+
+
+def test_task_loss_suffix_matches_full_replay_at_every_logical_visit():
+    from types import SimpleNamespace
+    from mechinterp.bpd.experiments.dg_sass01.q4_projection import pack
+    from mechinterp.bpd.experiments.dg_sass01.q4_decode import PackedMatrix
+    from mechinterp.bpd.experiments.dg_sass01.fusion import regroup,FusedDecoder
+    from mechinterp.bpd.experiments.dg_sass01.conditional import build_policies,compact_oracle,exact_gate
+    from mechinterp.bpd.experiments.dg_sass01.learned_routing import (
+        Task, group_gram, prepare_prefix, decision,
+    )
+    from mechinterp.bpd.experiments.dg_sass01.task_loss_routing import (
+        CausalTeacher, LossDecoder, calibrate_root, fit_task_policies, label_audit,
+        drop_activation, choice_loss,
+    )
+    g=torch.Generator().manual_seed(930)
+    shapes=geometry(width=64,vocab=64,heads=4,kv=2,core_ff=128,
+                    shell_ff=128,blocks=3,core_start=1,core_end=2)
+    weights={}
+    for key,shape in shapes.items():
+        if len(shape)==1:
+            weights[key]=torch.ones(shape)
+        else:
+            p,s=pack((torch.randn(shape,generator=g)*.1).numpy())
+            weights[key]=PackedMatrix(torch.from_numpy(p),torch.from_numpy(s))
+    visits=(0,1,1,2)
+    groups=regroup(weights,visits)
+    structural=build_policies(weights,visits,21,8,2)
+    grams={b:group_gram(weights[f"blocks.{b}.down.weight"]) for b in set(visits)}
+    kwargs=dict(heads=4,kv=2,visits=visits,arm="grouped")
+    teacher=CausalTeacher(weights,groups,structural,grams,**kwargs)
+    base=FusedDecoder(weights,groups,**kwargs)
+    task=Task("root","family",(1,2,9),(10,11),10,"fixture")
+    pref=prepare_prefix(base,task,"cpu")
+    old=[(k[:,:,:pref.n].clone(),v[:,:,:pref.n].clone()) for k,v in pref.cache]
+    dense,snaps=teacher.capture_dense(pref)
+    expected,*_=decision(base,task,"cpu",prepared=pref)
+    exact_gate(dense,expected)
+    for v in range(len(visits)):
+        label_audit(teacher.suffix_drop(pref,snaps,v,()),dense,task)
+        for ids in ((0,),(1,)):
+            suffix=teacher.suffix_drop(pref,snaps,v,ids)
+            full=teacher.full_drop(pref,v,ids)
+            label_audit(suffix,full,task)
+    assert torch.equal(drop_activation(torch.ones(128),(0,))[:64],torch.zeros(64))
+    for (k,v),(bk,bv) in zip(pref.cache,old):
+        torch.testing.assert_close(k[:,:,:pref.n],bk,atol=0,rtol=0)
+        torch.testing.assert_close(v[:,:,:pref.n],bv,atol=0,rtol=0)
+    args=SimpleNamespace(drop_groups=1,pairs=1,audit_visits=4,seed=9)
+    _,rows,audits,_=calibrate_root(teacher,task,pref,0,args)
+    assert len(rows)==len(visits) and len(audits)==3*len(visits)
+    for row in rows:
+        assert abs(row["target"]-(row["loss_a"]-row["loss_b"]))<1e-12
+    task2=Task("root2","family2",(1,3,9),(10,11),11,"fixture")
+    pref2=prepare_prefix(base,task2,"cpu")
+    _,rs,_,_=calibrate_root(teacher,task2,pref2,1,args)
+    fits,_,_=fit_task_policies(rows+rs,visits,{b:2 for b in set(visits)},.01,.1,7)
+    def active(p,s,dp,ds,x,ids,compact,out,rows,tile,warps):
+        out.copy_(compact_oracle(x,PackedMatrix(p,s),PackedMatrix(dp,ds),ids))
+    live=LossDecoder(weights,groups,structural,fits,selector="loss_visit",
+                     fraction=.5,mode="compact",active_kernel=active,**kwargs)
+    shadow=LossDecoder(weights,groups,structural,fits,selector="loss_visit",
+                       fraction=.5,mode="masked_dense",**kwargs)
+    a,masks,*_=decision(live,task2,"cpu",capture=True,prepared=pref2)
+    b,*_=decision(shadow,task2,"cpu",replay=masks,prepared=pref2)
+    exact_gate(a,b)
+    assert len(masks)==len(visits)
+    assert all(ids.numel()==1 for _,ids in masks)
