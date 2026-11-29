@@ -68,8 +68,7 @@ class DynamicDecoder(PackedDecoder):
         scores = scores.masked_fill(~valid, -float("inf"))
         a = (scores.softmax(-1).to(v.dtype) @ cv.unsqueeze(2)).reshape(1, self.heads, 1, self.d)
         x = x + self.lin(a.transpose(1, 2).reshape(1, 1, self.width), w("o")).float()
-        z = self.norm(x, w("n2"))
-        return x + self.project_ffn(z, physical).float()
+        return self.residual_ffn(x, physical)
 
     @torch.inference_mode()
     def dynamic_forward(self, token, position, tables, positions, cache):
