@@ -1,0 +1,30 @@
+name: LDT29 native verification smoke
+on:
+  pull_request:
+    paths:
+      - 'mechinterp/bpd/experiments/ldt29_native_verification/**'
+      - '.github/workflows/ldt29.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check archived timing receipts
+        run: node mechinterp/bpd/experiments/ldt29_native_verification/verify.mjs
+      - name: Native correctness smoke
+        working-directory: mechinterp/bpd/experiments/ldt29_native_verification
+        run: |
+          set -euo pipefail
+          grep -qw avx2 /proc/cpuinfo
+          g++ -O3 -std=c++20 -mavx2 -Wall -Wextra bench.cpp -o /tmp/ldt29-bench
+          /tmp/ldt29-bench 1 1 4 8192 > /tmp/ldt29-smoke.csv 2> /tmp/ldt29-smoke.log
+          cat /tmp/ldt29-smoke.log
+          test "$(wc -l < /tmp/ldt29-smoke.csv)" -eq 121
+          grep -Fx 'coverage_checks=2238480 proof_checks=720' /tmp/ldt29-smoke.log
