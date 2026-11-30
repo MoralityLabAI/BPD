@@ -110,3 +110,31 @@ schema; the BPD Kit does not accept it as a local native receipt. Shared field
 semantics: source revision, explicit scope, clean parity and restoration,
 component roles, transition matrices, raw/null effects and limitations.
 An import with independent upstream replay must precede joint promotion.
+
+
+## BPD-GDK-GYM-01
+
+See [Neon handoff](NEON_GYM_PROMPT.md) and [runnable gym](research_gym.py).
+Public synthetic delayed XOR, parity, overwrite register and two-hop pointer
+tasks. Six selectors (uniform, loss, exact final-head gradient norm, BPD raw,
+BPD net, shuffled BPD net); eight roots in development, two tasks and one
+root in smoke. Train at depth 4 and score fresh depth 4/8/12 data.
+Separate fixed-presentation and soft CPU-budget protocols. Candidate scores
+are computed within each arm and charged to its CPU time. Warmup and
+evaluation are measured separately. For each single-pass intervention use
+the actual upstream BPD component ablation and an orthogonal output sham
+with the same realized per-example write L2, checking incoming state parity,
+dose and restoration. This does not imply all-pass or sphere matching.
+No learned factor fit. All receipts are PILOT_ONLY.
+
+~~~sh
+python -B apps/goose-gdk/research_gym.py --mode smoke --protocol both --cpu-s 0.5 --out ../bpd-gym-smoke
+python -B apps/goose-gdk/research_gym.py --mode development --protocol presentations --out ../bpd-gym-presentations
+python -B apps/goose-gdk/research_gym.py --mode development --protocol cpu --cpu-s 2 --out ../bpd-gym-cpu
+~~~
+
+Outputs: per-cell JSONL, source-bound summary, exact split digests, budget
+and parity receipts, and paired differences by root. Timing-based results
+depend on the machine. No automatic corpus admission or held-out access.
+The gym is an operator-run extension; its larger receipts are not accepted
+by the existing bounded GDK evidence tool.
