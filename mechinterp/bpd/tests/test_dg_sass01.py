@@ -185,7 +185,8 @@ def test_smoke_tasks_are_disjoint_and_choice_continuation_checked():
                 label=text[-1]
                 text=text[:-2]
             h=hashlib.sha256(text.encode()).digest()
-            ids=[1,256*h[0]+h[1] if h[0]<128 else h[0],2]
+            # Keep both digest bytes without exceeding the real vocabulary bound.
+            ids=[1,256+h[0],256+h[1],2]
             return SimpleNamespace(ids=ids+([ord(label)] if label else []))
     rows=encode_rows(Fake(),"a"*64,"b"*64)
     cal,dev=rows["calibration"],rows["development"]
