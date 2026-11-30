@@ -59,3 +59,35 @@ DataGoblin already has a matched intervention contract at src/datagoblin/trainin
 ### Important evidence boundary
 
 This PR contains synthetic coordinate interventions, toy supervised fits, actual frozen-core router RL, and an independently CPU-tested PyTorch objective. It does not contain an executed native factor fit, native SLM reward update, measured sparse kernel savings, or confirmed downstream benefit. The full-continuation control variate is the strongest supported candidate for the next experiment; the two SFT curation pilots cannot establish selector superiority.
+
+## Native CPU continuation: BPD-LOOP-RL-03 and 03R
+
+The native pointer-chase transformer completed 1,200 SFT steps and 64 actual BPDTrainer steps on one physical MLP projection. Source: [CI run 46458535090](https://github.com/MoralityLabAI/BPD/actions/runs/46458535090). Core size 14,504 parameters; development accuracy 91.41%; final BPD reconstruction KL 0.003692. All four gate/SFT updates changed the live shared core and rejected stale credit banks. Delayed BPD reduced initial categorical-gradient variance from 0.105125 to 0.023022 (78.10%). The single pilot's final gate utility remained below dense.
+
+The frozen eight-initialization replication is [CI run 46459035869](https://github.com/MoralityLabAI/BPD/actions/runs/46459035869). Seven completed; seed 107 held at 42.1875% development accuracy (below 0.50). Retain it; no replacement. Qualified-seed means:
+
+| Method | Initial gradient variance | Exact accuracy | Utility |
+|---|---:|---:|---:|
+| scalar | 0.116399 | 95.31% | 0.900608 |
+| immediate | 0.039242 | 95.87% | 0.907193 |
+| delayed | 0.006301 | 96.32% | 0.910887 |
+| shuffled | 0.073369 | 94.98% | 0.898750 |
+| dense | n/a | n/a | 0.907634 |
+
+Both registered promotion gates fail (require all eight completed). Qualified-seed variance reductions are consistent, and mean utility is descriptively above the scalar, shuffled and dense baselines. These are public fixed data partitions across model seeds, not independent task cohorts or a confirmed native language-model benefit. Cost is symbolic, and all counterfactuals were computed offline. No sparse execution or wall-clock gain is claimed. The full artifact and exact stdout projections are pinned by native_ci_receipt.json and replication_ci_receipt.json.
+
+### Shared-core checkpoint contract
+
+checkpoint_credit.py hashes the entire state_dict including buffers. Fit BPD on a frozen copy, construct an ordered root bank, then update the trainable core at the matching checkpoint using detached causal estimates and verifier returns. Recompute the prefix and SFT graph at that checkpoint. After the first weight update the bank is invalidated. Two local CPU tests passed against the exact committed source blobs; the independent CI test step also passed.
+
+### Causal decoder stage
+
+decoder_pilot.py uses the actual LoopedTransformers LoopedDecoderLM at 68eb6f1c2cca99809e83142f6802c429decb6d3a. It learns a three-token response trace with answer-only autoregressive cross entropy, fits BPD on prompt tokens, and evaluates complete greedy traces against the independent oracle. The action edits one interior pass of the first response token; subsequent tokens use the clean dense decoder. The causal estimate predicts teacher first-token fidelity; the external reward checks the whole trace. The initial decoder run is tracked separately at https://github.com/MoralityLabAI/BPD/actions/runs/46459437410.
+
+```sh
+python -m mechinterp.bpd.experiments.loop_reinforcement.native_pilot --out /tmp/native.json
+python -m mechinterp.bpd.experiments.loop_reinforcement.replicate --out /tmp/replication.json
+python -m mechinterp.bpd.experiments.loop_reinforcement.decoder_pilot --looped-checkout /path/to/LoopedTransformers --out /tmp/decoder.json
+```
+
+The local Baby Goblin/Aleph checkpoint, tokenizer, and real task adapters remain required for native pretrained-SLM testing. Next: prospective seed- and root-disjoint confirmation, action-value calibration versus verifier utility, realized physical-dose-matched random interventions, gradient and learned critic controls, and measured equal-wall-time reinvestment. For the core update path, test a sequence of refresh-qualified epochs, anchoring language competence and recording all failed refreshes. No admitted training data or confirmed mechanistic advantage is asserted.
