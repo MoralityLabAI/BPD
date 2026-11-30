@@ -18,6 +18,9 @@ jobs:
           node-version: '22'
       - name: Check archived timing receipts
         run: node mechinterp/bpd/experiments/ldt29_native_verification/verify.mjs
+      - name: Check supplemental cross-host receipts
+        working-directory: mechinterp/bpd/experiments/ldt29_native_verification
+        run: python3 summarize.py --check
       - name: Native correctness smoke
         working-directory: mechinterp/bpd/experiments/ldt29_native_verification
         run: |
