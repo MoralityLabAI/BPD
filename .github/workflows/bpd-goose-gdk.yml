@@ -42,13 +42,6 @@ jobs:
       - run: python -B apps/goose-gdk/bridge.py --profile train-pilot --out ../bpd-train-pilot.json
       - run: python -B apps/goose-gdk/export_curriculum.py --out ../bpd-curriculum
       - run: python -B apps/goose-gdk/export_curriculum.py --verify ../bpd-curriculum
-      - uses: actions/upload-artifact@v4
-        with:
-          name: bpd-kit-evidence-and-curriculum
-          path: |
-            ../bpd-intervene.json
-            ../bpd-train-pilot.json
-            ../bpd-curriculum/
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: '1.94.1'
@@ -59,3 +52,14 @@ jobs:
           cargo run --manifest-path apps/goose-gdk/Cargo.toml -- --validate ../bpd-schedule.json
           cargo run --manifest-path apps/goose-gdk/Cargo.toml -- --validate ../bpd-intervene.json
           cargo run --manifest-path apps/goose-gdk/Cargo.toml -- --validate ../bpd-train-pilot.json
+      - run: python -B apps/goose-gdk/research_gym.py --mode smoke --protocol both --cpu-s 0.5 --out ../bpd-gym-smoke
+      - name: Stage evidence
+        run: |
+          mkdir -p "$RUNNER_TEMP/bpd-evidence"
+          cp ../bpd-{collatz,ink,schedule,intervene,train-pilot}.json "$RUNNER_TEMP/bpd-evidence/"
+          cp -r ../bpd-curriculum ../bpd-gym-smoke "$RUNNER_TEMP/bpd-evidence/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bpd-kit-evidence-and-curriculum
+          path: ${{ runner.temp }}/bpd-evidence/
+          if-no-files-found: error
