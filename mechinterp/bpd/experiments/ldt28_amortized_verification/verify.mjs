@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {lemmaCampaign} from './campaign.mjs';
+import {supportCampaign} from './support.mjs';
+import {entropyCampaign} from './entropy.mjs';
+const read=p=>readFileSync(new URL(p,import.meta.url));
+const blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+const a=blob(read('./campaign.mjs')),b=blob(read('./support.mjs')),c=blob(read('./entropy.mjs'));
+const x=lemmaCampaign(),y=supportCampaign(),z=entropyCampaign();
+assert.deepEqual({...x,source_blob_sha:a},JSON.parse(read('./receipt.json')));
+assert.deepEqual({...y,source_blob_sha:b,base_source_blob_sha:a},JSON.parse(read('./support_receipt.json')));
+assert.deepEqual({...z,source_blob_sha:c,base_source_blob_sha:b},JSON.parse(read('./entropy_receipt.json')));
+console.log(JSON.stringify({verified:true,sources:[a,b,c],checks:[x.checks,y.checks,z.checks]}));
