@@ -49,7 +49,8 @@ def profile_sources(profile):
 
 def repository_state():
     if run(["git", "status", "--porcelain", "--untracked-files=all", "--",
-            str(CORE), str(APP.relative_to(ROOT))]):
+            CORE.as_posix(), (APP / "bridge.py").relative_to(ROOT).as_posix(),
+            (APP / "schedule_fixture.py").relative_to(ROOT).as_posix()]):
         raise ValueError("commit or clean changes to BPD source and kit before replay")
     rev = run(["git", "rev-parse", "HEAD"])
     if len(rev) != 40 or any(c not in "0123456789abcdef" for c in rev):
