@@ -145,7 +145,7 @@ def test_fixed_qualification_plan_and_receipt_gate():
 def test_qualification_rejects_partial_graph_and_routing():
     from types import SimpleNamespace
     import pytest
-    from mechinterp.bpd.experiments.dg_sass01.qualify import Stage,gate
+    from mechinterp.bpd.experiments.dg_sass01.qualify import Stage,gate,expected_jobs
     a=SimpleNamespace(graph=True,context=128,steps=1,fraction=.75,sha256="a"*64,
                       calibration_sha="b"*64,development_sha="c"*64,tokenizer_sha="d"*64)
     source="e"*64
@@ -155,18 +155,22 @@ def test_qualification_rejects_partial_graph_and_routing():
                      for x in ("sliced_eager","fixed_eager")],parity=[])
     with pytest.raises(ValueError,match="coverage"):
         gate(Stage("E","graph_decode",()),r,a,source)
+    jobs=[dict(arm=arm,fraction=f) for arm,f in expected_jobs("N",a.fraction)]
+    roots={f"r{i}":f"f{i}" for i in range(8)}
     r=dict(experiment="DG-SASS-01-N",evidence="exposed_development_only",
            checkpoint_sha256=a.sha256,source_sha256=source,calibration_sha256=a.calibration_sha,
            development_sha256=a.development_sha,tokenizer_sha256=a.tokenizer_sha,
            controls_complete=True,confirmation_authorized=False,development_roots=8,
-           jobs=[dict(arm="dense",fraction=1.)],summary={"dense/1":{"correct":.5}},
-           rows=[dict(root_id=f"r{i}",arm="dense",fraction=1.) for i in range(8)],
+           jobs=jobs,summary={f"{j['arm']}/{j['fraction']:g}":{"correct":.5} for j in jobs},
+           rows=[dict(root_id=root,family_id=family,**j) for j in jobs for root,family in roots.items()],
            complete_campaign=True,zero_audit={"passed":True},policy_sha256="f"*64)
-    gate(Stage("N","history_budget",(),True),r,a,source)
+    gate(Stage("N","history_budget",(),True),r,a,source,roots_expected=roots)
+    with pytest.raises(ValueError,match="jobs"):
+        gate(Stage("N","history_budget",(),True),{**r,"jobs":jobs[:-1]},a,source)
     with pytest.raises(ValueError,match="zero_audit"):
         gate(Stage("N","history_budget",(),True),{**r,"zero_audit":{"passed":False}},a,source)
     with pytest.raises(ValueError,match="incomplete development roots"):
-        gate(Stage("N","history_budget",(),True),{**r,"rows":r["rows"][:-1]},a,source)
+        gate(Stage("N","history_budget",(),True),{**r,"rows":[row for row in r["rows"] if row["root_id"]!="r7"]},a,source)
 
 
 def test_smoke_tasks_are_disjoint_and_choice_continuation_checked():
