@@ -1,0 +1,23 @@
+name: AUTH-BPD-04 constrained projection pilot
+on:
+  pull_request:
+    paths: ['mechinterp/bpd/experiments/auth_policy_poisoning/constrained_pilot.py', 'mechinterp/bpd/experiments/auth_policy_poisoning/test_constrained_pilot.py', 'mechinterp/bpd/experiments/auth_policy_poisoning/CONSTRAINED_PROTOCOL.md', '.github/workflows/auth-bpd04-constrained.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  development:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python mechinterp/bpd/experiments/auth_policy_poisoning/test_constrained_pilot.py
+      - run: python mechinterp/bpd/experiments/auth_policy_poisoning/constrained_pilot.py --out output/auth-bpd04-development
+      - uses: actions/upload-artifact@v4
+        with:
+          name: auth-bpd04-development
+          path: output/auth-bpd04-development/
+          if-no-files-found: error
