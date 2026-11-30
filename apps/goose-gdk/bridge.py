@@ -15,7 +15,7 @@ CORE = Path("mechinterp/bpd")
 COL = CORE / "experiments/collatz_observability"
 INK = CORE / "experiments/inkling_component_flow"
 MAX_PACKET = 32_768
-PROFILES = ("collatz", "ink-source", "schedule")
+PROFILES = ("collatz", "ink-source", "schedule", "intervene", "train-pilot")
 
 
 def sha(path):
@@ -44,13 +44,18 @@ def profile_sources(profile):
     if profile == "schedule":
         return common + [APP / "schedule_fixture.py"] + [
             ROOT / CORE / x for x in ("analysis.py", "ci.py", "components.py", "config.py")]
+    if profile in ("intervene", "train-pilot"):
+        return common + [APP / "native_pilots.py"] + [
+            ROOT / CORE / x for x in ("analysis.py", "ci.py", "components.py",
+                                     "config.py", "losses.py", "nulls.py")]
     raise ValueError("unknown profile")
 
 
 def repository_state():
     if run(["git", "status", "--porcelain", "--untracked-files=all", "--",
             CORE.as_posix(), (APP / "bridge.py").relative_to(ROOT).as_posix(),
-            (APP / "schedule_fixture.py").relative_to(ROOT).as_posix()]):
+            (APP / "schedule_fixture.py").relative_to(ROOT).as_posix(),
+            (APP / "native_pilots.py").relative_to(ROOT).as_posix()]):
         raise ValueError("commit or clean changes to BPD source and kit before replay")
     rev = run(["git", "rev-parse", "HEAD"])
     if len(rev) != 40 or any(c not in "0123456789abcdef" for c in rev):
@@ -83,6 +88,15 @@ def summarize(profile, data):
                     "runtime", "fixture_note", "cases")})
     if profile == "schedule" and data["schema"] == "bpd.goose.schedule_fixture.v1":
         return ("CONSTRUCTED_SCHEDULE", "analytic_fixture_checks_passed", data)
+    if profile == "intervene" and data["schema"] == "bpd.goose.intervention.v1":
+        if data["training_updates"] != 0 or data["task_outcomes_scored"] != 0:
+            raise ValueError("intervention fixture scope changed")
+        return ("UNTRAINED_INTERVENTION_PILOT", "native_parity_checks_passed", data)
+    if profile == "train-pilot" and data["schema"] == "bpd.goose.train-pilot.v1":
+        if (data["trained_model_roots"] != 4 or data["promotion"] != "PILOT_ONLY"
+                or len(data["trials"]) != 4):
+            raise ValueError("training pilot scope changed")
+        return ("TOY_TRAINED_DEVELOPMENT", "native_pilot_completed", data)
     raise ValueError("unsupported receipt")
 
 
@@ -103,6 +117,8 @@ def make_packet(profile):
                  "--out", str(target)])
         elif profile == "schedule":
             run([sys.executable, "-B", str(APP / "schedule_fixture.py"), str(target)])
+        elif profile in ("intervene", "train-pilot"):
+            run([sys.executable, "-B", str(APP / "native_pilots.py"), profile, str(target)])
         else:
             raise ValueError("unknown profile")
         raw = target.read_bytes()
@@ -111,7 +127,7 @@ def make_packet(profile):
             p.relative_to(ROOT).as_posix(): sha(p) for p in sources}:
         raise ValueError("source changed during replay")
     return {"schema": "bpd.goose.evidence.v1", "scope": "public_development_only",
-            "held_out_access": False, "trained_model_roots": 0,
+            "held_out_access": False, "trained_model_roots": 4 if profile == "train-pilot" else 0,
             "profile": profile, "evidence_class": evidence_class,
             "verification": verification,
             "source": {"revision": rev, "sha256": before,
