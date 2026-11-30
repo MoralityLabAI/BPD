@@ -23,11 +23,13 @@ export function ldt23(){
     const plan=template.plan.map(change),test=template.test.map(change),cost=localToCanonical.map(j=>template.cost[j]);
     return {...template,localToCanonical,canonicalToLocal,cost,plan:identity?plan:shuffle(plan,R),test:identity?test:shuffle(test,R)}
   }
+  // Fixed insertion sort: comparison count is independent of JS engine version.
+  function countedSort(a,cmp){for(let i=1;i<a.length;i++){const x=a[i];let j=i;while(j>0&&cmp(a[j-1],x)>0){a[j]=a[j-1];j--}a[j]=x}return a}
   function key(req,kind){
     let work=0;const map=kind==="canonical"?req.localToCanonical:Array.from({length:req.m},(_,i)=>i),cost=Array(req.m);
     for(let i=0;i<req.m;i++){cost[map[i]]=req.cost[i];work++}
-    const fs=req.plan.map(f=>{let v=f.v.map(i=>{work++;return map[i]});if(kind==="canonical"&&f.t!=="mux"){v.sort((a,b)=>{work++;return a-b})}work++;return f.t+":"+v.join(",")+(kind==="raw"?":"+f.neg:"")});
-    if(kind==="canonical")fs.sort((a,b)=>{work++;return a<b?-1:a>b?1:0});
+    const fs=req.plan.map(f=>{let v=f.v.map(i=>{work++;return map[i]});if(kind==="canonical"&&f.t!=="mux"){countedSort(v,(a,b)=>{work++;return a-b})}work++;return f.t+":"+v.join(",")+(kind==="raw"?":"+f.neg:"")});
+    if(kind==="canonical")countedSort(fs,(a,b)=>{work++;return a<b?-1:a>b?1:0});
     const k=JSON.stringify(["policy-v1","uniform-product","unanimity-count-minus-query-cost",req.domain,req.version,req.m,req.h,cost,fs]);work+=k.length;
     return {k,work}
   }
