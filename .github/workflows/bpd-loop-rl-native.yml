@@ -26,11 +26,15 @@ jobs:
       - name: Native BPDTrainer development run
         run: |
           python -m mechinterp.bpd.experiments.loop_reinforcement.native_pilot --out /tmp/bpd-loop-rl-native.json
+      - name: Eight-seed native replication
+        run: python -m mechinterp.bpd.experiments.loop_reinforcement.replicate --out /tmp/bpd-loop-rl-replication.json
       - name: Archive native pilot receipt
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: bpd-loop-rl-native-${{ github.run_id }}
-          path: /tmp/bpd-loop-rl-native.json
+          path: |
+            /tmp/bpd-loop-rl-native.json
+            /tmp/bpd-loop-rl-replication.json
           if-no-files-found: warn
           retention-days: 30
