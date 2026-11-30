@@ -1202,3 +1202,80 @@ Forecast terms extrapolate from isolated single/small group
 interventions to jointly pruned trajectories, so a lower predicted
 cost does not establish preserved task quality. No confirmation
 authorization is included.
+
+
+## Local C–N qualification handoff
+
+Stages M and N passed the CPU contract and source regression workflows at
+commits `9848d3c5` and `94e3e4ec`, respectively. This is not GPU evidence.
+The authoring environment has no accessible CUDA device or native checkpoint.
+
+From a clean checkout of this branch in Linux/WSL, with the existing
+SM120-compatible Python/CUDA/Triton environment, select a local native
+Aleph checkpoint and its independently verified SHA-256. Obtain the GPU
+lease separately. The runner neither downloads weights nor acquires or
+releases leases. Preview the commands without touching GPU or files:
+
+    python -m mechinterp.bpd.experiments.dg_sass01.qualify \
+      --checkpoint "$CHECKPOINT" --sha256 "$SHA256" \
+      --session-dir runs/dg_sass01/qualification_01 --through H --graph --plan-only
+
+Execute only once the operator has exclusive GPU access:
+
+    python -m mechinterp.bpd.experiments.dg_sass01.qualify \
+      --checkpoint "$CHECKPOINT" --sha256 "$SHA256" \
+      --session-dir runs/dg_sass01/qualification_01 \
+      --lease-id "$LEASE_ID" --through H --graph
+
+The initial smoke fixes the C kernel to four output rows, 256-byte tile,
+four warps, plus the dense and materialized controls. It covers all
+registered projection keys. Defaults are context 128, two decode steps,
+one seed, and 75% retention. This is deliberately a bounded smoke, not a
+kernel sweep or scientific trial. Omit `--graph` only for eager-only
+qualification; add `--compare-original` to include D's original-weight
+comparison. Each stage is a fresh child process with a default 3600-second
+timeout; the complete chain may take substantially longer. Keep the
+session directory outside the tracked experiment source directory.
+The final `qualification.json`, per-stage logs, receipts, and gate
+records include failures and hashes. A failed or missing required
+receipt blocks all later stages. A local advisory lock prevents two
+instances of this wrapper on one host; it is not a GPU lease.
+
+For I–N, supply two distinct, independently verified local manifest
+files with the correct tokenizer identity. An explicitly **exposed
+procedural smoke fixture** is available when independent data are not
+yet ready:
+
+    python -m mechinterp.bpd.experiments.dg_sass01.smoke_tasks \
+      --tokenizer "$TOKENIZER" --tokenizer-sha "$TOKENIZER_SHA" \
+      --out-dir runs/dg_sass01/smoke_manifests
+
+This requires an existing local `tokenizers` installation and the exact
+49152-vocabulary native tokenizer JSON. The sixteen manually specified
+templates have mechanically checked answers, eight calibration and
+eight development roots. Every choice continuation must encode as one
+distinct token without changing the prefix. The builder emits both JSONL
+manifests and their SHA-256 values in `manifest_receipt.json`. These
+templates are not independent scientific evidence.
+
+Using verified manifest paths and the printed hashes, run the full
+chain in a **different, new** session directory:
+
+    python -m mechinterp.bpd.experiments.dg_sass01.qualify \
+      --checkpoint "$CHECKPOINT" --sha256 "$SHA256" \
+      --session-dir runs/dg_sass01/qualification_02 \
+      --lease-id "$LEASE_ID" --through N --graph \
+      --calibration "$CAL" --calibration-sha "$CAL_SHA" \
+      --development "$DEV" --development-sha "$DEV_SHA" \
+      --tokenizer-sha "$TOKENIZER_SHA"
+
+The minimal routing campaign uses one retention fraction, eight roots
+per split by default, one pair per visit, one cross pair, and omits
+optional development pair diagnostics. Every required arm and every
+manifest root must still be present, with required zero/allocation
+controls passing and policy hashes matching. I–N refit on the same
+calibration input and reuse the same exposed development roots, so
+stage-to-stage outcomes are not independent confirmations.
+Actual per-stage and independent-session effect measurements, sham
+variance, and the EvalMath preflight remain prerequisites for any
+scientific noninferiority or speedup claim. No confirmation is authorized.
