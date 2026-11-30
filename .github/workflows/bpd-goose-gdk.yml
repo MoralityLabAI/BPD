@@ -40,6 +40,15 @@ jobs:
       - run: python -B apps/goose-gdk/bridge.py --profile schedule --out ../bpd-schedule.json
       - run: python -B apps/goose-gdk/bridge.py --profile intervene --out ../bpd-intervene.json
       - run: python -B apps/goose-gdk/bridge.py --profile train-pilot --out ../bpd-train-pilot.json
+      - run: python -B apps/goose-gdk/export_curriculum.py --out ../bpd-curriculum
+      - run: python -B apps/goose-gdk/export_curriculum.py --verify ../bpd-curriculum
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bpd-kit-evidence-and-curriculum
+          path: |
+            ../bpd-intervene.json
+            ../bpd-train-pilot.json
+            ../bpd-curriculum/
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: '1.94.1'
