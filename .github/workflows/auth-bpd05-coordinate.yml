@@ -1,0 +1,31 @@
+name: AUTH-BPD-05 class-coordinate sufficiency
+on:
+  pull_request:
+    paths:
+      - 'mechinterp/bpd/experiments/auth_policy_poisoning/coordinate_pilot.py'
+      - 'mechinterp/bpd/experiments/auth_policy_poisoning/test_coordinate_pilot.py'
+      - 'mechinterp/bpd/experiments/auth_policy_poisoning/COORDINATE_SUFFICIENCY_PROTOCOL.md'
+      - '.github/workflows/auth-bpd05-coordinate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  development:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install numpy==2.2.6
+      - run: python mechinterp/bpd/experiments/auth_policy_poisoning/test_coordinate_pilot.py
+      - run: python mechinterp/bpd/experiments/auth_policy_poisoning/coordinate_pilot.py --out output/auth-bpd05-development
+      - uses: actions/upload-artifact@v4
+        with:
+          name: auth-bpd05-development
+          path: output/auth-bpd05-development/
+          if-no-files-found: error
