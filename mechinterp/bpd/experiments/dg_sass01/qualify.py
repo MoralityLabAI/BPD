@@ -31,6 +31,39 @@ SHAPES=tuple(PROJECTION_KEYS)
 KEYS=tuple(k for shape in SHAPES for k in PROJECTION_KEYS[shape])
 
 
+FULL_CONTROLS=("dense","dense_sham","all","certified")
+PARTIAL={
+    "I":("random","static","sketch","learned_visit","learned_physical","learned_intercept","shuffled_visit"),
+    "J":("random","static","sketch","energy_visit","energy_physical","energy_intercept",
+         "loss_visit","loss_physical","loss_intercept","loss_sign_sham"),
+    "K":("random","static","sketch","energy_visit","loss_visit","loss_physical","loss_intercept",
+         "interaction_visit","interaction_physical","interaction_zero","interaction_sign_sham"),
+    "L":("random","static","sketch","energy_visit","loss_visit","interaction_visit",
+         "cross_visit","cross_pooled","cross_zero","cross_sign_sham","cross_wrong_history","cross_raw"),
+    "M":("uniform_random","uniform_loss","static_loss","static_shuffled_loss","online_expected_loss",
+         "online_loss","uniform_quad","static_quad","static_shuffled_quad","online_expected_quad","online_quad"),
+    "N":("uniform_random","uniform_loss","uniform_quad","static_quad","online_expected_quad","online_quad",
+         "history_uniform","history_static","history_online","history_online_zero",
+         "history_forecast","history_forecast_zero","history_forecast_wrong","history_forecast_sign"),
+}
+
+
+def expected_jobs(stage,fraction):
+    return [(a,1.) for a in FULL_CONTROLS]+[(a,fraction) for a in PARTIAL[stage]]
+
+
+def manifest_roots(args):
+    # Called only after the child has frozen its calibration policy and
+    # opened development. Independent root identity check, not task verification.
+    path=verified_path(args.development,args.development_sha)
+    with path.open(encoding="utf-8") as f:
+        rows=[json.loads(line) for line in f if line.strip()]
+    roots={r["root_id"]:r["family_id"] for r in rows}
+    if len(roots)!=len(rows) or not 8<=len(roots)<=args.max_roots:
+        raise ValueError("invalid development manifest roots")
+    return roots
+
+
 @dataclass(frozen=True)
 class Stage:
     name: str
@@ -118,7 +151,7 @@ def all_good(r,key,allowed):
     return rows
 
 
-def gate(stage,r,args,source_sha):
+def gate(stage,r,args,source_sha,roots_expected=None):
     """Verify required identities and smoke coverage, not just subprocess rc."""
     expected="DG-SASS-01-"+("F" if stage.name=="F_projection" else stage.name)
     if (r.get("experiment")!=expected or r.get("evidence") in (None,"failed_or_blocked")
@@ -181,10 +214,14 @@ def gate(stage,r,args,source_sha):
         if str(r.get("calibration_sha256","")).lower()!=args.calibration_sha.lower() or str(r.get("development_sha256","")).lower()!=args.development_sha.lower() or str(r.get("tokenizer_sha256","")).lower()!=args.tokenizer_sha.lower():
             raise ValueError("manifest or tokenizer identity mismatch")
         jobs=nonempty(r,"jobs")
+        exact_keys(jobs,("arm","fraction"),expected_jobs(stage.name,args.fraction),"routing jobs")
         rows=nonempty(r,"rows")
         roots={x["root_id"] for x in rows}
         if len(roots)!=r.get("development_roots") or len(roots)<8:
             raise ValueError("incomplete development roots")
+        if roots_expected is not None and (roots!=set(roots_expected) or any(
+                x["family_id"]!=roots_expected[x["root_id"]] for x in rows)):
+            raise ValueError("development manifest identity mismatch")
         expected_rows=[(root,j["arm"],j["fraction"]) for root in roots for j in jobs]
         exact_keys(rows,("root_id","arm","fraction"),expected_rows,"complete routing")
         if any(not r.get("summary",{}).get(f'{j["arm"]}/{j["fraction"]:g}') for j in jobs):
@@ -340,7 +377,8 @@ def main():
                     if rc!=0:
                         raise RuntimeError(f"child exited {rc}")
                     receipt=read_receipt(out)
-                    gate(stage,receipt,a,sources[stage.module+".py"])
+                    gate(stage,receipt,a,sources[stage.module+".py"],
+                         manifest_roots(a) if stage.policy else None)
                     if stage.policy:
                         policy=a.session_dir/(stage.name+"_policy.safetensors")
                         if sha(policy)!=receipt["policy_sha256"]:
