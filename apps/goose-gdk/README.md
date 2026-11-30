@@ -9,6 +9,8 @@ not a Goose Desktop extension.
 | collatz | BPD-COL-01 | Exact replay of 172 arithmetic parameters, 44,204 states; observer closure, delayed visibility, legal matched donors. |
 | ink-source | INK-BPD-06 | Two constructed native writer-reader cases, local derivatives and finite edits; zero scored tasks or training. |
 | schedule | extract_schedule(CIOutputs) | Explicit four-pass importance inputs; duty, entropy, center, switching. |
+| intervene | classify_transient_sustaining / compute_transition_operator | Untrained seeded recurrent matrix, full four-pass continuation, clean/restore parity and rotation controls. |
+| train-pilot | BPDModel + AdamW | Four roots, four selectors; actual equal-presentation toy fits, PILOT_ONLY. |
 
 From repository root (Python 3.11+):
 
@@ -48,9 +50,63 @@ ARG-03-N remains sealed. No agent-controlled shell, file access, training,
 checkpoint editing, or arbitrary backend dispatch. Local source fixtures are
 not trained model evidence. For later native training comparisons use the
 existing BPD-DT/FUSE/TRM protocols, independent roots, clean parity, equal
-selection budgets, matched shams and fresh development tasks. Cross-app
-SelfModels/DataGoblin receipt ingestion and trained checkpoint adapters remain
-future qualification work.
+selection budgets, matched shams and fresh development tasks. External checkpoint adapters remain future qualification work.
 
 GDK reference implementation:
 https://github.com/MoralityLabAI/SelfModels/tree/2a08bf04174740e712274d5fe67845e5d1c4a18e/apps/goose-gdk
+
+
+## Native intervention and selection pilot (v0.2)
+
+From the repository root in the CPU Torch environment:
+
+~~~sh
+python -B apps/goose-gdk/bridge.py --profile intervene --out ../bpd-intervene.json
+python -B apps/goose-gdk/bridge.py --profile train-pilot --out ../bpd-train-pilot.json
+~~~
+
+The intervention fixture runs upstream causal role classification and a 3x3
+component transition operator on a real tied recurrent linear module. It
+checks native state/readout parity before interventions and clean restoration
+afterward. Three SVD factors, zero ablation, four clean-RMS-matched rotations.
+This is an untrained synthetic model.
+
+The selection pilot fits TinyLoop on public synthetic delayed XOR. Four
+independent seeds each get a 64-example warmup, 256-candidate pool, and fresh
+128-example development set. Each arm selects 128 candidates and executes 16
+AdamW updates, from the identical root-specific warmup state. Uniform, clean
+loss, net all-pass causal label-NLL effect, and shuffled causal score share
+the frozen scoring bank. Record all paired root outcomes and score summaries.
+Equal presentations and optimizer steps are checked; this is not an equal
+standalone wall-clock test. Clean-input activation RMS matching does not imply
+matched realized intervention doses. Scores are descriptive and selection is
+offline; no policy optimization, RL, learned BPD, or production SFT. The
+promotion field is always PILOT_ONLY. Negative or null outcomes are retained.
+
+## DataGoblin export
+
+~~~sh
+python -B apps/goose-gdk/export_curriculum.py --out ../bpd-curriculum
+python -B apps/goose-gdk/export_curriculum.py --verify ../bpd-curriculum
+~~~
+
+Creates records.jsonl (exact public mechanistic QA with messages, record IDs,
+source revision and replay digest) and manifest.json (payload digest, exclusion
+family, candidate status and intake requirements). Replays BPD-COL-01 on every
+invocation. No corpus token count or admission is claimed. DataGoblin must
+deduplicate against its existing arithmetic corpus and exclude these examples
+and all derivatives from relevant evaluations; no automatic training ingestion.
+Neural pilot metrics and provider transcripts are excluded.
+
+## SelfModels interoperability
+
+The already implemented
+[SelfModels native BPD bridge](https://github.com/MoralityLabAI/SelfModels/blob/2a08bf04174740e712274d5fe67845e5d1c4a18e/apps/goose-gdk/bpd_bridge.py)
+replays its original synthetic trajectory and instruments the actual slow GRU
+recurrent matrix. It pins upstream BPD at d7457b8459ea1a32d6abddbf92ff73304a873fba.
+Keep a separate clean pinned worktree for that adapter, rather than substituting
+this development branch. Existing SelfModels evidence stays in that app's
+schema; the BPD Kit does not accept it as a local native receipt. Shared field
+semantics: source revision, explicit scope, clean parity and restoration,
+component roles, transition matrices, raw/null effects and limitations.
+An import with independent upstream replay must precede joint promotion.
