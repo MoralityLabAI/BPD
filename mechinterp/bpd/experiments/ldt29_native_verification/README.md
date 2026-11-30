@@ -45,7 +45,7 @@ At 8 KiB, m=10 cold guard 66.84 us recurring sparse and 75.52 fresh sparse; pack
 
 Capacity refers to logical full-function mask + coverage payload and pattern payload, not full heap. The PMR tracking resource counts actual bytes requested by the cache's list, maps, sets and resident cached vectors, including cache metadata and dense history. Report peak and live requested bytes; these exclude allocator bookkeeping, untracked temporary vectors, planes, proof arrays, topology and process RSS. Guard's peak payload bound is the sum of separate full/pattern maxima, not necessarily simultaneous. Actual cache allocation may exceed nominal payload cap (e.g. 64 KiB packed, m=10 unique dense median requested peak 83.24 KiB). Dense history can add 20 KiB requested memory even when no full column is stored. Do not infer zero process memory from a zero tracked-cache value.
 
-Small synthetic development panel on one virtualized CPU host; no independent hardware repetitions or uncertainty claim beyond root ranges. Different workloads have different best implementations. Sparse compiler depends on exact small support and a supplied finite Boolean function contract. Native model integration, measured end-to-end peak RSS and real learned mechanism discovery remain outstanding. No new causal mechanistic preflight clearance; this is an engineering benchmark with exact finite semantics, not a physical BPD intervention.
+The original synthetic development panel used one virtualized CPU host; see the supplemental cross-host replication below. No statistical uncertainty claim beyond root ranges. Different workloads have different best implementations. Sparse compiler depends on exact small support and a supplied finite Boolean function contract. Native model integration, measured end-to-end peak RSS and real learned mechanism discovery remain outstanding. No new causal mechanistic preflight clearance; this is an engineering benchmark with exact finite semantics, not a physical BPD intervention.
 
 ## Reproduction
 
@@ -60,3 +60,33 @@ Choose an allowed CPU instead of 0 when CPU affinity differs. Use a temporary ou
     node verify.mjs
 
 This verifies archived CSV and source identities, validates the exact factorial timing matrix and accounting invariants, and recomputes the full numeric summary. CI separately compiles and executes a correctness smoke test (one trial, one root, four requests, 8192 payload bytes). It checks 120 timing rows and stdout/stderr correctness counts of 2238480 coverage comparisons and 720 proofs; no latency thresholds. Timing data themselves remain archival measurements.
+
+
+## Supplemental cross-host replication
+
+The original two complete EPYC timing matrices above remain archived as native_8k.csv and native_64k.csv, with receipt.json and verify.mjs unchanged. A separate Intel Xeon Platinum 8573C x86-64 host was exposed by the execution environment during the continuation. GCC Debian 14.2.0-19, five visible logical CPUs, logical CPU 0 affinity. The exact same source blob was compiled with:
+
+    g++ -std=c++20 -O3 -mavx2 -Wall -Wextra bench.cpp -o bench
+
+Both capacities were rerun with five trials, three roots per kind, 16 requests per pass, and cold/primed arms. Each run completed with exit zero and stderr coverage_checks=134308800 proof_checks=43200. Initial partial Intel exports are excluded; successful runs were written in a temporary directory and copied only after exit. The new receipts are receipts/xeon_8k.csv and receipts/xeon_64k.csv. receipts/epyc_64k.csv is a byte-identical copy of native_64k.csv, not a separate execution. The supplemental manifest.json, summarize.py and summary.json independently pin/check the three supplemental CSVs and reproduce their complete numeric summaries. Taken together with the original receipt, there are four distinct complete native timing matrices (7,200 rows, 537,235,200 coverage comparisons and 172,800 proof checks, including priming). Earlier counts are derived from completed rows and the source loop; both new run counts match retained process logs. The original hardware descriptor is prior-run metadata, not re-queried on the Intel host.
+
+Intel cold-start, m=10, 64 KiB (microseconds per proof, median of root medians):
+
+| Checker | Recurring sparse | Fresh sparse | Recurring dense | Unique dense | Mixed |
+|---|---:|---:|---:|---:|---:|
+| Scalar | 882.65 | 1006.38 | 512.55 | 590.97 | 862.18 |
+| AVX2 | 484.05 | 545.09 | 284.35 | 363.06 | 481.80 |
+| Byte | 377.08 | 491.75 | 240.78 | 330.98 | 413.13 |
+| Packed | 138.42 | 426.30 | 82.17 | 327.17 | 405.24 |
+| Support cold | 94.55 | 98.75 | 318.74 | 381.17 | 254.23 |
+| Guard | 54.49 | 94.73 | 137.00 | 410.70 | 252.09 |
+
+The qualitative sparse-recurring speedup is reproduced: guard vs AVX2 ~8.9x here, ~7.2x on the original host. The guard loses against AVX2 on unique dense. Packed wins recurring dense. Mixed and fresh-sparse favor support compilation. Absolute hardware comparison is confounded by host load, clocks and possible build configuration differences; neither CPU's absolute superiority is claimed.
+
+At 64 KiB on Intel, sparse recurring guard cold/primed/two-pass-amortized latencies are 54.49/39.50/44.56 us; dense recurring packed 82.17/17.09/51.29 us. At 8 KiB the dense recurring packed primed latency is 249.45 us. Priming and capacity matter. At 10 variables, Intel 64 KiB dense recurring packed peak logical payload/tracked allocator requested bytes are 57,072/74,488; 64 KiB sparse recurring guard 48,850/65,192; 8 KiB mixed guard 5,698/29,208. Requested-byte tracking excludes non-PMR allocations, allocator overhead, topology, proof and workspace vectors, so this is not peak RSS. A zero tracked allocation count does not imply zero memory.
+
+Additional replay (stdlib Python):
+
+    python3 summarize.py --check
+
+The checkout workflow runs both original and supplemental archived-summary validators, then an AVX2 reference-checked native smoke. No timing thresholds. No new mechanistic confirmation, trained model execution, or end-to-end inference speed claim.
