@@ -1,7 +1,8 @@
+"""Standalone unittest runner avoids importing torch-heavy mechinterp package."""
 import importlib.util
 from pathlib import Path
 import sys
-import pytest
+import unittest
 
 path = Path(__file__).with_name("paired_analysis.py")
 spec = importlib.util.spec_from_file_location("auth_bpd_analysis", path)
@@ -20,20 +21,24 @@ def rows():
     ]
 
 
-def test_rootwise_effect_and_sham():
-    report = module.analyze(rows())
-    assert report["matched_sham"]["mean_delta"] == 0.5
-    assert report["matched_sham"]["positive_roots"] == 4
-    assert report["analytic_control"]["mean_delta"] == 0
-    assert report["analytic_control"]["tied_roots"] == 4
+class PairedAnalysisTest(unittest.TestCase):
+    def test_rootwise_effect_and_sham(self):
+        report = module.analyze(rows())
+        self.assertEqual(report["matched_sham"]["mean_delta"], 0.5)
+        self.assertEqual(report["matched_sham"]["positive_roots"], 4)
+        self.assertEqual(report["analytic_control"]["mean_delta"], 0)
+        self.assertEqual(report["analytic_control"]["tied_roots"], 4)
+
+    def test_rejects_missing_arms_or_bad_pairing(self):
+        with self.assertRaisesRegex(ValueError, "missing matched arm"):
+            module.analyze([r for r in rows() if r["arm"] != "matched_sham"])
+        bad = rows()
+        bad[0]["case_id"] = "foreign-case"
+        with self.assertRaisesRegex(ValueError, "unmatched"):
+            module.analyze(bad)
+        with self.assertRaisesRegex(ValueError, "duplicated"):
+            module.analyze(rows() + [rows()[0]])
 
 
-def test_rejects_missing_arms_or_bad_pairing():
-    with pytest.raises(ValueError, match="missing matched arm"):
-        module.analyze([r for r in rows() if r["arm"] != "matched_sham"])
-    bad = rows()
-    bad[0]["case_id"] = "foreign-case"
-    with pytest.raises(ValueError, match="unmatched"):
-        module.analyze(bad)
-    with pytest.raises(ValueError, match="duplicated"):
-        module.analyze(rows() + [rows()[0]])
+if __name__ == "__main__":
+    unittest.main()
