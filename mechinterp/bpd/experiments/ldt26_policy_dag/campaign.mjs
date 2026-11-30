@@ -69,8 +69,9 @@ export function dagCampaign(){
  const beta=[-0.45987832090581104,0.5454681691832743,0.8180489150612167,0.256357177144676,-0.3822661361880693,-0.43672414555258365,0.07731439789077879,0.44749024523871117];
  const A=ok,MOD=(1n<<64n)-1n;
  function W(){return {...work(),intern:0,ref:0,admission:0,metadata:0}}
- function residualIndex(wd,g,b,w,forced=false){
+ function residualIndex(wd,g,b,w,forced=false,needKey=true){
    const u=U(wd.m-1),cost=wd.cost.filter((_,i)=>i!==g),fs=wd.plan.map(f=>cofactor(wd,f,g,b,w)),F=new Map();let offset=0,h=0n;
+   if(!needKey)return {u,cost,fs,offset:0};
    for(let f of fs){w.signature+=2;if(!f||f===u.all){offset++;continue}if(f>(u.all^f))f=u.all^f;F.set(f,(F.get(f)||0)+1)}
    for(const [f,n] of F){let z=f^(f>>64n);z=(z*0x9e3779b185ebca87n)&MOD;h=(h+z*BigInt(n))&MOD;w.signature+=7}
    const meta=["policy-v1","uniform",u.m,wd.h-1,...cost].join(","),key=forced?"one-bucket":meta+"/"+h.toString(16);w.signature+=meta.length+key.length;
@@ -177,7 +178,7 @@ export function dagCampaign(){
        else{
          g=chooseGate(wd,w);const parts=[];
          for(const b of [0,1]){
-           const r=residualIndex(wd,g,b,w,forced),old=cache?cache.get(r,w):null;let cursor,v;
+           const r=residualIndex(wd,g,b,w,forced,!!cache),old=cache?cache.get(r,w):null;let cursor,v;
            if(old){cursor=cache.cursor(old);v=old.relative+r.offset;hits++;cross+=Number(old.origin!==wd.id);
              const z=evalPlan(r.u,r.cost,r.fs,wd.h-1,{cursor});A(z.value===v&&v===oracle(r.u,r.cost,r.fs,wd.h-1),"invalid contract reuse");hitAudit++;
            }else{const c=compile(r.u,r.cost,r.fs,wd.h-1,"exact",w);cursor={G:null,ptr:c.tree};v=c.value;builds++;if(cache)pending.push({r,t:c.tree,v})}
