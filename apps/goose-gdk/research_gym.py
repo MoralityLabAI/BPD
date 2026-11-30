@@ -188,6 +188,8 @@ def causal_scores(model, x, y, seed, use_sham):
                "mean_raw_delta": float(raw.mean()),
                "mean_sham_delta": float(sham.mean()) if use_sham else None,
                "mean_score": float(score.mean())}
+    receipt["target_interventions"] = p.C * len(PASS_INDICES)
+    receipt["matched_sham_interventions"] = p.C * len(PASS_INDICES) if use_sham else 0
     return score, receipt
 
 
@@ -220,7 +222,9 @@ def run_arm(warm, x, y, arm, seed, protocol, budget, eval_sets):
     ids, scoring = select(model, x, y, arm, seed)
     scoring_cpu = time.process_time()-start
     model.train()
+    opt_start = time.process_time()
     opt = torch.optim.AdamW(model.parameters(), lr=.01)
+    opt_cpu = time.process_time() - opt_start
     updates = 0
     # CPU budget includes model cloning, candidate scoring, optimizer setup,
     # training. Shared warmup and evaluation are separately accounted.
@@ -241,7 +245,7 @@ def run_arm(warm, x, y, arm, seed, protocol, budget, eval_sets):
         last_update_cpu = time.process_time()-t0
     elapsed = time.process_time()-start
     training_wall = time.perf_counter()-wall
-    status = ("BUDGET_EXHAUSTED_IN_SCORING" if protocol == "cpu" and updates == 0
+    status = ("BUDGET_EXHAUSTED_BEFORE_UPDATE" if protocol == "cpu" and updates == 0
               else "BUDGET_OVERRUN" if protocol == "cpu" and elapsed > budget*1.05
               else "UPDATE_CAP_REACHED" if protocol == "cpu" and updates == 8192
               else "COMPLETE")
@@ -251,12 +255,24 @@ def run_arm(warm, x, y, arm, seed, protocol, budget, eval_sets):
     results = {str(d): p.evaluate(model, *xy) for d, xy in eval_sets.items()}
     return {"arm": arm, "status": status, "updates": updates,
             "presentations": updates*BATCH, "selection_sha256": p.digest_ids(ids),
-            "scoring": scoring, "selection_cpu_s": scoring_cpu,
+            "selected_ids": ids.tolist(),
+            "selected_class_counts": [int((y[ids] == label).sum()) for label in (0, 1)],
+            "scoring": scoring, "selection_cpu_s": scoring_cpu, "optimizer_setup_cpu_s": opt_cpu,
             "arm_cpu_s": elapsed, "arm_wall_s": training_wall,
             "eval_cpu_s": time.process_time()-eval_start,
             "budget_cpu_s": budget if protocol == "cpu" else None,
             "budget_slack_s": budget-elapsed if protocol == "cpu" else None,
             "evaluation": results}
+
+
+def state_digest(model):
+    h = hashlib.sha256()
+    for name, value in sorted(model.state_dict().items()):
+        h.update(name.encode() + b"\x00")
+        h.update(str(value.dtype).encode() + b"\x00")
+        h.update(json.dumps(list(value.shape)).encode() + b"\x00")
+        h.update(value.detach().contiguous().numpy().tobytes())
+    return h.hexdigest()
 
 
 def cell(task, root, protocol, budget):
@@ -276,6 +292,7 @@ def cell(task, root, protocol, budget):
                for arm in arm_order}
     return {"task":task,"root":root,"protocol":protocol,
             "warm_updates":warm_updates,"warm_cpu_s":warm_cpu,
+            "warmup_sha256":data_digest(*warm), "warm_state_sha256":state_digest(model),
             "pool_sha256":data_digest(*pool),
             "development_sha256":{str(d):data_digest(*v) for d,v in dev.items()},
             "arm_order":arm_order,"arms":results}
@@ -323,6 +340,9 @@ def main():
         ap.error("CPU budget must be between 0.1 and 25 seconds per arm")
     if a.out.exists():
         ap.error("output already exists")
+    a.out = a.out.resolve()
+    if p.ROOT in (a.out, *a.out.parents):
+        ap.error("write outputs outside the source checkout")
     torch.set_num_threads(1)
     torch.set_num_interop_threads(1)
     torch.use_deterministic_algorithms(True)
@@ -345,7 +365,15 @@ def main():
         for task in tasks:
             for r in roots:
                 for protocol in protocols:
-                    v=cell(task,r,protocol,a.cpu_s)
+                    try:
+                        v=cell(task,r,protocol,a.cpu_s)
+                    except Exception as exc:
+                        with (a.out/"failure.json").open("x",encoding="utf-8") as error_file:
+                            json.dump({"task":task,"root":r,"protocol":protocol,
+                                       "completed_cells":len(rows),"revision":rev,
+                                       "error_type":type(exc).__name__,"error":str(exc)},
+                                      error_file,sort_keys=True,indent=2)
+                        raise
                     rows.append(v)
                     fp.write(json.dumps(v,allow_nan=False,sort_keys=True)+"\n")
                     fp.flush()
