@@ -111,3 +111,89 @@ def test_checkpoint_digest_schema_and_streaming(tmp_path):
     c, d = pack(w)
     assert np.array_equal(a, c) and np.array_equal(b, d)
     assert x.shape == (64,)
+
+
+def test_fixed_qualification_plan_and_receipt_gate():
+    from types import SimpleNamespace
+    import pytest
+    from mechinterp.bpd.experiments.dg_sass01.qualify import KEYS,plan,gate
+    args=SimpleNamespace(graph=True,compare_original=False,context=128,steps=2,
+                         fraction=.75,pairs=1,cross_pairs=1,max_roots=8,through="N",
+                         sha256="a"*64)
+    stages=plan(args)
+    assert [s.name for s in stages]==["C","D","E","F_projection","F","G","H","I","J","K","L","M","N"]
+    assert "--fixed-byte-paired" in stages[0].flags
+    assert "--graph" in stages[1].flags
+    assert all(s.policy for s in stages[7:])
+    assert "--dev-cross-pairs" in stages[10].flags
+    arms=("resident_fp32","resident_fp32_sham","materialize_q4","byte_paired_r4_t256_w4")
+    rows=[dict(shape=k,seed=0,arm=a) for k in KEYS for a in arms]
+    r=dict(experiment="DG-SASS-01-C",evidence="real_weight_synthetic_activation_development_only",
+           checkpoint_sha256=args.sha256,source_sha256="b"*64,fixed_byte_paired=True,
+           checks=rows,timings=[{}],failed_arms=[])
+    gate(stages[0],r,args,"b"*64)
+    with pytest.raises(ValueError,match="coverage"):
+        gate(stages[0],{**r,"checks":rows[:-1]},args,"b"*64)
+    with pytest.raises(ValueError,match="recorded failures"):
+        gate(stages[0],{**r,"failed_arms":[{"error":"compile"}]},args,"b"*64)
+    with pytest.raises(ValueError,match="identity"):
+        gate(stages[0],r,args,"c"*64)
+    args.through="H"
+    assert len(plan(args))==7
+
+
+def test_qualification_rejects_partial_graph_and_routing():
+    from types import SimpleNamespace
+    import pytest
+    from mechinterp.bpd.experiments.dg_sass01.qualify import Stage,gate
+    a=SimpleNamespace(graph=True,context=128,steps=1,fraction=.75,sha256="a"*64,
+                      calibration_sha="b"*64,development_sha="c"*64,tokenizer_sha="d"*64)
+    source="e"*64
+    r=dict(experiment="DG-SASS-01-E",evidence="packed_only_greedy_development",
+           checkpoint_sha256=a.sha256,source_sha256=source,timings=[{}],
+           receipts=[dict(arm=x,context=128,seed=0,status="qualified")
+                     for x in ("sliced_eager","fixed_eager")],parity=[])
+    with pytest.raises(ValueError,match="coverage"):
+        gate(Stage("E","graph_decode",()),r,a,source)
+    r=dict(experiment="DG-SASS-01-N",evidence="exposed_development_only",
+           checkpoint_sha256=a.sha256,source_sha256=source,calibration_sha256=a.calibration_sha,
+           development_sha256=a.development_sha,tokenizer_sha256=a.tokenizer_sha,
+           controls_complete=True,confirmation_authorized=False,development_roots=8,
+           jobs=[dict(arm="dense",fraction=1.)],summary={"dense/1":{"correct":.5}},
+           rows=[dict(root_id=f"r{i}",arm="dense",fraction=1.) for i in range(8)],
+           complete_campaign=True,zero_audit={"passed":True},policy_sha256="f"*64)
+    gate(Stage("N","history_budget",(),True),r,a,source)
+    with pytest.raises(ValueError,match="zero_audit"):
+        gate(Stage("N","history_budget",(),True),{**r,"zero_audit":{"passed":False}},a,source)
+    with pytest.raises(ValueError,match="incomplete development roots"):
+        gate(Stage("N","history_budget",(),True),{**r,"rows":r["rows"][:-1]},a,source)
+
+
+def test_smoke_tasks_are_disjoint_and_choice_continuation_checked():
+    import hashlib
+    from types import SimpleNamespace
+    import pytest
+    from mechinterp.bpd.experiments.dg_sass01.smoke_tasks import encode_rows
+    class Fake:
+        def encode(self,text,add_special_tokens=False):
+            label=None
+            if text[-2:] in (" A"," B"," C"," D"):
+                label=text[-1]
+                text=text[:-2]
+            h=hashlib.sha256(text.encode()).digest()
+            ids=[1,256*h[0]+h[1] if h[0]<128 else h[0],2]
+            return SimpleNamespace(ids=ids+([ord(label)] if label else []))
+    rows=encode_rows(Fake(),"a"*64,"b"*64)
+    cal,dev=rows["calibration"],rows["development"]
+    assert len(cal)==len(dev)==8
+    assert not {r["family_id"] for r in cal}&{r["family_id"] for r in dev}
+    assert all(r["answer_id"] in r["choice_ids"] and r["evidence"]=="exposed_procedural_smoke_only"
+               for r in cal+dev)
+    class Broken(Fake):
+        def encode(self,text,add_special_tokens=False):
+            obj=super().encode(text,add_special_tokens)
+            if text[-2:] in (" A"," B"," C"," D"):
+                obj.ids.append(3)
+            return obj
+    with pytest.raises(ValueError,match="one token"):
+        encode_rows(Broken(),"a"*64,"b"*64)
