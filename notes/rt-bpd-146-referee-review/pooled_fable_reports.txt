@@ -1,0 +1,696 @@
+Claude Fable 5.2 — referee questions and written responses, in submission order.
+The accompanying memo records the conclusions adopted after independent derivation.
+
+REVIEW 1 — Full support and singular starts
+claude-fable-5-2  |  msg_011ChcGgJq5dDk4ubdt9RXXF
+
+QUESTION (text supplied directly or rendered as a single image)
+Skeptical mathematical referee review for a focused follow-up to BPD PR 146 at head 7a308f4f06ff2511a60719c52c2244a7f14089ca. No tools, experiments or agents. Provide a written verdict and an independent proof or counterexample. Check novelty boundaries: pooled SVD itself is standard POD, we are testing exact deployability and a quantitative gap for a single physical map, not claiming POD is new. Do not claim a literature priority.
+Pure teacher x'=Wx, student x'=Kx (same K on all passes), full-state Euclidean measurement, real finite dimension, rank K<=k between 1 and d-1, finite horizon N>=2, second moment SS^T, first two weights a1,a2 positive, later a_j>=0. Loss J=sum a_j ||(W^j-K^j)S||_F^2. Form horizontal Y of sqrt(a_j)W^jS, C=YY^T, tau=sum eigenvalues of C below the top k counting multiplicities. P top-k left orthogonal POD projector. For every rank-k projector Q containing im K, J=tr((I-Q)C)+ sum a_j||(QW^j-K^j)S||^2. If S is invertible, conjecture min J=tau iff some top P satisfies D_P=PW(I-P)WS=0. Then K=PW, at every pass (even beyond scoring horizons); W need not be invertible. Necessity from first two reads, sufficiency by multiplying identity on right by W powers and induction. Under coordinate shear transport metric accordingly.
+Main target: explicit computable certificate of positive excess. For same assumptions, d*=min over leading P ||D_P||_F. Let U=J(0) or known finite feasible upper and B=||W||_2+||S^-1||_2 sqrt(U/a1). Put L^2=1/a2+(B+kappa(S)||W||_2)^2/a1. Let alpha=min nonzero spectral gap away from the boundary eigenvalue theta=lambda_k (use lambda_k-lambda_(k+1) if P unique). Define L_D=2||W||_2||WS||_2. Bound proposed: d*^2/(L^2+2 L_D^2/alpha) <= min J-tau <= c_N d*^2. For Q containing optimal K, first two residuals give d_Q<=L sqrt(J-tr((I-Q)C)) by expanding K^2-(QW)^2. Top-subspace penalty >= alpha/2 dist_F(Q,set of top P)^2 even across ties: let H,E,L be spectral high/equal/low. Q=VV^T, r=rank H, m=k-r. Choose H plus top m directions of E Q E. Sum bottom r eigenvalues of V^T E V <= r-tr(HQ), via V^T E V<=I-V^T H V. Hence dist^2/2 <= tr(LQ)+r-tr(HQ). All-tied C separately. Upper from recurrence with defect D_P S^-1: ||(PW^j-(PW)^j)S|| <= ||D_P|| sum_{i=0}^{j-2} ||(PW)^{j-2-i}||_2 ||S^-1 W^i S||_2. Can use uniform powers. Is there a sharper invariant, a useful tie-aware computational test, or a flaw?
+Singular S may collapse nonzero physical inconsistency into zero infimum gap even with simple leading singular value. Fixture x=e1, W=[[1,1],[1,-3/2]], 2 passes equal weights. Teacher y1=(1,1), y2=(2,-1/2), C=diag(5,5/4). At P=e1 best projected writes (e1,2e1) impossible; rank-one K_eps=(1,eps)^T(1,1/eps) has trace 2 and cost 5/4+5eps^2. Conjectured sharp capped law: lim_{B->infty} B^2(min_{||K||<=B,rank<=1}J-5/4)=15/4. If u=Ke1=(a,b) and t=tr K, best sequence has a->1,b->0,t->2 and ||K||^2>=||u||^2(t-a)^2/b^2. Lower via pi gap 15/4 times sin^2(angle(u,e1)); upper rotate P by small angle, realize its two projected teacher reads exactly for any small nonzero tilt. Could you give a general theorem for 2 passes/one initial direction with a formula for this constant (including basis scaling, degeneracies), or an exact O(1/B) correction expansion? Challenge the strongest assertion. Recommend circulate/revise/hold with a concise reason.
+
+WRITTEN RESPONSE
+# Referee report: BPD PR 146 follow-up (head 7a308f4f)
+
+**Verdict: revise, then circulate.** The invertible-S exactness theorem and the two-sided defect bound are correct as proposed, and the 15/4 conjecture is true. The singular-S section needs reframing and tighter scope, and the tie-case certificate is not yet computable as stated. Nothing here was run; all checks are by hand.
+
+## 1. Exactness theorem (S invertible): correct
+
+- **Decomposition.** For rank-k Q ⊇ im K, K^j = QK^j, so (W^j − K^j)S = (I−Q)W^jS + (QW^j − K^j)S with orthogonal pieces. The identity for J follows, and J ≥ tr((I−Q)C) ≥ τ.
+- **Attainment.** With a1 > 0 and S invertible, J is coercive on the closed set rank ≤ k, so the minimum is attained.
+- **Necessity.** J = τ forces Q to be a top projector and all residuals to vanish. Pass 1 gives K = QW; pass 2 gives QW² = (QW)², i.e. D_Q = 0.
+- **Sufficiency.** If PW(I−P)W = 0, then (PW)^{j+1} = PW·PW^j = (PWPW)W^{j−1} = PW^{j+1}. So K = PW reproduces PW^j at every pass, including beyond the scoring horizon.
+- **Singular W.** The remark is genuine: W = e1e2ᵀ, P = e1e1ᵀ has PW(I−P) ≠ 0 but D_P = 0.
+
+**Sharper invariant.** If W is invertible, D_P = 0 ⇔ PW(I−P) = 0 ⇔ ker P is W-invariant ⇔ im P is Wᵀ-invariant. This is S-free and horizon-free. It is an elementary Galerkin-exactness statement and should be presented as such, not as new.
+
+## 2. Two-sided bound: correct
+
+**Lower bound.** Let K be optimal, Q ⊇ im K, Δ = QW − K, E1 = ΔS, E2 = (QW² − K²)S, and δ² = J − tr((I−Q)C).
+
+- Since (QW)² − K² = KΔ + ΔQW, we get D_Q = E2 − KE1 − E1·S⁻¹QWS.
+- With ‖K‖₂ ≤ B and weighted Cauchy–Schwarz on a1‖E1‖² + a2‖E2‖² ≤ δ², this gives d_Q ≤ Lδ with your L.
+- D_P − D_Q = (P−Q)W(I−P)WS + QW(Q−P)WS, so L_D = 2‖W‖₂‖WS‖₂ is right.
+- With η = tr((I−Q)C) − τ ≥ (α/2)dist², d* ≤ Lδ + L_D√(2η/α) ≤ √(L² + 2L_D²/α)·√(δ² + η).
+
+**Tie lemma.** I checked it in full.
+
+- tr(PC) − tr(QC) ≥ (θ+α)(r − tr HQ) + θ(m − tr EQ) − (θ−α)tr LQ = α(r − tr HQ + tr LQ), using tr Q = k.
+- VᵀEV ≤ I − VᵀHV, and the right side has at least m eigenvalues equal to 1. Weyl monotonicity bounds the bottom-r sum of VᵀEV by r − tr HQ.
+- Hence tr(GQ) ≥ m − tr LQ and ‖P−Q‖_F²/2 ≤ r − tr HQ + tr LQ.
+- For all-tied C, η = 0 and the α term should be dropped.
+
+**Upper bound.** R_j = PW^j − (PW)^j satisfies R_j = Σ_{i=0}^{j−2}(PW)^{j−2−i}[PW(I−P)W]W^i, which gives your bound. Note c_2 = a2 and L² ≥ 1/a2, so the two sides are consistent.
+
+**Issues to fix.**
+
+1. **B is looser than necessary.** In fact a1‖E1‖² ≤ δ² ≤ min J − τ, not U. Replace √(U/a1) by √(g_up/a1), with g_up = min(U − τ, c_N d*²). For small defects L² then tends to 1/a2 + (‖W‖₂ + ‖S⁻¹‖₂‖WS‖₂)²/a1, independent of U.
+2. **Ties break computability.** With ties, d* is a global minimum over Gr(m,e). A local optimiser gives an upper bound on d*, which is the wrong direction for a positive-excess certificate. A certificate needs a rigorous lower bound on d*.
+3. **Near-ties.** As α → 0 the certificate degrades continuously to vacuous; say so.
+4. **c_N depends on P.** State it at the minimising P, or use the uniform version (j−1)κ(S)‖W‖₂^{j−2}.
+
+**Tie-aware exact test (W invertible).** Write ker P = L ⊕ F with F ⊆ E, dim F = e − m, and A = P_E W|_E. Then D_P = 0 for some top P iff both of the following hold:
+
+- P_H W P_L = 0;
+- there is an A-invariant F of dimension e − m with Krylov(A; P_E W L) ⊆ F ⊆ ∩_i ker(P_H W A^i|_E).
+
+Both ends are computable by rank tests. Such an F exists iff e − m − dim Krylov = a + 2b, with a at most the number of real eigenvalues and b at most the number of complex pairs of the map induced by A on the quotient. This decides exactness but does not quantify d*.
+
+**Possible sharper constant (not proved here).** For N = 2 and unique P, the exact leading coefficient should be the Schur complement of the linearised least-squares problem in (Δ, δQ).
+
+## 3. Singular S: one direction, two passes
+
+I write R for the norm cap, since B collides with section 2.
+
+**Scope.** For k ≥ 2 the problem is trivial: τ = 0, and Kx = y1, Ky1 = y2 is always solvable with bounded K, since y1 = cx implies y2 = cy1. So take k = 1, d ≥ 2, S = x ≠ 0, C = a1y1y1ᵀ + a2y2y2ᵀ ≠ 0.
+
+**Notation.** Assume λ1 > λ2, with unit top eigenvector p and g = λ1 − λ2. Let α_i = p·y_i and ξ = p·x.
+
+**Structure.** For rank-one K with u = Kx = ρn (n a unit vector) and t = tr K, we have K²x = tu. With s = tρ:
+
+J − τ = (λ1 − nᵀCn) + a1(ρ − n·y1)² + a2(s − n·y2)².
+
+If u ∦ x, the minimum-norm K realising (u,t) has ‖K‖² = |tx − u|²/(|x|² sin²∠(x,u)). If u = cx, then t = c is forced.
+
+**Theorem.**
+
+- (a) inf J = τ always.
+- (b) The infimum is attained iff either (α1 ≠ 0 and p ∦ x), or (p ∥ x and ξα2 = α1²).
+- (c) If p ∥ x, α1 ≠ 0 and m0 := α2/α1 − α1/ξ ≠ 0, then R²·(min over ‖K‖ ≤ R, rank ≤ 1 of J − τ) → g·m0².
+
+**Proof of (c).** Write n = p cos φ + q sin φ with q ⊥ p. Then ‖K‖² = ρ²/ξ² + (t − ρ cos φ/ξ)²/sin²φ.
+
+- *Lower bound.* Excess → 0 forces n → ±p, ρ → α1, s → α2, so the numerator tends to m0². The cap gives sin²φ ≥ (m0² + o(1))/R², and excess ≥ g sin²φ.
+- *Upper bound.* Take q the λ2-eigenvector and the exact projected reads ρ = n·y1, s = n·y2. These are realisable for every small φ ≠ 0. Choose φ so that ‖K‖ = R.
+
+**Fixture.** g = 15/4 and m0 = 2 − 1 = 1, so the limit is 15/4, as conjectured. Your K_ε family is not optimal: its reads miss the projected reads by (ε, ε/2), adding ε² + ε²/4, which gives 5 rather than 15/4. The optimal family uses the exact projected reads of the tilted line.
+
+**O(1/R) correction (d = 2).** Let β_i = q·y_i and m1 = (β2α1 − α2β1)/α1² − β1/ξ. Then
+
+min J − τ = g·m0²/R² − 2g·m0²|m1|/R³ + O(R⁻⁴),
+
+with the tilt sign chosen so that m0·m1·φ < 0. Moving the reads off the projected values gains only O(R⁻⁴): a shift ε gains O(ε/R²) and costs ε². For the fixture m1 = −7/2, so the excess is 15/(4R²) − 105/(4R³) + O(R⁻⁴), with tilt toward +e2.
+
+**Degeneracies and scaling.**
+
+- **m0 = 0:** attained, with K = (α1/ξ)ppᵀ.
+- **λ1 = λ2:** the top p is not unique, and (for C = λI in d = 2) a generic choice is non-aligned, so the minimum is attained.
+- **x → γx:** m0 is invariant and the constant scales as γ², like J.
+- **Cap norm in a different inner product G:** the constant becomes m0²·min over q ⊥ p of (λ1 − qᵀCq)·|p|_G²/dist_G(q, ℝp)². For the fixture with G = diag(γ1², γ2²) this is (15/4)(γ1/γ2)².
+- **α1 = 0** (leading-order computations by the same method; verify before citing):
+  - if p ∦ x, the law is still R⁻², with constant (a1/a2)·g/sin²∠(x,p);
+  - if p ∥ x (e.g. antidiagonal W, x = e1, a2w12² > a1), the excess is of order 1/R, with coefficient 2a1w21²|w12|(√(a2/a1)|w12| − 1).
+
+## 4. Strongest assertion challenged
+
+The claim "singular S collapses physical inconsistency into a zero infimum gap" is true but understated, and the framing is misleading in three ways.
+
+- **D_P is the wrong invariant here.** For rank-one S and k = 1, the gap is zero and attained with bounded K whenever p ∦ x and α1 ≠ 0. That is the generic case.
+- **The blow-up is an alignment effect.** Non-attainment and the 1/R² law arise from p ∥ x plus trace mismatch, not from singularity alone.
+- **The exponent is not universal.** It becomes 1/R in the α1 = 0, p ∥ x case above.
+
+The 15/4 itself survives the challenge.
+
+## 5. Recommendation
+
+**Revise.** The core mathematics is sound. Before circulating:
+
+- fix B (use the excess, not U);
+- state the tie-case caveat on computing d* and add the exact tie test;
+- restate the singular section as the k = 1 alignment theorem with constant g·m0², the R⁻³ term and the degeneracy list;
+- drop any suggestion that K_ε is the optimal family;
+- keep the POD and Galerkin-exactness facts labelled as standard.
+
+========================================================================
+
+REVIEW 2 — Two-pass closure
+claude-fable-5-2  |  msg_011ChcH96PVJ8wzy76KBdVzP
+
+QUESTION (text supplied directly or rendered as a single image)
+Independent skeptical referee review. This proposed exact description of the closure of two actual rollouts is the main new claim. No tools, subagents, experiments or literature priority claims. Try hard to break sufficiency and give a written verdict.
+Real d-dimensional state. S is d by s with independent columns (s <= d); 0<=k<=d. Over rank K<=k let X=KS, Y=K^2 S. With P=S S^+ and h=d-s, define B=(I-P)X and E=Y-X S^+ X. Claim: the closure of physical (X,Y) in ordinary Euclidean topology consists EXACTLY of the pairs satisfying all three closed tests:
+rank[X Y]<=k, rank([X;Y])<=k, rank([B;E])<=h. Semicolon means vertical stack. Exact finite realization additionally reduces to rank[X Y]<=k and ker B subset ker E, since K=X S^+ plus E B^+ on the orthogonal complement. Necessity in the closure: E=KB, row Y subset row X, and horizontal rank <=rank K.
+Sufficiency if h>=r=min(k,s): enlarge common left/right spaces to k and r. Perturb the first core to full rank r while keeping both matrices in these common spaces. Rotate both images by an arbitrarily small common rotation so im X is disjoint from im S. Row Y subset row X; prescribe K separately on im S and im X with range in common k-plane. Third test automatic.
+Hard case h<r, including h=0. Enlarge a common row space T of X and Y to r; choose h-plane M inside T containing row B and row E (both are in T). Enlarge common left space to k-plane U. The image L=X(M-perp) lies in U intersect im S, with dim <=r-h<=k-h, since T-perp subset ker X. Extend L to a (k-h)-plane L0 in U intersect im S, possible since dim(U intersect im S)>=k-h. Perturb U slightly to U_n, fixing L0 and making projection to (im S)-perp surjective. On M-perp keep X_n=X fixed; on M approximate X by maps into U_n with hidden projection B_n of full rank h (invertible maps M -> hidden space are dense, projection U_n -> hidden space is onto; perturb for each n, no uniform right inverse needed). Then row B_n=M. Choose E_n -> E with im E_n in U_n, row E_n subset M (e.g. output projection). Put Y_n=X_n S^+ X_n+E_n. K_n=X_n S^+ + E_n B_n^+ uses B_n viewed in ambient hidden coordinates. It fits X_n,Y_n exactly and rank<=k. Does this prove sufficiency even at rank jumps? Is closure independent of chosen state coordinates or choice of left inverse of S? Can you derive simpler proof, tangent obstruction or an informative missing hypothesis?
+When h>=min(k,s), joint left/right rank constraints alone suffice and yield a two-sided subspace maximization for the infimal squared loss. Universal dimension cutoff is sharp: when h<r take canonical S, X=S times rank-r diagonal projector, Y=0. Third test fails. This witness is about arbitrary target pairs, not necessarily from the teacher. Please separate these.
+Teacher fixture S=[e1,e2] in R^3, W=[[0,2],[1,0]] on that plane and zero on e3. Two unit weights, k=1. Total 13, pooled left tail 5, actual infimum 33/5 unattained. For t=tr K, gain ||[[2t,2],[1,2t]]||_2^2/(1+t^2) has maximum 32/5 at t^2=3/2; optimal left unit u has u2/u1=1/t, and u^THu/(1+t^2)=(32/25)t instead of t. Norm-cap correction conjectured: B^2(min J-33/5)->2352/3125. With p=(sqrt(1-z^2)u,z), K=p(v^T,w), t=sqrt(1-z^2)u^T v+zw. Excess splits as (1-z^2)(32/5-||H^Tu||^2/(1+t^2))+(32/5)z^2+(1+t^2)||v-sqrt(1-z^2) H^Tu/(1+t^2)||^2. B|z|>=|zw| ->>=7 sqrt(3/2)/25. Upper fixes t,u at optimum and uses infinitesimal z to restore trace. Check the coefficient, signs and nonattainment. Give a focused circulation recommendation.
+
+WRITTEN RESPONSE
+# Referee report: closure of the two-rollout set (X, Y) = (KS, K²S), rank K ≤ k
+
+## Verdict
+
+I could not break the claim. The three-test description of the closure is correct, and the sufficiency argument works at every point, including rank-deficient ones. The fixture numbers and the 2352/3125 coefficient check out, and the norm-cap "conjecture" can be upgraded to a proposition. One statement needs narrowing: sharpness of the cutoff h ≥ r is proved for arbitrary targets, not for teacher targets. Everything below was checked by hand; nothing was run.
+
+## 1. The closure theorem
+
+**Necessity.** The identity E = KB holds because Y = KX and X = PX + B. Then:
+- [X Y] = K[S X], so its rank is ≤ k.
+- [X;Y] = [I;K]X, so its rank equals rank X ≤ k.
+- [B;E] = [I;K]B, so its rank equals rank B ≤ h.
+
+All three tests are closed conditions, since B is linear and E quadratic in (X, Y).
+
+**Exact realization.** K is forced on im S (K = X S^+) and on im B (KB = E), and im B ⟂ im S. So ker B ⊂ ker E is necessary and sufficient for a K to exist, and K = X S^+ + E B^+ has image inside im[X Y]. The stated criterion is correct.
+
+**Easy case h ≥ r.** Correct. "Disjoint" should read "im X ∩ im S = 0", which needs exactly r + s ≤ d. The third test is automatic because [B;E] = [[I−P, 0],[−X S^+, I]]·[X;Y], so rank[B;E] ≤ rank[X;Y] ≤ r ≤ h.
+
+**Hard case h < r.** I checked each step:
+- T has dimension r because rank[X;Y] ≤ min(k, s).
+- M exists by test 3, and M^⊥ ⊂ ker B ∩ ker E.
+- L = X(M^⊥) ⊂ U ∩ im S because B vanishes on M^⊥; dim L ≤ r − h because X kills T^⊥.
+- dim(U ∩ im S) ≥ k + s − d = k − h, so L0 exists.
+- U_n = L0 ⊕ C_n with dim C_n = h, and a generic C_n makes (I−P)|C_n an isomorphism.
+- Maps φ: M → U_n with (I−P)φ invertible are dense in Hom(M, U_n), and Π_{U_n} X|_M → X|_M.
+- Then ker B_n = M^⊥ ⊂ ker E_n, im[X_n Y_n] ⊂ U_n, and B_n^+ X_n = Π_M, so K_n X_n = Y_n exactly.
+- Y_n → Y by continuity of X S^+ X.
+
+**Rank jumps.** The construction is pointwise. It never uses constancy of any rank, only arbitrary enlargements T, M, U, so rank-deficient points are covered. I see no gap.
+
+## 2. Answers to the posed questions
+
+**Coordinate and left-inverse independence.** Yes. Column and row operations give
+
+rank [[S, X],[X, Y]] = s + rank[B;E].
+
+So test 3 is equivalent to rank [[S,X],[X,Y]] ≤ d. The same computation works for any left inverse L of S, with B' = (I−SL)X and E' = Y − XLX. B and E individually depend on L, but the stacked rank does not. All three tests are invariant under S → GS, K → GKG⁻¹ and under S → SR.
+
+I recommend stating the theorem in this block-Hankel form:
+- [X Y] = K[S X], [X;Y] = [I;K]X, and H = [[S,X],[X,Y]] = [I;K][S X].
+- Closure: rank[X Y] ≤ k, rank[X;Y] ≤ k, rank H ≤ d.
+- Exact set: rank[X Y] ≤ k and rank H = rank[S X] (a flat-extension condition).
+
+**Simpler proof.** The two cases merge. Take m = min(h, r) and M ⊃ row B + row E of dimension m inside T; this is possible because tests 2 and 3 give rank[B;E] ≤ m. Set L = X(M^⊥), so dim L ≤ r − m. Write U = L ⊕ C with dim C ≥ k − (r − m) ≥ m. Perturb C to C_n so that (I−P)|C_n has rank ≥ m, and choose φ_n: M → C_n with (I−P)φ_n injective. No L0 and no rotation are needed.
+
+**Obstruction at boundary points.** For any realizable pair, ‖E v‖ ≤ ‖K‖·‖B v‖ for all v. A limit point with ker B ⊄ ker E therefore forces ‖K_n‖ → ∞. The hidden leakage must satisfy ‖B_n v‖ ≥ ‖E_n v‖/‖K_n‖, which gives a 1/β² loss penalty under a cap ‖K‖ ≤ β. This is exactly the mechanism in the fixture.
+
+**Hypotheses to state explicitly.**
+- K is unbounded. With a norm cap the realizable set is compact and nothing new appears in the closure.
+- There are exactly two rollouts from the same S. The Hankel pattern suggests a version for K³S, but nothing here proves it.
+- The loss formula uses the Euclidean norm with unit weights. The closure itself is norm-independent.
+
+## 3. Loss formula and sharpness
+
+For h ≥ r and arbitrary targets, the infimum equals ‖X*‖² + ‖Y*‖² − max over (U, T) of ‖Π_U X* Π_T‖² + ‖Π_U Y* Π_T‖². This is correct. The infimum is attained only if some maximizer's projected pair satisfies ker B ⊂ ker E.
+
+The witness X = S·D, Y = 0 is valid. It gives B = 0 and E = −SD, so rank[B;E] = r > h. It shows that tests 1–2 over-describe the closure for every h < r, and that the formula fails for that target.
+
+It is not a teacher target. Teacher pairs (WS, W²S) always satisfy test 3, since WS = SD would force W²S = SD ≠ 0. Sharpness for teacher data is therefore a separate claim.
+
+One teacher instance does exist: delete e3 from the fixture, giving d = s = 2, h = 0, k = 1. The realizable set is then closed and requires t = u·v. The relaxed optimum has u·v = (32/25)t at every maximizer, so the true minimum is strictly above 33/5. A general teacher family for all h < r is not established and should be stated as open.
+
+## 4. Fixture
+
+The fixture has h = 1 = r, so it is in the easy regime.
+
+- **Totals.** Total is 5 + 8 = 13. Pooled left Gram is diag(8, 5), so the tail is 5.
+- **Gain.** With H = W + 2tI, HHᵀ = [[4t²+4, 6t],[6t, 4t²+1]] and λ_max = 4t² + 5/2 + √(9/4 + 36t²). The gain λ_max/(1+t²) has a unique critical point at t² = 3/2 with value 16/2.5 = 32/5; it equals 4 at t = 0 and tends to 4 at infinity. The infimum is 33/5.
+- **Cross-check.** Maximizing over u directly gives u1² = 3/5 and the same 32/5.
+- **Optimal u.** (10 − 16)u1 + 6t·u2 = 0 gives u2/u1 = 1/t. Then uᵀHu = 2t + 3u1u2 = (16/5)t, so the trace is (32/25)t.
+- **Nonattainment.** The top singular value is simple (16 versus 1), and t → −t is a symmetry, so the maximizers are unique up to sign. Attainment needs z = 0, which forces t = (32/25)t with t ≠ 0. This is a contradiction.
+- **Excess split.** Correct by completing the square in v. All three terms are ≥ 0.
+- **Signs.** zw → −(7/25)t, so z and w have opposite relative sign to t and |zw| → 7√(3/2)/25.
+- **Coefficient.** (32/5)·(49/625)·(3/2) = 2352/3125 ≈ 0.7526.
+
+**The norm-cap limit is provable.** For the lower bound, if the excess tends to 0 then (u, t, v, z) converges to the optimal set, by compactness and because the gain tends to 4 as |t| → ∞. Hence zw → −(7/25)t* and |w| ≤ B, so liminf B²·excess ≥ (32/5)·liminf (zw)² = 2352/3125. For the upper bound, fix the optimal u, t and v = √(1−z²)·Hᵀu/(1+t²). Then the excess is exactly (32/5)z², with w = −(7/25)t/z + (32/25)tz and w² = B² − (32/5)(1−z²). The two bounds match. State that the cap is on ‖K‖; Frobenius and operator norms coincide for rank one.
+
+## 5. Circulation recommendation
+
+Circulate as a short note with these contents:
+
+1. The closure theorem in block-Hankel form, with the unified proof.
+2. The exact-realization (flat-extension) criterion.
+3. The loss formula for h ≥ r, with the attainment criterion.
+4. The fixture, with the norm-cap limit as a proposition.
+
+Label sharpness as "for arbitrary targets, all h < r", plus the single teacher instance d = s = 2, k = 1. Do not claim general teacher-side sharpness, any extension to three or more rollouts, or priority. Add a numerical regression of 33/5 and of the B² coefficient before wider release, since I ran nothing.
+
+========================================================================
+
+REVIEW 3 — Local error and norm rates
+claude-fable-5-2  |  msg_011ChcHJk7s41BZrJojBMJkJ
+
+QUESTION (text supplied directly or rendered as a single image)
+Independent mathematical referee request. Challenge these two sharp quantitative statements for truly shared recurrent operators. No tools, no experiments or agents. Please give a written verdict and flag assumptions; do not assert literature priority.
+FULL SUPPORT, finite powers. W_e and square invertible S_e smooth at e=0, real d dimensions. J_e(K)=sum_j a_j||(W_e^j-K^j)S_e||_F^2, a1,a2>0, others nonnegative, rank K<=k. Let C_e=sum a_j W_e^j S_e S_e^T (W_e^j)^T, P_e top-k, tau_e discarded eigenvalue sum. Assume strict boundary gap at 0 and D_0=0 where D_e=P_e W_e(I-P_e) W_e S_e. Set K0=P0 W0. For K near optimum let Q contain im K. J-tau = tr[(P-Q)C]+sum a_j||(QW^j-K^j)S||^2. D_0=0 makes K0 attain tau0. k<=rank W0 assumed, so rank K0=k.
+Proposed exact second-order OPTIMAL excess. In orthonormal eigenbasis of C0 split at k. Define Z from leading to discarded space, E_Z with off-diagonal blocks Z and Z^T and zero diagonal. H ranges over all matrices with (I-P0)H=E_Z K0; top rows of H free. D' the derivative at zero. Let L_1=0, L_j=sum_{i=0}^{j-2} K0^(j-2-i) D' S0^-1 W0^i S0. Then as e->0, (min J_e - tau_e)/e^2 tends to the minimum over Z,H of
+sum_{i<=k<l}(lambda_i-lambda_l) Z_li^2 + sum_j a_j || L_j + (E_Z W0^j - sum_{i=0}^{j-1} K0^(j-1-i) H K0^i) S0 ||_F^2.
+Proof idea: choosing K=P_e W_e gives O(e^2) excess, hence any optimizer has Q-P_e=O(e) by eigengap and K-P_e W_e=O(e) by first read. Extract scaled limits; trace penalty via graph chart about P_e; moving P_e terms cancel. Recover every tangent choice via orthogonal rotation of a top-frame operator plus freely adjusted top rows. The positive quadratic coefficient vanishes iff D'=0. Is there hidden nonuniformity or missing derivative of P_e, S_e or the eigenframe? May we infer the first-order optimal edit, or actual differentiability and local uniqueness from a Hessian/implicit-function argument? Give precise conditions.
+Independent check W_e=[[2,e],[0,1]], S=I, j=1,2 equal. C=[[20+10e^2,4e],[4e,2]]. Top line tilt (2/9)e. D'=(7/9)e1 e2^T. With H=[[x,y],[2z,0]], coefficient is min of 17x^2+(z-y)^2+(7/9+z-2y)^2+18z^2, hence 14/117 versus 49/81 for K=P_e W_e. Are signs and relative frame correct?
+SINGULAR case: unit starting x, two full-state reads, scalars a,d>0. y=W x, y'=W^2 x. C=a y y^T+d y'y'^T, simple top unit p, gap g=lambda1-lambda2. For rank-one K=p_n v^T and cap B in spectral norm, let h=v^Tx, t=v^T p_n, s=t h. If p^T y=0 then y=c q perpendicular to p, y'=b p (orient sign b,c>0). Static tail always equals physical infimum. Sharp nonattained rates conjectured: when sin(angle(x,p))>0, B^2(J_B-tau)->(a/d)g/sin^2(angle(x,p)); when p parallel x, B(J_B-tau)->2b(sqrt(a d)b-a c). In second case set z=sqrt(B)sin(angle(p_n,p)), H=sqrt(B) h. Norm cap and near optimality force |H| z>=b asymptotically. Best tilt toward q leads to min g z^2+a(H-c z)^2 under this constraint, and choose exact s=b p_n^T p with arbitrarily small slack. In higher dimensions does choosing q always minimize the limiting loss? In first case analogous B-scaled variables and |H|>=b/sin(angle(x,p)). Check a general proof and degeneracies. For p parallel x but p^Ty nonzero, the known constant at rate B^-2 is g (p^Ty'/p^Ty - p^Ty)^2 for p=x. Is this an exhaustive nonattainment classification? Keep the two theorems separate and state what is ready to circulate.
+
+WRITTEN RESPONSE
+# Referee report: two second-order statements for shared recurrent operators
+
+**Verdict.** Both statements survive. I re-derived every constant by hand and found no error in either. Theorem 1 is correct once the hypotheses are tightened as below, and the worked example is right, including signs and frame. Theorem 2's two conjectured constants are correct and provable in a few lines from an exact identity; the classification needs one exception and two exclusions added.
+
+---
+
+## Theorem 1 (full support, smooth family)
+
+### What I checked
+
+1. **Decomposition.** J − τ = tr[(P−Q)C] + Σ a_j‖(QW^j − K^j)S‖² is exact for any rank-k projector Q containing im K.
+
+2. **L_j.** The telescoping identity QW^j − (QW)^j = Σ_{i=0}^{j−2} (QW)^{j−2−i}·QW(I−Q)W·W^i holds. So D_0 = 0 gives P_0W_0^j = K_0^j for all j, and L_j is exactly d/de at 0 of (P_eW_e^j − (P_eW_e)^j)S_e. Only D_e S_e^{-1} gets differentiated, because every other factor multiplies D_0 = 0.
+
+3. **Tangent constraint.** (I−Q)K = 0 with Q = P_e + eE_Z + O(e²) and K = P_eW_e + eH gives (I−P_0)H = E_Z K_0. Conversely K = R_e(P_eW_e + eP_eT), with R_e the rotation taking im P_e to the graph of eZ, realises every such (Z,H). The upper bound needs no rank condition.
+
+4. **Lower bound.** Global minimisers exist (coercive since a_1 > 0 and S is invertible). The test point P_eW_e gives excess O(e²). Then tr[(P−Q)C] ≥ (g/2)‖Q−P_e‖_F² gives Q − P_e = O(e), and the j=1 term gives K − P_eW_e = O(e). Subsequence limits satisfy the constraint, so liminf ≥ min q. This is global; "K near optimum" is not an extra assumption.
+
+5. **Vanishing.** The trace term and the j=1 term have no affine part, so zero forces Z = 0, then H = 0, then L_2 = D' = 0. "Vanishes iff D' = 0" is correct, and this is where a_2 > 0 is used.
+
+### Assumptions to flag
+
+- **Rank of K_0.** "k ≤ rank W_0, so rank K_0 = k" is a non sequitur as written. The correct reason is the gap: λ_k > λ_{k+1} ≥ 0 gives im P_0 ⊂ im C_0 ⊂ im W_0, hence rank P_0W_0 = k. The assumption k ≤ rank W_0 is then redundant.
+
+- **Derivative of P_e.** D' must be the total derivative, including P_0'. Explicitly, with N = I − P_0:
+
+  D' = [P_0P_0'N·W_0NW_0 + P_0W_0'NW_0 − P_0W_0P_0'W_0 + P_0W_0NW_0'] S_0.
+
+  Here P_0' is off-diagonal and solves the Sylvester equation X C_11 − C_22 X = (C_0')_21 for its lower-left block X (C_11, C_22 the leading and discarded blocks of C_0), which needs only the block gap. In your example this gives 2/9 + 1 − 4/9 + 0 = 7/9; dropping P_0' would give 1.
+
+- **Derivative of S_e.** S_0' drops out, since it multiplies D_0. No term is missing.
+
+- **Eigenframe.** No eigenframe derivative is needed. The trace term is tr(Z C_11 Z^T) − tr(Z^T C_22 Z) in any orthonormal basis adapted to the split. Eigenvalue crossings inside either block are harmless.
+
+- **Moving frame.** Z and H are relative to P_e and P_eW_e, not to P_0 and K_0. This should be stated in the theorem.
+
+- **Regularity.** Differentiability of W_e, S_e at e = 0 suffices for the value limit, with o(e²) error; C² data give O(e³).
+
+- **Nonuniformity.** The threshold on e and the remainder constants depend on 1/g, 1/a_1, ‖S_0^{-1}‖ and the number of powers. Nothing is uniform as the k-th gap closes, as a_1 → 0, or for infinitely many powers without a summability condition.
+
+- **Sanity check.** The bottom rows of the j-th residual cancel identically (Z·top(W_0^j) = Z·top(K_0^j)). Only top rows contribute, as your example shows.
+
+### First-order edit, differentiability, uniqueness
+
+All three can be inferred, and the Hessian condition is automatic.
+
+- **First-order edit.** The homogeneous part q_0 of q satisfies q_0 ≥ g‖Z‖² + a_1‖(E_ZW_0 − H)S_0‖², which is positive definite on the constraint space. So q has a unique minimiser (Z*,H*), and every selection of global minimisers satisfies
+
+  K_e = P_eW_e + eH* + o(e), so dK_e/de at 0 = P_0'W_0 + P_0W_0' + H*.
+
+  This needs only differentiability at 0.
+
+- **Local uniqueness and a C¹ branch.** Since rank K_0 = k, the tangent space of the rank-k manifold at K_0 is exactly your (Z,H) space, of dimension k(2d−k). The manifold Hessian of J_0 at K_0 is 2q_0 > 0 (Gauss–Newton, zero residual). If W_e, S_e are C¹ near 0, the implicit function theorem gives a C¹ branch of nondegenerate critical points. Global minimisers converge to K_0, so for small |e| the global minimiser is unique and lies on this branch. C^r data give a C^r branch.
+
+- **Limits.** This gives no explicit size for the e-interval. The test point P_eW_e is second-order optimal only if the linear term of q vanishes, which generically fails when D' ≠ 0.
+
+### Example
+
+Everything checks: C, the tilt 2e/9, D' = (7/9)e_1e_2^T, and the form 17x² + (z−y)² + (7/9+z−2y)² + 18z².
+
+- The minimum is at x = 0, z = 1/117, y = 37/117, with value (18/91)(49/81) = 14/117, against 49/81 for P_eW_e.
+- I cross-checked by direct expansion of K = q m^T in the fixed frame, with q ∝ (1, σe) and m = (2, m_2e). The penalty is 18(σ − 2/9)², and the residuals match with z = σ − 2/9, y = m_2 − 11/9.
+- Hence K_e = [[2, 20e/13],[6e/13, 0]] + o(e), and the optimal image tilt is 3e/13 rather than 2e/9.
+
+---
+
+## Theorem 2 (singular, rank-one, norm cap B)
+
+### Exact identity
+
+In the singular configuration (p·y = 0, y = cq, y' = bp, λ_1 = db², λ_2 = ac² = τ), write p_n = cosθ·p + sinθ·u with u ⊥ p and w = u·q. Then
+
+J − τ = g sin²θ + ac² sin²θ(1−w²) + a(h − cw sinθ)² + d(s − b cosθ)².
+
+The feasibility constraint is s = th with h² + t² − 2ht cosφ_n ≤ B² sin²φ_n, where φ_n is the angle between x and p_n. Note that b, c > 0 is automatic: y = 0 would force y' = Wy = 0.
+
+### The two rates
+
+- **Case p ∦ x.** Put θ = z/B, h = H/B. The cap gives s ≤ H sinφ(1+O(1/B)), and s → b is forced, so |H| ≥ b/sinφ in the limit. Minimising gz² + a(H−cz)² over z gives agH²/(g+ac²) = agH²/(db²). Hence B²(J_B − τ) → (a/d)g/sin²φ. Confirmed.
+
+- **Case p = ±x.** Here cosφ_n = ±cosθ, so |t| ≤ B sinθ + |h|. With z = √B sinθ, H = √B h, this forces |H|z ≥ b − o(1). On the boundary H = b/z the loss is db²z² + ab²/z² − 2abc, minimised at z² = √(a/d). Hence B(J_B − τ) → 2b(√(ad)·b − ac), which is positive iff g > 0. Confirmed. The constraint is active because √(a/d) ≤ b/c iff g ≥ 0.
+
+Both lower bounds follow from the identity's four nonnegative terms plus compactness of the scaled variables. Upper bounds use s = b cosθ with vanishing slack, as you propose.
+
+### Tilting toward q in higher dimensions
+
+- **p = ±x.** The cap depends on p_n only through θ, and the loss is linear in w. So u = ±q is exactly optimal for every B, not just in the limit.
+- **p ∦ x.** φ_n depends on u at relative order 1/B. So q is optimal for the limiting loss, but the finite-B optimiser leaves the (p,q) plane by an O(1/B) angle.
+
+### Classification
+
+For g > 0 the following is exhaustive.
+
+| Configuration | Attained? | Rate and constant |
+|---|---|---|
+| p ∦ x, p·y ≠ 0 | Yes | Excess is exactly 0 once B ≥ the minimal ‖v‖ |
+| p ∦ x, p·y = 0 | No | B^{-2}, (a/d)g/sin²φ |
+| p ∥ x, p·y ≠ 0, x·y' = (x·y)² | Yes | — |
+| p ∥ x, p·y ≠ 0, x·y' ≠ (x·y)² | No | B^{-2}, g(x·y'/x·y − x·y)² |
+| p ∥ x, p·y = 0 | No | B^{-1}, 2b(√(ad)b − ac) |
+
+- The fourth row confirms your "known constant" in orientation-free form. The optimal tilt there is along the second eigenvector of C.
+- The third row is the exception missing from your list: when x·y' = (x·y)² the constant is zero and the infimum is attained.
+- "Static tail equals physical infimum" holds always, including g = 0. Generic p_n (not parallel to x, with p_n·y ≠ 0) allows every (h,s), and such p_n are dense.
+
+### Degeneracies to state
+
+- **g = 0** is excluded; the top eigenvector is not unique, and both constants degenerate.
+- **The limits are not uniform across rows.** The constants blow up as sinφ → 0 or p·y → 0, with a crossover near sinφ ~ B^{-1/2}. In the first row the threshold on B diverges as p·y → 0.
+- **Minimisers at finite B are not unique when p = ±x.** With R the reflection q → −q, the map K → −RKR is a symmetry and gives a second minimiser.
+
+---
+
+## Ready to circulate
+
+- **Theorem 1.** Ready as a theorem once it states: the regularity (differentiable at 0), D' as a total derivative with the formula above, the basis-free trace term, the moving-frame convention, and the gap-based rank argument. The uniqueness and first-order-edit corollary, with the C¹ hypothesis for the branch, can go out with it.
+- **Theorem 2.** The two limits are ready as theorems, not conjectures, with the exact identity as the proof. Circulate the five-row classification with g > 0 stated and the non-uniformity caveat.
+- **Literature priority.** I make no claim about it for either result.
+
+========================================================================
+
+REVIEW 4 — Teacher dimension threshold
+claude-fable-5-2  |  msg_011ChcHtXxaD6mSNfpK5L3ze
+
+QUESTION (text supplied directly or rendered as a single image)
+Final adversarial review of a teacher-side sharpness theorem, independently refine or refute it. Finite real d, d by s fixed S full column rank, 1<=k<d, and for the fixtures choose S canonical coordinate inclusion. Two equally weighted observed powers W S and W^2 S of a single actual teacher W. Physical pairs are KS,K^2 S, rank K<=k. Their closure consists of horizontal & vertical ranks <=k AND rank of block Hankel [[S,X],[X,Y]]<=d. Row/column ranks alone define the compactly optimizable static two-sided fit. Does deleting the third constraint sometimes strictly decrease infimal loss for every deficient dimension triple h=d-s<min(k,s) with k<d? For k=d teacher always attainable. The question is a worst-case existence result at fixed dimensions, not a statement about every teacher.
+Candidate explicit construction h>0: m=min(k,s). First h input axes e_i map to 2 f_i, where the f_i span hidden complement. e_(h+1) maps to e1/4. For h+2<=i<=m set W e_i=2 e_i; all remaining input e_i map to zero. Define l=k-m+1<=h. For i=1..l set W f_i=2 g_i, other hidden axes to zero; choose distinct visible coordinate axes g_i from e2..e_s, excluding the already retained e_(h+2)..e_m. There are enough since k<d. The pooled Gram of WS,W²S is diagonal (each column has <=1 nonzero). Its k large coordinates are all h hidden f_i, the m-h-1 self axes, and l extra g_i. The discarded e1 has tiny score 1/16; all unused coordinates zero. The projected pair on these k axes realizes the pooled lower bound AND satisfies both horizontal/vertical ranks since only the first m input columns can be nonzero. But column h+1 has X=0 while Y=f1/2. Its hidden B=(I-SS^+)X has first h columns 2f_i and therefore rank h. E=Y-X S^+ X has column h+1 nonzero. Hence rank[B;E]=h+1 or more; projected pair is excluded. Unique best output projector P (outer gap); strict gap follows from closedness and coercivity in pair space. Check all edge cases including k>s, h=1, m=h+1; suggest exact computable lower bound from structured Hankel singular values, with weights.
+Case h=0 and 1<=k<d: W = 10 I_H direct sum A=[[0,2],[1,0]] direct sum 0, dim H=k-1. S=I. Leading two-sided optimal pair must retain H in both output and input spaces. Proof proposal: let P,Q rank-k orthogonal projectors. Define u=k-1-tr(P_H P), v similarly. In gain sum_j tr(P W^j Q W^jT), massive blocks c_j I_H (c1=10,c2=100) contribute <=sum c_j² (k-1-(u+v)/2); cross terms bounded by sum c_j ||A^j|| (u+v) by off-diagonal HS norms <=sqrt(u),sqrt(v). On complement H^perp, each compression of P,Q has at least one eigenvalue 1 by dimension, remaining trace u,v. Keep one top eigenvector on each side; core gain <= optimal common rank1 two-sided gain on core plus sum ||A^j||² (u+v), via trace norm bounds on positive discarded contractions. Dominance forces u=v=0 for every global maximizer. Core rank1 gain maximum 32/5, in active pair plane only, at t=+/-sqrt(3/2), where X=p v^T,Y=tX and tr X=32t/25. Derive via norm of A+t A² divided by sqrt(1+t²). Thus Y differs from X². Every static minimizer physically impossible since S=I implies K=X. Full support physical set closed, strict gap. Evaluate dominance and existence, no assumptions of uniqueness in degenerate high block.
+Scope: no experiments, no paid agents, refuse to claim novelty. Try to find the first substantive error; if valid give concise referee proof & a cheap independently checkable fixture/spectral lower bound. Also check if for weighted targets T1,T2 from ANY teacher an a posteriori rigorous cost gap above the pooled tail can be read from the (d+1)th singular value of H(P T1,P T2) and the spectral gap without optimizing over K. For fixed pair discrepancy, block Frobenius perturbation <=sqrt(2||X-X*||²+||Y-Y*||²); if rank test fails this lower-bounds physical distance, but objective excess above pooled optimum has output-plane tilt. Give sound constants including ties or qualify limitations.
+
+WRITTEN RESPONSE
+# Referee report: the existence theorem holds; one side-claim should be weakened
+
+I found no substantive error in either construction. For every triple with 0 ≤ h = d−s < min(k,s) and k < d there is a teacher whose physical infimum strictly exceeds the row/column-rank static minimum. The one overclaim is the closure characterisation: you assert equality, but only the inclusion is proved or needed.
+
+**Closure.** Physical pairs satisfy all three rank conditions, and each condition is closed, so closure(physical) ⊆ C, where C is the three-constraint set. I did not verify the reverse inclusion for h > 0; state it as an inclusion. The gap argument is then: C is closed and the loss is coercive, so the minimum over C is attained at a statically feasible point. If no static minimizer lies in C, that minimum is strictly above the static one. No uniqueness is needed.
+
+## Case h > 0
+
+- **Counts.** l = k−m+1 ≤ h and the number of available g-axes, s−m+h, is ≥ l; both reduce to k < d. Also h < m guarantees column h+1 exists among the first m.
+- **Pooled Gram.** Each column of [T1 T2] has at most one nonzero, so G = T1T1ᵀ + T2T2ᵀ is diagonal. Its entries are f_1: 17/4; f_i (i ≥ 2): 4; self axes: 20; g_i: 16; e_1: 1/16. That is exactly k large axes, so P is unique whatever ties occur among them.
+- **Static optimum.** (X*,Y*) = (PT1, PT2) is the unique one-sided optimum (loss 1/16). It is supported on m ≤ k columns, so it is also the unique two-sided optimum.
+- **Hankel rank.** For full-column-rank S, the Hankel rank equals s + rank[B;E]. Here B has columns 2f_i (i ≤ h) and zero elsewhere. E has column h+1 equal to f_1/2, and its self-axis columns cancel (4e_i − 4e_i). Column h+1 has zero B-part, so it is independent of the first h columns. Hence the rank is at least d+1 and the pair is excluded.
+- **Edge cases.**
+  - k ≤ s gives m = k, l = 1.
+  - k > s gives m = s, l ≥ 2, with the g_i drawn from e_2..e_{h+1}.
+  - h = 1 forces k ≤ s and λ_k = 17/4.
+  - m = h+1 has no self axes and λ_1 = 16.
+  - g_i may equal e_{h+1} or e_j (2 ≤ j ≤ h) harmlessly; g_i ≠ e_1 is what matters.
+
+**Exact Hankel spectrum.** The Gram of the Hankel columns at (X*,Y*) is block-diagonal. Its nonzero eigenvalues are 25, 20, 5, 4, 1 (with multiplicities) and the pair (21 ± 5√17)/8, from the block [[5,1],[1,1/4]]. There are exactly d+1 of them, so for every instance σ_{d+1}² = (21 − 5√17)/8 ≈ 0.04806.
+
+## Case h = 0
+
+The static problem is the maximum over rank-k projectors P, Q of Σ_j ‖P W^j Q‖². I checked each step of your dominance proof:
+
+- **Massive term:** at most 10100(k−1) − 5050(u+v).
+- **Cross terms:** the off-diagonal blocks of P and Q have HS norms ≤ √u and √v, so these are at most 220(u+v).
+- **Core:** ran P ∩ H^⊥ is nontrivial by dimension, so each compression is xxᵀ + r with tr r = u (resp. v). This gives at most 32/5 + 8(u+v).
+
+In total, gain ≤ 10100(k−1) + 32/5 − 4822(u+v), so u = v = 0 at every maximizer. Degeneracy of the high block plays no role.
+
+On the core, ‖A + tA²‖² = [8t² + 5 + 3√(16t²+1)]/2. Dividing by 1+t² gives a maximum of 32/5 at t² = 3/2, where the singular values are 4 and 1 (simple). Explicitly, p = (3, 2t)/√15, q = (2t, 3)/√15, α = 8/5, and p·q = 4t/5.
+
+So there are exactly two static minimizers (t = ±√(3/2)), each with loss 33/5. On the core, Y = tX but X² = (32t/25)X, so neither is physical. With S = I the physical set {(K, K²)} is closed, so the gap is strict. This covers k = 1 (H empty) and k = d−1 (no null block).
+
+## A posteriori certificate for any teacher
+
+Yes, a rigorous gap can be read off without optimizing over K. Take weights w1, w2 and G = w1T1T1ᵀ + w2T2T2ᵀ with eigenvalues λ_i. Let δ = λ_k − λ_{k+1} > 0, let P be the top-k projector, and (X*,Y*) = (PT1, PT2).
+
+**Tilt lemma.** For any pair with rank[X Y] ≤ k,
+
+L − Σ_{i>k} λ_i ≥ [δ/(λ_1 + λ_k)]·ρ², where ρ² = w1‖X−X*‖² + w2‖Y−Y*‖².
+
+*Proof.* Let Q be a rank-k projector containing the column space, a = ‖Z − QM‖ and τ = k − tr(PQ). Then excess = a² + tr((P−Q)G) ≥ a² + δτ. Also ‖(Q−P)M‖² ≤ (λ_1 + λ_{k+1})τ. Combine via the triangle inequality and Cauchy–Schwarz. ∎
+
+**Hankel step.** The Hankel perturbation is exactly √(2‖ΔX‖² + ‖ΔY‖²), an equality rather than a bound. By Eckart–Young, any pair with Hankel rank ≤ d satisfies 2‖ΔX‖² + ‖ΔY‖² ≥ η², where η² = Σ_{j>d} σ_j(H(X*,Y*))² ≥ σ_{d+1}². Hence ρ² ≥ η²/max(2/w1, 1/w2).
+
+**Result.** For equal weights and every K of rank ≤ k:
+
+L(K) ≥ Σ_{i>k} λ_i + δ·η² / (2(λ_1 + λ_k)).
+
+The rescaled matrix [[S, βX],[αX, αβY]] has the same rank, so any α, β > 0 gives another valid bound, with max((α²+β²)/w1, α²β²/w2) in the denominator.
+
+**Limitations.**
+- If λ_k = λ_{k+1}, P is not unique and the certificate is void. Other ties are harmless.
+- σ_{d+1} = 0 is inconclusive, not evidence of no gap.
+- The test cannot fire unless h < s.
+- The bound is over the one-sided pooled tail. In the h = 0 fixture that tail is 5 while the two-sided static value is already 33/5, and the factor δ/(λ_1 + λ_k) is tiny when λ_1 is large.
+- I do not claim the constant is sharp.
+
+## Cheap fixtures
+
+- **h > 0, uniform over all instances.** Here λ_1 ≤ 20, λ_k ≥ 4 and λ_{k+1} = 1/16, so the physical infimum is at least 1/16 + 21(21 − 5√17)/2048 ≈ 0.0625 + 0.0039.
+- **Minimal instance (d,s,k) = (3,2,2).** In the basis (e1, e2, f), W = [[0,¼,0],[0,0,2],[2,0,0]] and G = diag(1/16, 16, 17/4). The Hankel singular values squared are 20, 1 and (21 ± 5√17)/8. Certified: loss ≥ 1/16 + (67/324)(21 − 5√17)/16 ≈ 0.0675.
+- **h = 0, (d,k) = (2,1), W = A.** Pooled tail 5, static two-sided 33/5, core trace 32t/25 ≠ t.
+
+========================================================================
+
+REVIEW 5 — Norm-cap convergence
+claude-fable-5-2  |  msg_011ChcJG8RaSfSZ4nuBBfdEn
+
+QUESTION (text supplied directly or rendered as a single image)
+Adversarial Fable referee request. Prove/refute this proposed universal norm-cap convergence law, in finite-dimensional REAL spaces, exactly TWO observed passes, shared K. Work by hand. Let S be d by s full column rank. For any targets T1,T2, positive weights a1,a2, J_B=min_{rank K<=k, ||K||_2<=B} sum a_j||K^j S-T_j||_F². J_inf its infimum as B grows. Claim for every fixed instance 0<=J_B-J_inf<=C/B eventually, even with singular initial support and rank-degenerate optimal pairs. Exponent 1 sharp already for x=e1, W=[[0,2],[1,0]], k=1: B(J_B-1)->4. We know closure of (KS,K²S) is the pairs (X,Y) with horizontal and vertical ranks <=k and rank [[S,X],[X,Y]]<=d. Compact near optimum in pair space. Need a result that does NOT assume optimum on a smooth part, spectral simplicity, or teacher targets. Constants may depend on data. No novelty claim.
+Candidate proof. h=d-s,r=min(k,s); h=0 finite attainment by full support, k=0 trivial. Let X,Y be an optimal pair in closure, D=(I-SS^+)X, E=Y-X S^+ X. Need a signed polynomial path X_e,Y_e through it whose nonzero points are realizable by K_e of norm O(e^-2). Its loss has a two-sided minimum at 0, so excess O(e²). Then choose e=sqrt(C/B). Define U common enlarged k-dimensional column space; T enlarged r-dimensional row space. m=min(h,r); take M inside T, dim m, containing rows D,E. Coordinate complement is M^perp in R^s.
+When h<r, L=X(M^perp) fits inside U intersect im S, dim<=r-h. Enlarge to L0 of dim k-h in U intersect im S. Write U=L0+C with dim C=h=m. Let C be an orthonormal d by m frame. Write X=C A on M plus an L0 component, and X(M^perp) entirely in L0. A is m by m after choosing M basis. For signed e, change C to C_e=C+e J, J an ambient hidden d by m isometry aligned to a thin SVD of (I-SS^+)C, so its hidden part has smallest singular value >=c|e| for both signs near 0. Change A to A_e=A+e J' with J' orthogonal aligned to A's SVD, same bound. Define X_e using both replacements on M, keeping L0 components fixed, and fix restriction on M^perp. Then D_e on M is product of two factors each of least singular value >=c|e| and vanishes on M^perp. Assign E_e by linear coefficient transport C->C_e (keep L0); E_e rows subset M, columns in U_e. Let Y_e=X_e S^+ X_e+E_e. K_e=X_e S^++E_e D_e^+ realizes it, rank<=k, norm O(e^-2). All finite nonzero e sufficiently small both signs valid. If h>=r take M=T, dim m=r; choose C=r-plane inside U containing im X, enlarge by any complementary L0 (possibly NOT in im S); X has no L0 component, and kills T^perp. Same argument works with rectangular hidden projection of C since h>=m. Thus signed polynomial family; no smoothness of pseudoinverse at zero needed. Improve if either factor full rank: then O(B^-2) excess by same path with K=O(e^-1). Are there exact sufficient intrinsic conditions? Can any cancellation strengthen O(B^-1) universally? Give clean proof, sharp fixture lower/upper and discuss coordinate dependence. Check constant may blow up across instances, and distinguish pointwise upper from a uniform bound.
+Secondary request if time: practical margin certificate for arbitrary finite horizon with bounded K. Stack I_*=[S,X1*,...,X_{N-1}*], O_*=[X1*,...,X_N*]. Rank O<=k, O^T O<=B² I^T I necessary/sufficient for exact capped realization (and the minimum norm lift O I^+). With unique pooled best rank-k block Y_k of weighted target snapshots Y*, gap sigma_k>sigma_{k+1}, use distance bound J-J_tail >=(1-sigma_{k+1}/sigma_k)||physical - Y_k||_F² via inflating Y*-Y_k so Y_k still E-Y optimal. Separation margin mu_z=||O_* z||-B||I_* z||>0 for some z gives distance lower bound mu_z/[sum_j (||z_j||+B||z_{j+1}||)^2/a_j]^{1/2}, z_{N+1}=0. Check weights/indexing, ties. Give focused circulate/revise/hold and smallest exact tests.
+
+WRITTEN RESPONSE
+# Referee report: norm-cap convergence law J_B − J_inf ≤ C/B (two passes, shared K)
+
+**Verdict: circulate after revision.** The law is true and I could not refute it. Your proof is correct in substance, exponent 1 is sharp, and the fixture limit 4 checks out in both directions. Three revisions are needed: write out the steps listed in §1, replace "constant may blow up" by the uniform statement in §4, and state the "either factor full rank" improvement as an existence claim over admissible splittings (§3).
+
+## 1. Clean proof
+
+Assume k ≤ d. Write Φ(X,Y) = a₁‖X−T₁‖² + a₂‖Y−T₂‖², P⊥ = I−SS⁺, D = P⊥X, E = Y−XS⁺X, h = d−s, r = min(k,s).
+
+**Closure facts used.** Realizable pairs satisfy rank[X Y] ≤ k, rank[X;Y] ≤ r, and rank[[S,X],[X,Y]] ≤ d. Eliminating S shows the last is exactly rank[D;E] ≤ h. These are closed conditions, so every closure point satisfies them. Only this necessity direction is needed; the path below re-proves sufficiency. Φ is coercive, so an optimal closure pair (X,Y) with Φ = J_inf exists.
+
+**Realization lemma.** If D′, E′ vanish on M^⊥ and D′ is injective on M, then K = X′S⁺ + E′D′⁺ gives KS = X′ and KX′ = Y′. This uses D′⁺P⊥ = D′⁺ and E′D′⁺D′ = E′. Its columns lie in col X′ + col E′, and ‖K‖ ≤ ‖X′S⁺‖ + ‖E′‖/σ_min(D′|M).
+
+**Frames.**
+- T is an r-dimensional row space containing the rows of X and Y.
+- M ⊆ T has dimension m = min(h,r) and contains the rows of D and E. This is exactly where the third rank condition enters; say so.
+- U is a k-dimensional space containing the columns of X and Y, split as U = L₀ ⊕ im C with C a d×m orthonormal frame orthogonal to L₀.
+- If h < r: X(M^⊥) ⊆ U∩im S has dimension ≤ r−h, and dim(U∩im S) ≥ k−h, so L₀ ⊆ U∩im S of dimension k−h containing X(M^⊥) exists.
+- If h ≥ r: M = T, im C ⊇ im X, and X has no L₀ part.
+- In both cases D = HA on M with H = P⊥C, and E = Λ_E + CF on M with Λ_E in L₀. The rows of Λ_E and F lie in M because the sum is direct.
+
+**Path.** Take H = PΣQᵀ with P a full d×m partial isometry into (im S)^⊥. This needs m ≤ h, and completing P when H is rank-deficient. Take A = P′Σ′Q′ᵀ. Set C_e = C + ePQᵀ and A_e = A + eP′Q′ᵀ, replace C, A by C_e, A_e in X and E, and set Y_e = X_eS⁺X_e + E_e. Then D_e = P(Σ+e)Qᵀ·P′(Σ′+e)Q′ᵀ on M and zero on M^⊥.
+
+- For e > 0, σ_min(D_e|M) ≥ e² with no spectral assumption.
+- For −e₀ < e < 0, where e₀ is the least positive singular value of H and A, D_e is still injective on M.
+- K_e has columns in L₀ + im C_e, so rank ≤ k, and ‖K_e‖ ≤ β₀ + β₁/e² on (0,1].
+
+**Conclusion.** ℓ(e) = Φ(X_e,Y_e) is a polynomial of degree ≤ 8 with ℓ(0) = J_inf ≤ ℓ(e) on both sides of 0. Hence ℓ′(0) = 0 and ℓ(e) ≤ J_inf + (L/2)e² on [0,1], with L = max ℓ″. Choosing e² = β₁/(B−β₀) gives
+
+J_B − J_inf ≤ Lβ₁ / (2(B−β₀)) for B ≥ β₀+β₁.
+
+If β₁ = 0 then E = 0 and XS⁺ attains the optimum.
+
+Only C² smoothness and coercivity of Φ were used. So no teacher targets, spectral simplicity or smooth-stratum assumption is needed, and a rank-deficient S is covered by factoring S = S₁R.
+
+## 2. Fixture (S = e₁, T₁ = e₂, T₂ = 2e₁, k = 1, J_inf = 1)
+
+Write K = uvᵀ with u = (cos θ, sin θ), α = v₁, β = v₁(v·u). Then exactly
+
+J − 1 = (α − sin θ)² + (β − 2cos θ)² + 3 sin²θ.
+
+- **Upper bound.** Take sin θ = t = B^(−1/2), α = 2t, v₂ = cos θ·(t⁻² − 2). Then ‖K‖² = t⁻⁴ − 5t⁻² + 8 ≤ B² and J = 1 + 4/B for B ≥ 8/5.
+- **Lower bound.** J − 1 ≥ α² − 2α sin θ + 4 sin²θ ≥ 2|α sin θ|. Since v₂ sin θ = β/α − α cos θ and |v₂| ≤ B, |α sin θ| ≥ (|β| − α²)/B. Minimisers have α → 0 and |β| → 2.
+
+So B(J_B − 1) → 4. No cancellation can improve O(1/B) universally. Your own path gives ℓ(e) = 1 + 3e² + 6e⁴ + e⁶ with ‖K_e‖ ≈ 2/e², i.e. 6/B: right rate, non-optimal constant.
+
+## 3. Faster rates and coordinate dependence
+
+- **Attainment (exact, intrinsic).** J_B = J_inf eventually if and only if some optimal pair has ker[S X] ⊆ ker[X Y], equivalently row E ⊆ row D.
+- **O(B⁻²).** This holds if some admissible choice of (U, M, L₀, C) makes H injective or A invertible. Clean special cases:
+  - h ≥ r and rank X = r (A invertible);
+  - h ≥ r, im X ∩ im S = 0, and k − rank[X Y] + rank P⊥[X Y] ≥ r (H injective);
+  - h < r and k − rank[X Y] ≥ h − rank P⊥[X Y] (U can be chosen transversal to im S).
+- **The factor ranks are not invariants.** Take d = 2, S = e₁, k = 2, T₁ = 0, T₂ = e₁, so X = 0 and Y = e₁. Choosing C = e₁ gives H = A = 0 and only 1/B. Choosing C = e₂ gives H injective and B⁻². The truth is J_B = a₁a₂/(a₁ + a₂B²) exactly.
+- I have no exact (necessary and sufficient) classification of the B⁻² class and no general matching lower bound. Hold that claim.
+
+## 4. Pointwise versus uniform
+
+Used literally (|e| < e₀), your argument is pointwise only: e₀ depends on the smallest nonzero singular values of H and A. But two-sidedness is only needed qualitatively, to get ℓ′(0) = 0. The quantitative part uses e > 0, where σ_i + e ≥ e always.
+
+So the 1/B bound is uniform on bounded-data classes: β₀, β₁ and L depend only on ‖S⁺‖, the weights and ‖T_j‖. What does blow up:
+
+- **Data scale.** With T₂ = τe₁ in the fixture, the same computation gives B(J_B − 1) → 2τ(τ−1).
+- **The B⁻² constant and its threshold.** For T₁ = (2c, −σ), T₂ = (2σ, c) with c² + σ² = 1, c ≠ 0 and σ ≠ 2c², I get B²(J_B − 1) → 3(σ − 2c²)²/c². As c → 0 the threshold grows like 1/c², and the limit B(J_B − 1) jumps from 0 to 4 at c = 0.
+- **The attainment threshold.**
+
+## 5. Finite-horizon certificate
+
+All three pieces check out.
+
+- **Capped realization.** Rank O ≤ k and OᵀO ⪯ B²IᵀI are necessary and sufficient. K₀ = OI⁺ is the minimum-norm (and minimum-rank) lift.
+- **Gap bound.** For rank-k Z, J − J_tail ≥ (1 − σ_{k+1}/σ_k)‖Z − Y_k‖². The inflation argument with t = σ_k/σ_{k+1} is valid and the constant is sharp. Blocks must be weighted by √a_j in both Y* and the physical matrix. Read the factor as 1 when σ_{k+1} = 0. A tie makes the bound void.
+- **Margin bound.** Indexing is right: Δ_j meets z_j in O and z_{j+1} in I, S is unperturbed, and z_{N+1} = 0. Cauchy–Schwarz gives the stated denominator, with a_j the weight of block j. The bound is scale-invariant in z.
+- **Caveat.** This bounds J_B − J_tail. It bounds J_B − J_inf only when Y_k lies in the closure.
+
+## 6. Smallest exact tests
+
+1. **Fixture.** B(J_B − 1) → 4; J_B ≤ 1 + 4/B via the explicit K above.
+2. **c-family.** Limit 3(σ − 2c²)²/c² for B²(J_B − 1); attained when σ = 2c² by K = 2c·e₁e₁ᵀ.
+3. **d = 2, k = 2 example.** J_B = a₁a₂/(a₁ + a₂B²). The certificate with z = (0,1) is exactly tight here.
+4. **Certificate on the fixture.** z = (0,1) gives J_B − 1 ≥ 2/(B² + 1). This is valid but of order B⁻² against the true 4/B, so the certificate is not rate-sharp in general.
+
+========================================================================
+
+REVIEW 6 — Rank one across all horizons
+claude-fable-5-2  |  msg_011ChcJmSqvKsbvgGcZ2FEqA
+
+QUESTION (text supplied directly or rendered as a single image)
+Referee a distinct extension beyond two passes. Consider arbitrary finite N>=2 and real d by s initial factor S, full column rank with 1<=s<d. All weights a_j>0, fixed full-state targets T_j (possibly W^j S), rank-one shared K at all powers, cap ||K||_2<=B. Is the universal worst-case O(1/B) for TWO passes still true at ALL finite horizons at rank one? Claim yes, plus sharp asymptotic at a regular optimum at infinite trace. Try to refute, check proof and constants, and give a definitive circulation verdict. No tools, agents or experiments.
+Write K=pv^T, ||p||=1, t=v^T p; all writes t^{j-1}p(S^Tv)^T. At finite t any p outside im S and arbitrary first row are realizable. Endpoints in im S are dense limits at fixed t. Compactify t by u=1/t. Near infinity write snapshots X_j=u^{N-j}p b^T. Let M(u)=sum a_j u^{N-j}T_j, alpha=sum a_j u^{2(N-j)}, G(u)=M(u)M(u)^T/alpha. Best terminal b=M(u)^T p/alpha. Profile cost C-p^T G(u)p. On real projective line the gain max is continuous; infinity gives a_N||T_N||_2². At a finite optimal trace use smooth unit p_e=(p0+e h)/norm, h hidden if p0 in im S, fixed first row, giving norm O(1/e) and loss O(e²) by two-sided minimality. At infinite optimal trace u=0 choose u=e, p_e=p0 if hidden component nonzero, else tilt p0 by e h hidden; smooth b from profile. Need S^T v=u^{N-1}b and p^T v=1/u. Minimum norm row has visible v0=(S^+)^T u^{N-1}b and hidden norm |1/u-p^T v0|/||N_s p||, N_s=I-SS^+. Thus O(e^-1) or O(e^-2). Signed smooth path gives O(e²) excess. General conclusion O(B^-1), faster O(B^-2) whenever some finite trace maximizer exists or some infinite maximizing p has hidden component. State exact finite attainment qualifications.
+Sharp law: suppose only maximizing trace on real projective line is infinity, lambda=top eigenvalue G0>0 simple, p0 in im S. Put G=G0+u G1+u² G2+O(u³), p(z)=(p0+z)/sqrt(1+||z||²), z perp p0. Then p0^T G1p0=0 and excess after elimination of b has tangent quadratic Q(U,Z)= Z^T(lambda I-G0)Z -2U Z^T G1p0 - U² p0^T G2p0. Assume positive definite on R times p0-perp. Claim B(J_B-J_inf)->min {Q(U,Z): |U| ||N_s Z||>=1}. Proof: finite upper O(1/B) + uniqueness up to sign and quadratic lower => bounded sqrt(B)(u,z). For any near-optimal actual pair with t diverging b tends to profile b (excess includes alpha||b-bopt||²). Feasibility implies B|u| ||N_s p||>=1-o(1) since v0=O(|u|^{N-1}). Thus scaled constraint. For upper choose scaled strict feasible U,Z, realize exact profile and scale to boundary. Equiv min_v q(v)/||N_s v|| with q=Q(1,v). Optionally express as unit hidden covector trust region if helpful. Which assumptions indispensable? Is positivity automatic for arbitrary teacher sequences, or can flattening produce an intermediate exponent? Only speculate explicitly if needed.
+Exact actual-teacher N-state cycle, x=e1, W e_i=e_(i+1) for i<N, W e_N=b e1, b>1, all weights one. Distinct earlier targets e2,...,e_N, last b e1. Gain on u chart equals (b²+sum_{l=1}^{N-1}u^{2l})/(1+sum u^{2l}), unique max at u=0. Inf=N-1, not attained. Q=b²||Z||²-2b U Z_N+b² U², sharp capped coefficient 2b(b-1) for every N>=2. This extends two-pass example identically. Check N=2 sign, orientations, existence global minimum, coordinate metrics. Can you supply an explicit true teacher with quartic (degenerate) profile maximum at infinity and a different power law such as B^(-4/3)? If so derive it; prioritize verifying the main theorem over speculative refinements.
+Independent hand derivation to referee as well: quartic teacher in R^3. S=[e1,e2/2], hidden e3. On the active plane W=r R, R a quarter-turn, W e3=0, r²=7/3. N=3, weights (1,3,1). M(u)=[(r u²-r³)R-3u r² I] S. The bracket is scaled orthogonal. Thus g(u)=lambda_max G(u)=[r^6+7r^4 u²+r²u⁴]/[1+3u²+u⁴]. Put F=r^6, A=F-r²>0. Since 7r^4=3F, unique maximum is infinity and F-g=A u⁴/(1+3u²+u⁴). All preferred directions l(u) remain inside im S. For p with hidden component z, excess >=F-g(u)+g(u) z², with equality for visible direction l(u) and optimal terminal row. B|u z|>=1-o(1) since v0=O(u²). Therefore B^(4/3) excess -> 3(A F²/4)^(1/3), by minimizing A v^4+F/v² over v>0, with u=v B^(-1/3), z=B^(-2/3)/v and vanishing cap slack. Independently check exponent & coefficient, finite-trace degeneracies and metric. General invariant active subspace with F-g~A u^(2m) gives exponent 2m/(m+1) if unique trace maximum, using same proof. No claim all m arise from teachers.
+
+WRITTEN RESPONSE
+# Referee report: rank-one capped extension to arbitrary N
+
+## Verdict
+
+**Circulate after minor revisions.** I could not refute the main theorem, the sharp law, or either example. The revisions are about wording and hypotheses, listed at the end. Everything below is hand derivation; nothing was run numerically.
+
+## 1. Main theorem (universal O(1/B)): correct
+
+**Reduction.** With b = t^{N-1}S^T v, the cost is C − p^T G(u) p + α(u)‖b − M(u)^T p/α(u)‖². Since G is continuous on the compact projective line, J_inf = C − max_u λ_max G(u). Points with p ∈ im S or u = 0 are reached only as limits, which is fine for an infimum.
+
+**Finite maximising trace.** For fixed (t, w) the cost is affine in p, namely const − 2p^T m with m = Σ a_j t^{j-1} T_j w. So the tilt p_e = (p0 + e h)/√(1+e²) loses exactly 2g*(1 − (1+e²)^{-1/2}) ≈ g* e², where g* is the maximal gain. The required norm is ≈ |t* − c^T w*|/e with c = S^+ p0. This gives J_B − J_inf ≤ (1+o(1)) g*(t* − c^T w*)²/B².
+
+**Infinite maximising trace.** The minimum-norm row formula is right. The excess is O(e²) because u = 0 is an interior point of the chart, so p0^T G1 p0 = 0. The cap needed is about 1/(e‖N_s p‖), giving B^-2 if p0 has a hidden component and B^-1 otherwise.
+
+**What the proof actually uses.**
+- s < d, so that a hidden direction exists.
+- Both signs of the trace are allowed. With t restricted to t > 0 the first-order term in u need not vanish and the argument would only give B^{-1/2}.
+- N ≥ 2 is not otherwise used.
+
+**Meaning of "universal".** The exponent is universal; the constant depends on the instance. An explicit bound (my addition): for any unit hidden h, limsup B(J_B − J_inf) ≤ 2√(c₂(λ − h^T G0 h)) − 2|h^T G1 p0|, with c₂ = −p0^T G2 p0 ≥ 0. Exponent 1 cannot be improved at any N, by the cycle example.
+
+## 2. Exact attainment
+
+J_inf is attained if and only if some maximiser of the profile has finite trace t* and one of the following holds:
+- p0 ∉ im S; or
+- p0 = Sc and c^T w* = t*, where w* = Σ a_j t*^{j-1} T_j^T p0 / Σ a_j t*^{2(j-1)}.
+
+Then J_B = J_inf for all B ≥ ‖v*‖. In the first case ‖v*‖² = ‖(S^+)^T w*‖² + (t* − c^T w*)²/‖N_s p0‖², with c = S^+ p0. The trivial case of zero maximal gain (K = 0) is included. A maximum at infinite trace is never attained.
+
+## 3. Sharp law: correct as stated
+
+- **Q** is right, including signs.
+- **Lower bound.** ‖v_hid‖ ≤ B and p^T v = 1/u give B|u|‖N_s p‖ ≥ 1 − O(|u|^N). The cubic remainder is O(B^{-3/2}).
+- **Upper bound.** A minimiser exists because Q is coercive and the constraint set is closed and nonempty (the hidden space lies in p0^⊥).
+- **Equivalence** with min_v q(v)/‖N_s v‖ holds by homogeneity.
+
+**Closed form (my addition).** Let A = (λI − G0) on p0^⊥, v* = A^{-1}G1 p0, and κ = −p0^T G2 p0 − (G1p0)^T A^{-1} G1p0. Then the limit is the minimum over unit hidden n of 2(√(κσ_n + m_n²) − |m_n|)/σ_n, with σ_n = n^T A^{-1} n and m_n = n^T v*.
+
+**Which assumptions are indispensable.**
+- **Unique maximising trace at infinity.** Otherwise the true limit is 0.
+- **p0 ∈ im S.** Otherwise the constraint is different and the rate is B^-2.
+- **Q positive definite.** This is equivalent to λ simple together with κ = −½λ_max''(0) > 0. So "λ simple" is redundant as a separate hypothesis, but it is needed for this formula.
+
+**Positivity is not automatic.** Q is always positive semidefinite, but κ = 0 can occur for true teachers. Then inf Q = 0 over the constraint set and the rate is strictly faster than 1/B. Your quartic example shows this.
+
+## 4. Cycle example: correct for every N ≥ 2
+
+- The gain formula, J_inf = N − 1 and non-attainment are right.
+- G1 p0 = b e_N and p0^T G2 p0 = −b². For N ≥ 3 the extra G2 term b(e1 e_{N-1}^T + sym) does not contribute.
+- Q is positive definite exactly when b > 1.
+- With P = U Z_N ≥ 1, Q ≥ 2b(b−1)P, with equality at U = Z_N = 1. The orientation is sign(u) = sign(z_N).
+- I rederived N = 2 directly in (θ, w, y) coordinates: the excess is w² − 2wθ + b²θ² subject to wθ ≥ b/B, giving 2b(b−1)/B. The signs agree.
+- The closed form in section 3 gives 2b(√(b²−1+n_N²) − n_N), minimised at n = e_N, which is the same value.
+
+## 5. Quartic example: correct
+
+- T_j, M(u) and the scaled-orthogonal bracket check. The top eigenvalue is simple because SS^T = diag(1, ¼, 0).
+- F − g = A u⁴/(1+3u²+u⁴) exactly, with A = 280/27 and F = 343/27.
+- There is no finite-trace maximiser, and g(∞) = r² < F.
+- The bound excess ≥ F − g + g z² holds because G(u)e3 = 0.
+- The S metric enters only through v0 = O(u²).
+- The limit is B^{4/3}(J_B − J_inf) → 3(AF²/4)^{1/3} = (49/9)·70^{1/3} ≈ 22.44, at v⁶ = F/(2A).
+
+**General m.** The exponent 2m/(m+1) is right, with constant (m+1)(A F^m/m^m)^{1/(m+1)}. The precise hypothesis is im T_j ⊂ im S for all j, plus a unique maximising trace. Simplicity of λ is not needed there. At m = 1 this agrees with the sharp law (2√(AF)).
+
+## 6. Requested edits
+
+1. State the theorem as an upper bound relative to the rank-one infimum, with an instance-dependent constant, s < d, and a signed trace.
+2. Do not imply that the rate is either B^-1 or B^-2. The rate B^{-4/3} occurs. Speculatively, if the top eigenvector leaves im S at first order while κ = 0, the same construction gives rates up to B^{-m}; I have not built such an instance.
+3. List the sharp-law hypotheses as in section 3 and state that positivity is an assumption, not a consequence.
+4. Add the attainment statement from section 2.
+
+========================================================================
+
+REVIEW 7 — All orders in one teacher
+claude-fable-5-2  |  msg_011ChcKC1HiPeaeCGsCHcnpV
+
+QUESTION (text supplied directly or rendered as a single image)
+Adversarial final mathematical review. Can every integer order of flatness actually occur in the best rank-one recurrent approximation to a genuine teacher? I propose a constructive YES with fixed three states and positive read weights. Please find any gap in degree counting, inverse function proof, squared-error exponent, or quantifiers. No tools or external experiments. If valid, propose concise final verdict.
+Fix W equal to a real quarter-turn R on e1,e2 and zero on e3, S=[e1,e2/2], and N=m+1 passes, any integer m>=1. Rank-one K=pv^T, ||p||=1, t=v^T p, reciprocal trace u=1/t. Set a_N=1, a_(N-l)=b_l>0, b0=1. The best limiting gain at u is g(u)=|p_b(iu)|²/p_b(u²), p_b(z)=sum_{l=0}^m b_l z^l. Derivation: weighted sum of teacher targets is R^N sum b_l u^l R^{-l} S, active matrix is scaled orthogonal, ||S||_2=1. Weighted normalizer sum b_l u^{2l}. At u=0 gain 1. We want exactly p_b(iu)p_b(-iu)-p_b(u²)=-delta u^{2m}, some delta>0. This yields unique max at u=0 (t infinite); analytic best line always active, finite operator cannot attain. This includes t=0 with g=b_m<1 because b_m²-b_m=-delta.
+Inverse function theorem for real coefficients: at b_l=binomial(m,l) all coefficients cancel. Map from m freely varying b1..bm to coefficients of u²,...,u^{2m} of the even difference. Show its derivative is invertible: write increment h_n(z)=z^n (1+z)^{m-n}, 1<=n<=m, basis. Divide derivative by (1+u²)^m and set x=u²/(1+u²). Result h_n -> 2Re[(x+i sqrt(x(1-x)))^n]-x^n = S_n(x)-x^n, independent of sign u by real part. S_0=2, S_1=2x, S_n=2x S_(n-1)-x S_(n-2), whose leading coefficient is 2^n for n>=1. The outputs have degrees n, leading coefficients 2^n-1>0, zero constant. Normalization maps the output coefficient space isomorphically to polynomials of degree <=m vanishing at 0, because u^{2j}/(1+u²)^m=x^j(1-x)^{m-j}. Hence local diffeomorphism; prescribe minus delta at last coefficient, zeros elsewhere, and choose delta small for positivity b_l. May all b_l be taken algebraic for rational delta? Does delta have to be tiny for existence? Not claiming uniformity in m.
+Norm asymptotic: for given u,p unit, best terminal row is M(u)^T p/p_b(u²); other terminal rows add a positive quadratic cost. If z is hidden coordinate of p, best profiled excess over Jinf=C-1 is >= 1-g(u)+g(u)z², equality when visible component is preferred active unit line. Nonzero u, actual first row v^T S=u^m bterm^T; its required visible part v0=(S^+)^T u^m bterm bounded O(u^m) along near-optimal sequences. Trace t=1/u implies B|uz|>=1-o(1) for ||K||<=B. Thus balance delta u^{2m}+z² at B|uz|>=1. Under scaling v=B^{1/(m+1)}|u| the sharp limit B^{2m/(m+1)}(J_B-Jinf) = min_{v>0}(delta v^{2m}+1/v²)=(m+1)(delta/m^m)^{1/(m+1)}. Lower via compactness (t->infty forced by profile gap); upper choose z=(1+eta)/(B|u|), exact optimal active line, terminal row, let eta->0. m=1 rate1, m=2 rate4/3, m=3 rate3/2, limit 2 from below. Entire family in same fixed singular three-state teacher, varying only horizon and read weights. Scope not all possible rates or uniform over m. Exact cubic example m=3 pick b1=29/10, b2=b1(b1-1)/2, b3=b2(b2-1)/(2b1), delta=b3(1-b3)>0. Check signs. Does this establish every m (could there be hidden degeneracy or m>=3 issue)? As a bonus, can you give an explicit finite constructive weight-finding method or normal-form converse for this scaled-rotation class at fixed horizon?
+
+WRITTEN RESPONSE
+# Verdict
+
+**The construction is valid for every m ≥ 1; I found no fatal gap.** It needs three wording repairs and one inequality written out, listed below. I reconstructed the setup as loss Σ_l b_l‖R^{N−l}S − u^l p r^T‖² with r = t^m S^T v and ‖K‖ = ‖v‖ ≤ B, and checked each step by hand under that reading.
+
+## What I checked and found correct
+
+**Gain and degree count.**
+- M(u) = R^N p_b(uR^{−1})S is a scaled rotation times S, so g(u) = |p_b(iu)|²/p_b(u²), with C = (5/4)Σb_l and J_inf = C − 1.
+- The difference p_b(iu)p_b(−iu) − p_b(u²) is even with zero constant term, and its u^{2j} coefficient is c_j = Σ_{k+l=2j}(−1)^{j−k}b_k b_l − b_j. That is m equations in m unknowns, with c_m = b_m² − b_m.
+- With c_1 = … = c_{m−1} = 0 and c_m = −δ: 1 − g = δu^{2m}/p_b(u²) > 0 for all u ≠ 0, and g(∞) = b_m < 1. Also |p_b(iu)|² has top coefficient b_m² > 0, so it never vanishes and the active line is always well defined.
+
+**Inverse function theorem.**
+- DF[h] = 2Re[h(iu)(1−iu)^m] − h(u²), and for h_n this gives (1+u²)^m (S_n(x) − x^n) exactly as you state.
+- The recursion follows from λ² − 2xλ + x = 0. S_n − x^n has degree n, leading coefficient 2^n − 1, and zero constant term, so the derivative is triangular in your bases.
+- In fact |det DF| = ∏_{n=1}^m (2^n − 1). I confirmed this directly from the Jacobian J_{jk} = 2(−1)^{j−k}b_{2j−k} − δ_{jk}: it gives 3 for m=2 and 21 for m=3. There is no hidden degeneracy at m ≥ 3.
+
+**Rate.**
+- The scaling and the minimum (m+1)(δ/m^m)^{1/(m+1)} are right. The exponent 2m/(m+1) is for squared error against B = ‖K‖.
+- The upper-bound construction is feasible: ‖v‖² ≤ O(u^{2m}) + B²(1+O(1/B))²/(1+η)² ≤ B² for large B.
+
+**Cubic example.** With b_1 = 29/10: b_2 = 551/200, b_3 = 6669/8000, δ = 8876439/64000000 ≈ 0.1387. Here c_1 = c_2 = 0 exactly and all signs are right. The limiting constant is 4(δ/27)^{1/4}.
+
+## Repairs needed
+
+1. **"Every integer order" means order m in u² (equivalently in t^{−2}).** In u the contact order is 2m. Odd orders in u cannot occur in this class because g is even.
+
+2. **The objective is not fixed.** Only (W, S) is fixed; the horizon and weights change with m, and this is unavoidable. At horizon N there are only N−1 coefficients c_j, and if all vanish then g ≡ 1. So the order is at most N−1, and exponents approaching 2 force N → ∞.
+
+3. **Write out the lower-bound step "v0 = O(u^m)".** The excess equals the profiled excess plus p_b(u²)‖r − r_opt‖², and ‖r_opt‖ ≤ 1. So any point with excess ≤ 1 has ‖r‖ ≤ 2, hence ‖v_vis‖ ≤ 4|u|^m, hence B|uz| ≥ 1 − 4|u|^{m+1}. Treat t = 0 separately, where the excess is at least 1 − b_m. With this, the compactness argument closes.
+
+4. **State the limit as: for each fixed m and b, B → ∞.** You already disclaim uniformity in m.
+
+## Your direct questions
+
+- **Algebraic b_l for rational δ?** Yes. The solution is a nonsingular, hence isolated, real zero of a polynomial system over ℚ, so its coordinates are algebraic.
+- **Can they be rational?** For m ≤ 3, yes. For m = 4 they lie on y² = D(β) with D of degree 6 (see below), so expect quadratic irrationals in general.
+- **Must δ be tiny?** No. Smallness is only what the inverse function theorem supplies. The necessary constraint is δ = b_m(1−b_m) ≤ 1/4. For m = 1, 2, 3 every δ in (0, 1/4] occurs. I have not proved the full range for general m, and it is not needed.
+
+## Bonus: constructive method and normal form
+
+**Explicit families** (β = b_1):
+- m=1: β in (0,1).
+- m=2: b_2 = β(β−1)/2, β in (1,2).
+- m=3: b_2 = β(β−1)/2, b_3 = (β+1)(β−1)(β−2)/8, β in (2,3). These are all solutions with positive weights.
+- m=4: b_2 = β(β−1)/2; b_3 is the smaller root of b_3² − (1+2βb_2)b_3 + b_2²(b_2−1) = 0; b_4 = (b_3²−b_3)/(2b_2). For example, β = 3.9 gives b_4 ≈ 0.82.
+
+**General m.**
+- The equations c_j = 0 for 2j ≤ m are linear in b_{2j}, so they eliminate all even-index weights. This leaves ⌈m/2⌉ − 1 equations in the ⌈m/2⌉ odd-index weights, which define a curve.
+- Solve by Newton or continuation in δ from the binomial point. The base Jacobian inverts by back-substitution in the S_n − x^n basis.
+- Because the vanishing must be exact, certify the root as an algebraic number (isolating interval or Krawczyk test), not as a floating-point value.
+
+**Normal form.** Let Q(s) = s^m p_b(1/s) be monic with roots ρ_j. The condition is Q(it)Q(−it) − Q(t²) ≡ −δ. Equivalently, e_k(ρ²) = b_k for k < m and b_m² = b_m − δ.
+
+**Converse at fixed horizon.** For arbitrary positive weights, 1 − g = Σ_j d_j u^{2j}/p_b(u²) with d_j = −c_j. If the first nonzero d_j is positive and Σ d_i w^i > 0 for all w > 0, the same proof gives exponent 2j/(j+1) with constant (j+1)(d_j/j^j)^{1/(j+1)}. I did not re-derive this case separately. The case j = m = N−1 is the maximal one, and there the local maximum is automatically global.
+
+========================================================================
+
+REVIEW 8 — Typeset closing memo
+claude-fable-5-2  |  msg_011ChcKdktWqTKhcRiuHWq7c
+
+QUESTION (text supplied directly or rendered as a single image)
+Write the closing referee memo for circulation after reading these manuscript pages. They are pages 1, 2, 3, 4, 5, 13, and 15 of one read-only review of BPD PR #146, pinned at 7a308f4f06ff2511a60719c52c2244a7f14089ca. This is the memo stage, not a request for new research. One independently worded, concise note in English, 300-500 words. Lead with circulate/revise/hold. State the strongest exactly scoped theorem, the first logical step an unwary reader would get wrong, the smallest decisive fixture, and the central assumption under which the long-horizon rates apply. Tell the author what you would actually send to mathematical colleagues and what belongs in the appendix. If a claim on the supplied pages is false or a needed hypothesis is missing, identify the exact page and correction. Distinguish a proof from an exact fixture calculation, mathematical validity from novelty, and state dependence from a frozen metric. These are final typeset pages rather than proposed conjectures. Do not invent missing experiments, prices, priority, repository contents or real-world evidence. The section on all even contact orders was checked separately by expanding the coefficients in the binomial basis. You can focus on the chain of claims needed for the decision. No tool use, experiments or paid subagents. Give your final memo in the visible response.
+Manuscript pages supplied: 1, 2, 3, 4, 5, 13 and 15.
+
+WRITTEN RESPONSE
+[No visible text returned. The provider reported max_tokens, with all output tokens used for thinking.]
