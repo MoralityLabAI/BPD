@@ -1,0 +1,147 @@
+{
+  "campaign": "LDT-COMP-14",
+  "evidence": "exposed synthetic CPU development; exact compiled planner",
+  "source_blob": {
+    "experiment": "ab676a21206ff91c255394c61ee9b9a5e658496b",
+    "planner": "fc1a6442cb7ec10a369e0dd4adc409822cbdb273",
+    "strict_replay": "56fbb745d70bccb4e6749a344a65edbe8fd39f5a"
+  },
+  "source_sha256": {
+    "experiment": "ebbff7614e8dab74f55d9cd7d51cf8bc310a04379a274eec934cde1ac4a57c5d",
+    "planner": "22fc77a2387ba0a146bbe66c9c3937e4263708bfe0acd761af2789b2e07d00b9",
+    "strict_replay": "1361e0fbecff9fcaccaad6adc823e8ff4c07e7f4cce3f6926db5a888cf8488ba"
+  },
+  "root_counts": {
+    "train": 128,
+    "dev": 32,
+    "depth": 64,
+    "grammar": 64
+  },
+  "epochs": 12,
+  "parameters": {
+    "raw": 11864,
+    "aux_gru": 11864,
+    "automaton": 4998
+  },
+  "original": {
+    "seeds": [
+      61,
+      62
+    ],
+    "mixed_gate_counts": {
+      "train": 4,
+      "dev": 2,
+      "depth": 1,
+      "grammar": 64
+    },
+    "table_accuracy": [
+      1,
+      1
+    ],
+    "prefix_checks": 3904192,
+    "receipt_sha256": "f1a1a83819ee2f8bc601b614729571defdacd1114b875a00c0911dd254de6b2a",
+    "planner_receipt_sha256": "8e26725e277d83a7a59681c201967973d13ab547a04b0eebe181d46dc546067e",
+    "panels": {
+      "dev": {
+        "oracle": 8.12109375,
+        "fixed": 6.09375,
+        "automaton": 5.97314453125,
+        "preflight_effect": -0.015321245143022487
+      },
+      "depth": {
+        "oracle": 27.7109375,
+        "fixed": 24.130859375,
+        "automaton": 21.185699,
+        "raw": 14.530024,
+        "aux_gru": 11.474213,
+        "learned_readout": 18.672760009765625,
+        "preflight_effect": -0.055751412238603755
+      },
+      "grammar": {
+        "oracle": 38.0390625,
+        "fixed": 34.064453125,
+        "automaton": 28.955322,
+        "raw": 24.60412,
+        "aux_gru": 24.340748,
+        "learned_readout": 27.666748046875,
+        "preflight_effect": -0.05430060492621528
+      }
+    },
+    "compiled_timing": {
+      "adaptive": {
+        "compile_us": 135.66871875,
+        "rollout_us": 0.911123291015625
+      },
+      "fixed": {
+        "compile_us": 55.2930625,
+        "rollout_us": 0.7437150878906249
+      }
+    }
+  },
+  "strict": {
+    "seeds": [
+      71,
+      72
+    ],
+    "mixed_gate_counts": {
+      "train": 0,
+      "dev": 0,
+      "depth": 0,
+      "grammar": 64
+    },
+    "rejected_roots": {
+      "train": 2,
+      "dev": 3,
+      "depth": 1,
+      "grammar": 0
+    },
+    "table_accuracy": [
+      1,
+      1
+    ],
+    "prefix_checks": 3504960,
+    "receipt_sha256": "dfba22c2c37d821e5afefcf55ca47b5ac46adebcb932c9d47f912f6f5c74e7c2",
+    "planner_receipt_sha256": "08670e29561891d6ba0ba8e61eb6bfd70f7b7a0c6a4586cddebcbf3e098d94e2",
+    "panels": {
+      "dev": {
+        "oracle": 27.5859375,
+        "fixed": 24.203125,
+        "automaton": 25.07080078125,
+        "preflight_effect": 0.008526126922123015
+      },
+      "depth": {
+        "oracle": 19.96728515625,
+        "fixed": 16.6796875,
+        "automaton": 14.618347,
+        "raw": 7.931997,
+        "aux_gru": 8.715278,
+        "learned_readout": 8.54803466796875,
+        "preflight_effect": -0.030957235171471115
+      },
+      "grammar": {
+        "oracle": 18.375,
+        "fixed": 15.51953125,
+        "automaton": 12.181885,
+        "raw": 6.558387,
+        "aux_gru": 6.794131,
+        "learned_readout": 5.477783203125,
+        "preflight_effect": -0.053513573540581595
+      }
+    },
+    "compiled_timing": {
+      "adaptive": {
+        "compile_us": 134.50278125,
+        "rollout_us": 0.5220895996093751
+      },
+      "fixed": {
+        "compile_us": 53.09259375,
+        "rollout_us": 0.379639892578125
+      }
+    }
+  },
+  "total_prefix_checks": 7409152,
+  "disagreements": 0,
+  "max_state_slot_compression": 546.1166666666667,
+  "resolution": "REDESIGN_OR_PILOT_ONLY on all six learned-head panels",
+  "limitations": "known state topology, phase and operation labels; explicit transition supervision; both panels development-only; shared roots across seeds; no native BPD inference claim; full receipts separate; rounded learned metrics"
+}
