@@ -20,7 +20,10 @@ Basis: orthonormal span of four query vectors at reader index 11 by default.
 These are reader-space directions, not discovered BPD semantic components.
 Alternatively provide 2..4 externally captured writer directions, row-wise
 [rank,2304] NumPy .npy file, with expected SHA256 and separately documented
-factor provenance. Reject dependent directions. The source is pinned to
+factor provenance (`--basis-provenance`). The provenance JSON binds
+`checkpoint_sha256`, `basis_sha256`, `state_space` (`previous_block3_raw`),
+`frozen` (`true`) and a `source` reference for the writer capture. Verify the
+underlying capture before supplying it. Reject dependent directions. The source is pinned to
 HF Transformers 046bdb8 via the original INK-BPD-05 source blob check.
 Checkpoint architecture and manifest hash are enforced.
 
@@ -83,12 +86,15 @@ Remove --plan-only to execute. Start with one calibration and one evaluation
 root; four directions cost 50 calibration + 38 evaluation forwards (88).
 Explicit forward cap required; maximum four roots per partition. Source
 failure stops before evaluation; checkpoints are never downloaded.
-Full receipts are written at the logical root
-boundaries (write to a dedicated output location; interruption during a
-write can leave a partial JSON file). Source runtime and native memory
-use are unmeasured. CI exercises the reader hook and atlas on a constructed
-four-reader module only; no full checkpoint load.
+The report is updated atomically at root boundaries. The adjacent
+`.forwards.jsonl` journal records each attempted forward and the delivered
+dose and task outcome for completed forwards. Use a fresh output filename
+per attempt. Completion and failure receipts include runtime and process
+RSS, with per-device CUDA allocator peaks where applicable. CI exercises the
+atlas on an initialized upstream text continuation without checkpoint weights.
 
 ```sh
 python -m unittest test_causal_atlas_native -v
 ```
+
+See [the development preflight and reproduction commands](atlas01_development/RESULTS.md).

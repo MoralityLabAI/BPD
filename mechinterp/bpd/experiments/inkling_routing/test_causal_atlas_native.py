@@ -1,11 +1,14 @@
 """Constructed fixtures for Inkling native atlas; no pretrained weights."""
 import unittest
+import io
+import json
+from types import SimpleNamespace
 import numpy as np
 import torch
 
 from test_pretrained_message_hook import FakeInklingMessage
 from causal_atlas_native import (ReadEdgeHook,spherical_edit,scan,select,replay,
-    orthobasis,forward_budget)
+    orthobasis,forward_budget,record_forwards,task_tokens)
 
 
 class TestNativeAtlas(unittest.TestCase):
@@ -59,6 +62,43 @@ class TestNativeAtlas(unittest.TestCase):
                     hook=signed["hook"]
                     self.assertEqual(hook["calls"],6)
                     self.assertEqual(hook["physical_edits"],len(item["sites"]))
+                    clean=bool(r["clean"]["fullhead_correct"])
+                    changed=bool(signed["fullhead"]["fullhead_correct"])
+                    self.assertEqual(signed["fullhead_corrupted"],clean and not changed)
+                    self.assertEqual(signed["fullhead_recovered"],not clean and changed)
+
+    def test_contextual_label_retokenization_fails(self):
+        class Tokenizer:
+            def encode(self,text,**_):
+                return {"a b":[0,1]," c":[2]," d":[3],"a b c":[0,1,2],"a b d":[0,4]}[text]
+
+            def __call__(self,text,**kwargs):
+                return SimpleNamespace(input_ids=torch.tensor([self.encode(text)]))
+
+        task={"root_id":"dev-1","prompt":"a b","correct":" c","distractor":" d"}
+        with self.assertRaisesRegex(ValueError,"distractor does not append exactly one token"):
+            task_tokens(Tokenizer(),task)
+
+    def test_forward_receipt_keeps_failed_attempt_and_previous_outcome(self):
+        stream=io.StringIO()
+        report={"forwards_attempted":0,"forwards_completed":0}
+
+        def runner(direction,sites,amount,matched,hooked):
+            if hooked:
+                raise RuntimeError("parity failed")
+            return np.array([0.,1.,2.]),None
+
+        tracked=record_forwards(runner,stream,report,"dev-1","evaluation",(1,2),2)
+        tracked(None,(),0.,False,False)
+        with self.assertRaisesRegex(RuntimeError,"parity failed"):
+            tracked(None,(),0.,False,True)
+        with self.assertRaisesRegex(RuntimeError,"forward budget exhausted"):
+            tracked(None,(),0.,False,False)
+        complete,failed=map(json.loads,stream.getvalue().splitlines())
+        self.assertEqual(report,{"forwards_attempted":2,"forwards_completed":1})
+        self.assertEqual(complete["fullhead"]["next_token_top1_id"],2)
+        self.assertEqual(failed["status"],"failed")
+        self.assertTrue(failed["hooked"])
 
     def test_immutable_source_check_and_cleanup(self):
         with self.assertRaisesRegex(RuntimeError,"immutable"):
@@ -74,6 +114,7 @@ class TestNativeAtlas(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"dependent"):
             orthobasis(np.ones((2,4)))
         self.assertEqual(forward_budget(4,1,1),88)
+        self.assertEqual(forward_budget(4,4,4),352)
 
 
 if __name__=="__main__":

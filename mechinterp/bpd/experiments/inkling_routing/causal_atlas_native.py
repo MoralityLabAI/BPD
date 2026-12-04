@@ -8,6 +8,9 @@ import hashlib
 import json
 import math
 import os
+import sys
+import tempfile
+import time
 from pathlib import Path
 
 import numpy as np
@@ -134,7 +137,10 @@ class ReadEdgeHook:
                 self.doses.append({"pass":p,**self.edits[p][1]})
             changed=partial.clone()
             changed[0,-1]=self.edits[p][0]
-        beta,msg=recompute_message(module,b2,changed[0,-1],layer)
+        reader_device=module.query.device
+        if reader_device.type=="meta":
+            raise RuntimeError("message reader must be materialized for the native parity hook")
+        beta,msg=recompute_message(module,b2.to(reader_device),changed[0,-1].to(reader_device),layer)
         self.readers.append({"pass":p,"layer":layer,"beta3":beta.detach().cpu().tolist()})
         self.pending=msg.detach()
         return blocks,changed,layer
@@ -142,7 +148,7 @@ class ReadEdgeHook:
     def post(self,module,inputs,output):
         if self.pending is None or output.ndim!=4 or output.shape[0]!=1 or output.shape[-2:]!=self.pending.shape:
             raise RuntimeError("native message output changed")
-        err=float((output[0,-1].float()-self.pending).abs().max())
+        err=float((output[0,-1].detach().float()-self.pending.to(output.device)).abs().max())
         if not math.isfinite(err) or err>PARITY_TOL:
             raise RuntimeError(f"native full-reader parity failed: {err}")
         self.errors.append(err)
@@ -241,6 +247,7 @@ def select(full,local,basis,seed):
 
 def replay(run,directions,correct,distractor):
     clean,identity=checked_clean(run)
+    clean_score=evaluate_logits(torch.tensor(clean).reshape(1,-1),correct,distractor)
     scale=max(rms(center(clean)),1e-6)
     scores={}
     for name,direction in directions.items():
@@ -250,9 +257,13 @@ def replay(run,directions,correct,distractor):
             signed=[]
             for sign in (-1,1):
                 z,a=run(direction,sites,sign*DOSE,True,True)
-                delta=center(np.asarray(z)-clean)/scale
+                change=np.asarray(z)-clean
+                delta=center(change)/scale
                 score=evaluate_logits(torch.tensor(z).reshape(1,-1),correct,distractor)
                 signed.append({"sign":sign,"energy":float(np.mean(delta**2)),
+                    "fullhead_delta_rms":rms(change),"fullhead_delta_max_abs":float(np.max(np.abs(change))),
+                    "fullhead_corrupted":bool(clean_score["fullhead_correct"] and not score["fullhead_correct"]),
+                    "fullhead_recovered":bool(not clean_score["fullhead_correct"] and score["fullhead_correct"]),
                     "fullhead":score,"hook":a})
             energies.append(float(np.mean([x["energy"] for x in signed])))
             interventions.append({"sites":list(sites),"signed":signed})
@@ -261,26 +272,43 @@ def replay(run,directions,correct,distractor):
         scores[name]={"local_energy":local,"joint_energy":total,
             "finite_full_over_local":total/local if local>1e-12 else None,
             "interventions":interventions}
-    return {"identity":identity,"clean":evaluate_logits(torch.tensor(clean).reshape(1,-1),correct,distractor),
-        "arms":scores}
+    return {"identity":identity,"clean":clean_score,"arms":scores}
 
 
 def write(path,value):
-    def encode(x):
-        if isinstance(x,np.ndarray):
-            return x.tolist()
-        raise TypeError(type(x).__name__)
     path.parent.mkdir(parents=True,exist_ok=True)
-    path.write_text(json.dumps(value,default=encode,sort_keys=True,indent=2,allow_nan=False)+"\n")
+    with tempfile.NamedTemporaryFile(mode="w",encoding="utf-8",dir=path.parent,delete=False) as stream:
+        temporary=Path(stream.name)
+        try:
+            stream.write(json.dumps(value,default=encode,sort_keys=True,indent=2,allow_nan=False)+"\n")
+            stream.close()
+            temporary.replace(path)
+        finally:
+            temporary.unlink(missing_ok=True)
 
 
-def task_runner(model,core,tokenizer,task):
+def encode(value):
+    if isinstance(value,np.ndarray):
+        return value.tolist()
+    raise TypeError(type(value).__name__)
+
+
+def task_tokens(tokenizer,task):
     ids=[candidate_token_id(tokenizer,task[k]) for k in ("correct","distractor")]
     if ids[0]==ids[1]:
         raise ValueError("distinct one-token answers required")
     encoded=tokenizer(task["prompt"],add_special_tokens=False,return_tensors="pt")
-    if not 2<=encoded.input_ids.shape[-1]<=192:
+    prompt_ids=encoded.input_ids[0].tolist()
+    if not 2<=len(prompt_ids)<=192:
         raise ValueError("token length outside [2,192]")
+    for key,token_id in zip(("correct","distractor"),ids,strict=True):
+        combined=tokenizer.encode(task["prompt"]+task[key],add_special_tokens=False)
+        if combined!=prompt_ids+[token_id]:
+            raise ValueError(f"{task['root_id']} {key} does not append exactly one token in context")
+    return encoded,ids
+
+
+def task_runner(model,core,encoded):
     device=core.embed_tokens.weight.device
     if device.type=="meta":
         raise RuntimeError("embedding device not materialized")
@@ -293,7 +321,41 @@ def task_runner(model,core,tokenizer,task):
             with ReadEdgeHook(core.message_input,d,sites,amount,matched) as hook:
                 out=model(**inputs,use_cache=False,logits_to_keep=1)
             return out.logits[0,-1].detach().float().cpu().numpy(),hook.finish()
-    return run,ids
+    return run
+
+
+def record_forwards(run,stream,report,root_id,partition,ids,limit):
+    """Append completed observations and preserve the last attempted arm on failure."""
+    def tracked(direction,sites,amount,matched,hooked):
+        if report["forwards_attempted"]>=limit:
+            raise RuntimeError("native forward budget exhausted")
+        report["forwards_attempted"]+=1
+        request={"forward":report["forwards_attempted"],"partition":partition,"root_id":root_id,
+            "sites":list(sites),"amount":amount,"matched":matched,"hooked":hooked,
+            "direction_sha256":None if direction is None else direction_digest(direction)}
+        try:
+            logits,hook=run(direction,sites,amount,matched,hooked)
+            center(logits)  # A failed observation may not disappear inside a later root-level calculation.
+            score=evaluate_logits(torch.as_tensor(logits).reshape(1,-1),*ids)
+        except (Exception,KeyboardInterrupt):
+            stream.write(json.dumps({**request,"status":"failed"})+"\n")
+            raise
+        stream.write(json.dumps({**request,"status":"complete","fullhead":score,"hook":hook},allow_nan=False)+"\n")
+        report["forwards_completed"]+=1
+        return logits,hook
+    return tracked
+
+
+def direction_digest(direction):
+    return hashlib.sha256(np.asarray(direction,dtype="<f8").tobytes()).hexdigest()
+
+
+def peak_process_rss():
+    if sys.platform=="win32":
+        import psutil
+        return psutil.Process().memory_info().peak_wset
+    import resource
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*(1 if sys.platform=="darwin" else 1024)
 
 
 def forward_budget(c,ncal,neval):
@@ -309,6 +371,7 @@ def main():
     p.add_argument("--out",type=Path,required=True)
     p.add_argument("--basis-npy",type=Path)
     p.add_argument("--basis-sha256")
+    p.add_argument("--basis-provenance",type=Path)
     p.add_argument("--max-forwards",type=int,required=True)
     p.add_argument("--plan-only",action="store_true")
     p.add_argument("--seed",type=int,default=86040801)
@@ -322,12 +385,19 @@ def main():
     if ({x["root_id"] for x in cal}&{x["root_id"] for x in ev} or
         {x["prompt"] for x in cal}&{x["prompt"] for x in ev}):
         p.error("calibration/evaluation root IDs or prompts overlap")
-    if bool(a.basis_npy)!=bool(a.basis_sha256):
-        p.error("external basis requires file and expected SHA256")
+    if len({bool(a.basis_npy),bool(a.basis_sha256),bool(a.basis_provenance)})!=1:
+        p.error("external basis requires file, expected SHA256 and provenance JSON")
     rows=None
+    factor=None
     if a.basis_npy:
         if a.basis_npy.stat().st_size>1024*1024 or sha256_path(a.basis_npy)!=a.basis_sha256:
             p.error("external basis size or SHA256 mismatch")
+        factor=json.loads(a.basis_provenance.read_text(encoding="utf-8"))
+        if (factor.get("checkpoint_sha256")!=a.checkpoint_sha256
+                or factor.get("basis_sha256")!=a.basis_sha256
+                or factor.get("state_space")!="previous_block3_raw"
+                or factor.get("frozen") is not True or not factor.get("source")):
+            p.error("factor provenance must bind the frozen raw-state writer to this checkpoint and basis")
         rows=np.load(a.basis_npy,allow_pickle=False)
         basis=orthobasis(rows)
         if basis.shape[0]!=2304:
@@ -339,66 +409,115 @@ def main():
     if len(a.checkpoint_sha256)!=64 or any(x not in "0123456789abcdef" for x in a.checkpoint_sha256):
         p.error("expected checkpoint manifest SHA256 required")
     output=a.out.resolve()
-    if output.is_relative_to(a.model_dir.resolve()) or output in (a.calibration.resolve(),a.evaluation.resolve()):
+    journal=output.with_name(output.name+".forwards.jsonl")
+    input_paths={path.resolve() for path in (a.calibration,a.evaluation,a.basis_npy,a.basis_provenance) if path}
+    if any(path.is_relative_to(a.model_dir.resolve()) or path in input_paths for path in (output,journal)):
         p.error("output may not replace inputs or enter checkpoint directory")
     plan={"schema":"bpd/ink-atlas01-plan/v1","forwards_upper_bound":budget,
           "calibration_sha256":ch,"evaluation_sha256":eh,"calibration_roots":len(cal),
           "evaluation_roots":len(ev),"checkpoint_sha256_expected":a.checkpoint_sha256,
           "basis":"last reader Q/K/V/MoE span" if rows is None else "external writer span",
-          "external_basis_sha256":a.basis_sha256}
+          "external_basis_sha256":a.basis_sha256,
+          "factor_provenance_sha256":sha256_path(a.basis_provenance) if a.basis_provenance else None,
+          "rank":c,"seed":a.seed}
     if a.plan_only:
         print(json.dumps(plan,indent=2))
         return
-    source=verify_transformers_source()
-    manifest=checkpoint_manifest(a.model_dir)
-    if manifest["sha256"]!=a.checkpoint_sha256:
-        p.error("checkpoint manifest differs from expected SHA256")
-    from transformers import AutoTokenizer, Inkling2LoopForConditionalGeneration
-    tokenizer=AutoTokenizer.from_pretrained(str(a.model_dir),local_files_only=True,trust_remote_code=False)
-    model=Inkling2LoopForConditionalGeneration.from_pretrained(str(a.model_dir),
+    report={"schema":"bpd/ink-atlas01-native-development/v1","plan":plan,
+        "source_commit":UPSTREAM_TRANSFORMERS_COMMIT,"factor_provenance":factor,
+        "calibration":[],"evaluation":[],"task_tokens":{},
+        "runner_sha256":sha256_path(Path(__file__)),
+        "status":"PREFLIGHT_IN_PROGRESS","independent_checkpoints":0,
+        "training_updates":0,"paid_api_calls":0,"forwards_attempted":0,"forwards_completed":0,
+        "intervention":{"state_space":"previous_block3_raw","token_index":-1,"sites":SITES,
+            "calibration_steps":[STEP,STEP/2],"replay_chord":DOSE,"use_cache":False},
+        "runtime":{"torch":str(torch.__version__),"numpy":np.__version__}}
+    if output.exists():
+        p.error("choose an unused output path to preserve the existing receipt")
+    output.parent.mkdir(parents=True,exist_ok=True)
+    started=time.monotonic()
+    with journal.open("x",encoding="utf-8",buffering=1) as stream:
+        try:
+            execute(a,cal,ev,rows,report,stream)
+        except (Exception,KeyboardInterrupt) as exc:
+            report["failure"]={"stage":report["status"],"type":type(exc).__name__,"message":str(exc)}
+            report["status"]="FAILED"
+            raise
+        finally:
+            stream.flush()
+            report["forward_receipts_sha256"]=sha256_path(journal)
+            report["runtime"].update(wall_seconds=time.monotonic()-started,
+                peak_process_rss_bytes=peak_process_rss(),
+                cuda_peak_allocated_bytes=[torch.cuda.max_memory_allocated(i) for i in range(torch.cuda.device_count())],
+                cuda_peak_reserved_bytes=[torch.cuda.max_memory_reserved(i) for i in range(torch.cuda.device_count())])
+            write(output,report)
+
+
+def execute(args,cal,ev,rows,report,stream):
+    report["source_blob"]=verify_transformers_source()
+    manifest=checkpoint_manifest(args.model_dir)
+    report["checkpoint_manifest"]=manifest
+    if manifest["sha256"]!=args.checkpoint_sha256:
+        raise ValueError("checkpoint manifest differs from expected SHA256")
+    from transformers import AutoTokenizer, Inkling2LoopForConditionalGeneration, __version__
+    report["runtime"]["transformers"]=__version__
+    tokenizer=AutoTokenizer.from_pretrained(str(args.model_dir),local_files_only=True,trust_remote_code=False)
+    tasks={}
+    for task in cal+ev:
+        root=task["root_id"]
+        encoded,ids=task_tokens(tokenizer,task)
+        tasks[root]=(encoded,ids)
+        report["task_tokens"][root]={"correct_id":ids[0],"distractor_id":ids[1],
+            "prompt_tokens":encoded.input_ids.shape[-1],"prompt_sha256":hashlib.sha256(task["prompt"].encode()).hexdigest()}
+    report["status"]="MODEL_LOAD_IN_PROGRESS"
+    write(args.out,report)
+    model=Inkling2LoopForConditionalGeneration.from_pretrained(str(args.model_dir),
         local_files_only=True,trust_remote_code=False,device_map="auto",dtype="auto",
         attn_implementation="eager").eval()
     core=validate_loaded_model(model)
+    report["runtime"]["device_map"]={key:str(device) for key,device in getattr(model,"hf_device_map",{}).items()}
     if rows is None:
         rows=core.message_input.query[11].detach().double().cpu().numpy()
-        basis=orthobasis(rows)
-    report={"schema":"bpd/ink-atlas01-native-development/v1","plan":plan,
-        "source_blob":source,"source_commit":UPSTREAM_TRANSFORMERS_COMMIT,
-        "checkpoint_manifest":manifest,"basis":basis,"calibration":[],"evaluation":[],
-        "runner_sha256":sha256_path(Path(__file__)),
-        "status":"CALIBRATION_IN_PROGRESS","independent_checkpoints":1}
-    write(a.out,report)
+    basis=orthobasis(rows)
+    report.update(basis=basis,basis_column_sha256=[direction_digest(column) for column in basis.T],
+        independent_checkpoints=1,status="CALIBRATION_IN_PROGRESS")
+    write(args.out,report)
+
+    def run_task(task,partition):
+        root=task["root_id"]
+        encoded,ids=tasks[root]
+        run=task_runner(model,core,encoded)
+        return record_forwards(run,stream,report,root,partition,ids,report["plan"]["forwards_upper_bound"]),ids
+
     for task in cal:
-        run,_=task_runner(model,core,tokenizer,task)
+        run,_=run_task(task,"calibration")
         result=scan(run,basis)
         report["calibration"].append({"root_id":task["root_id"],"family_id":task["family_id"],**result})
-        write(a.out,report)
+        write(args.out,report)
     if not all(r["resolved"] for r in report["calibration"]):
         report["status"]="NUMERICALLY_UNRESOLVED_NO_EVALUATION"
-        write(a.out,report)
         print(report["status"])
         return
     full=np.mean([r["full"] for r in report["calibration"]],axis=0)
     local=np.mean([r["local"] for r in report["calibration"]],axis=0)
-    directions,selection=select(full,local,basis,a.seed)
+    directions,selection=select(full,local,basis,args.seed)
     report["selection"]=selection
     report["directions"]=directions
+    report["direction_sha256"]={name:direction_digest(direction) for name,direction in directions.items()}
     if not selection["local_energy_gate"]:
         report["status"]="SOURCE_ENERGY_GATE_FAILED_NO_EVALUATION"
-        write(a.out,report)
         print(report["status"])
         return
     report["status"]="EVALUATION_IN_PROGRESS"
-    write(a.out,report)
+    write(args.out,report)
     for task in ev:
-        run,ids=task_runner(model,core,tokenizer,task)
+        run,ids=run_task(task,"evaluation")
         result=replay(run,directions,*ids)
         report["evaluation"].append({"root_id":task["root_id"],"family_id":task["family_id"],**result})
-        write(a.out,report)
+        write(args.out,report)
     count=sum(r["clean"]["fullhead_correct"] for r in report["evaluation"])
     report["clean_competence_fraction"]=count/len(ev)
     report["status"]="DEVELOPMENT_ENGINEERING_ONLY" if count/len(ev)>=.75 else "FAIL_CLEAN_COMPETENCE"
-    write(a.out,report)
     print(json.dumps({"status":report["status"],"roots":len(ev),"clean_correct":count}))
 
 
