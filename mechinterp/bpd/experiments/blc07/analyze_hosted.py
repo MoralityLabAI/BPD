@@ -46,9 +46,9 @@ def checks(out):
                 raw = json.loads(r["body"])
                 choice = raw["choices"][0]
                 assert raw["model"] == hosted.MODEL
-                assert r["usage"] == raw["usage"]
+                assert r["usage"] == raw.get("usage", {})
                 assert r["content"] == choice["message"]["content"]
-                assert r["reasoning"] == choice["message"]["reasoning_content"]
+                assert r["reasoning"] == choice["message"].get("reasoning_content")
                 assert r["finish"] == choice["finish_reason"]
             if not r["terminal"]:
                 continue

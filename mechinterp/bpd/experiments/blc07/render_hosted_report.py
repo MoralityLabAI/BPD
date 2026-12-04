@@ -43,6 +43,10 @@ def real(x):
     return f"{x:.1f}" if x is not None else "—"
 
 
+def depth_label(key):
+    return {"2-3-4": "2–4", "5-6": "5–6"}.get(key, key)
+
+
 def render(directory):
     main = load(directory, "main-report.json")
     extension = load(directory, "extension-report.json")
@@ -62,8 +66,24 @@ def render(directory):
         f"{extension['dev_roots']} new roots. Each generator seed contributes one graph per initial "
         "depth band or one graph per extension depth. The model checkpoint is shared across roots.\n"
     )
+    deep = bands["5-6"]
+    primary = deep["contrasts"]["bidirectional_vs_forward_cot"]
+    hint = deep["contrasts"]["intermediate_supervision_vs_prefix_supervision"]
+    saved = primary["observed_reasoning_tokens_saved"]["mean"]
+    print(
+        f"At depths 5–6, bidirectional prompting scored {ratio(deep['methods']['bidirectional'])} "
+        f"and explicit forward CoT scored {ratio(deep['methods']['forward_cot'])}. "
+        f"The paired mean reasoning-token saving was {saved:.1f} tokens. "
+        "A negative saving indicates more observed tokens for the bidirectional prompt.\n"
+    )
+    print(
+        f"The backward-derived state demonstration scored {ratio(deep['methods']['intermediate_supervision'])} "
+        f"and the prefix demonstration scored {ratio(deep['methods']['prefix_supervision'])}. "
+        f"{hint['jointly_exact_pairs']} pairs were correct under both prompts. "
+        "The shared cap limits conclusions about successful traces under supervision.\n"
+    )
     print("## Seven-arm exact accuracy\n")
-    print("| Arm | " + " | ".join(bands) + " |")
+    print("| Arm | " + " | ".join(map(depth_label, bands)) + " |")
     print("|---|" + "---:|" * len(bands))
     for arm, label in CORE.items():
         print(
@@ -94,7 +114,7 @@ def render(directory):
             )
         ]
         print(
-            f"| {depth} | {ratio(band['methods']['forward'], 'answer_exact')} | "
+            f"| {depth_label(depth)} | {ratio(band['methods']['forward'], 'answer_exact')} | "
             + " | ".join(fields)
             + " |"
         )
@@ -113,7 +133,7 @@ def render(directory):
             if score:
                 n_cap = score["length_capped"]
                 print(
-                    f"| {depth} | {label} | {ratio(score)} | {n_cap} "
+                    f"| {depth_label(depth)} | {label} | {ratio(score)} | {n_cap} "
                     f"| {real(score['reasoning_mean'])} | {real(score['latency_median'])} |"
                 )
     print(
@@ -131,7 +151,7 @@ def render(directory):
             score = band["contrasts"].get(contrast)
             if score:
                 print(
-                    f"| {depth} | {label} | {interval(score['accuracy_delta'], scale=100)} "
+                    f"| {depth_label(depth)} | {label} | {interval(score['accuracy_delta'], scale=100)} "
                     f"| {interval(score['observed_reasoning_tokens_saved'])} "
                     f"| {score['jointly_exact_pairs']} |"
                 )
@@ -140,7 +160,7 @@ def render(directory):
         "the provider's reasoning channel, retokenized with the Inkling-2 H200k tokenizer "
         "when the API omits a count. A shorter capped trace can coincide with failure. "
         "Latency measures terminal request time. Strategy prompts share their task information "
-        "and output schema. Supervision shares the same verified example graph, midpoint and final "
+        "and output schema. The answer-only addendum ran after the original matched requests. Supervision shares the same verified example graph, midpoint and final "
         "label. That comparison varies the direction used to explain the example midpoint and "
         "measures in-context behavior without updating model weights.\n"
     )
