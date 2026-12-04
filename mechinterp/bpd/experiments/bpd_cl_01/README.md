@@ -1,5 +1,7 @@
 # BPD-CL-01 operator handoff
 
+The completed [native Stage 0 replay](STAGE0.md) recovered 161 verified dense solves when the cap increased from 384 to 1,536. All 207 capped prefixes and 12 stratified EOS controls matched exactly. Paired outcomes, per-family latency and artifact hashes are linked from the report.
+
 Read PROTOCOL.md before fitting. This standalone reference scores a 96-world development pilot only. It does not contain native weights, real activation receipts, native fitting, sealed generators or a release decision.
 
 ## Local and CI commands
@@ -38,4 +40,4 @@ python mechinterp/bpd/experiments/bpd_cl_01/cap_replay.py --original original.js
 
 Each row contains root_id, family, prompt_sha256, checkpoint_sha256, tokenizer_sha256, runner_sha256, decode_config (including do_sample=false), max_new_tokens, generated_token_ids (generated portion only), stop_reason (eos/cap), target and parsed_final (integer or null). Bind these to the actual artifacts; keep identical prompt and decoding settings apart from max_new_tokens. Preserve the original parser and independent verifier, and archive their source pins. The auditor verifies receipt consistency, not model inference, parser correctness, hash authenticity or runtime; archive measured latency separately. Original receipts must contain 768 distinct roots, 207 capped traces and exactly three correct-at-cap results. If source counts differ, investigate before adapting the manifest. Every cap event is included, plus up to two deterministic EOS controls per family, selected by salted SHA-256 ordering of the original root IDs. Missing EOS strata are reported. Full EOS output, parsed result and termination must match. The original 384-token prefix must match exactly on every capped replay.
 
-Completed correct, wrong, malformed, still-capped and correct-at-cap counts remain separate. Both recovery and corruption are reported; the overall accuracy uses all 768 assigned roots. The synthetic tests exercise these invariants only. Local replay accounting tests: 5/5 passed, blob 5577a7ca95dbc95c02811192dc857231dc749765 matched the tested file. No original native trace archive was recovered in this session; Stage 0 inference remains blocked on the original local receipts and checkpoint.
+Completed correct, wrong, malformed, still-capped and correct-at-cap counts remain separate. Both recovery and corruption are reported; the overall accuracy uses all 768 assigned roots. The synthetic tests exercise these invariants only. Local replay accounting tests: 5/5 passed, blob 5577a7ca95dbc95c02811192dc857231dc749765 matched the tested file. The native replay also passed this auditor against the recovered original token journals. [Native Stage 0 evidence](STAGE0.md)

@@ -1,5 +1,38 @@
 # Inkling-2-Mini dense cap replay
 
+Raising the greedy generation cap from 384 to 1,536 tokens recovered **161 verified solves and lost zero** on the same 768 worlds. Dense Inkling-2-Mini rose from **564/768 (73.44%) to 725/768 (94.40%)**, a gain of 20.96 percentage points. SQUID reproduced all 207 original capped prefixes token for token. All 12 EOS controls reproduced every token, stop reason and parsed answer. These are previously opened worlds and the model weights were fixed throughout. [Frozen auditor output](stage0_evidence/replay_audit.json) · [All 219 paired root outcomes](stage0_evidence/root_outcomes.jsonl)
+
+| Family | Verified at 384 | Verified at 1,536 | Gained | Lost |
+| --- | ---: | ---: | ---: | ---: |
+| Arithmetic | 128/128 | 128/128 | 0 | 0 |
+| Boolean world repair | 28/128 | 128/128 | 100 | 0 |
+| Lean | 128/128 | 128/128 | 0 | 0 |
+| Multihop | 24/128 | 85/128 | 61 | 0 |
+| Nullspace | 128/128 | 128/128 | 0 | 0 |
+| Pointer chase | 128/128 | 128/128 | 0 | 0 |
+
+At 1,536 tokens, **163 of the 207 original cap events ended at EOS with a correct answer**. Zero ended at EOS with a wrong answer and zero ended at EOS with malformed output. All three answers already correct at 384 were preserved and reached EOS. The remaining 44 trajectories reached the new cap. These were all multihop. One had already produced its verified integer, 64, and the original parser returned no integer on the other 43. The extra budget accounts for 100 Boolean and 61 multihop recoveries in this dense control. A future behavioral intervention on these worlds has to be compared at the same inference budget.
+
+At the intermediate 512-token budget, the same dense model had already gained 117 of the 161 solves recovered by 1,536. [Fixed-budget accuracy curve](DENSE_BUDGET.md)
+
+## Tokens and observed time
+
+The following totals compare the same 219 replayed roots. Each family includes its two EOS controls. Only the 207 capped rows could extend. The 549 remaining original EOS trajectories contribute their verified outcomes and original token counts to the full 768-world result.
+
+| Family | Replayed | Tokens at 384 | Tokens at 1,536 | Added | Replay prefill, s | Replay decode, s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Arithmetic | 2 | 140 | 140 | 0 | 2.58 | 24.07 |
+| Boolean world repair | 105 | 40,290 | 47,374 | 7,084 | 88.54 | 3,679.12 |
+| Lean | 2 | 117 | 117 | 0 | 2.63 | 18.97 |
+| Multihop | 106 | 40,539 | 113,783 | 73,244 | 117.41 | 11,286.15 |
+| Nullspace | 2 | 343 | 343 | 0 | 3.21 | 57.77 |
+| Pointer chase | 2 | 322 | 322 | 0 | 3.29 | 53.70 |
+| **Total** | **219** | **81,751** | **162,079** | **80,328** | **217.67** | **15,119.79** |
+
+Over all 768 worlds the corresponding token totals were 152,301 and 232,629. The replay ran in one local native process and took 15,590.51 seconds of wall time, including a 244.49-second weight load. Per-family latency reflects changing GPU power states. During this run the card reported P8 at 180 MHz with a 15 W enforced limit and P2 at 1,500 MHz with a 74.49 W limit. Measured elapsed differences between sessions include that throughput variation. The token counts and paired solves use the same fixed greedy settings and verified prefixes. [Per-family timing, input and stdout hashes](stage0_evidence/replay_provenance.json)
+
+## Original cohort
+
 The original greedy run solved **564 of 768 worlds at 384 tokens**. It reached EOS on 561 worlds and the cap on 207. Three Boolean-world answers already graded correct at the cap. The registered longer-budget comparison includes all three, as each can lose a correct solve. The unit is a distinct generated world. The known-positive prompt and the duplicate control in the 770-row collection are excluded from scoring.
 
 | Family | Assigned | Correct | Hit cap | Correct at cap | EOS replay controls |
