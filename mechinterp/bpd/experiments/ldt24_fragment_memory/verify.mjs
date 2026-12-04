@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {ldt24} from './campaign.mjs';
+import {subtreeCampaign} from './subtree.mjs';
+const read = p => readFileSync(new URL(p,import.meta.url));
+const blob = b => createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+const a=blob(read('./campaign.mjs')),b=blob(read('./subtree.mjs'));
+assert.deepEqual({...ldt24(),source_blob_sha:a},JSON.parse(read('./receipt.json')));
+assert.deepEqual({...subtreeCampaign(),source_blob_sha:b,base_source_blob_sha:a},JSON.parse(read('./subtree_receipt.json')));
+console.log(JSON.stringify({verified:true,base:a,subtree:b}));

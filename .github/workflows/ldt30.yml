@@ -1,0 +1,29 @@
+name: LDT30 adaptive native verification
+on:
+  pull_request:
+    paths:
+      - 'mechinterp/bpd/experiments/ldt30_adaptive_native/**'
+      - 'mechinterp/bpd/experiments/ldt29_native_verification/**'
+      - '.github/workflows/ldt30.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify archived native measurements and calibration
+        working-directory: mechinterp/bpd/experiments/ldt30_adaptive_native
+        run: python3 verify_archive.py
+      - name: Native reference-checked smoke
+        working-directory: mechinterp/bpd/experiments/ldt30_adaptive_native
+        run: |
+          set -euo pipefail
+          grep -qw avx2 /proc/cpuinfo
+          g++ -std=c++20 -O3 -mavx2 -Wall -Wextra adaptive.cpp -o /tmp/ldt30-adaptive
+          /tmp/ldt30-adaptive 1 1 4 > /tmp/ldt30-smoke.csv 2> /tmp/ldt30-smoke.log
+          cat /tmp/ldt30-smoke.log
+          test "$(wc -l < /tmp/ldt30-smoke.csv)" -eq 129
+          grep -Fx 'coverage_checks=2314752 proof_checks=512 support_checks=768' /tmp/ldt30-smoke.log

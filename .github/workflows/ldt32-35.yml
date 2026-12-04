@@ -1,0 +1,25 @@
+name: LDT32-35 semantic closure replay
+on:
+  pull_request:
+    paths:
+      - 'mechinterp/bpd/experiments/ldt32_35_semantic_closure/**'
+      - '.github/workflows/ldt32-35.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy pytest
+      - name: Verify archive and proof transcripts
+        working-directory: mechinterp/bpd/experiments/ldt32_35_semantic_closure
+        run: |
+          python verify.py
+          cd dg
+          python -m pytest -q

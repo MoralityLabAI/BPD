@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {dagCampaign} from './campaign.mjs';
+const read=p=>readFileSync(new URL(p,import.meta.url));
+const blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+const source=blob(read('./campaign.mjs'));
+const prior=blob(read('../ldt25_decomposition_discovery/fast.mjs'));
+const model=blob(read('../ldt25_decomposition_discovery/fast_receipt.json'));
+const result=dagCampaign();
+assert.deepEqual(result.beta,JSON.parse(read('../ldt25_decomposition_discovery/fast_receipt.json')).models['24']);
+assert.deepEqual({...result,source_blob_sha:source,prior_source_blob_sha:prior,prior_model_receipt_blob_sha:model},JSON.parse(read('./receipt.json')));
+console.log(JSON.stringify({verified:true,source,checks:result.checks,stress:result.stress}));
