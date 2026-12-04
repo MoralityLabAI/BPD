@@ -1,0 +1,47 @@
+{
+  "chat_completion": {
+    "endpoint": "https://tinker.thinkingmachines.dev/services/tinker-prod/oai/api/v1/chat/completions",
+    "request": {
+      "model": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Return only JSON {\"answer\": 4} for 2 + 2."
+        }
+      ],
+      "temperature": 0,
+      "max_tokens": 256,
+      "reasoning_effort": 0.1
+    },
+    "body": "{\"id\":\"oai-89227bfa-40d5-51bc-a190-6d062e91795e:sample:0:616622268710\",\"object\":\"chat.completion\",\"created\":1796421689,\"model\":\"thinkingmachines/Inkling-2-Mini:peft:65536:free\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"{\\\"answer\\\": 4}\",\"reasoning_content\":\"The user asks to return only JSON {\\\"answer\\\": 4} for 2 + 2. Need answer only JSON. Ensure no extra text. 2+2=4. Final exactly JSON.\",\"name\":null,\"tool_calls\":null,\"tool_call_id\":null},\"finish_reason\":\"stop\",\"logprobs\":null}],\"usage\":{\"prompt_tokens\":33,\"completion_tokens\":58,\"total_tokens\":91,\"prompt_tokens_details\":{\"cached_tokens\":0}}}",
+    "http_status": "200",
+    "elapsed_s": 0.6666348480000011,
+    "stderr": ""
+  },
+  "authenticated_catalog": {
+    "endpoint": "https://tinker.thinkingmachines.dev/services/tinker-prod/oai/api/v1/models",
+    "http_status": "200",
+    "matching_base_model_entries": 20,
+    "catalog_checkpoint_details_omitted": true
+  },
+  "initial_probes": [
+    {
+      "route": "/api/v1/get_server_capabilities",
+      "client": "urllib",
+      "http_status": 403,
+      "body": "error code: 1010\n"
+    },
+    {
+      "route": "/oai/api/v1/models",
+      "client": "urllib",
+      "http_status": 403,
+      "body": "error code: 1010\n"
+    },
+    {
+      "route": "/oai/api/v1/models",
+      "client": "curl without credentials",
+      "http_status": 401,
+      "body": "{\"detail\":\"X-Api-Key token is empty\"}"
+    }
+  ]
+}
