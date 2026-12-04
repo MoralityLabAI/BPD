@@ -1,0 +1,43 @@
+name: BPD CM-02 Pareto mechanism revision
+on:
+  pull_request:
+    paths:
+      - 'mechinterp/bpd/experiments/causal_muon02/**'
+      - '.github/workflows/bpd-causal-muon02.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  development:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: MoralityLabAI/EvalMath
+          ref: 3c9afc089d4e3ef57b876d19952a270fe44944dc
+          path: .evalmath
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5
+      - run: python -m mechinterp.bpd.experiments.causal_muon02.pilot --out /tmp/cm02
+      - name: Strict source-pinned development resolution gate
+        run: |
+          set +e
+          python .evalmath/skills/evalmath-mechinterp-power/scripts/preflight.py --pilot /tmp/cm02/pilot.json --out /tmp/cm02/preflight.json --strict
+          rc=$?
+          set -e
+          test "$rc" -eq 2
+          cat /tmp/cm02/preflight.json
+          python -c 'import json; r=json.load(open("/tmp/cm02/preflight.json")); assert r["decision"]=="REDESIGN_OR_PILOT_ONLY" and "heldout_unsealed" in r["reasons"]'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cm02-development-receipts
+          path: /tmp/cm02/
