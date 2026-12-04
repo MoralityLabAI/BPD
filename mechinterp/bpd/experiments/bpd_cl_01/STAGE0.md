@@ -1,0 +1,35 @@
+# Inkling-2-Mini dense cap replay
+
+The original greedy run solved **564 of 768 worlds at 384 tokens**. It reached EOS on 561 worlds and the cap on 207. Three Boolean-world answers already graded correct at the cap. The registered longer-budget comparison includes all three, as each can lose a correct solve. The unit is a distinct generated world. The known-positive prompt and the duplicate control in the 770-row collection are excluded from scoring.
+
+| Family | Assigned | Correct | Hit cap | Correct at cap | EOS replay controls |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Arithmetic | 128 | 128 | 0 | 0 | 2 |
+| Boolean world repair | 128 | 28 | 103 | 3 | 2 |
+| Lean | 128 | 128 | 0 | 0 | 2 |
+| Multihop | 128 | 24 | 104 | 0 | 2 |
+| Nullspace | 128 | 128 | 0 | 0 | 2 |
+| Pointer chase | 128 | 128 | 0 | 0 | 2 |
+
+## Provenance
+
+The raw batch stdout contains the generated integer token IDs, prefill duration and decode duration for every row. Preparation compared all 770 rows with the original per-row journals and the committed archive. It checked input token IDs against the original runner input, root prompt bytes against the tokenizer, the first token against the archived activation capture, and the decoded answer against the original parser output. Regenerating the worlds from their seeds reproduced their targets, intermediate values and verifier statement hashes. The duplicate control reproduced the entire same-root trajectory.
+
+The original SQUID executable is pinned at source commit `ba58895e9630a8e2728e08a29b1c5e607ee97367`, binary SHA-256 `9ec0f26f88d3ad8409fb8ea1f672b40268a88747ad89a1da0f488fe32cf8d177`. The original archive identifies native shard SHA-256 `65e60f51aa1284d4fb022584908c315270334d991828bb774af60584523539d1` and tokenizer SHA-256 `7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6`. The complete source and input checksums accompany the frozen schedule. [Original preparation](stage0_evidence/original_preparation.json) · [Frozen replay manifest](stage0_evidence/replay_manifest.json)
+
+The scientific base is `5e703153d2296ed12bdaff81eb7c0ab542766975`. The standalone auditor at `a8a80e75a8eebf6f444ecf99a00a9225260cbbce` has Git blob `5577a7ca95dbc95c02811192dc857231dc749765`. It selects all caps and two deterministic EOS controls per family. Its registered test requires exact 384-token prefixes and full EOS trajectories, including parsed value and stop reason. The first scheduled capped root serves as the live smoke test. The runner records and retains disagreements independently for every scheduled root. A strict gate failure precludes attributing an overall solve-rate change to the extended budget.
+
+## Reproduction
+
+Run the commands from this experiment directory. Set `WORK` to persistent scratch storage, `SQUID` to the historical Linux executable, `MODEL` to its native model directory and `TOK` to the original tokenizer JSON. `LENS` is the historical BPD `inkling_loop_lens` source directory, `BEHAVIOR` the original SQUID completion journal directory and `ACT` the original SQUID activation index JSONL. The RTX 5080 process must have the card exclusively. Preparation and scoring use Python 3.11+ with Hugging Face Tokenizers. Generation uses Linux Python 3.11+.
+
+```sh
+python stage0_native.py prepare --work "$WORK" --binary "$SQUID" --tokenizer "$TOK" \
+  --lens-sources "$LENS" --original-run "$BEHAVIOR" --activation-index "$ACT"
+python cap_replay.py --original "$WORK/original.jsonl" > "$WORK/auditor-manifest.json"
+python stage0_native.py generate --work "$WORK" --binary "$SQUID" --model "$MODEL"
+python stage0_native.py score --work "$WORK" --tokenizer "$TOK" --lens-sources "$LENS"
+python cap_replay.py --original "$WORK/original.jsonl" --replay "$WORK/replay.jsonl"
+```
+
+Generation keeps the original NVFP4/FP8 settings, context 4096, MTP off, greedy temperature zero and seed 7124. The cap is 1536. Repeating the generation command resumes unjournaled roots and preserves previous outputs, including prefix failures. Scoring checks literal replay IDs and timings against the raw SQUID stdout and checks all prompt IDs against the original inputs. Operator-local scratch contains the full token IDs and runtime logs. The compact shared receipts identify roots by corpus hash.
