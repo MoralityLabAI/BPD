@@ -53,5 +53,5 @@ geometry imported unchanged from parent commit a8328b4. No LLM calls or GPU.
 
 Run from repository root:
 ```sh
-OPENBLAS_NUM_THREADS=1 python -m mechinterp.bpd.experiments.causal_muon02.pilot --out /tmp/cm02
+OPENBLAS_NUM_THREADS=1 python mechinterp/bpd/experiments/causal_muon02/pilot.py --out /tmp/cm02
 ```

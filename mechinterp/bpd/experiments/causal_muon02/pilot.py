@@ -4,8 +4,16 @@ import hashlib
 import json
 from pathlib import Path
 import numpy as np
-from mechinterp.bpd.experiments.causal_muon01.pilot import (
-    forward, geometry, orth, polar, full_direction, invsqrt,
+import importlib.util
+
+# Import the standalone NumPy geometry without executing bpd/__init__.py.
+_spec = importlib.util.spec_from_file_location(
+    "cm01_geometry", Path(__file__).resolve().parent.parent / "causal_muon01" / "pilot.py"
+)
+_cm01 = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_cm01)
+forward, geometry, orth, polar, full_direction, invsqrt = (
+    getattr(_cm01, name) for name in ("forward", "geometry", "orth", "polar", "full_direction", "invsqrt")
 )
 
 ROOTS = 64
