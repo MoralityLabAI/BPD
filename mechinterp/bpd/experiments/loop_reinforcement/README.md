@@ -91,3 +91,7 @@ python -m mechinterp.bpd.experiments.loop_reinforcement.decoder_pilot --looped-c
 ```
 
 The local Baby Goblin/Aleph checkpoint, tokenizer, and real task adapters remain required for native pretrained-SLM testing. Next: prospective seed- and root-disjoint confirmation, action-value calibration versus verifier utility, realized physical-dose-matched random interventions, gradient and learned critic controls, and measured equal-wall-time reinvestment. For the core update path, test a sequence of refresh-qualified epochs, anchoring language competence and recording all failed refreshes. No admitted training data or confirmed mechanistic advantage is asserted.
+
+### Behavioral credit over a text API
+
+The [behavioral credit contract](BEHAVIORAL_CREDIT.md) specifies the paired continuation, verifier, SFT, and revision interfaces for SLT-BPD-03.
