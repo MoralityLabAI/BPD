@@ -37,21 +37,26 @@ def describe(root, seed):
     assert len(by_key) == len(rows)
     reference = json.loads((folder / "pilot-report.json").read_bytes())["reference"]
     result = {}
-    for control in ("svd", "affine"):
+    controls = sorted({r["arm"] for r in rows} - {"bpd"})
+    for control in controls:
         visits = defaultdict(list)
         for r in rows:
             if r["arm"] == "bpd":
-                c = by_key[r["world_id"], r["variant"], control, r["visit"]]
+                c = by_key.get((r["world_id"], r["variant"], control, r["visit"]))
+                if c is None:
+                    assert control in ("initial", "prompt", "frequency") and r["visit"] != 29
+                    continue
                 assert (r["target"], r["family"]) == (c["target"], c["family"])
                 visits[r["visit"]].append(dict(world_id=r["world_id"], variant=r["variant"], family=r["family"],
                                                 bpd=r["correct"], control=c["correct"]))
-        assert set(visits) == {11, 23, 35, 17, 29, 41}
+        expected = {29} if control in ("initial", "prompt", "frequency") else {11, 23, 35, 17, 29, 41}
+        assert set(visits) == expected
         summaries = {}
         for visit, pairs in sorted(visits.items()):
             total = score_pairs(pairs)
             families = {f: score_pairs([r for r in pairs if r["family"] == f]) for f in sorted(reference["family"])}
             assert total["worlds"] == 96 and all(v["worlds"] == 24 for v in families.values())
-            if visit == 29:
+            if visit == 29 and control in reference["accuracy"]:
                 assert abs(total["accuracy_difference"] - (reference["accuracy"]["bpd"] - reference["accuracy"][control])) < 1.e-12
                 for f, group in families.items():
                     accuracy = reference["family"][f]["accuracy"]
@@ -69,7 +74,8 @@ def main():
     payload = json.dumps(result, sort_keys=True, separators=(",", ":")).encode() + b"\n"
     out = args.evidence / "paired-passes.json.gz"
     out.write_bytes(gzip.compress(payload, mtime=0))
-    print(f"Verified all 36 paired comparisons for three seeds across six visits and two controls: {out}")
+    count = sum(len(visits) for controls in result.values() for visits in controls.values())
+    print(f"Verified {count} paired visit comparisons across three seeds and eight controls: {out}")
 
 
 if __name__ == "__main__":
