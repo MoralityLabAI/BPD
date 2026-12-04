@@ -20,3 +20,20 @@ Use the existing [observable quotient note](../../../../papers/shared_weights_da
 4. A native all-depth certificate would need a proved reachable tube, a uniform bound on residual commutation and a robust inward margin under each allowed transition and numeric error. A one-step empirical probe or a good BPD decomposition cannot establish these premises. Use counterexamples from development roots to design repair data; keep evaluation families separate from training and confirmatory roots sealed.
 
 Evidence remains exact algebra and a source-only native experiment design. No population or mechanism claim.
+
+## TG-01 interval replay
+
+`tg01_replay.mjs` independently checks the rounded-invariant and depth-boundary
+families from the Inkling-2-Mini gym. It hashes the public tasks, checks split
+custody, enumerates the rounded integer images, computes exact depth extrema,
+and replays each submitted counterexample word. The receipt counts agreements
+for successful and failed proposals across the three public splits.
+
+```bash
+node mechinterp/bpd/experiments/catloop_invariant/tg01_replay.mjs \
+  /path/to/train/trajectories.jsonl /path/to/dev/trajectories.jsonl \
+  /path/to/test/trajectories.jsonl
+```
+
+The [live replay receipt](tg01-receipt.json) uses the finite public gym and
+records zero model calls or fits in BPD. [LoopedTransformers PR #456](https://github.com/MoralityLabAI/LoopedTransformers/pull/456)
