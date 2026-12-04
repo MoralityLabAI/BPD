@@ -28,4 +28,6 @@ Each row uses the original greedy token stream, sliced at the stated cap or at i
 
 This is a secondary descriptive analysis on the exposed Stage 0 corpus. The four higher budgets were fixed before the full replay was graded. The extended curve reproduced the original four budget rows exactly, including every changed root. Early EOS trajectories retain their original length. Timings belong to the actual native runs. Slicing a token stream supplies no per-prefix wall-clock measurement. [Original four-budget receipt](stage0_evidence/budget-384.json) · [Operator replay protocol](STAGE0.md)
 
+From this directory, run `python stage0_recount.py` to verify the final per-family solves, individual gains and losses, token totals, and four censoring outcomes using the committed receipts alone. The raw-token comparison requires the original operator inputs. [Portable CPU recount](stage0_recount.py)
+
 Run `stage0_budget_curve.py` with the same local tokenizer, lens sources and work directory as Stage 0. Give `--output stage0_evidence/budget-384.json` for the original curve. Add `--extended` and use `--output stage0_evidence/budget-1536.json` after the full exact replay. The script verifies input hashes, re-grades each final prefix, and reconciles the endpoints against the registered audits. Repeating it verifies the immutable result. [Source](stage0_budget_curve.py)
