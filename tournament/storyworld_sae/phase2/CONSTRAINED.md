@@ -68,3 +68,7 @@ then use centered_effect_bank, map_specs, fit_routed with native token IDs,
 and streamed readout evaluation. The numerical API is provided; binding it
 to an actual owner model remains a separate adapter task. No external
 weight download, competition submission or phase-rule qualification.
+
+## Results
+
+[CONSTRAINED_RESULTS.md](CONSTRAINED_RESULTS.md) records the completed negative rank-four pilot and independent replay. No scientific confirmation admission.
