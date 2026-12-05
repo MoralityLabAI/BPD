@@ -41,3 +41,7 @@ The 72 exposed rows and their reported winning IDs may be replayed only as retro
 These are constructed contract fixtures, not measured new model results.
 
 `matched_projection_panel` tests multiple pre-frozen bases at the same rank and common achievable displacement, sharing one clean coda call. Weak support produces an explicit ineligible panel. It reports each actual NumPy displacement and head change; native dtype verification and independent downstream task scores remain separate requirements. The response-basis helper selects the span of measured responses, not a fitted transport operator.
+
+## Cross-site transport
+
+[TRANSPORT.md](TRANSPORT.md) specifies the new measured query-to-residual transport stage, frozen response-space regression, matched controls and a constructed repeated-attention CPU fixture. It does not replace the primary plain-blend comparator.
