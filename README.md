@@ -1,6 +1,33 @@
+# BPD: method families and tournament
+
+| Family | Focus | Entry point |
+|---|---|---|
+| **v1** | Existing shared-parameter decomposition | [v1/](v1/README.md) |
+| **v2** | Composition and observable-state quotients | [v2/](v2/README.md) |
+| **v2b** | Predict responses to finite edits | [v2b/](v2b/README.md) |
+| **v2c** | Learn computational mechanisms during training | [v2c/](v2c/README.md) |
+
+The [version index](VERSION_INDEX.md) maps the repository and explains each
+method's scope. [BPD-T01](tournament/README.md) provides a shared tournament
+plan, budget ledger and receipt scorer. The new kernels have CPU source tests;
+native tournament adapters and calibrated competition results remain pending.
+
+```bash
+python -m tournament list
+python -m tournament plan
+python tools/check_version_layout.py --test
+python -m tournament self-test --output runs/bpd_t01/stage0.json
+```
+
+The [historical index](v1/EXPERIMENT_INDEX.md) organizes the earlier studies.
+Their source paths and published receipts retain their original meaning,
+including the separate FLOOR-01 / BASIS-01 directory named `v3`.
+
+## Historical program and evidence
+
 **BPD-DT01 recurrent-depth training/steering gym (Nov 18, 2026):** [Sudoku, ARC-1-compatible loading and hidden-ending storyworlds](mechinterp/bpd/experiments/depth_steering_gym/README.md) with protected readout and signed-Jacobian-matched controls across supervised depths 2/4/6 and unseen depths 8/12. **Stage 0 source-only; native model results pending.** Paired longer-horizon [LDT adversarial world gym](https://github.com/MoralityLabAI/HybridTRMLDT/tree/research/ldt-red01-adversarial-control-depth-20261118/research_gym/benchmarks/ldt_adversarial_depth_gym).
 
-# `MoralityLabAI/BPD` — Behavioral Parameter Decomposition & Causal Dark Fibers for Looped Transformers
+## Behavioral Parameter Decomposition and Causal Dark Fibers for Looped Transformers
 
 Parameter-space (**Behavioral Parameter Decomposition, BPD**) and state-space (**Causal Observable Quotients, `LOOPSCOPE-01..04` & `ARG-03-N`**) mechanistic interpretability for weight-tied, recurrent-depth transformers, companion to [`MoralityLabAI/VPD`](https://github.com/MoralityLabAI/VPD).
 
