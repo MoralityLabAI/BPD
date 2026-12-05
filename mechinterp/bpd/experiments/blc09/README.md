@@ -21,13 +21,13 @@ python preflight.py --pilot pilot.json --strict --out preflight_result.json
 ```
 Expected strict exit 2. Fetch the planner from EvalMath commit 3c9afc089d4e3ef57b876d19952a270fe44944dc, path skills/evalmath-mechinterp-power/scripts/preflight.py, Git blob 0ff062f76f5534d9f18425f986ae3e750397f50c.
 
-## BLC-09B inverse-table diagnostic (API unexecuted)
+## BLC-09B inverse-table diagnostic
 
 Represent a reverse traversal as ordinary indexed lookup through reversed inverse rows. Precomputing these rows is external solver work; this is a representation diagnostic, not evidence of a native adjoint or overall compute savings.
 
 Four isolated arms per graph: forward; inverse_search (original rows, search instruction); inverse_indexed (reverse row order and invert each row, forward lookup instruction); indexed_repeat (exact repeat of inverse_indexed). Both reverse arms have the same target. They differ jointly in row order, representation and instruction, so their individual causal contributions are not isolated. No gold passed to model. All four share the per-request completion cap. Primary: depth 4 at cap 512, indexed minus search exact accuracy (8pp meaningful floor, 15pp hypothetical target); report failure-inclusive total tokens per correct and cap rates. Matched repeated indexed request is a behavioral repeatability surrogate. Other depths/budgets exploratory. Development graph and inverse hashes are disjoint within registry and restricted to dev buckets; no cross-campaign exclusion audit. Roots share one fixed API model; no native mechanistic inference.
 
-Local reference: 1024/1024 requests, 128 graphs, 256 oriented graph hashes, all 1024 node roundtrips verified. Four local tests passed (inverse, resume, interruption and failure accounting). No real API inference here (no key).
+Local reference: 1024/1024 requests, 128 graphs, 256 oriented graph hashes, all 1024 node roundtrips verified. Four local tests passed (inverse, resume, interruption and failure accounting). The original PR recorded the offline reference. See the hosted execution below for live results.
 
 ```sh
 python -m unittest -v test_transpose.py
@@ -38,3 +38,12 @@ python preflight.py --pilot primary/behavioral_pilot.json --strict --out primary
 ```
 
 Use TINKER_API_KEY from environment and the exact free Inkling-2-Mini route, via hash-pinned BLC-08 transport (blob 1d94e6f6bb9db7a02e8771c38188aa69b11e5aab at BPD f2c15414c76cd96980fc500d5fc694c9edeef6f7). If sibling source differs, extract pinned run.py and pass --transport. One writer, resume same config; request ceiling cumulative. Preserve unknown interrupted requests, malformed and capped outputs. Stop on auth, rate or transport error; no retries or paid fallback. Smoke and primary overlap by design, so do not tune on smoke or count it as independent replication. Optional complete grid: 64 roots at depths 4/8 and caps 512/1024, max 1024 calls, with its own output directory; if run after primary, treat overlapping cells as repeats. Compare matched roots only when partial. Keep all development records out of train. All historical seals remain closed.
+
+## Hosted BLC-09B execution
+
+The [hosted results](HOSTED_RESULTS.md) report the registered primary at
+depth 4 and cap 512, along with exploratory depth and cap follow-ups.
+The [evidence index](hosted_results/README.md) links raw checkpoints,
+the pinned EvalMath receipt, the exact reference and the train-only
+DataGoblin handoff. The BLC-09A protocol and evidence above retain their
+original scope.
