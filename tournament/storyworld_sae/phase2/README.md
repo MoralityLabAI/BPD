@@ -49,3 +49,7 @@ These are constructed contract fixtures, not measured new model results.
 ## Semantic transport selection
 
 [SEMANTIC.md](SEMANTIC.md) adds TRN-03: a joint native-effect/SAE-feature rank-one selector, equal-access random-response semantic null, clean probe controls and matched native residual donor tests on a trained structured parity fixture. It retains the ordinary blend as the competition comparator.
+
+## Belief/planning semantic transport
+
+[PLANNING.md](PLANNING.md) registers TRN-04: a goal-conditioned Relay Audit oracle, trained structured two-head teacher, multivariate rank-two semantic spans, prospective relative-radius calibration, and exact counterfactual action/belief controls. It is separate from competition lens scoring.
