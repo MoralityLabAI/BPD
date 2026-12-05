@@ -1,8 +1,13 @@
 # BPD family tournament
 
 The tournament registers BPD's four method families and supplies a common receipt
-format, budget checks and paired scoring. The current stage checks source and
-constructed records. Native adapters for every family are pending.
+format, budget checks and paired scoring. BPD-T01 checks source and constructed
+records. Its global native adapters remain pending.
+
+The [BPD-T02 CI-trained TRM comparison](trm_ci/README.md) rebuilds the historical
+Sudoku4, ARC-style and storyworld gyms with corrected task contracts. Its
+[registered protocol](trm_ci/PROTOCOL.md) compares concrete references from all
+four families on shared native-teacher edits through study-scoped adapters.
 
 | Family | Method | Lanes |
 |---|---|---|

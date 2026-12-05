@@ -1,0 +1,69 @@
+name: BPD-T02 CI-trained TRM tournament
+
+on:
+  push:
+    branches:
+      - 'research/bpd-trm-tournament-20261205'
+    paths:
+      - 'tournament/trm_ci/source_lock.json'
+      - '.github/workflows/bpd-trm-tournament.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  PYTHONHASHSEED: '0'
+
+jobs:
+  source-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned CPU dependencies
+        run: python -m pip install -r tournament/trm_ci/requirements-ci.txt
+      - name: Verify committed source lock and old engine
+        run: |
+          python -c 'from tournament.trm_ci.runner import verify_source_lock; verify_source_lock()'
+          python tools/check_version_layout.py --test
+      - name: Check native adapters and task contracts
+        run: python -m unittest discover -s tournament/trm_ci/tests -v
+
+  native-development:
+    needs: source-contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [sudoku4, arc_style, storyworld]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned CPU dependencies
+        run: python -m pip install -r tournament/trm_ci/requirements-ci.txt
+      - name: Register runtime dependency versions
+        run: |
+          mkdir -p runs/bpd_t02_environment
+          python -m pip freeze > runs/bpd_t02_environment/requirements.txt
+      - name: Train calibration roots, run EvalMath, compare fresh development roots
+        run: python -m tournament.trm_ci.runner --task '${{ matrix.task }}' --output 'runs/bpd_t02/${{ matrix.task }}'
+      - name: Preserve every attempt and checkpoint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bpd-t02-${{ matrix.task }}
+          path: |
+            runs/bpd_t02/${{ matrix.task }}/
+            runs/bpd_t02_environment/
+          if-no-files-found: error
+          retention-days: 90
