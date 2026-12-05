@@ -215,14 +215,20 @@ def main():
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--max-requests', type=int, default=0, help='cumulative API attempt ceiling; required for Inkling')
     p.add_argument('--rps', type=float, default=.5)
+    p.add_argument('--priority-first', action='store_true',
+                   help='run depth 16 at 2048 tokens for all roots before the remaining cells')
     a = p.parse_args()
     if not 1 <= a.roots <= 64 or not 0 < a.rps <= 1 or len(set(a.depths)) != len(a.depths) or len(set(a.caps)) != len(a.caps):
         p.error('invalid roots, rate or repeated grid dimensions')
+    if a.priority_first and (16 not in a.depths or 2048 not in a.caps):
+        p.error('--priority-first requires depth 16 and cap 2048')
     if a.backend == 'inkling' and (a.max_requests <= 0 or not os.getenv('TINKER_API_KEY')):
         p.error('Inkling requires TINKER_API_KEY and positive --max-requests')
     a.out.mkdir(parents=True, exist_ok=True)
     config = dict(backend=a.backend, roots=a.roots, depths=a.depths, caps=a.caps, seed=SEED, chunk=CHUNK, model=MODEL,
                   source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
+    if a.priority_first:
+        config['priority_first'] = True
     lock = a.out/'config.json'
     if lock.exists() and json.loads(lock.read_text()) != config:
         p.error('existing campaign configuration differs')
@@ -235,50 +241,54 @@ def main():
     results = [json.loads(s) for s in cells.read_text().splitlines()] if cells.exists() else []
     done = {r['id'] for r in results}
     last = 0.
-    halt = False
-    all_cases = list(cases(a.roots, a.depths))
-    planned = len(all_cases)*len(a.caps)*len(ARMS)
-    for case in all_cases:
+    halt_reason = None
+    schedule = []
+    for case in cases(a.roots, a.depths):
         grid = [(b, arm) for b in a.caps for arm in ARMS]
         random.Random(f"order:{case['root']}:{case['depth']}").shuffle(grid)
-        for budget, arm in grid:
-            cell_id = digest([config, case['graph_hash'], arm, budget])
-            if cell_id in done:
-                continue
-            n = planned_calls(case['depth'], arm)
-            remaining = sum(digest([cell_id, i]) not in started for i in range(n))
-            if a.backend == 'inkling' and len(started)+remaining > a.max_requests:
-                halt = True
-                break
+        schedule.extend((case, budget, arm) for budget, arm in grid)
+    if a.priority_first:
+        schedule.sort(key=lambda item: (item[0]['depth'], item[1]) != (16, 2048))
+    planned = len(schedule)
 
-            def call(task, cap, i):
-                nonlocal last
-                cid = digest([cell_id, i])
-                record = dict(event='start', id=cid, cell=cell_id, task=task, cap=cap)
-                if cid in started:
-                    if started[cid] != record:
-                        raise RuntimeError('replay input mismatch')
-                    return ended.get(cid, dict(status='error', answer=None, usage={}, stop=False, latency_s=0., error='unknown_interrupted_attempt'))
-                if a.backend == 'inkling':
-                    time.sleep(max(0., 1/a.rps-(time.monotonic()-last)))
-                append(journal, record)
-                started[cid] = record
-                last = time.monotonic()
-                response = (reference if a.backend == 'reference' else transport)(task, cap)
-                append(journal, dict(event='end', id=cid, response=response))
-                ended[cid] = response
-                return response
+    for case, budget, arm in schedule:
+        cell_id = digest([config, case['graph_hash'], arm, budget])
+        if cell_id in done:
+            continue
+        n = planned_calls(case['depth'], arm)
+        remaining = sum(digest([cell_id, i]) not in started for i in range(n))
+        if a.backend == 'inkling' and len(started)+remaining > a.max_requests:
+            halt_reason = 'cumulative_request_ceiling'
+            break
 
-            row = dict(evaluate(case, arm, budget, call), id=cell_id)
-            append(cells, row)
-            results.append(row)
-            done.add(cell_id)
-            if row['stop']:
-                halt = True
-                break
-        if halt:
+        def call(task, cap, i):
+            nonlocal last
+            cid = digest([cell_id, i])
+            record = dict(event='start', id=cid, cell=cell_id, task=task, cap=cap)
+            if cid in started:
+                if started[cid] != record:
+                    raise RuntimeError('replay input mismatch')
+                return ended.get(cid, dict(status='error', answer=None, usage={}, stop=False,
+                                           latency_s=0., error='unknown_interrupted_attempt'))
+            if a.backend == 'inkling':
+                time.sleep(max(0., 1/a.rps-(time.monotonic()-last)))
+            append(journal, record)
+            started[cid] = record
+            last = time.monotonic()
+            response = (reference if a.backend == 'reference' else transport)(task, cap)
+            append(journal, dict(event='end', id=cid, response=response))
+            ended[cid] = response
+            return response
+
+        row = dict(evaluate(case, arm, budget, call), id=cell_id)
+        append(cells, row)
+        results.append(row)
+        done.add(cell_id)
+        if row['stop']:
+            halt_reason = row['receipts'][-1].get('error') or 'backend_stop'
             break
     summary = summarize(results, planned)
+    summary.update(attempts=len(started), halt_reason=halt_reason)
     (a.out/'summary.json').write_text(json.dumps(summary, indent=2)+'\n')
     print(json.dumps(dict(planned=planned, recorded=len(results), attempts=len(started), complete=summary['complete']), indent=2))
     return 0 if summary['complete'] else 2
