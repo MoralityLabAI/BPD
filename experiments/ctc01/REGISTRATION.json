@@ -1,0 +1,28 @@
+{
+  "experiment_id": "CTC-01",
+  "date": "2026-12-05",
+  "base_commit": "6a7eca333f635c79b0f25f74d51c46c2fab9ea38",
+  "scope": "Exact finite constructions and synthetic CPU development diagnostics",
+  "primary_questions": [
+    "How do forward, Cesaro, Abel, direct, Anderson and fitted solvers recover an explicitly represented recurrence's selected invariant distribution?",
+    "When do a small stationary residual and a correct task answer disagree?",
+    "What gradient does finite-z restart compute, and what bias arises from damping an adjoint at an unregularized equilibrium?"
+  ],
+  "finite_arms": {"A": "forward", "B": "Cesaro", "C": "finite Abel restart iteration with retained geometric tail", "D": "direct finite-z resolvent", "E": "Anderson", "F": "fitted predictor"},
+  "C0_diagnostic": "Plain truncated Abel sum with its discarded mass recorded; retained as a diagnostic rather than the principal probability-valued arm",
+  "G": "Paired synthetic recurrent training with explicit, implicit, restarted, biased-surrogate and matched random-gradient methods",
+  "family_scope": ["pointer chains", "periodic Boolean states", "multiple attractors", "nearly degenerate stochastic transitions", "finite algorithmic recurrence", "fresh Sudoku propagation"],
+  "budgets": {"finite_dimension": 32, "forward_operator_evaluations": 256, "finite_roots_per_family_per_split": 16, "implicit_model_roots": 8, "cpu_only": true},
+  "finite_primary": "TV distance to independently derived selected Cesaro/Abel limit",
+  "task_readout": "valid probability vector and correct readout, with unresolved Sudoku counted as task failure even at a fixed point",
+  "accuracy_tolerance": 1e-6,
+  "low_residual_threshold": 1e-6,
+  "G_primary": "paired evaluation loss at fixed declared training-update budget, accompanied by total computational cost",
+  "causal_floor": {"quantity": "bounded readout gain under equal-norm recurrent-input intervention", "dose": 0.02, "minimum_gain": 0.005, "planned_comparisons": 12},
+  "confirmation": "No confirmation run; new generated roots only",
+  "data_access": "No prior protected dataset or confirmation root is read",
+  "model_access": "No downloaded model weights or paid API calls",
+  "selection": "Configuration and source hashes stored before evaluation; all failures and arms retained",
+  "cost_accounting": "Matrix dimensions, operator calls, feature construction, factorization work proxies, training time and preparation cost recorded separately",
+  "scope_limits": "Explicit finite matrices and small synthetic recurrences do not certify speedups for succinct circuits or pretrained transformers"
+}
