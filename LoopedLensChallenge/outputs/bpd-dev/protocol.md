@@ -1,0 +1,7 @@
+# Frozen Inkling readouts on the 72 Phase 1 development roots
+
+The primary comparison gives each frozen readout the six visits on which it was fitted, 11, 17, 23, 29, 35 and 41. It also reads native logits at visits 44 through 47, for ten independent readouts from the designated token. A secondary comparison uses only the six fitted visits. The control applies the native logit lens on exactly the same visits. The registered incumbent and previously tested coda provide fixed references. This schedule was chosen before scoring any new arm.
+
+Each fitted readout sees only the residual entering its labelled visit. All arms use the same fixed schedule on every question. Question text and labels are unavailable to the readout. Frozen parameters come from the separate Inkling research studies. Reusing the six NDIF development captures lets every contender see identical inputs. The official string matcher scores each complete submission-format file independently. Repeated visits and variants are paired within each root.
+
+Keep all 72 outcomes, six family totals, wins, losses and ties against the accepted incumbent. Rank the ten-visit entries by development passes and compare each with its schedule control. A higher development count across this many entrants identifies a candidate for confirmation. A replacement still needs the previously requested independent comparison, runtime and release checks, and final owner approval.
