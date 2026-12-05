@@ -2,7 +2,7 @@ import unittest
 import numpy as np
 import torch
 from torch import nn
-from .constrained_lens import aligned_span,capacity,RoutedLens,fit_routed,readouts
+from .constrained_lens import aligned_span,capacity,RoutedLens,fit_routed,readouts,validated_rosters
 class RoutedContracts(unittest.TestCase):
     def spec(self):
         rng=np.random.default_rng(12);T,D,r,M=3,32,4,13
@@ -11,6 +11,14 @@ class RoutedContracts(unittest.TestCase):
            "mean":np.zeros((T,D)),"std":np.ones((T,D)),"zmean":np.zeros((T,r)),"zstd":np.ones((T,r)),
            "sae_mean":np.zeros(D),"sae_scale":np.array(1.),"sae_encoder":np.eye(D),"sae_bias":np.zeros(D),
            "sae_k":np.array(6),"sae_ids":np.full((T,r),-1)}
+    def test_native_rosters(self):
+        from .loop_lens_fixture import LABEL_IDS,MONITOR_IDS
+        labels,monitors=validated_rosters(np.array(LABEL_IDS,dtype=np.int64),np.array(MONITOR_IDS,dtype=np.int64),13)
+        self.assertEqual(labels,list(range(3,13)))
+        self.assertEqual(monitors,list(range(3)))
+        self.assertEqual(validated_rosters([12,4],[8,0],13),([12,4],[8,0]))
+        for ids in ([13],[True],[1.5],[1,1],[]):
+            with self.assertRaises(ValueError):validated_rosters(ids,[0,2],13)
     def test_gauge_and_capacity(self):
         sp=self.spec();B=sp["output_basis"];Q=sp["Q"]
         for b,q in zip(B,Q):np.testing.assert_allclose(b@b.T,q@q.T,atol=1e-9)

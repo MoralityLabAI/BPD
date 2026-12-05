@@ -65,9 +65,23 @@ def aligned_span(Q):
         result.append(b)
     return np.stack(result)
 
+def validated_rosters(label_ids,monitor_ids,vocab_size):
+    def normalize(ids,name):
+        seq=list(ids)
+        if not seq or any(isinstance(i,(bool,np.bool_)) or not isinstance(i,(int,np.integer)) for i in seq):raise ValueError(f"invalid {name} integer roster: {seq}")
+        seq=[int(i) for i in seq]
+        if len(set(seq))!=len(seq) or min(seq)<0 or max(seq)>=vocab_size:raise ValueError(f"invalid {name} native coordinates: ids={seq}, vocab={vocab_size}")
+        return seq
+    return normalize(label_ids,"label"),normalize(monitor_ids,"monitor")
+
 def map_specs(meta,a,E,labels,*,label_ids,monitor_ids,rank=RANK,seed=51):
     if set(labels)!={r["case_id"] for r in meta["rows"]}:raise ValueError("label roster mismatch")
-    if len(set(label_ids))!=len(label_ids) or len(set(monitor_ids))!=len(monitor_ids) or not all(type(i)is int and 0<=i<a["head_delta"].shape[-1] for i in [*label_ids,*monitor_ids]):raise ValueError("native coordinates")
+    # The native monitor and intermediate rosters are independent, global token
+    # sets; neither is required to cover the complete head. Normalize integral
+    # scalar types before fitting the compact surrogate coordinate system.
+    label_ids,monitor_ids=validated_rosters(label_ids,monitor_ids,a["head_delta"].shape[-1])
+    if any(isinstance(v,(bool,np.bool_)) or not isinstance(v,(int,np.integer)) or int(v) not in label_ids for v in labels.values()):raise ValueError("native intermediate label outside roster")
+    labels={k:int(v) for k,v in labels.items()}
     E=np.asarray(E,dtype=float)
     if E.shape!=(len(meta["rows"]),len(monitor_ids)) or not np.isfinite(E).all() or not np.allclose(E.mean(1),0.,atol=1e-9):raise ValueError("centered effect bank required")
     if np.sqrt(np.mean(E*E))<=1e-7:raise ValueError("effects below numerical floor")
