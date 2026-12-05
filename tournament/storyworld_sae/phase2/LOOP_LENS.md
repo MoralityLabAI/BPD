@@ -113,3 +113,38 @@ Run from tournament/storyworld_sae with repository root in PYTHONPATH:
     python -m phase2.loop_lens_fixture --out runs/trn05
 
 All data are public generated development fixtures; old seals unchanged.
+
+## Local native entry point and results
+
+[LOOP_LENS_RESULTS.md](LOOP_LENS_RESULTS.md) archives the 40 trained fits and
+independent frozen-lens replay. The primary sample-efficiency contrast failed.
+
+The additive loop_lens_native.py entry point binds the actual norm/unembedding
+bytes (chunked SHA256) and verifies full-head parity on the first one or two
+declared cases per bank. In the already-loaded native model process, construct
+the actual head wrapper and use:
+
+    from phase2.loop_lens_native import head_digest, save_clean, fit_native, evaluate_native
+    # Captures use exactly the residual module and call order in actual_identity.
+    # Rows include case_id, root_id, split, prompt_sha256, token_ids_sha256,
+    # read_position. head_reference is independently captured actual full-head
+    # logits for first one or two cases at every visit.
+    save_clean(train_dir, actual_identity, train_rows, train_states,
+               train_head_reference, head_digest(native_head), split="lens_train")
+    fit_native(native_head, actual_identity, map_manifest, map_labels_json,
+               train_manifest, train_labels_json, frozen_dir,
+               label_ids=global_train_token_ids, monitor_ids=global_monitor_ids,
+               device=device, head_dtype=native_dtype, batch=8)
+    # Capture fresh evaluation AFTER freeze, use split="evaluation".
+    evaluate_native(native_head, actual_identity, frozen_dir,
+                    evaluation_manifest, evaluation_labels_json, result_dir,
+                    device=device, head_dtype=native_dtype, batch=8)
+
+Both label files map case ID to exact native vocabulary ID. Actual model
+identity is source-attested by the owner, and full-head reference capture
+must be independent of the fit wrapper. The function checks site and digest,
+map/train/evaluation root and observable disjointness, source locks and
+frozen weights. It retains all ten arms and streams full-vocab CE and top-ten
+outputs in bounded batches. No full native eval logit bank is allocated.
+No deployment artifact or official submission is created. Native local
+runner has contract tests; it has not executed against pretrained Inkling.
