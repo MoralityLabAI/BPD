@@ -49,7 +49,7 @@ def render(analysis, preflight):
             end="",
         )
     print(
-        "The representation change combines reversed row order, inverse tables "
+        "The indexed representation combines reversed row order, inverse tables "
         "and a forward-lookup instruction. Table precomputation runs externally.\n"
     )
     print(
@@ -78,6 +78,15 @@ def render(analysis, preflight):
         "retain validity, token totals and matched-root cap contrasts. Higher-budget and "
         "depth comparisons are exploratory.\n"
     )
+    depth8_1024 = [
+        r for (depth, cap, _), r in arms.items() if (depth, cap) == (8, 1024)
+    ]
+    if depth8_1024 and not any(cap > 1024 for _, cap, _ in arms):
+        capped = max(r["capped"] for r in depth8_1024)
+        print(
+            f"The most capped depth-8 arm at budget 1,024 recorded {capped} truncations. "
+            "The predeclared trigger for testing cap 2,048 was eight truncations in one arm.\n"
+        )
     print("## Matched indexed repeats\n")
     print(
         "| Depth / cap | Paired requests | Both valid | Same answer | Same wrong answer | Same total tokens |"
