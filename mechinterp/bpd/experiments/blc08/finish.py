@@ -36,6 +36,36 @@ def smoke(root, out):
     dump(out / "smoke-transport.json", receipt)
 
 
+def audit_inference(root, out):
+    phases = {}
+    for phase in ("smoke", "dev8", "train", "size", "verifier", "sham", "corruption"):
+        records = read_lines(root / phase / "calls.jsonl")
+        if phase == "smoke":
+            records.extend(read_lines(root / phase / "transport-tail.jsonl"))
+        if not records:
+            continue
+        caps = Counter(row["cap"] for row in records if row["event"] == "start")
+        responses = [row["response"] for row in records if row["event"] == "end"]
+        statuses = Counter(str(row.get("http_status")) for row in responses)
+        identities = 0
+        for row in responses:
+            if row.get("http_status") == 200:
+                try:
+                    identities += json.loads(row["body"]).get("model") == run.MODEL
+                except (ValueError, AttributeError):
+                    pass
+        phases[phase] = dict(
+            attempts=sum(caps.values()), responses=len(responses), exact_model_id_responses=identities,
+            complete_usage=sum(len(row["usage"]) == 3 for row in responses),
+            assigned_completion_caps=dict(sorted(caps.items())), http_statuses=dict(statuses),
+        )
+    dump(out / "api-audit.json", dict(
+        model=run.MODEL, endpoint=run.URL, phases=phases,
+        total_attempts=sum(phase["attempts"] for phase in phases.values()),
+        total_exact_model_id_responses=sum(phase["exact_model_id_responses"] for phase in phases.values()),
+    ))
+
+
 def verifier(root, out):
     rows = read_lines(root / "verifier" / "cells.jsonl")
     if not rows:
@@ -125,6 +155,7 @@ def main():
         if (checkpoint / "config.json").exists():
             dump(out / f"{panel}-report.json", summarize(checkpoint))
     smoke(root, out)
+    audit_inference(root, out)
     verifier(root, out)
     preflight(root, out, args.evalmath)
 
