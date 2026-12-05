@@ -105,3 +105,7 @@ effects and matched sham variation have not been collected. The future primary
 contest contrast remains verified gain over the plain coda/logit blend (+5 pp
 provisional effect floor); transport regression is an auxiliary diagnostic.
 Protected cohorts remain sealed. No new competition entry.
+
+## Stronger follow-up control
+
+[RESPONSE_CONTROLS.md](RESPONSE_CONTROLS.md) adds a response basis learned from equal-dose random source edits, calibration-only ridge selection on fresh contexts, raw-trace replay and an exact single-head first-hop query transport formula. The original TRN-01 bank remains unchanged.
