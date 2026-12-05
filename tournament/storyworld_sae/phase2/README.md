@@ -39,3 +39,5 @@ The 72 exposed rows and their reported winning IDs may be replayed only as retro
     python -m unittest phase2.test_phase2 -v
 
 These are constructed contract fixtures, not measured new model results.
+
+`matched_projection_panel` tests multiple pre-frozen bases at the same rank and common achievable displacement, sharing one clean coda call. Weak support produces an explicit ineligible panel. It reports each actual NumPy displacement and head change; native dtype verification and independent downstream task scores remain separate requirements. The response-basis helper selects the span of measured responses, not a fitted transport operator.

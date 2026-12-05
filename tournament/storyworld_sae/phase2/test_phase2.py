@@ -1,6 +1,6 @@
 import unittest,numpy as np
 from .compare import evaluate
-from .readout import blend,basis,random_basis,projected_candidate,transport_basis
+from .readout import blend,basis,random_basis,projected_candidate,transport_basis,matched_projection_panel
 class Phase2(unittest.TestCase):
     def test_paired_increment_zero(self):
         rows=[]
@@ -30,4 +30,19 @@ class Phase2(unittest.TestCase):
         with self.assertRaises(ValueError):basis(np.ones((3,2)),2)
         q=transport_basis(np.ones((2,3)),np.eye(3),2)
         np.testing.assert_allclose(q.T@q,np.eye(2))
+
+    def test_matched_panel(self):
+        h=np.array([2.,1.,3.])
+        head=lambda x:np.r_[x,-x]
+        arms={"bpd":np.eye(3)[:,:1],"sae":np.eye(3)[:,1:2],"random":random_basis(3,1,2)}
+        scores,r=matched_projection_panel(h,arms,logit=head,coda=head,beta=1.,dose=.05)
+        self.assertTrue(r["eligible"])
+        self.assertEqual(r["readout_calls"],{"coda":1,"logit":4})
+        for v in r["delivered_l2"].values():self.assertAlmostEqual(v,r["common_l2"])
+        np.testing.assert_allclose(scores["plain_blend"],blend(head(h),head(h)))
+        z,q=matched_projection_panel(np.array([0.,1.,0.]),arms,logit=head,coda=head,beta=1.,dose=.05)
+        self.assertFalse(q["eligible"]);self.assertEqual(z,{})
+        with self.assertRaisesRegex(ValueError,"ranks"):
+            matched_projection_panel(h,{"a":np.eye(3)[:,:1],"b":np.eye(3)[:,:2]},logit=head,coda=head)
 if __name__=="__main__":unittest.main()
+
