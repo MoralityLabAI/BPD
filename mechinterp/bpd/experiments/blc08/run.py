@@ -5,11 +5,12 @@ import json
 import math
 import os
 import random
+import subprocess
 import time
 from collections import defaultdict
+from datetime import UTC, datetime
 from pathlib import Path
-from urllib.error import HTTPError
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from tempfile import TemporaryFile
 
 MODEL = 'thinkingmachines/Inkling-2-Mini:peft:65536:free'
 URL = 'https://tinker.thinkingmachines.dev/services/tinker-prod/oai/api/v1/chat/completions'
@@ -68,46 +69,64 @@ def strict_answer(raw):
     return obj['answer']
 
 
-class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
-
-
 def transport(task, cap):
     payload = dict(model=MODEL, messages=[dict(role='user', content=prompt(task))],
                    temperature=0, max_tokens=cap, reasoning_effort=0.1)
+    key = os.environ['TINKER_API_KEY']
+    headers = f'Authorization: Bearer {key}\nContent-Type: application/json\n'
     t = time.monotonic()
-    result = dict(usage={}, answer=None, status='error', stop=False)
+    result = dict(usage={}, answer=None, status='error', stop=False,
+                  utc=datetime.now(UTC).isoformat())
     try:
-        req = Request(URL, data=json.dumps(payload).encode(), headers={
-            'Authorization': 'Bearer ' + os.environ['TINKER_API_KEY'], 'Content-Type': 'application/json'})
-        with build_opener(NoRedirect()).open(req, timeout=70) as response:
-            raw = response.read(2_000_001)
-        if len(raw) > 2_000_000:
-            raise ValueError('oversized body')
-        result['body'] = raw.decode('utf-8', errors='replace')
+        # Use the BLC-07 curl transport. Supply credentials through stdin.
+        with TemporaryFile() as response_headers:
+            proc = subprocess.run(
+                ['curl', '--disable', '--silent', '--show-error', '--max-time', '70',
+                 '--max-filesize', '2000000', '--proto', '=https', '--header', '@-',
+                 '--dump-header', f'/proc/self/fd/{response_headers.fileno()}',
+                 '--write-out', '\n%{http_code}', '--data-binary', json.dumps(payload), URL],
+                input=headers, text=True, encoding='utf-8', errors='replace',
+                capture_output=True, pass_fds=(response_headers.fileno(),), check=False,
+            )
+            response_headers.seek(0)
+            lines = response_headers.read().decode('iso-8859-1').splitlines()
+        body, _, code = proc.stdout.rpartition('\n')
+        status = int(code) if code.isdigit() else 0
+        rate_headers = {}
+        for line in lines:
+            name, _, value = line.partition(':')
+            if name.lower() == 'retry-after' or 'ratelimit' in name.lower():
+                rate_headers[name.lower()] = value.strip().replace(key, '[REDACTED]')
+        result.update(http_status=status, curl_status=proc.returncode,
+                      body=body.replace(key, '[REDACTED]'), rate_headers=rate_headers)
+        if proc.returncode or status != 200:
+            result.update(error='transport_or_http_error', stop=True)
+            return result
         obj = json.loads(result['body'])
         if obj.get('model') != MODEL:
-            result['stop'] = True
-            raise ValueError('model identity mismatch')
+            result.update(stop=True, error='model_identity_mismatch')
+            return result
         usage = obj.get('usage') or {}
         result['usage'] = {k: usage[k] for k in ('prompt_tokens', 'completion_tokens', 'total_tokens')
                            if type(usage.get(k)) is int and usage[k] >= 0}
         choice = obj['choices'][0]
         result['finish'] = choice.get('finish_reason')
-        if result['usage'].get('completion_tokens', 0) > cap:
-            result['stop'] = True
-            raise ValueError('provider exceeded per-call completion cap')
+        if len(result['usage']) != 3:
+            result.update(stop=True, error='missing_usage')
+            return result
+        if result['usage']['completion_tokens'] > cap:
+            result.update(stop=True, error='completion_cap_exceeded')
+            return result
         if result['finish'] != 'stop':
             raise ValueError('non-stop completion')
         result['answer'] = strict_answer(choice['message']['content'])
         result['status'] = 'ok'
-    except HTTPError as exc:
-        result.update(http_status=exc.code, body=exc.read(2_000_000).decode('utf-8', errors='replace'),
-                      stop=exc.code in (401, 402, 403, 429), error='HTTPError')
-    except Exception as exc:
+    except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError) as exc:
         result['error'] = type(exc).__name__
-    result['latency_s'] = time.monotonic() - t
+        if not result['usage']:
+            result['stop'] = True
+    finally:
+        result['latency_s'] = time.monotonic() - t
     return result
 
 
@@ -196,14 +215,20 @@ def main():
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--max-requests', type=int, default=0, help='cumulative API attempt ceiling; required for Inkling')
     p.add_argument('--rps', type=float, default=.5)
+    p.add_argument('--priority-first', action='store_true',
+                   help='run depth 16 at 2048 tokens for all roots before the remaining cells')
     a = p.parse_args()
     if not 1 <= a.roots <= 64 or not 0 < a.rps <= 1 or len(set(a.depths)) != len(a.depths) or len(set(a.caps)) != len(a.caps):
         p.error('invalid roots, rate or repeated grid dimensions')
+    if a.priority_first and (16 not in a.depths or 2048 not in a.caps):
+        p.error('--priority-first requires depth 16 and cap 2048')
     if a.backend == 'inkling' and (a.max_requests <= 0 or not os.getenv('TINKER_API_KEY')):
         p.error('Inkling requires TINKER_API_KEY and positive --max-requests')
     a.out.mkdir(parents=True, exist_ok=True)
     config = dict(backend=a.backend, roots=a.roots, depths=a.depths, caps=a.caps, seed=SEED, chunk=CHUNK, model=MODEL,
                   source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
+    if a.priority_first:
+        config['priority_first'] = True
     lock = a.out/'config.json'
     if lock.exists() and json.loads(lock.read_text()) != config:
         p.error('existing campaign configuration differs')
@@ -216,50 +241,54 @@ def main():
     results = [json.loads(s) for s in cells.read_text().splitlines()] if cells.exists() else []
     done = {r['id'] for r in results}
     last = 0.
-    halt = False
-    all_cases = list(cases(a.roots, a.depths))
-    planned = len(all_cases)*len(a.caps)*len(ARMS)
-    for case in all_cases:
+    halt_reason = None
+    schedule = []
+    for case in cases(a.roots, a.depths):
         grid = [(b, arm) for b in a.caps for arm in ARMS]
         random.Random(f"order:{case['root']}:{case['depth']}").shuffle(grid)
-        for budget, arm in grid:
-            cell_id = digest([config, case['graph_hash'], arm, budget])
-            if cell_id in done:
-                continue
-            n = planned_calls(case['depth'], arm)
-            remaining = sum(digest([cell_id, i]) not in started for i in range(n))
-            if a.backend == 'inkling' and len(started)+remaining > a.max_requests:
-                halt = True
-                break
+        schedule.extend((case, budget, arm) for budget, arm in grid)
+    if a.priority_first:
+        schedule.sort(key=lambda item: (item[0]['depth'], item[1]) != (16, 2048))
+    planned = len(schedule)
 
-            def call(task, cap, i):
-                nonlocal last
-                cid = digest([cell_id, i])
-                record = dict(event='start', id=cid, cell=cell_id, task=task, cap=cap)
-                if cid in started:
-                    if started[cid] != record:
-                        raise RuntimeError('replay input mismatch')
-                    return ended.get(cid, dict(status='error', answer=None, usage={}, stop=False, latency_s=0., error='unknown_interrupted_attempt'))
-                if a.backend == 'inkling':
-                    time.sleep(max(0., 1/a.rps-(time.monotonic()-last)))
-                append(journal, record)
-                started[cid] = record
-                last = time.monotonic()
-                response = (reference if a.backend == 'reference' else transport)(task, cap)
-                append(journal, dict(event='end', id=cid, response=response))
-                ended[cid] = response
-                return response
+    for case, budget, arm in schedule:
+        cell_id = digest([config, case['graph_hash'], arm, budget])
+        if cell_id in done:
+            continue
+        n = planned_calls(case['depth'], arm)
+        remaining = sum(digest([cell_id, i]) not in started for i in range(n))
+        if a.backend == 'inkling' and len(started)+remaining > a.max_requests:
+            halt_reason = 'cumulative_request_ceiling'
+            break
 
-            row = dict(evaluate(case, arm, budget, call), id=cell_id)
-            append(cells, row)
-            results.append(row)
-            done.add(cell_id)
-            if row['stop']:
-                halt = True
-                break
-        if halt:
+        def call(task, cap, i):
+            nonlocal last
+            cid = digest([cell_id, i])
+            record = dict(event='start', id=cid, cell=cell_id, task=task, cap=cap)
+            if cid in started:
+                if started[cid] != record:
+                    raise RuntimeError('replay input mismatch')
+                return ended.get(cid, dict(status='error', answer=None, usage={}, stop=False,
+                                           latency_s=0., error='unknown_interrupted_attempt'))
+            if a.backend == 'inkling':
+                time.sleep(max(0., 1/a.rps-(time.monotonic()-last)))
+            append(journal, record)
+            started[cid] = record
+            last = time.monotonic()
+            response = (reference if a.backend == 'reference' else transport)(task, cap)
+            append(journal, dict(event='end', id=cid, response=response))
+            ended[cid] = response
+            return response
+
+        row = dict(evaluate(case, arm, budget, call), id=cell_id)
+        append(cells, row)
+        results.append(row)
+        done.add(cell_id)
+        if row['stop']:
+            halt_reason = row['receipts'][-1].get('error') or 'backend_stop'
             break
     summary = summarize(results, planned)
+    summary.update(attempts=len(started), halt_reason=halt_reason)
     (a.out/'summary.json').write_text(json.dumps(summary, indent=2)+'\n')
     print(json.dumps(dict(planned=planned, recorded=len(results), attempts=len(started), complete=summary['complete']), indent=2))
     return 0 if summary['complete'] else 2
