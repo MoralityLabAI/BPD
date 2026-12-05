@@ -2,7 +2,7 @@
 
 Development-only synthetic CPU studies CTC-01 through CTC-07b, inspired by Aaronson and Watrous (arXiv:0808.2669). Ordinary recurrent computation; no physical CTC or complexity collapse claim.
 
-This branch is a partial transfer of the verified local research bundle. The CTC-01 original archive and five historical reports have exact byte-for-byte Git blob verification. Other original archives remain in the separate complete BPD_CTC_01_07_import.zip bundle; see ARCHIVE_INVENTORY.json for SHA-256, byte sizes, and transfer status. The import bundle includes expanded source and all archived receipts. Extract it in a clean checkout, checking for conflicts before copying. Do not claim that the missing archives are already tracked.
+All eight original CTC-01 through CTC-07 archives are tracked in `archives/`. Their Git blob hashes matched the local archive bytes at import. See `ARCHIVE_INVENTORY.json` for SHA-256 and sizes. Historical runnable sources and complete receipts are preserved inside those archives; extract each into a clean temporary directory for replay.
 
 CTC-07 and 07b use separate cohorts of 36 synthetic roots. The first pilot compared six solver arms; Anderson certified 36/36, task Krylov 24/36. The joint nonlinear certificate in 07b certified 36/36, matching Anderson with 304 vs 305 charged forward/VJP calls and 20 scalar solves. The joint method has privileged structural access, so the comparison is diagnostic rather than a general speedup result. See the frozen protocols and CTC-07 report.
 
