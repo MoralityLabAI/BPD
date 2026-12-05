@@ -1,0 +1,50 @@
+{
+  "schema": "bpd/storyworld-tracing-gym/v1",
+  "gym_id": "SWL01",
+  "name": "Relay Audit",
+  "phase": "public_development_infrastructure",
+  "tournament_parent": "5cf6e599e321166e84e2aaf7375bf1defb0d2255",
+  "authored_world": {
+    "repository": "MoralityLabAI/GPTStoryworld",
+    "commit": "6183bd5fde453d30067c28199ffc6a420807cdfe",
+    "path": "storyworlds/relay_audit_swl01",
+    "pull_request": "https://github.com/MoralityLabAI/GPTStoryworld/pull/26",
+    "manual_browser_review": "pending_local_preview_access"
+  },
+  "world_variables": {"hidden": ["A", "B", "C"], "public": ["permit", "observation_cost"]},
+  "public_experiment_parameters": ["parity_ab", "parity_bc", "safe_reward", "correct_reward", "wrong_reward"],
+  "registered_unit": "a distinct public payoff regime containing all clue and presentation variants",
+  "dependence_limit": "one shared parity/planning grammar; one native checkpoint would give within-model evidence",
+  "counts": {"train_roots": 24, "calibration_roots": 8, "evaluation_roots": 8, "default_cases": 320},
+  "splits": "sample without replacement from 108 distinct public payoff regimes; root and observable prompt hashes must remain disjoint",
+  "representations": ["raw_activations", "pca", "random_relu_topk_dictionary", "trained_topk_sae"],
+  "bpd_adapter_status": {
+    "v1": "requires_native_source_provided_factors_and_receipt",
+    "v2": "requires_native_source_provided_representation_and_receipt",
+    "v2b": "requires_native_source_provided_representation_and_receipt",
+    "v2c": "requires_native_source_provided_dictionary_and_receipt"
+  },
+  "feature_selection": "training/calibration only, before evaluation capture or inspection",
+  "primary_probe_target": "p_A_xor_C",
+  "primary_probe_metric": "root-weighted semantic RMSE",
+  "causal_pilot_pair": "E1 recipient and E2 donor from the same root and presentation",
+  "causal_pilot_controls": ["pca_donor", "random_projected_donor", "residual_transfer", "isotropic_noise", "zero_delta_sham"],
+  "dose": "predeclared requested L2, scaled down to common achievable support, followed by delivered-dose audit in native dtype",
+  "native_write_scope": "activation_at_invocation",
+  "weight_edit_scope": "requires_separate_persistent_shared_weight_protocol",
+  "native_task_outcome": "pending_validated_complete_response_and_closed_loop_receipts",
+  "physical_causal_preflight": {
+    "status": "PENDING_NATIVE_DEVELOPMENT_EFFECTS",
+    "skill_blob": "c1c60a502e0e512b77387056da4e1036c68b09dc",
+    "preflight_source_blob": "0ff062f76f5534d9f18425f986ae3e750397f50c",
+    "independent_effects_available": false,
+    "matched_native_sham_variation_available": false,
+    "meaningful_effect_floor": null,
+    "power_verdict": null,
+    "broad_sweep_authorized_by_this_receipt": false
+  },
+  "evidence_classes": ["exact_finite_world", "source_contract_fixture", "observational_native_capture", "native_causal_intervention"],
+  "native_runs_in_implementation_workspace": 0,
+  "scientific_winner": null,
+  "protected_cohorts": "unchanged; no historical sealed cohort is read or released by this gym"
+}
