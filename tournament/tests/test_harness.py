@@ -51,6 +51,21 @@ def fixture_receipt(plan, family="v1"):
     return result
 
 
+def native_fixture_plan():
+    """Construct native-schema fields without executing a research comparison."""
+    plan = fixture_plan()
+    plan.update(evidence_class="native_development", status="registered_development",
+                execution_manifest_sha256=DIGEST, controls_sha256=DIGEST,
+                preflight={"status": "measured_development", "artifact_sha256": DIGEST,
+                           "pilot_manifest_sha256": DIGEST, "planner_source_sha256": DIGEST,
+                           "verdict": "REDESIGN_OR_PILOT_ONLY"},
+                scientific_design={"minimum_meaningful_effect": 0.01,
+                                   "matched_sham_floor": 0.02, "estimated_power": 0.1,
+                                   "planned_roots": 2, "comparison_family": "fixture pair",
+                                   "selection_exposure": "constructed schema-test values"})
+    return plan
+
+
 class TournamentContracts(unittest.TestCase):
     def setUp(self):
         self.plan = fixture_plan()
@@ -178,6 +193,96 @@ class TournamentContracts(unittest.TestCase):
         with self.assertRaisesRegex(h.AdmissionError, "preflight is pending"):
             h.validate_plan(self.plan, ready)
 
+    def test_native_adapter_implementation_is_limited_to_exact_study_scope(self):
+        plan = native_fixture_plan()
+        plan["tournament_id"] = "BPD-T02"
+        scoped = {name: {"native_adapter_status": "pending",
+                         "native_adapters": {"BPD-T02": {"status": "implemented"}}}
+                  for name in h.FAMILIES}
+        h.validate_plan(plan, scoped)
+        plan["tournament_id"] = "BPD-T02-other"
+        with self.assertRaisesRegex(h.AdmissionError, "native adapters pending"):
+            h.validate_plan(plan, scoped)
+        plan["tournament_id"] = "BPD-T02"
+        plan["study_id"] = "different-study"
+        with self.assertRaisesRegex(h.AdmissionError, "native adapters pending"):
+            h.validate_plan(plan, scoped)
+        plan["tournament_id"] = "task-subplan"
+        plan["study_id"] = "BPD-T02"
+        h.validate_plan(plan, scoped)
+
+    def test_explicit_scoped_pending_status_overrides_global_implementation(self):
+        plan = native_fixture_plan()
+        plan["tournament_id"] = "BPD-T02"
+        ready = {name: {"native_adapter_status": "implemented"} for name in h.FAMILIES}
+        h.validate_plan(plan, ready)
+        ready["v1"]["native_adapters"] = {"BPD-T02": {"status": "pending"}}
+        with self.assertRaisesRegex(h.AdmissionError, "native adapters pending: v1"):
+            h.validate_plan(plan, ready)
+        plan["tournament_id"] = "another-study"
+        h.validate_plan(plan, ready)
+
+    def test_registry_keeps_global_pending_with_bpd_t02_scoped_implementation(self):
+        registered = h.registry()
+        for family, entry in registered.items():
+            self.assertEqual(entry["native_adapter_status"], "pending")
+            adapter = entry["native_adapters"]["BPD-T02"]
+            self.assertEqual(adapter["status"], "implemented")
+            self.assertEqual(adapter["scope"], "native-teacher edit-response development")
+            path = "v1_adapter.py" if family == "v1" else "surrogates.py"
+            self.assertEqual(adapter["implementation"], "tournament/trm_ci/" + path)
+
+    def test_explicit_unresolved_design_fields_allow_only_pilot_verdict(self):
+        plan = native_fixture_plan()
+        ready = {name: {"native_adapter_status": "implemented"} for name in h.FAMILIES}
+        plan["scientific_design"].update(matched_sham_floor=None,
+                                         matched_sham_floor_status="uncalibrated",
+                                         estimated_power=None,
+                                         estimated_power_status="unresolved")
+        h.validate_plan(plan, ready)
+        plan["preflight"]["verdict"] = "READY_FOR_CONFIRMATION"
+        with self.assertRaisesRegex(h.AdmissionError, "null matched sham floor"):
+            h.validate_plan(plan, ready)
+        plan["scientific_design"]["matched_sham_floor"] = 0.02
+        with self.assertRaisesRegex(h.AdmissionError, "null estimated power"):
+            h.validate_plan(plan, ready)
+
+    def test_unresolved_design_fields_require_explicit_null_and_exact_status(self):
+        ready = {name: {"native_adapter_status": "implemented"} for name in h.FAMILIES}
+        for field, status in (("matched_sham_floor", "uncalibrated"),
+                              ("estimated_power", "unresolved")):
+            for wrong_status in (None, "pending", "measured"):
+                plan = native_fixture_plan()
+                plan["scientific_design"][field] = None
+                if wrong_status is not None:
+                    plan["scientific_design"][field + "_status"] = wrong_status
+                with self.subTest(field=field, status=wrong_status):
+                    with self.assertRaisesRegex(h.AdmissionError, "requires a pilot-only"):
+                        h.validate_plan(plan, ready)
+            plan = native_fixture_plan()
+            del plan["scientific_design"][field]
+            plan["scientific_design"][field + "_status"] = status
+            with self.assertRaisesRegex(h.AdmissionError, "requires a pilot-only"):
+                h.validate_plan(plan, ready)
+
+    def test_measured_design_numeric_bounds_are_preserved(self):
+        ready = {name: {"native_adapter_status": "implemented"} for name in h.FAMILIES}
+        for verdict in ("REDESIGN_OR_PILOT_ONLY", "READY_FOR_CONFIRMATION"):
+            plan = native_fixture_plan()
+            plan["preflight"]["verdict"] = verdict
+            h.validate_plan(plan, ready)
+            for field, invalid in (("matched_sham_floor", -0.1),
+                                   ("matched_sham_floor", math.nan),
+                                   ("estimated_power", -0.1),
+                                   ("estimated_power", 1.01),
+                                   ("estimated_power", math.inf),
+                                   ("estimated_power", True)):
+                changed = copy.deepcopy(plan)
+                changed["scientific_design"][field] = invalid
+                with self.subTest(verdict=verdict, field=field, value=invalid):
+                    with self.assertRaises(h.AdmissionError):
+                        h.validate_plan(changed, ready)
+
     def test_no_confirmation_mode(self):
         self.plan["phase"] = "confirmation"
         with self.assertRaisesRegex(h.AdmissionError, "only development"):
@@ -225,16 +330,7 @@ class TournamentContracts(unittest.TestCase):
 
     def test_constructed_native_contract_requires_common_checkpoints_and_evidence(self):
         ready = {name: {"native_adapter_status": "implemented"} for name in h.FAMILIES}
-        plan = fixture_plan()
-        plan.update(evidence_class="native_development", status="registered_development",
-                    execution_manifest_sha256=DIGEST, controls_sha256=DIGEST,
-                    preflight={"status": "measured_development", "artifact_sha256": DIGEST,
-                               "pilot_manifest_sha256": DIGEST, "planner_source_sha256": DIGEST,
-                               "verdict": "REDESIGN_OR_PILOT_ONLY"},
-                    scientific_design={"minimum_meaningful_effect": 0.01,
-                                       "matched_sham_floor": 0.02, "estimated_power": 0.1,
-                                       "planned_roots": 2, "comparison_family": "fixture pair",
-                                       "selection_exposure": "constructed schema-test values"})
+        plan = native_fixture_plan()
         left, right = fixture_receipt(plan), fixture_receipt(plan, "v2")
         for receipt in (left, right):
             receipt["evidence"] = dict.fromkeys(h.EVIDENCE, DIGEST)

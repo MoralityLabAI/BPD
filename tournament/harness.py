@@ -111,6 +111,18 @@ def manifest_cases(plan):
     return result
 
 
+def native_adapter_status(entry, plan):
+    """Resolve one exact study scope, then use a global implementation if absent."""
+    scope = plan.get("study_id", plan["tournament_id"])
+    require(isinstance(scope, str) and scope, "native adapter study scope is invalid")
+    scoped = entry.get("native_adapters", {})
+    require(isinstance(scoped, dict), "native adapter scopes must be an object")
+    if scope in scoped:
+        require(isinstance(scoped[scope], dict), "scoped native adapter must be an object")
+        return scoped[scope].get("status")
+    return entry.get("native_adapter_status")
+
+
 def validate_plan(plan, family_registry=None, require_runnable=False):
     require(isinstance(plan, dict), "plan must be an object")
     require(plan.get("schema_version") == 1, "unsupported plan schema")
@@ -140,7 +152,7 @@ def validate_plan(plan, family_registry=None, require_runnable=False):
         return plan
     if kind == "native_development":
         pending = [name for name in entrants
-                   if registered[name].get("native_adapter_status") != "implemented"]
+                   if native_adapter_status(registered[name], plan) != "implemented"]
         require(not pending, f"native adapters pending: {', '.join(pending)}")
         preflight = plan.get("preflight", {})
         require(isinstance(preflight, dict) and preflight.get("status") == "measured_development",
@@ -156,9 +168,21 @@ def validate_plan(plan, family_registry=None, require_runnable=False):
         require(isinstance(design, dict), "scientific design is missing")
         require(finite(design.get("minimum_meaningful_effect"), "meaningful effect") > 0,
                 "meaningful effect must be positive")
-        finite(design.get("matched_sham_floor"), "matched sham floor")
-        require(finite(design.get("estimated_power"), "estimated power") <= 1,
-                "estimated power must lie in [0, 1]")
+        if design.get("matched_sham_floor") is None:
+            require("matched_sham_floor" in design
+                    and preflight["verdict"] == "REDESIGN_OR_PILOT_ONLY"
+                    and design.get("matched_sham_floor_status") == "uncalibrated",
+                    "null matched sham floor requires a pilot-only verdict and uncalibrated status")
+        else:
+            finite(design["matched_sham_floor"], "matched sham floor")
+        if design.get("estimated_power") is None:
+            require("estimated_power" in design
+                    and preflight["verdict"] == "REDESIGN_OR_PILOT_ONLY"
+                    and design.get("estimated_power_status") == "unresolved",
+                    "null estimated power requires a pilot-only verdict and unresolved status")
+        else:
+            require(finite(design["estimated_power"], "estimated power") <= 1,
+                    "estimated power must lie in [0, 1]")
         for key in ("comparison_family", "selection_exposure"):
             require(isinstance(design.get(key), str) and design[key], f"{key} is missing")
         require(type(design.get("planned_roots")) is int and design["planned_roots"] > 0,
