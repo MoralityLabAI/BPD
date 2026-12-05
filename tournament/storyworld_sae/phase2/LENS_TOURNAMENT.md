@@ -82,3 +82,7 @@ standalone NDIF entry. Native execution remains pending.
 Run from tournament/storyworld_sae with repository root on PYTHONPATH:
     python -m unittest phase2.test_lens_tournament -v
     python -m phase2.lens_tournament_fixture --teacher /path/to/teacher.pt --out runs/trn07
+
+## Results
+
+[LENS_TOURNAMENT_RESULTS.md](LENS_TOURNAMENT_RESULTS.md) records the completed tournament and independent replay. The primary map contrast is negative; prioritize the native pilot over additional structured sweeps.
