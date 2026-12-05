@@ -111,3 +111,9 @@ nonzero-sham variation and comparison multiplicity, power and independent
 confirmation registration remain pending. The zero-write sham checks
 engineering parity only; random control is not a calibrated null envelope.
 All existing historical protected cohorts remain sealed.
+
+### Registered panel wrapper
+
+Prefer `gym.atlas_native.run_registered_panel(module, forward, position, token_ids, public_prompt, observed_identity, capture_manifest, frozen_dir, case_id, out)` over the low-level panel. It checks the frozen model/site identity against an actual V/U snapshot, root and observable custody, public prompt/token hashes and the saved clean input/output at every captured call before executing edits. The registered source invocation, first roster component, selected SAE feature and dose come from the frozen manifest. It exports native-state semantic-probe changes for every visit, alongside the feature and full-head changes. Failure receipts retain the attempt. This uses a source-attested callback; full task continuation, independent checkpoint replay and measured EvalMath power are still required.
+
+The NumPy-only SWL01 workflow skips the optional Torch tests; dedicated atlas CI requires CPU PyTorch and includes the original TiedComponentLinear factor snapshot fixture. The working-array allowance is a conservative pilot estimate, not a measured process RSS cap. Continue using the RAM gym supervisor's actual resource limit.

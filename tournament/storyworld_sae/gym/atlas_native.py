@@ -6,8 +6,8 @@ position and genuine factors. This library never downloads or loads weights.
 from __future__ import annotations
 import numpy as np
 from pathlib import Path
-from .atlas import factor_bank, component_write, check_geometry, write_json, SCHEMA
-from .trace import file_sha256, matched_deltas, sae_ablation_delta
+from .atlas import factor_bank, component_write, check_geometry, write_json, SCHEMA, file_sha256
+from .trace import matched_deltas, sae_ablation_delta
 
 def snapshot_bpd(module,max_bytes=256*1024**2):
     """Export actual v1 V/U factors. W_target supplies the clean reference."""
@@ -78,7 +78,7 @@ def save_capture(out,identity,rows,traces,bank):
     write_json(out/"manifest.json",meta)
     return meta
 
-def panel(module,forward,position,visits,bank,sae,*,edit_visit,component,feature,dose,seed=0,atol=1e-5):
+def panel(module,forward,position,visits,bank,sae,*,edit_visit,component,feature,dose,seed=0,atol=1e-5,expected_clean=None):
     """Matched native BPD/SAE additive removals, random control, zero sham.
 
     Caller must freeze visit/component/feature/dose on development and record
@@ -86,6 +86,10 @@ def panel(module,forward,position,visits,bank,sae,*,edit_visit,component,feature
     """
     baseline=capture_once(module,forward,position,visits)
     check_geometry(baseline["inputs"][None],baseline["outputs"][None],bank)
+    if expected_clean is not None:
+        for name in ("inputs","outputs"):
+            if baseline[name].shape!=expected_clean[name].shape or not np.allclose(baseline[name],expected_clean[name],rtol=0,atol=atol):
+                return {"eligible":False,"reason":"archived clean capture parity failed","native_calls":1}, {"clean":baseline}
     t=visits.index(edit_visit);h=baseline["outputs"][t];x=baseline["inputs"][t]
     bpd=-component_write(x,bank,component);sd=sae_ablation_delta(sae,h,[feature])
     rng=np.random.default_rng(seed);noise=rng.normal(size=h.shape)
@@ -96,7 +100,12 @@ def panel(module,forward,position,visits,bank,sae,*,edit_visit,component,feature
     deltas["sham"]=np.zeros_like(h)
     traces={"clean":baseline};report={}
     for arm,delta in deltas.items():
-        tr=capture_once(module,forward,position,visits,edit_visit=edit_visit,delta=delta)
+        try:
+            tr=capture_once(module,forward,position,visits,edit_visit=edit_visit,delta=delta)
+            if tr["probabilities"].shape!=baseline["probabilities"].shape:raise ValueError("full-head width changed")
+        except Exception as exc:
+            report[arm]={"eligible":False,"failure_type":type(exc).__name__}
+            continue
         delivered=tr["activation_after"].astype(float)-tr["activation_before"].astype(float)
         expected=float(np.linalg.norm(delta));actual=float(np.linalg.norm(delivered))
         distance=float(np.linalg.norm(delivered-delta))
@@ -111,7 +120,7 @@ def panel(module,forward,position,visits,bank,sae,*,edit_visit,component,feature
             "feature_delta":tr["feature_delta"].tolist(),"state_l2_by_visit":np.linalg.norm(tr["outputs"].astype(float)-baseline["outputs"],axis=-1).tolist()}
         traces[arm]=tr
     return {"dose":audit,"eligible":all(r["eligible"] for r in report.values()),"arms":report,
-        "native_calls":len(traces),"source_visit":edit_visit,"component":component,"feature":feature,
+        "native_calls":1+len(report),"successful_calls":len(traces),"source_visit":edit_visit,"component":component,"feature":feature,
         "visits":list(visits),"scope":"invocation_scoped_additive_linear_output","scientific_status":"development_only"},traces
 
 def save_panel(out,report,traces,*,case_id,root_id,frozen_sha256,identity):
@@ -126,3 +135,54 @@ def save_panel(out,report,traces,*,case_id,root_id,frozen_sha256,identity):
     result=dict(report,case_id=case_id,root_id=root_id,identity=identity,frozen_sha256=frozen_sha256,
                 arrays_sha256=file_sha256(out/"panel.npz"),scientific_winner=None)
     write_json(out/"panel.json",result);return result
+
+
+def run_registered_panel(module,forward,position,token_ids,public_prompt,observed_identity,
+                         capture_manifest,frozen_dir,case_id,out):
+    """One frozen local panel, with native factor/identity and exposure gates.
+
+    Model owner attests identity and the forward closure. The helper verifies
+    the actual exported factors, prompt and token bytes and clean hook values.
+    No self-attested checkpoint hash is an independent custody audit.
+    """
+    from .atlas import load_capture,load_frozen,check_evaluation,identity
+    from .capture_ndif import sha256_bytes,json_sha256
+    from .analyze import predict
+    m,x,h,_,_=load_capture(capture_manifest);f,sae=load_frozen(frozen_dir)
+    check_evaluation(m,f)
+    rows=m["rows"];ids=[r["case_id"] for r in rows]
+    if case_id not in ids:raise ValueError("case not in fresh capture")
+    i=ids.index(case_id);row=rows[i]
+    if sha256_bytes(public_prompt.encode())!=row["prompt_sha256"] or json_sha256(list(token_ids))!=row["token_ids_sha256"] or position!=len(token_ids)-1:
+        raise ValueError("public prompt/token/position mismatch")
+    bank,digest=snapshot_bpd(module)
+    ident=dict(observed_identity,factor_digest=digest,hook="linear_output")
+    if identity(ident)!=f["identity"]:raise ValueError("actual site or factor identity differs")
+    out=Path(out);out.mkdir(parents=True,exist_ok=False)
+    registration={"schema":"bpd-sae/native-panel-registration/v1","identity":identity(ident),
+        "case_id":case_id,"root_id":row["root_id"],"prompt_sha256":row["prompt_sha256"],
+        "token_ids_sha256":row["token_ids_sha256"],"read_position":position,
+        "capture_manifest_sha256":file_sha256(capture_manifest),"frozen_sha256":file_sha256(Path(frozen_dir)/"frozen.json"),
+        "source_visit":f["source_visit"],"component":f["components"][0],"feature":f["selected_feature"],
+        "dose":f["dose"],"selection_scope":"frozen train/calibration","scientific_status":"development_only"}
+    write_json(out/"registration.json",registration)
+    try:
+        report,traces=panel(module,forward,position,m["visits"],bank,sae,edit_visit=f["source_visit"],
+                            component=f["components"][0],feature=f["selected_feature"],dose=f["dose"],seed=f["seed"],
+                            expected_clean={"inputs":x[i],"outputs":h[i]})
+        # Observed native states, decoded via the same frozen semantic probes.
+        clean=sae.encode(traces["clean"]["outputs"])
+        for arm,tr in traces.items():
+            if arm=="clean":continue
+            codes=sae.encode(tr["outputs"]);changes=[]
+            for t in range(len(m["visits"])):
+                with np.load(Path(frozen_dir)/f"probe_{t}.npz",allow_pickle=False) as p:
+                    changes.append(predict(codes[t],p)-predict(clean[t],p))
+            tr["decoded_semantic_delta"]=np.asarray(changes)
+        report["target_names"]=f["target_names"]
+        report["registration_sha256"]=file_sha256(out/"registration.json")
+        return save_panel(out/"result",report,traces,case_id=case_id,root_id=row["root_id"],
+                          frozen_sha256=registration["frozen_sha256"],identity=registration["identity"])
+    except Exception as exc:
+        write_json(out/"failure.json",{"status":"incomplete","failure_type":type(exc).__name__,"scientific_winner":None})
+        raise

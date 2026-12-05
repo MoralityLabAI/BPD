@@ -1,5 +1,5 @@
 """Explicit fixtures; no pretrained weights or protected data."""
-import hashlib,json,tempfile,unittest
+import hashlib,json,tempfile,unittest,importlib.util
 from pathlib import Path
 import numpy as np
 from gym.atlas import factor_bank,component_write,check_geometry,fit,evaluate,load_capture
@@ -43,6 +43,7 @@ class AtlasTests(unittest.TestCase):
             m=json.loads(ev.read_text());m["rows"][0]["prompt_sha256"]=f["exposed_prompts"][0]
             ev.write_text(json.dumps(m))
             with self.assertRaisesRegex(ValueError,"exposed prompt"):evaluate(ev,ye,d/"frozen",d/"leak")
+    @unittest.skipUnless(importlib.util.find_spec("torch") is not None,"optional PyTorch fixture; required in atlas CI")
     def test_native_repeated_hook_fixture(self):
         import torch
         module=torch.nn.Linear(3,3,bias=False).eval()
@@ -63,4 +64,27 @@ class AtlasTests(unittest.TestCase):
         def bad():raise RuntimeError("injected failure")
         with self.assertRaises(RuntimeError):capture_once(module,bad,0,[0])
         self.assertEqual(len(module._forward_hooks),0)
+
+    @unittest.skipUnless(importlib.util.find_spec("torch") is not None,"optional PyTorch fixture")
+    def test_actual_v1_factors(self):
+        import torch
+        from mechinterp.bpd.components import TiedComponentLinear
+        from gym.atlas_native import snapshot_bpd
+        linear=torch.nn.Linear(3,3,bias=True)
+        with torch.no_grad():linear.weight.copy_(torch.eye(3));linear.bias.zero_()
+        module=TiedComponentLinear(linear,3).eval()
+        bank,_=snapshot_bpd(module)
+        x=torch.tensor([[[2.,1.,.5]]])
+        def forward():
+            module.reset_pass_state()
+            h=x
+            for _ in range(3):h=module(h)
+            return h[0,0]
+        tr=capture_once(module,forward,0,[0,1,2])
+        self.assertLess(check_geometry(tr["inputs"][None],tr["outputs"][None],bank)["max_abs"],1e-6)
+        np.testing.assert_allclose(bank["weight"],np.eye(3))
+        self.assertLess(check_geometry(tr["inputs"][None],tr["outputs"][None],bank)["residual_write_energy_fraction"],1e-10)
+        self.assertEqual(len(module._forward_hooks),0)
+
 if __name__=="__main__":unittest.main()
+

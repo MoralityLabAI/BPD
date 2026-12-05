@@ -11,7 +11,13 @@ from pathlib import Path
 import numpy as np
 from .sae import TopKSAE, fit_sae
 from .analyze import fit_probe, predict, load_targets
-from .trace import file_sha256, select_sae_features
+from .trace import select_sae_features
+
+def file_sha256(path):
+    h=hashlib.sha256()
+    with Path(path).open('rb') as stream:
+        for chunk in iter(lambda:stream.read(1024*1024),b''):h.update(chunk)
+    return h.hexdigest()
 
 SCHEMA = "bpd-sae/atlas-capture/v1"
 IDENTITY = ("model_id", "checkpoint_sha256", "factor_source_sha256",
@@ -66,7 +72,7 @@ def check_geometry(x,h,bank,atol=1e-5,rtol=5e-3):
     for i in range(len(x)):
         for t in range(x.shape[1]):
             xi=x[i,t].astype(np.float64)
-            target=bank["weight"]@xi
+            target=np.concatenate([block.astype(np.float64)@xi for block in (bank["weight"][j:j+128] for j in range(0,bank["weight"].shape[0],128))])
             reconstructed=(xi@bank["V"])@bank["U"]
             expected=target+bank["bias"]
             err=float(np.linalg.norm(h[i,t].astype(np.float64)-expected))
@@ -82,6 +88,7 @@ def check_geometry(x,h,bank,atol=1e-5,rtol=5e-3):
 
 def load_capture(path,max_bytes=512*1024**2):
     path=Path(path);m=json.loads(path.read_text())
+    if max_bytes<1:raise ValueError("invalid RAM allowance")
     if m.get("schema")!=SCHEMA or m.get("complete") is not True or m.get("hook")!="linear_output":
         raise ValueError("requires complete linear-output capture")
     if m.get("evidence_class") not in ("fixture","local_native_source_attested"): raise ValueError("invalid evidence class")
@@ -104,7 +111,7 @@ def load_capture(path,max_bytes=512*1024**2):
         x,h=a["inputs"],a["outputs"]
     if fd!=m["factor_digest"]:raise ValueError("factor bank digest mismatch")
     rows=m["rows"]
-    if len(rows)!=len(x) or x.shape[1]!=len(visits) or len({r["case_id"] for r in rows})!=len(rows):
+    if x.ndim!=3 or h.ndim!=3 or len(rows)!=len(x) or x.shape[1]!=len(visits) or len({r["case_id"] for r in rows})!=len(rows):
         raise ValueError("capture roster mismatch")
     roots={};hashes={}
     for r in rows:
@@ -128,6 +135,8 @@ def fit(capture,targets,out,*,components,visit,n_features=64,k=4,steps=100,seed=
     if not components or len(set(components))!=len(components) or len(components)>32:raise ValueError("select 1..32 components before fit")
     for c in components:component_write(x[0,0],bank,c)
     if visit not in m["visits"] or not np.isfinite(dose) or dose<=0:raise ValueError("invalid registered visit/dose")
+    if n_features<1 or n_features>512 or steps<1 or steps>1000 or h.nbytes*4+n_features*h.shape[-1]*8*10>256*1024**2:
+        raise ValueError("shared SAE fit exceeds pilot working-array allowance")
     y,names=load_targets(targets,rows)
     if "p_A_xor_C" not in names:raise ValueError("missing primary semantic target")
     out=Path(out);out.mkdir(parents=True,exist_ok=False)
@@ -150,11 +159,14 @@ def fit(capture,targets,out,*,components,visit,n_features=64,k=4,steps=100,seed=
         "calibration_sae":sae.metrics(h[~train].reshape(-1,h.shape[-1])),
         "artifacts":{p.name:file_sha256(p) for p in out.glob("*.npz")},
         "scientific_status":"PENDING_NATIVE_DEVELOPMENT_EFFECTS"}
+    frozen["adapter_code_sha256"]={name:file_sha256(Path(__file__).with_name(name)) for name in ("sae.py","trace.py","analyze.py","atlas_native.py")}
     write_json(out/"frozen.json",frozen);return frozen
 
 def load_frozen(directory):
     directory=Path(directory);f=json.loads((directory/"frozen.json").read_text())
     if f.get("schema")!="bpd-sae/frozen/v1" or f["source_sha256"]!=file_sha256(__file__):raise ValueError("frozen source identity changed")
+    for name,digest in f["adapter_code_sha256"].items():
+        if Path(name).name!=name or file_sha256(Path(__file__).with_name(name))!=digest:raise ValueError("frozen dependency changed")
     for name,digest in f["artifacts"].items():
         if Path(name).name!=name or file_sha256(directory/name)!=digest:raise ValueError("frozen artifact changed")
     return f,TopKSAE.load(directory/"shared_sae.npz")
