@@ -9,7 +9,7 @@ from collections import Counter
 from pathlib import Path
 
 import run
-from analyze import read_lines, sum_complete, summarize
+from analyze import boundary_answer, read_lines, sum_complete, summarize
 
 PREFLIGHT_BLOB = "0ff062f76f5534d9f18425f986ae3e750397f50c"
 
@@ -51,6 +51,7 @@ def verifier(root, out):
             groups.append(dict(
                 cap=cap, arm=arm, calls=len(block), outcomes=dict(outcomes), wrong_checks=wrong_checks,
                 correct_checks=correct_checks, total_tokens=costs,
+                solver_exact_checks=sum(row["response"]["answer"] == boundary_answer(row["task"]) for row in block),
                 tokens_per_wrong_detected=costs / outcomes["wrong_reject"] if costs and outcomes["wrong_reject"] else None,
                 latency_s=sum(row["response"]["latency_s"] for row in block),
                 truncations=sum(row["response"].get("finish") == "length" for row in block),

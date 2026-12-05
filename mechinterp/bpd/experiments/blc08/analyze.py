@@ -5,6 +5,7 @@ import hashlib
 import json
 import random
 from collections import Counter, defaultdict
+from datetime import datetime
 from pathlib import Path
 from statistics import mean, median
 
@@ -53,6 +54,13 @@ def rollup(cells, planned):
     }
     usage = {key: sum_complete([row["usage"][key] for row in cells]) for key in USAGE_KEYS}
     latencies = [row["latency_s"] for row in cells]
+    wall_latencies = []
+    for cell in cells:
+        requests = cell["receipts"]
+        if requests and all("utc" in call for call in requests):
+            first = datetime.fromisoformat(requests[0]["utc"])
+            last = datetime.fromisoformat(requests[-1]["utc"])
+            wall_latencies.append((last - first).total_seconds() + requests[-1]["latency_s"])
     call_latencies = [call["latency_s"] for call in calls if call.get("error") != "unknown_interrupted_attempt"]
     false_accepts = accepted - exact
     truncated = sum(call.get("finish") == "length" for call in calls)
@@ -79,6 +87,9 @@ def rollup(cells, planned):
         summed_call_latency_s=sum(latencies),
         solution_api_latency_s=dict(median=median(latencies) if latencies else None,
                                     p95=percentile(latencies, 0.95)),
+        solution_elapsed_from_first_request_s=dict(n=len(wall_latencies),
+                                                   median=median(wall_latencies) if wall_latencies else None,
+                                                   p95=percentile(wall_latencies, 0.95)),
         call_latency_s=dict(median=median(call_latencies) if call_latencies else None,
                             p95=percentile(call_latencies, 0.95)),
         failure_reasons=dict(Counter(row["failure"] for row in cells if row["failure"])),
@@ -142,9 +153,32 @@ def audit_calls(directory, cells, config):
     # A running checkpoint can advance after the cells snapshot, so extra events
     # are counted as pending and do not enter scored arm denominators.
     seen = set()
+    registry = ({(case["root"], case["depth"]): case for case in run.cases(config["roots"], config["depths"])}
+                if "panel" not in config else None)
     for cell in cells:
         if cell["id"] in seen or len(cell["receipts"]) != cell["calls"]:
             raise ValueError("duplicate cell or inconsistent call count")
+        expected_id = run.digest([config, cell["graph_hash"], cell["arm"], cell["budget"]])
+        assigned = sum(call["cap"] for call in cell["receipts"])
+        if cell["id"] != expected_id or assigned != cell["assigned_cap"] or cell["calls"] > cell["planned_calls"]:
+            raise ValueError("invalid cell identity, call count or cap ledger")
+        observed_usage = {key: sum_complete([call["usage"].get(key) for call in cell["receipts"]])
+                          for key in USAGE_KEYS}
+        if observed_usage != cell["usage"] or (observed_usage["completion_tokens"] or 0) > cell["budget"]:
+            raise ValueError("invalid solution token ledger")
+        if registry is not None:
+            case = registry[cell["root"], cell["depth"]]
+            target = boundary_answer(dict(direction="forward", rows=case["graph"], node=case["start"]))
+            if case["graph_hash"] != cell["graph_hash"] or target != cell["target"]:
+                raise ValueError("cell differs from independent graph scoring")
+            def recorded(task, cap, index):
+                receipt = cell["receipts"][index]
+                if task != receipt["task"] or cap != receipt["cap"]:
+                    raise ValueError("prompt, boundary chaining or cap replay mismatch")
+                return receipt
+            replay = run.evaluate(case, cell["arm"], cell["budget"], recorded)
+            if replay != {key: val for key, val in cell.items() if key != "id"}:
+                raise ValueError("cell replay mismatch")
         seen.add(cell["id"])
         for index, receipt in enumerate(cell["receipts"]):
             call_id = run.digest([cell["id"], index])
@@ -161,6 +195,13 @@ def audit_calls(directory, cells, config):
                 body = json.loads(receipt["body"])
                 if body.get("model") != config["model"]:
                     raise ValueError("unexpected provider identity")
+                usage = body.get("usage") or {}
+                if any(usage.get(key) != value for key, value in receipt.get("usage", {}).items()):
+                    raise ValueError("reported token counts differ from the raw response")
+                if receipt["status"] == "ok":
+                    choice = body["choices"][0]
+                    if choice["finish_reason"] != "stop" or run.strict_answer(choice["message"]["content"]) != receipt["answer"]:
+                        raise ValueError("reported answer differs from the raw response")
             if receipt.get("usage", {}).get("completion_tokens", 0) > receipt["cap"]:
                 raise ValueError("observed completion cap violation")
     return dict(
