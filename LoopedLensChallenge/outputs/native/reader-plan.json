@@ -1,0 +1,61 @@
+{
+  "schema_version": "ink-route-01.native-dev.v1",
+  "backend": "local_transformers_packed_expert_offload",
+  "model_id": "thinkingmachines/Inkling-2-Mini",
+  "model_revision": "b85c3cfa615fc413cc9af3379f491b963f3b586a",
+  "transformers_version": "5.24.0",
+  "transformers_revision": "e3a65e2c21abb9c25a03704f2f25852f9ad03a18",
+  "writer_layer_hf_zero_based": 17,
+  "reader_layer_hf_zero_based": 12,
+  "reader_layer_goodfire_one_based": 13,
+  "coordinate_zero_based": 2027,
+  "previous_loop_block3_bank_input": 1,
+  "reader_pass": null,
+  "reader_passes": [
+    2,
+    3
+  ],
+  "reader_call": null,
+  "restore_call": null,
+  "reader_visits": [
+    {
+      "pass": 2,
+      "call": 6,
+      "restore_call": 7
+    },
+    {
+      "pass": 3,
+      "call": 18,
+      "restore_call": 19
+    }
+  ],
+  "root_prompts": {
+    "capital": "The capital of France is",
+    "geometry": "A triangle has exactly three",
+    "story": "The sailor returned to the harbor after",
+    "language": "The opposite of earlier is",
+    "arithmetic": "Seven plus six equals",
+    "agreement": "The musicians tuned their instruments before they",
+    "instructions": "To unlock the door, she inserted the key into the",
+    "geography": "The longest river in Africa is the"
+  },
+  "arms": [
+    "clean",
+    "zero_2027",
+    "l2_sham",
+    "norm_preserving_zero",
+    "swap",
+    "reader_rescue"
+  ],
+  "status": "development_only",
+  "primary_readout": "beta3 change at layer-13 Q/K/V/MoE reader",
+  "secondary_readout": "final reference-token log probability and top1",
+  "scientific_effect_floor": "pending independent sham pilot; 0.10 beta is exploratory",
+  "independent_unit": "distinct prompt root, with all arms and passes within-root paired",
+  "sealed_readout": false,
+  "claims": "development diagnostics only; no mechanism confirmation",
+  "manifest_sha256": "2dfd91b806b12b1ac6002f8a12aeb9214716254759a82899c30c16606c40f45e",
+  "primary_contrast": "absolute native Q beta3 shift for zero_2027 minus equal source-L2 random coordinate, by pass",
+  "delayed_endpoint": "final native top-1 and clean-reference log probability",
+  "scope": "paired descriptive development pilot, no confirmation claim"
+}
