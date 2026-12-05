@@ -57,3 +57,7 @@ These are constructed contract fixtures, not measured new model results.
 ## Supervised loop-aware atlas lens
 
 [LOOP_LENS.md](LOOP_LENS.md) adds TRN-05, a shared trainable full-vocabulary translator over three visits, with explicit BPD–SAE map conditioning, equal-supervision random-source and descriptor ablations, nested incremental label budgets, and native finite-effect auxiliary supervision. Structured token fixture; no pretrained/contest claim.
+
+## Constrained trained loop lens
+
+[CONSTRAINED.md](CONSTRAINED.md) defines TRN-06: rank-constrained shared translators, matched dense controls, fresh label and native-effect evaluation roots, and centered-logit supervision.
