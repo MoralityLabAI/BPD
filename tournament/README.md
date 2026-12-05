@@ -8,6 +8,8 @@ The [BPD-T02 CI-trained TRM comparison](trm_ci/README.md) rebuilds the historica
 Sudoku4, ARC-style and storyworld gyms with corrected task contracts. Its
 [registered protocol](trm_ci/PROTOCOL.md) compares concrete references from all
 four families on shared native-teacher edits through study-scoped adapters.
+Its [completed results](trm_ci/RESULTS.md) include native task scores and audited
+predictions from the first registered CI run.
 
 | Family | Method | Lanes |
 |---|---|---|

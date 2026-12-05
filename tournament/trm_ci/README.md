@@ -6,6 +6,10 @@ discovery trajectories and predict how a fixed physical edit changes its later
 probabilities. The experiment has a development scope. Its registration is in
 [PROTOCOL.md](PROTOCOL.md), with numerical settings in [config.json](config.json).
 
+The [completed CI results](RESULTS.md) compare all four references and the zero
+and native-Jacobian controls. All 18 registered teachers completed; the
+repository preserves per-case numerical outcomes and an offline audit.
+
 ## Historical sources and corrections
 
 | Historical source | What BPD-T02 uses | Current scope |
