@@ -83,3 +83,7 @@ The archive contains actual trained checkpoint, source panel arrays,
 frozen bases, all calibration panels, dose-selection receipt and evaluation
 panels. This is an additive pilot; old protected cohorts remain sealed.
 Pretrained Inky and actual legal lens improvement are separate tasks.
+
+## Results
+
+[PLANNING_RESULTS.md](PLANNING_RESULTS.md) records the completed TRN-04 development pilot, failed reference/coverage gates and independent archive replay. No confirmation admission.
