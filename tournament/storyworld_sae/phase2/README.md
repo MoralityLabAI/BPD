@@ -53,3 +53,7 @@ These are constructed contract fixtures, not measured new model results.
 ## Belief/planning semantic transport
 
 [PLANNING.md](PLANNING.md) registers TRN-04: a goal-conditioned Relay Audit oracle, trained structured two-head teacher, multivariate rank-two semantic spans, prospective relative-radius calibration, and exact counterfactual action/belief controls. It is separate from competition lens scoring.
+
+## Supervised loop-aware atlas lens
+
+[LOOP_LENS.md](LOOP_LENS.md) adds TRN-05, a shared trainable full-vocabulary translator over three visits, with explicit BPD–SAE map conditioning, equal-supervision random-source and descriptor ablations, nested incremental label budgets, and native finite-effect auxiliary supervision. Structured token fixture; no pretrained/contest claim.
