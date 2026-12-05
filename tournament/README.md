@@ -112,3 +112,9 @@ Every receipt lists the case and model-root identifiers exposed during fitting,
 calibration and selection. Evaluation-case overlap fails admission. A registered
 `within_checkpoint_new_cases` study can reuse a model root with fresh cases;
 `across_model_roots` requires disjoint exposed and evaluation model roots.
+
+## SWL01 storyworld and SAE tracing gym
+
+[Relay Audit](storyworld_sae/README.md) adds a five-variable examination world with graduated evidence and exact belief/planning targets. Its [registration](storyworld_sae/REGISTRATION.json) separates source checks, observational native captures and causal intervention receipts. The [Astra runbook](storyworld_sae/ASTRA_RUNBOOK.md) supplies commands for public-only capture, frozen SAE/PCA/random probes, loop maps and dose-matched native interventions.
+
+Run its source checks from `tournament/storyworld_sae` with `python validate.py --out reports/local-validation.json`. Its per-gym native BPD family adapters and measured EvalMath preflight remain pending. The T01 global admission contract retains its existing status.
