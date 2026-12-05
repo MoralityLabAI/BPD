@@ -1,0 +1,53 @@
+# CTC-02 / CTC-03: task-conditioned observable discovery
+
+Development-only synthetic CPU pilots following CTC-01. Reference: S. Aaronson and J. Watrous, *Closed Timelike Curves Make Quantum and Classical Computing Equivalent* (2008), https://arxiv.org/pdf/0808.2669. The Poisson witness and the learning protocols here are experimental extensions, not claims about physical CTCs or P=BQP.
+
+## Reproduction
+
+Python 3.11+ with NumPy and SciPy. Run in this directory:
+
+```sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python experiment.py
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python krylov.py
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python -m unittest -v
+```
+
+The original non-timing results replay exactly on the same host. See `tests.txt`, `replay.txt`, `SHA256SUMS`, and raw result JSON. No GPU, model weights, external APIs, or protected confirmation roots were used. All generator and algorithm choices were made for this toy development study. `protocol.md` and `krylov_protocol.md` record the respective design choices. Code retains unsuccessful and out-of-range fits. An initial Krylov run failed serialization of NumPy bools; conversion to Python bools corrected it without changing the model. Initial replay filtering omitted the `us` timing key; corrected comparison excluded all timing fields and passed. No cross-host numerical portability guarantee.
+
+## Mathematical certificate
+
+For row-stochastic P, a stationary distribution pi, readout f and witness g, E_pi[g-Pg]=0. Consequently |E_pi[f]-q| <= ||g-Pg-f+q||_infinity. A learned g and q can be frozen before validation. For independent balanced validation samples, a simultaneous per-root Hoeffding bound is the maximum empirical residual plus range(g)*sqrt(log(2*N*A/alpha)/(2*m)), where m is the number of validation samples per state, A counts the tested witnesses/encodings, and alpha=.05. This is a per-root simultaneous confidence statement, not a global confidence statement over the whole suite. Exact P is used only by the simulation generator and audit oracle; the certificate uses sampled transitions. The exact stationary oracle is independently cross-checked against the known latent recurrence.
+
+## CTC-02
+
+96 independent roots: two sizes (64 and 256 states), two encodings, three mixing regimes, eight seeds/cell. Each root receives 128 independent transition samples/source for fitting and 8192/source for validation. The forward comparator uses its own matched training transition count. Multinomial count sampling implements the balanced sample distribution efficiently; counted logical calls are not literal external API calls or wall-clock model inference. Fit pass means valid prediction in [0,1] and absolute error <= .02.
+
+| Method | Structured /48 | Scrambled /48 |
+|---|---:|---:|
+| Task-only | 6 | 2 |
+| Matched singleton | 6 | 2 |
+| Matched random Walsh | 6 | 2 |
+| Walsh discovery | 41 | 5 |
+| Full empirical | 28 | 27 |
+| Forward | 34 | 31 |
+
+Walsh discovery exactly recovered the true dictionary on all 48 structured roots. On slow structured worlds it passed 10/16 vs 2/16 for forward. Discovery passed the 10-percentage-point independent confidence gate on 16/96 roots (all fast structured), and the 5-point gate on zero. All 480 computed confidence bounds covered the exact oracle residual. The other methods passed neither confidence gate. Dense empirical fits returned invalid probabilities on 10/96 roots. Training budget sums to 1,966,080 logical transitions for the shared fit data, plus a separate equal-budget forward comparator; validation sums to 125,829,120. Thus statistical certification is a dominant cost in this design.
+
+## CTC-03
+
+48 fresh independent roots, each rendered in two exactly isomorphic encodings (96 paired rows). The same sampled transition counts are permuted along with the states. Basis learning and coefficient fitting use disjoint 64/source draws; dense baseline uses their pooled 128/source draws. Independent validation uses 8192/source. Random tabular basis is rank matched to Krylov and permuted alongside the states.
+
+| Method | Structured /48 | Scrambled /48 |
+|---|---:|---:|
+| Walsh | 36 | 2 |
+| Krylov | 28 | 28 |
+| Random table | 2 | 2 |
+| Full empirical | 26 | 25 |
+
+Krylov mean-subspace orbit-energy recovery medians were 96.86%, 99.82%, 99.98% by increasing mixing difficulty. Maximum paired readout difference 5.862e-14. The exact change-of-basis invariance does not make the empirical solve well conditioned: full empirical solutions on several slow worlds were highly unstable or outside [0,1], including an 11.21 absolute paired discrepancy on an invalid fit. The 384 computed confidence bounds covered every exact oracle residual. Only 16/96 Walsh witnesses passed the 10-point gate; zero witnesses passed the 5-point gate. No Krylov witness passed either gate. Shared paired-root training sample total 983,040; validation 62,914,560, with no doubling for the permuted encoding.
+
+## Interpretation and next step
+
+The Krylov basis is generated by orthogonalizing the sequence f, P f, P^2 f, ... under the uniform state measure. Because it follows the task dynamics, it is equivariant to a state relabeling. The present table-based algorithm needs O(Nd) storage for d features and empirical transition access over all N states, so this is representation-robust reduced-dimensional prediction, not an end-to-end compressed computational algorithm. The Walsh arm also constructs a full Walsh table in this implementation. Do not infer a runtime or memory speedup from reduced witness dimension alone. No claim about transformers or CTC power follows from these synthetic experiments.
+
+CTC-04 proposal: learn a parametric function approximator of the task-conditioned Krylov features from local transitions and enforce out-of-sample Poisson witness residuals, compare equal-sample forward and exact symbolic baselines, and measure sample, storage, fit, inference and independent validation costs separately. Test on generator-disjoint Boolean and pointer worlds before an Inkling-2-Mini API-only task pilot. Any later native model-causal intervention must follow the BPD repository's mechanistic preflight and protected cohort rules. These pilots do not supply that preflight or release authorization.
