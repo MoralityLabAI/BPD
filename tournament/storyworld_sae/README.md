@@ -134,3 +134,7 @@ The registration includes v1/v2/v2b/v2c source adapters as pending until they pr
 A successful semantic probe establishes decodability under this protocol. Causal interpretation also needs native intervention results and task outcomes. A recovered sequence of symbolic quantities can support a model of the computation; the task permits several valid algorithms, so a unique private chain of thought remains unidentified.
 
 Native model captures and causal effects have not been run in this implementation workspace. EvalMath status is `PENDING_NATIVE_DEVELOPMENT_EFFECTS`. Historical sealed cohorts retain their prior status.
+
+## BPD-SAE causal atlas
+
+[ATLAS.md](ATLAS.md) describes a source-locked, same-module output atlas with one shared SAE across repeated calls, exact finite component re-encoding, semantic readouts and native matched-write panels. This initial feature uses explicit source/native-hook fixtures. Pretrained results remain pending.

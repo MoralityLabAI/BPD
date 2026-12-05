@@ -1,0 +1,27 @@
+name: BPD SAE atlas source and native-hook fixtures
+on:
+  push:
+    paths:
+      - 'tournament/storyworld_sae/gym/atlas*.py'
+      - 'tournament/storyworld_sae/gym/tests/test_atlas.py'
+      - '.github/workflows/bpd-sae-atlas.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tournament/storyworld_sae/requirements.txt
+      - run: python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - run: PYTHONPATH="$PWD" python -m unittest discover -s gym/tests -p test_atlas.py -v
+        working-directory: tournament/storyworld_sae
