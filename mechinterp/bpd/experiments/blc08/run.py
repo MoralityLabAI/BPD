@@ -5,11 +5,12 @@ import json
 import math
 import os
 import random
+import subprocess
 import time
 from collections import defaultdict
+from datetime import UTC, datetime
 from pathlib import Path
-from urllib.error import HTTPError
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from tempfile import TemporaryFile
 
 MODEL = 'thinkingmachines/Inkling-2-Mini:peft:65536:free'
 URL = 'https://tinker.thinkingmachines.dev/services/tinker-prod/oai/api/v1/chat/completions'
@@ -68,46 +69,64 @@ def strict_answer(raw):
     return obj['answer']
 
 
-class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
-
-
 def transport(task, cap):
     payload = dict(model=MODEL, messages=[dict(role='user', content=prompt(task))],
                    temperature=0, max_tokens=cap, reasoning_effort=0.1)
+    key = os.environ['TINKER_API_KEY']
+    headers = f'Authorization: Bearer {key}\nContent-Type: application/json\n'
     t = time.monotonic()
-    result = dict(usage={}, answer=None, status='error', stop=False)
+    result = dict(usage={}, answer=None, status='error', stop=False,
+                  utc=datetime.now(UTC).isoformat())
     try:
-        req = Request(URL, data=json.dumps(payload).encode(), headers={
-            'Authorization': 'Bearer ' + os.environ['TINKER_API_KEY'], 'Content-Type': 'application/json'})
-        with build_opener(NoRedirect()).open(req, timeout=70) as response:
-            raw = response.read(2_000_001)
-        if len(raw) > 2_000_000:
-            raise ValueError('oversized body')
-        result['body'] = raw.decode('utf-8', errors='replace')
+        # Use the BLC-07 curl transport. Supply credentials through stdin.
+        with TemporaryFile() as response_headers:
+            proc = subprocess.run(
+                ['curl', '--disable', '--silent', '--show-error', '--max-time', '70',
+                 '--max-filesize', '2000000', '--proto', '=https', '--header', '@-',
+                 '--dump-header', f'/proc/self/fd/{response_headers.fileno()}',
+                 '--write-out', '\n%{http_code}', '--data-binary', json.dumps(payload), URL],
+                input=headers, text=True, encoding='utf-8', errors='replace',
+                capture_output=True, pass_fds=(response_headers.fileno(),), check=False,
+            )
+            response_headers.seek(0)
+            lines = response_headers.read().decode('iso-8859-1').splitlines()
+        body, _, code = proc.stdout.rpartition('\n')
+        status = int(code) if code.isdigit() else 0
+        rate_headers = {}
+        for line in lines:
+            name, _, value = line.partition(':')
+            if name.lower() == 'retry-after' or 'ratelimit' in name.lower():
+                rate_headers[name.lower()] = value.strip().replace(key, '[REDACTED]')
+        result.update(http_status=status, curl_status=proc.returncode,
+                      body=body.replace(key, '[REDACTED]'), rate_headers=rate_headers)
+        if proc.returncode or status != 200:
+            result.update(error='transport_or_http_error', stop=True)
+            return result
         obj = json.loads(result['body'])
         if obj.get('model') != MODEL:
-            result['stop'] = True
-            raise ValueError('model identity mismatch')
+            result.update(stop=True, error='model_identity_mismatch')
+            return result
         usage = obj.get('usage') or {}
         result['usage'] = {k: usage[k] for k in ('prompt_tokens', 'completion_tokens', 'total_tokens')
                            if type(usage.get(k)) is int and usage[k] >= 0}
         choice = obj['choices'][0]
         result['finish'] = choice.get('finish_reason')
-        if result['usage'].get('completion_tokens', 0) > cap:
-            result['stop'] = True
-            raise ValueError('provider exceeded per-call completion cap')
+        if len(result['usage']) != 3:
+            result.update(stop=True, error='missing_usage')
+            return result
+        if result['usage']['completion_tokens'] > cap:
+            result.update(stop=True, error='completion_cap_exceeded')
+            return result
         if result['finish'] != 'stop':
             raise ValueError('non-stop completion')
         result['answer'] = strict_answer(choice['message']['content'])
         result['status'] = 'ok'
-    except HTTPError as exc:
-        result.update(http_status=exc.code, body=exc.read(2_000_000).decode('utf-8', errors='replace'),
-                      stop=exc.code in (401, 402, 403, 429), error='HTTPError')
-    except Exception as exc:
+    except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError) as exc:
         result['error'] = type(exc).__name__
-    result['latency_s'] = time.monotonic() - t
+        if not result['usage']:
+            result['stop'] = True
+    finally:
+        result['latency_s'] = time.monotonic() - t
     return result
 
 
