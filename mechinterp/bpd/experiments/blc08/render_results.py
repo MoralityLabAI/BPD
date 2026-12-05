@@ -71,13 +71,21 @@ def main():
           f"full-chain alone in {pairs[-1]} pairs, and the arms tied in {pairs[0]}. "
           "Repeated conditions share roots. The machine report includes paired bootstrap intervals, "
           "false acceptance, truncation, latency and costs for each condition.")
-    print("\n| Arm | Accepted | False accepts | Truncated calls |")
-    print("|---|---:|---:|---:|")
+    print("\n| Arm | Exact | Accepted | False accepts | Truncated calls |")
+    print("|---|---:|---:|---:|---:|")
+    checks = Counter()
     for arm in run.ARMS:
         groups = [row for row in dev["groups"] if row["arm"] == arm]
-        accepted, false, truncated = (sum(row[key] for row in groups) for key in
-                                      ("accepted", "false_accepts", "truncated_calls"))
-        print(f"| {arm} | {accepted} | {false} | {truncated} |")
+        exact, executed, accepted, false, truncated = (sum(row[key] for row in groups) for key in
+            ("exact", "executed", "accepted", "false_accepts", "truncated_calls"))
+        for row in groups:
+            checks.update(row.get("boundary_verification", {}).get("outcomes", {}))
+        print(f"| {arm} | {exact}/{executed} | {accepted} | {false} | {truncated} |")
+    if sum(checks.values()):
+        wrong = sum(count for label, count in checks.items() if label.startswith("wrong_"))
+        print(f"\nThe main sweep exposed {wrong} independently incorrect proposals that reached a checker "
+              f"across {sum(checks.values())} checks. This limits what the main grid can show about "
+              "detection of natural errors. The supplied-candidate probes target that question directly.")
     if (args.reports / "size-report.json").exists():
         print("\n## Allocation on fresh depth-16 roots at 2048 tokens\n")
         size = load("size-report")
@@ -102,8 +110,10 @@ def main():
         print("\n## DataGoblin training handoff\n")
         print(f'DataGoblin independently replayed {intake["verified_trajectories"]} train-only trajectories, '
               f'{intake["verified_inkling_sft_rows"]} exact Inkling boundary steps and '
-              f'{intake["verified_solver_labeled_repairs"]} repair pairs. '
-              "Each repair preserves the original incorrect Inkling answer and an exact solver correction. "
+              f'{intake["verified_solver_labeled_repairs"]} natural same-prompt repairs, and '
+              f'{intake["verified_induced_boundary_repairs"]} controlled boundary-state repair pairs. '
+              "The controlled pairs preserve the actual Inkling continuation from the corrupted state "
+              "and an exact solver correction from the true state. Both prompts are included. "
               "The train archive passed the graph-hash disjointness check. "
               "[DataGoblin intake PR](https://github.com/MoralityLabAI/DataGoblin/pull/299)")
     if (args.reports / "preflight-status.json").exists():

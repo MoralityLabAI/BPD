@@ -46,6 +46,7 @@ python followup.py --backend inkling --panel train --out /path/to/checkpoints/tr
 python followup.py --backend inkling --panel size --out /path/to/checkpoints/size
 python followup.py --backend inkling --panel verifier --out /path/to/checkpoints/verifier
 python followup.py --backend inkling --panel sham --out /path/to/checkpoints/sham
+python corruption.py --out /path/to/checkpoints/corruption
 ```
 
 Run phases serially under the free-tier limits. Keep the same runner
@@ -65,7 +66,9 @@ mkdir -p /path/to/checkpoints
 tar -xzf hosted_results/receipts.tar.gz -C /path/to/checkpoints
 python finish.py /path/to/checkpoints /path/to/reports \
   --evalmath ../nc09_fixed12/calibration/evalmath_preflight.py
+python render_results.py /path/to/reports > /path/to/RESULTS.md
 python export_datagoblin.py /path/to/checkpoints/train /path/to/export \
+  --corruption-checkpoint /path/to/checkpoints/corruption \
   --zip /path/to/blc08-train.zip
 ```
 

@@ -10,6 +10,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 import run
 from analyze import audit_calls, boundary_answer, read_lines
 from followup import ROOTS, TRAIN_SEED, train_cases
+from corruption import true_boundary, wrong_boundary
 
 
 MODEL = run.MODEL
@@ -20,7 +21,58 @@ def write_jsonl(path, rows):
     path.write_text("".join(json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n" for row in rows))
 
 
-def collect(checkpoint, directory):
+def collect_state_repairs(checkpoint, cases, providers, trajectories):
+    if checkpoint is None:
+        return None, []
+    config = json.loads((checkpoint / "config.json").read_text())
+    if (config["panel"], config["backend"], config["model"]) != ("train_corruption", "inkling", MODEL):
+        raise ValueError("invalid corruption checkpoint")
+    events = read_lines(checkpoint / "calls.jsonl")
+    requests = {event["id"]: event for event in events if event["event"] == "start"}
+    responses = {event["id"]: event["response"] for event in events if event["event"] == "end"}
+    by_id = {row["id"]: row for row in providers}
+    exact_suffix = {row["graph_hash"]: by_id[row["provider_ids"][-1]] for row in trajectories}
+    rows = []
+    for cell in read_lines(checkpoint / "cells.jsonl"):
+        case = cases[cell["graph_hash"]]
+        cell_id = run.digest([config, case["graph_hash"]])
+        call_id = run.digest([cell_id, 0])
+        reply = cell["response"]
+        task = dict(direction="forward", node=wrong_boundary(case), rows=case["graph"][-4:])
+        cap = 2048 // (case["depth"] // 4)
+        request = dict(event="start", id=call_id, cell=cell_id, task=task, cap=cap)
+        if cell["id"] != cell_id or cell["root"] != case["root"] or requests[call_id] != request:
+            raise ValueError("corruption request lineage mismatch")
+        if reply["status"] != "ok" or case["graph_hash"] not in exact_suffix:
+            continue
+        if responses[call_id] != {key: val for key, val in reply.items() if key not in ("task", "cap")}:
+            raise ValueError("corruption response journal mismatch")
+        provider = json.loads(reply["body"])
+        choice = provider["choices"][0]
+        content = choice["message"]["content"]
+        proposed = run.strict_answer(content)
+        repaired_task = dict(task, node=true_boundary(case))
+        correct = boundary_answer(repaired_task)
+        if (provider["model"], choice["finish_reason"], proposed) != (MODEL, "stop", reply["answer"]):
+            raise ValueError("corruption model lineage mismatch")
+        if proposed != boundary_answer(task) or proposed == correct:
+            continue
+        verified = exact_suffix[case["graph_hash"]]
+        if verified["task"] != repaired_task or run.strict_answer(verified["content"]) != correct:
+            raise ValueError("corrected task is missing its independently exact comparator")
+        rows.append(dict(
+            id=call_id, split="train", kind="induced_boundary_corruption", root=case["root"],
+            graph_hash=case["graph_hash"], corrupted_task=task, repaired_task=repaired_task,
+            corrupted_prompt=run.prompt(task), repaired_prompt=run.prompt(repaired_task),
+            rejected=content, chosen=json.dumps({"answer": correct}), rejected_source="inkling",
+            chosen_source="exact_solver", correct_suffix_receipt=verified["id"], cap=cap,
+            provider_model=MODEL, provider_id=provider.get("id"), provider_usage=reply["usage"],
+            provider_body_sha256=hashlib.sha256(reply["body"].encode()).hexdigest(),
+        ))
+    return config, rows
+
+
+def collect(checkpoint, directory, corruption_checkpoint=None):
     config = json.loads((checkpoint / "config.json").read_text())
     if (config["panel"], config["backend"], config["model"]) != ("train", "inkling", MODEL):
         raise ValueError("export requires a free Inkling TRAIN checkpoint")
@@ -83,9 +135,10 @@ def collect(checkpoint, directory):
 
     if not cells:
         raise ValueError("no executed TRAIN cells")
+    corruption_config, state_repairs = collect_state_repairs(corruption_checkpoint, cases, providers, trajectories)
     directory.mkdir(parents=True, exist_ok=False)
     files = dict(cases=sorted(cases.values(), key=lambda case: (case["root"], case["depth"])),
-                 provider=providers, trajectories=trajectories, repairs=repairs)
+                 provider=providers, trajectories=trajectories, repairs=repairs, state_repairs=state_repairs)
     for name, rows in files.items():
         write_jsonl(directory / f"{name}.jsonl", rows)
     graph_attempts = Counter(cell["graph_hash"] for cell in cells)
@@ -95,7 +148,7 @@ def collect(checkpoint, directory):
         development_graph_hashes=dev_hashes, development_rows_exported=0, cross_split_graph_overlap=0,
         expected_train_graphs=len(cases), executed_train_graphs=len(graph_attempts),
         observed_train_attempts=audit["attempts"], counts={key: len(value) for key, value in files.items()},
-        train_config=config,
+        train_config=config, corruption_config=corruption_config,
         files_sha256={p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(directory.glob("*.jsonl"))},
     )
     (directory / "manifest.json").write_text(json.dumps(manifest, sort_keys=True, indent=2) + "\n")
@@ -107,10 +160,11 @@ def main():
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--zip", type=Path, required=True)
+    parser.add_argument("--corruption-checkpoint", type=Path)
     args = parser.parse_args()
     if args.zip.exists():
         parser.error("archive already exists")
-    manifest = collect(args.checkpoint, args.directory)
+    manifest = collect(args.checkpoint, args.directory, args.corruption_checkpoint)
     with ZipFile(args.zip, "x") as zip_file:
         for path in sorted(args.directory.iterdir()):
             zip_file.writestr(ZipInfo(path.name), path.read_bytes(), compress_type=ZIP_DEFLATED)

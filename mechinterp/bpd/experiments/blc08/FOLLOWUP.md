@@ -64,3 +64,19 @@ The data admission verifier independently replays every exported
 transition and checks its originating task, split, cap, and label
 provenance. The train-only archive includes the development graph hash
 registry for an overlap check and excludes development samples.
+
+### Controlled training-state repairs
+
+The first train-only panel yielded no incorrect structured responses.
+For each train graph, take the independently verified input to its last
+four rows and substitute a different node using a deterministic root rule.
+Run Inkling on those same four rows with the corrupted node and the original
+last-block cap. Admit a pair only when Inkling exactly propagates the corrupt
+state to a wrong global endpoint and the original exact run independently
+supplies a verified correct-state comparator. The chosen label comes from
+the exact solver.
+
+These are state interventions on the training split. The repaired and
+corrupted prompts differ in the boundary node. The two-prompt state-repair
+schema preserves both contexts so downstream consumers can distinguish
+these pairs from same-prompt natural-error preferences.
