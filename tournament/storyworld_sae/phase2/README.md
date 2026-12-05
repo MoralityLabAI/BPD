@@ -61,3 +61,7 @@ These are constructed contract fixtures, not measured new model results.
 ## Constrained trained loop lens
 
 [CONSTRAINED.md](CONSTRAINED.md) defines TRN-06: rank-constrained shared translators, matched dense controls, fresh label and native-effect evaluation roots, and centered-logit supervision.
+
+## Observation/output tournament
+
+[LENS_TOURNAMENT.md](LENS_TOURNAMENT.md) registers TRN-07, separating the observation map from the vocabulary-facing output basis and comparing fixed, learned and dense translators. Includes a bounded native fit/evaluation handoff.
