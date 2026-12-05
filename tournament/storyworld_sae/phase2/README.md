@@ -45,3 +45,7 @@ These are constructed contract fixtures, not measured new model results.
 ## Cross-site transport
 
 [TRANSPORT.md](TRANSPORT.md) specifies the new measured query-to-residual transport stage, frozen response-space regression, matched controls and a constructed repeated-attention CPU fixture. It does not replace the primary plain-blend comparator.
+
+## Semantic transport selection
+
+[SEMANTIC.md](SEMANTIC.md) adds TRN-03: a joint native-effect/SAE-feature rank-one selector, equal-access random-response semantic null, clean probe controls and matched native residual donor tests on a trained structured parity fixture. It retains the ordinary blend as the competition comparator.
