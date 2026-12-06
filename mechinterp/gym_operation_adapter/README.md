@@ -33,3 +33,13 @@ The TRM curation importer checks the Git blob of its train-only manifest, both S
 Use the [aggregate receipt](aggregate_receipt.json) for the recorded source and candidate counts. See [evidence_index.json](evidence_index.json) for repository pins and [reviewed_public_examples.jsonl](reviewed_public_examples.jsonl) for report-authored decision candidates. The initial [review_seed.jsonl](review_seed.jsonl) is retained as preparation material. It is outside this collation's token accounting.
 
 Public BPD artifacts are limited to the implementation, aggregate receipt and examples derived from directly reviewed public sources. Private logs, source-row locators, reviewed actions, curated comparison rows and private manifests remain in the private bundle. DataGoblin policy requires source-rights and provider review, data-steward approval, independent claim-specific verification, evaluation custody and frozen-tokenizer accounting before training. The experiment receipts retain distinctions among fixture checks, engineering feasibility, development pilots and causal evidence.
+
+## Review a remote archive with zero retained trajectories
+
+Use the ordinary intake receipt to account for whole-session quarantine and topic filtering. Approval-review prompts quote other chats and do not establish direct tool execution. Inspect direct call and result records with matching IDs from the pinned gzip. The private recovery review plan records independently checked call and result line numbers, a canonical read-only query or fixture command, and the bounded expected observation.
+
+```powershell
+python mechinterp/gym_operation_adapter/recover_remote.py --archive <private-download>/events.jsonl.gz --revision <commit> --sha256 <archive-file-sha256> --review-plan <private-plan.json> --out <new-private-output.jsonl>
+```
+
+Recovery leaves source-session quarantine in place. It screens the complete selected call and result, rejects approval transcripts and ambiguous observations, and writes only recognized fixture test counts or GPU telemetry. It never executes recorded commands. The recovery plan, source locators and generated records belong in private storage. Recovered rows have no active training split.
