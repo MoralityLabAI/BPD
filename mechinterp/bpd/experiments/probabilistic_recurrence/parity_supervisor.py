@@ -20,6 +20,7 @@ class EXTENDED(ctypes.Structure):
 
 
 def run(command, timeout=25, ready=False, setup_timeout=120):
+    if ready and timeout > 25: raise ValueError('arm deadline cannot exceed 25 seconds')
     if sys.platform != 'win32': raise RuntimeError('Windows job-object enforcement required')
     k=ctypes.WinDLL('kernel32',use_last_error=True)
     k.CreateJobObjectW.argtypes=[ctypes.c_void_p,wintypes.LPCWSTR]; k.CreateJobObjectW.restype=wintypes.HANDLE
@@ -33,12 +34,18 @@ def run(command, timeout=25, ready=False, setup_timeout=120):
     info=EXTENDED(); info.BasicLimitInformation.LimitFlags=0x8 | 0x100 | 0x200 | 0x2000; info.BasicLimitInformation.ActiveProcessLimit=1; info.ProcessMemoryLimit=LIMIT; info.JobMemoryLimit=LIMIT
     if not k.SetInformationJobObject(job,9,ctypes.byref(info),ctypes.sizeof(info)): raise ctypes.WinError(ctypes.get_last_error())
     start=time.monotonic()
-    child=subprocess.Popen(command,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
+    child=subprocess.Popen(command,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,creationflags=0x4)
     try:
         if not k.SetProcessWorkingSetSizeEx(wintypes.HANDLE(child._handle), 1024 * 1024, LIMIT, 0x4):
             child.kill(); child.communicate(); raise ctypes.WinError(ctypes.get_last_error())
         if not k.AssignProcessToJobObject(job,wintypes.HANDLE(child._handle)):
             child.kill(); child.communicate(); raise ctypes.WinError(ctypes.get_last_error())
+        # The process is created suspended, assigned to the capped job, then resumed.
+        ntdll=ctypes.WinDLL('ntdll')
+        ntdll.NtResumeProcess.argtypes=[wintypes.HANDLE]; ntdll.NtResumeProcess.restype=ctypes.c_long
+        status_code=ntdll.NtResumeProcess(wintypes.HANDLE(child._handle))
+        if status_code != 0:
+            child.kill(); child.communicate(); raise OSError(f'NtResumeProcess failed: {status_code}')
         prefix=''
         if ready:
             lines=queue.Queue()
