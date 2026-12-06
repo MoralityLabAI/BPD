@@ -133,7 +133,7 @@ def load(a):
         raise ValueError("insufficient starting resources")
     if importlib.metadata.version("transformers") != ck.TRANSFORMERS_VERSION:
         raise ValueError("unexpected Transformers version")
-    beat(a.out, "hashing_native_files")
+    beat(getattr(a, "monitor_dir", a.out), "hashing_native_files")
     checks = [(a.shard, SHARD), (a.snapshot / "model.safetensors", DENSE), (a.metadata / "tokenizer.json", TOKENIZER)]
     for path, expected in checks:
         if sha(path) != expected:
@@ -166,34 +166,51 @@ def beat(out, stage, **kwargs):
                                   "cuda_reserved": torch.cuda.memory_reserved(), **kwargs})
 
 
-def generate(model, tokenizer, prompt, *, effort, budget, vocab, tick):
-    import torch
+class NativeDecode:
+    """One independent cached native continuation on a shared frozen model."""
 
-    ids = tokenizer.apply_chat_template([{"role": "user", "content": prompt}], tokenize=True,
-                                        add_generation_prompt=True, reasoning_effort=effort,
-                                        return_dict=False)
-    count = len(ids)
-    generated = []
-    cache = None
-    input_ids = torch.tensor([ids], device="cuda", dtype=torch.long)
-    with torch.inference_mode():
-        for step in range(budget):
-            mask = torch.ones((1, count + step), dtype=torch.long, device="cuda")
-            result = model.model(input_ids, attention_mask=mask, use_cache=True, cache=cache)
-            cache = result.cache
-            if cache is None:
+    def __init__(self, model, tokenizer, prompt, *, effort, vocab):
+        import torch
+
+        self.model = model
+        self.vocab = vocab
+        self.prompt_ids = tokenizer.apply_chat_template(
+            [{"role": "user", "content": prompt}], tokenize=True,
+            add_generation_prompt=True, reasoning_effort=effort, return_dict=False,
+        )
+        self.length = len(self.prompt_ids)
+        self.cache = None
+        self.input_ids = torch.tensor([self.prompt_ids], device="cuda", dtype=torch.long)
+
+    def advance(self):
+        import torch
+
+        with torch.inference_mode():
+            mask = torch.ones((1, self.length), dtype=torch.long, device="cuda")
+            result = self.model.model(self.input_ids, attention_mask=mask, use_cache=True, cache=self.cache)
+            self.cache = result.cache
+            if self.cache is None:
                 raise RuntimeError("native generation did not return its cache")
-            logits = model.logit_softcap(model.lm_head(result.last_hidden_state[:, -1]).float())[0, :vocab]
+            logits = self.model.logit_softcap(self.model.lm_head(result.last_hidden_state[:, -1]).float())[0, :self.vocab]
             if not torch.isfinite(logits).all():
                 raise ValueError("nonfinite native generation logits")
-            input_ids = logits.argmax().reshape(1, 1)
-            token = int(input_ids.item())
-            generated.append(token)
-            tick(step + 1, token)
-            if token == tokenizer.eos_token_id:
-                break
+            self.input_ids = logits.argmax().reshape(1, 1)
+            self.length += 1
+            return int(self.input_ids.item())
+
+
+def generate(model, tokenizer, prompt, *, effort, budget, vocab, tick):
+    decoder = NativeDecode(model, tokenizer, prompt, effort=effort, vocab=vocab)
+    generated = []
+    for step in range(budget):
+        token = decoder.advance()
+        generated.append(token)
+        tick(step + 1, token)
+        if token == tokenizer.eos_token_id:
+            break
+    ids = decoder.prompt_ids
     raw = tokenizer.decode(generated, skip_special_tokens=False, clean_up_tokenization_spaces=False)
-    return {"prompt_tokens": count, "prompt_token_ids": ids, "completion_tokens": len(generated),
+    return {"prompt_tokens": len(ids), "prompt_token_ids": ids, "completion_tokens": len(generated),
             "completion_token_ids": generated, "raw_text": raw,
             "stop": "eos" if generated[-1] == tokenizer.eos_token_id else "cap", "answer": terminal_answer(raw)}
 
