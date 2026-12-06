@@ -20,10 +20,11 @@ def main():
     p.add_argument('--bundle',type=Path,required=True)
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--root',type=int,choices=(0,1),default=1)
+    p.add_argument('--fit-dir',type=Path,default=ROOT/'fit_receipts')
     a=p.parse_args()
     start=time.monotonic(); torch.set_num_threads(1)
-    fit=json.loads((ROOT/'fit_receipts/receipt.json').read_text())
-    adapter=ROOT/'fit_receipts/adapter.npz'
+    fit=json.loads((a.fit_dir/'receipt.json').read_text())
+    adapter=a.fit_dir/'adapter.npz'
     assert digest(adapter)==fit['adapter_sha256']
     assert digest(a.checkpoint)==fit['checkpoint_sha256']==trm.TRM_CHECKPOINTS['gaoxin492']['sha256']
     assert digest(a.bundle)==fit['fixture_sha256']

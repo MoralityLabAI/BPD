@@ -76,6 +76,8 @@ def main():
     p.add_argument('--bundle', type=Path, required=True)
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--steps', type=int, default=10)
+    p.add_argument('--coordinates', type=int, default=4)
+    p.add_argument('--rank', type=int, default=2)
     a = p.parse_args()
     started = time.perf_counter()
     torch.set_num_threads(1)
@@ -92,8 +94,10 @@ def main():
     model = trm.PureSudokuTRM.from_state_dict(torch.load(a.checkpoint, map_location='cpu', weights_only=False), dtype=torch.float32).eval()
     model.requires_grad_(False)
     weight = model.layers[0].o_proj.weight
-    coordinates = torch.nn.Parameter(torch.zeros(4))
-    adapter = TinyLoRA(weight, coordinates, rank=2, seed=707)
+    if a.coordinates not in (1, 2, 4, 8, 13, 32, 64) or a.rank not in (1, 2, 4, 8):
+        raise ValueError('unsupported engineering sweep setting')
+    coordinates = torch.nn.Parameter(torch.zeros(a.coordinates))
+    adapter = TinyLoRA(weight, coordinates, rank=a.rank, seed=707)
     optimizer = torch.optim.Adam([coordinates], lr=.002)
     train_state = before_final(model, train['question'])
     dev_state = before_final(model, dev['question'])
@@ -136,7 +140,7 @@ def main():
                'checkpoint_sha256': digest, 'fixture_sha256': hashlib.sha256(raw).hexdigest(),
                'adapter_sha256': hashlib.sha256((a.out/'adapter.npz').read_bytes()).hexdigest(),
                'site': 'layers.0.o_proj.weight', 'visit': 20, 'mode': 'single_visit',
-               'rank_bound': 2, 'coordinates': 4, 'optimizer': 'Adam', 'learning_rate': .002,
+               'rank_bound': a.rank, 'coordinates': a.coordinates, 'optimizer': 'Adam', 'learning_rate': .002,
                'training_steps': a.steps, 'losses': losses, 'relative_weight_frobenius': float(np.linalg.norm(delta)/weight.detach().norm().item()),
                'split_execution_digit_logits_exact': parity,
                'singular_values': singular.tolist(), 'delivery': checks,
