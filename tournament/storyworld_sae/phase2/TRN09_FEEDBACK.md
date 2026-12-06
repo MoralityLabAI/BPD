@@ -181,3 +181,7 @@ optimize the underlying teacher or its decomposition.
 
 This protocol is design-only. No new native measurements, lens fits,
 scientific winner or protected population access are represented by it.
+
+## Tied-loop retraining extension
+
+[LENS_CAT.md](LENS_CAT.md) specifies compositional local-loss adjoints, verifier-backed reversible semantic supervision, and frozen-lens guidance of shared loop adapters after the native semantic entry gate. Includes a reference checkpoint-replay adjoint and CPU gradient contracts.
