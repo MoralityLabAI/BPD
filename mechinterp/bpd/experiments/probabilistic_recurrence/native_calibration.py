@@ -1,7 +1,7 @@
 """Independent, unscored native numerical calibration; never reads task roots."""
 import argparse, hashlib, json, math, os, platform, sys, time
 from pathlib import Path
-p=argparse.ArgumentParser(); p.add_argument('--checkpoint',type=Path,required=True); p.add_argument('--threads',type=int,default=1); p.add_argument('--seed',type=int,default=4130); p.add_argument('--input',choices=['blank','pattern'],default='blank'); a=p.parse_args()
+p=argparse.ArgumentParser(); p.add_argument('--checkpoint',type=Path,required=True); p.add_argument('--threads',type=int,default=1); p.add_argument('--seed',type=int,default=4130); p.add_argument('--input',choices=['blank','pattern','random'],default='blank'); a=p.parse_args()
 os.environ['OMP_NUM_THREADS']=str(a.threads); os.environ['MKL_NUM_THREADS']=str(a.threads)
 t0=time.perf_counter(); import torch
 from torch.nn.attention import sdpa_kernel, SDPBackend
@@ -16,7 +16,7 @@ if sha!='932b5e0df4e90021c21a064d4e716154086c46fda7afa676ea294484a30e38c3': rais
 t=time.perf_counter(); m=PureSudokuTRM.from_state_dict(torch.load(a.checkpoint,map_location='cpu',weights_only=False),dtype=torch.float32).eval()
 for p in m.parameters(): p.requires_grad_(False)
 phases['load_seconds']=time.perf_counter()-t
-t=time.perf_counter(); inputs=torch.ones((1,81),dtype=torch.long) if a.input=='blank' else (torch.arange(81).reshape(1,81)%10)+1
+t=time.perf_counter(); inputs=(torch.ones((1,81),dtype=torch.long) if a.input=='blank' else ((torch.arange(81).reshape(1,81)%10)+1 if a.input=='pattern' else torch.randint(1,11,(1,81),generator=torch.Generator().manual_seed(a.seed+910000))))
 x=m.encode_inputs(inputs); state=m.init_states(1); step=lambda h,l:m.act_step(h,l,x,grad_last_only=False)
 tan=tuple(torch.randn_like(s) for s in state); cot=tuple(torch.randn_like(s) for s in state)
 def norm(xs): return math.sqrt(sum(float(x.double().square().sum()) for x in xs))
