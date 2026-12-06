@@ -34,7 +34,7 @@ def _close(a,b,atol,rtol,name):
     if not torch.allclose(a,b,atol=atol,rtol=rtol):raise ValueError("replay parity failed: "+name)
     return float((a.detach().double()-b.detach().double()).abs().max())
 
-def replay_adjoint(step:Callable,loss_at:Callable,h0:torch.Tensor,parameters:Sequence[torch.Tensor],*,depth:int,interval:int=1,atol:float=1e-10,rtol:float=1e-9):
+def replay_adjoint(step:Callable,loss_at:Callable,h0:torch.Tensor,parameters:Sequence[torch.Tensor],*,depth:int,interval:int=1,atol:float=1e-10,rtol:float=1e-9,edge_loss:Callable|None=None):
     """Sum local losses at t=0..depth and differentiate exactly by local VJPs.
 
     step(h,t) computes h_(t+1), loss_at(h,t) is the scalar loss at that
@@ -46,6 +46,9 @@ def replay_adjoint(step:Callable,loss_at:Callable,h0:torch.Tensor,parameters:Seq
     closures can refer to frozen model/lens parameters too. No mutation or
     optimizer step during the forward/reverse computation.
 
+    Optional edge_loss(h_t,h_(t+1),t) adds a scalar adjacent-state loss.
+    Its pullback includes both endpoints and any explicit parameter dependence.
+    It is differentiated through step, never through a guessed inverse.
     This routine returns gradients; it never writes .grad or applies updates.
     initial_grad is the pullback to h0. If h0 is parameter-dependent, the
     caller must compose that pullback into its producer. No higher-order AD.
@@ -62,18 +65,19 @@ def replay_adjoint(step:Callable,loss_at:Callable,h0:torch.Tensor,parameters:Seq
     versions=tuple(p._version for p in params)
     def unchanged():
         if tuple(p._version for p in params)!=versions:raise ValueError("parameter mutation during replay")
-    h=h0.detach().clone();boundaries={0:h};values=[];forward_calls=0
+    h=h0.detach().clone();boundaries={0:h};values=[];edge_values=[];forward_calls=0
     with torch.no_grad():
         for t in range(depth):
             values.append(_loss(loss_at,h,t).detach().clone())
             q=_check_state(step(h,t),h);forward_calls+=1
+            if edge_loss is not None:edge_values.append(_loss(lambda z,j:edge_loss(z,q,j),h,t).detach().clone())
             h=q.detach().clone()
             if (t+1)%interval==0 or t+1==depth:boundaries[t+1]=h
         values.append(_loss(loss_at,h,depth).detach().clone())
     unchanged()
     output=h.detach().clone()
     grads=[torch.zeros_like(p) for p in params]
-    peak_slots=len(boundaries);replay_calls=0;vjp_calls=0;max_state_err=0.;max_loss_err=0.
+    peak_slots=len(boundaries);replay_calls=0;vjp_calls=0;max_state_err=0.;max_loss_err=0.;max_edge_err=0.
     def add(gs):
         for i,g in enumerate(gs):
             if g is not None:
@@ -110,21 +114,23 @@ def replay_adjoint(step:Callable,loss_at:Callable,h0:torch.Tensor,parameters:Seq
                 max_loss_err=max(max_loss_err,_close(local,values[t],atol,rtol,"local loss"))
                 # Treat the incoming cotangent as a constant. The VJP sums
                 # the transition pullback with the local loss pullback.
-                objective=(nxt*adj).sum()+local+h.sum()*0
+                edge=h.new_zeros(()) if edge_loss is None else _loss(lambda z,j:edge_loss(z,nxt,j),h,t)
+                if edge_loss is not None:max_edge_err=max(max_edge_err,_close(edge,edge_values[t],atol,rtol,"edge loss"))
+                objective=(nxt*adj).sum()+local+edge+h.sum()*0
                 g=torch.autograd.grad(objective,(h,*params),allow_unused=True)
                 adj=g[0].detach();add(g[1:])
             if not torch.isfinite(adj).all():raise ValueError("nonfinite state cotangent")
-            del h,nxt,local,objective,g,next_state
+            del h,nxt,local,edge,objective,g,next_state
         unchanged()
         del endpoint,start_state,states
     state_bytes=h0.numel()*h0.element_size()
     receipt={"depth":depth,"interval":interval,"initial_forward_calls":forward_calls,"replay_forward_calls":replay_calls,
         "local_vjp_primal_calls":vjp_calls,"total_step_calls":forward_calls+replay_calls+vjp_calls,
-        "local_loss_count":depth+1,"peak_retained_state_slots_upper":peak_slots,
+        "local_loss_count":depth+1,"edge_loss_count":len(edge_values),"max_edge_replay_error":max_edge_err,"peak_retained_state_slots_upper":peak_slots,
         "retained_state_bytes_upper":peak_slots*state_bytes,"max_state_replay_error":max_state_err,
         "max_loss_replay_error":max_loss_err,"gradient_kind":"exact_finite_local_loss_adjoint_subject_to_replay_parity",
         "accounting":"retained checkpoint/segment states; excludes h0/final copy, live primitive graphs and workspace, parameters, cotangents, scalar losses, allocator/RNG and input tensors"}
-    return AdjointResult(math.fsum(float(v) for v in values),output,adj,tuple(grads),receipt)
+    return AdjointResult(math.fsum(float(v) for v in values+edge_values),output,adj,tuple(grads),receipt)
 
 def semantic_pullback_loss(logits,allowed,*,reduction="mean"):
     """Negative log mass of verifier-admissible states.
