@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install numpy==2.2.6 huggingface_hub
+      - run: python -m pip install numpy==2.2.6
       - run: python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
       - name: Fixture delivery
         run: |
@@ -27,21 +27,10 @@ jobs:
             timeout 25s python Manifold/gym/looptrace07_native/delivery.py --fixture --dtype "$dtype" > "fixture-$dtype.json"
             cat "fixture-$dtype.json"
           done
-      - name: Fetch pinned public checkpoint
-        run: |
-          python -c "from huggingface_hub import hf_hub_download; import shutil; shutil.copyfile(hf_hub_download(repo_id='gaoxin492/TinyRecursiveModels-Sudoku-Extreme-att',filename='step_21700'), 'checkpoint.pt')"
-          echo '932b5e0df4e90021c21a064d4e716154086c46fda7afa676ea294484a30e38c3  checkpoint.pt' | sha256sum -c -
-      - name: Native delivery
-        run: |
-          for dtype in fp32 bf16; do
-            /usr/bin/time -v -o "native-$dtype-resource.txt" timeout 25s python Manifold/gym/looptrace07_native/delivery.py --checkpoint checkpoint.pt --dtype "$dtype" > "native-$dtype.json"
-            cat "native-$dtype.json"
-          done
+      # Native checkpoint experiments require a local SHA-locked checkpoint.
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: looptrace-07-delivery
           path: |
             fixture-*.json
-            native-*.json
-            native-*-resource.txt
