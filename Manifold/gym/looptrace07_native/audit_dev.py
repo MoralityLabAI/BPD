@@ -19,9 +19,10 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument('--runs',type=Path,required=True)
     p.add_argument('--out',type=Path,required=True)
+    p.add_argument('--registration',type=Path,default=Path(__file__).with_name('LT07J_REGISTRATION.json'))
     a=p.parse_args()
     torch.set_num_threads(1)
-    registration=Path(__file__).with_name('LT07J_REGISTRATION.json')
+    registration=a.registration
     reg=json.loads(registration.read_text(encoding='utf-8'))
     manifest=json.loads((a.runs/'manifest.json').read_text(encoding='utf-8'))
     if [x['seed'] for x in manifest]!=reg['seeds']: raise ValueError('manifest seeds differ')

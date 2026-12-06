@@ -25,11 +25,12 @@ def main():
     p.add_argument('--checkpoint',type=Path,required=True)
     p.add_argument('--seed',type=int,required=True)
     p.add_argument('--out',type=Path,required=True)
+    p.add_argument('--registration',type=Path,default=Path(__file__).with_name('LT07J_REGISTRATION.json'))
     a=p.parse_args()
     start=time.perf_counter()
     torch.set_num_threads(1)
     root=Path(__file__).resolve().parent
-    registration=root/'LT07J_REGISTRATION.json'
+    registration=a.registration
     reg=json.loads(registration.read_text(encoding='utf-8'))
     adapter=root/'fit_receipts/adapter.npz'
     if a.seed not in reg['seeds'] or sha(a.checkpoint)!=reg['checkpoint_sha256'] or sha(adapter)!=reg['adapter_sha256']:
@@ -37,7 +38,7 @@ def main():
     a.out.mkdir(parents=True,exist_ok=True)
     rng=random.Random(a.seed)
     answer=generate_diverse_solution(rng)
-    question=delete_clues(answer,40,rng)
+    question=delete_clues(answer,reg.get('clues',40),rng)
     if question is None:
         (a.out/'receipt.json').write_text(json.dumps({'status':'GENERATION_FAILED','seed':a.seed})+'\n')
         raise SystemExit(2)

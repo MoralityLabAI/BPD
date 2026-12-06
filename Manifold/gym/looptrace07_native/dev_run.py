@@ -10,15 +10,16 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument('--checkpoint',type=Path,required=True)
     p.add_argument('--out',type=Path,required=True)
+    p.add_argument('--registration',type=Path,default=Path(__file__).with_name('LT07J_REGISTRATION.json'))
     a=p.parse_args()
-    reg=json.loads(Path(__file__).with_name('LT07J_REGISTRATION.json').read_text(encoding='utf-8'))
+    reg=json.loads(a.registration.read_text(encoding='utf-8'))
     a.out.mkdir(parents=True,exist_ok=True)
     manifest=[]
     for seed in reg['seeds']:
         folder=a.out/str(seed); folder.mkdir(exist_ok=True)
         command=[sys.executable,'-m','Manifold.gym.looptrace07_native.supervise','--receipt',str(folder/'resource.json'),
                  sys.executable,'-m','Manifold.gym.looptrace07_native.dev_root','--checkpoint',str(a.checkpoint),
-                 '--seed',str(seed),'--out',str(folder)]
+                 '--seed',str(seed),'--out',str(folder),'--registration',str(a.registration)]
         with (folder/'stdout.log').open('w',encoding='utf-8') as out, (folder/'stderr.log').open('w',encoding='utf-8') as err:
             proc=subprocess.run(command,stdout=out,stderr=err,check=False)
         receipt=folder/'receipt.json'

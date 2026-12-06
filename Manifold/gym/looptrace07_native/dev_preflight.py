@@ -15,8 +15,9 @@ def main():
     p.add_argument('--runs',type=Path,required=True)
     p.add_argument('--evalmath',type=Path,required=True)
     p.add_argument('--out',type=Path,required=True)
+    p.add_argument('--registration',type=Path,default=Path(__file__).with_name('LT07J_REGISTRATION.json'))
     a=p.parse_args()
-    registration=Path(__file__).with_name('LT07J_REGISTRATION.json')
+    registration=a.registration
     reg=json.loads(registration.read_text(encoding='utf-8'))
     manifest=json.loads((a.runs/'manifest.json').read_text(encoding='utf-8'))
     if [x['seed'] for x in manifest]!=reg['seeds']:
@@ -35,14 +36,14 @@ def main():
         if [r['arm'] for r in rows]!=['fit','control_0','control_1','control_2','control_3'] or not all(r['admitted'] for r in rows):
             raise ValueError('incorrect or unadmitted arms')
         n=d['clean']['blank_count']; clean=d['clean']['correct_blanks']
-        if n!=41: raise ValueError('unexpected number of blanks')
+        if n!=81-reg.get('clues',40): raise ValueError('unexpected number of blanks')
         correct=[r['correct_blanks'] for r in rows]
         effect=(Fraction(correct[0],1)-sum(map(Fraction,correct[1:]),Fraction())/4)/n
         shams=[Fraction(v-clean,n) for v in correct[1:]]
         pilot.append({'unit_id':d['root_sha256'],'paired_effect':str(effect),'sham_effects':[str(x) for x in shams]})
         raw.append({'seed':item['seed'],'root_sha256':d['root_sha256'],'fit_minus_control_mean':str(effect),
                     'control_minus_clean':[str(x) for x in shams],'correct_blanks':correct,'clean_correct_blanks':clean})
-    spec={'schema_version':1,'experiment_id':'LT07J-development','independent_unit':reg['root_identity'],
+    spec={'schema_version':1,'experiment_id':reg.get('experiment_id','LT07J-development'),'independent_unit':reg['root_identity'],
           'alpha':reg['alpha'],'scientific_min_effect':reg['scientific_min_effect'],'target_effect':reg['target_effect'],
           'measurement_resolution':reg['measurement_resolution'],'sham_quantile':'0.95','sham_confidence':'0.95',
           'planned_comparisons':reg['planned_comparisons'],'confirm_units_planned':reg['hypothetical_confirmation_units'],
