@@ -23,6 +23,13 @@ jobs:
       - run: python -m pip install numpy==2.2.6 huggingface_hub psutil
       - run: python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
       - run: python -m unittest Manifold.gym.looptrace07_native.test_tinylora -v
+      - name: Replay archived adapter and responses
+        run: python -m Manifold.gym.looptrace07_native.audit_artifacts > lt07c-replay.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lt07c-replay
+          path: lt07c-replay.json
       # Repository policy forbids automatic pretrained-weight downloads.
       # Native experiments run locally with a SHA-locked checkpoint and
       # resource watchdog; CI runs only checkpoint-free unit tests.
