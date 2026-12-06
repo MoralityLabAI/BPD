@@ -9,7 +9,7 @@ import torch
 import torch.nn.functional as F
 
 from mechinterp.loopscope02.scripts import trm_sudoku as trm
-from .tinylora import TinyLoRA
+from .tinylora import TinyLoRA, normalize_delta
 
 
 def main():
@@ -40,7 +40,9 @@ def main():
         right = torch.randn(module.weight.shape[1], generator=gen)
         delta = torch.outer(left / left.norm(), right / right.norm())
         rank = 1
-    delta *= .01 * module.weight.float().norm()
+    delta = normalize_delta(delta, module.weight, .01)
+    if abs(float(delta.norm()/module.weight.float().norm()) - .01) > 1e-6:
+        raise RuntimeError('fixed-dose normalization failed')
     active_delta = delta.to(dtype)
     calls = []
 
