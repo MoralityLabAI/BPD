@@ -243,3 +243,7 @@ comparisons, actual delivered norm, prefix KL, worst-root KL and
 premature-stop probability. Freeze direction selection on calibration
 before a separate prospective evaluation. Retention remains mandatory
 at the final checkpoint. No GPU run was executed in the CPU CI.
+
+## Executable native stage 0
+
+[NATIVE_STAGE0.md](NATIVE_STAGE0.md) specifies the first actual GPU command, tied site-17 adapter, expert-level checkpoint replay, full-tape and finite-secant checks. No training until separate semantic and retention qualification. Use the pinned TRN08 weights and supervisor.
