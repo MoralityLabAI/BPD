@@ -15,6 +15,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import math
+import hashlib
+import json
 
 import torch
 from torch import Tensor
@@ -300,3 +302,142 @@ class InklingMessageHook:
             "readers": self.readers,
             "max_message_parity_abs": max(self.parity_errors),
         }
+
+
+def _adapter_digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':'),
+                                     allow_nan=False).encode()).hexdigest()
+
+
+@dataclass(frozen=True)
+class AdditivePatchSpec:
+    """One adapter request at a single declared previous-pass boundary.
+
+    The caller must independently attest site_id and capture provenance. The
+    stored clean source is checked exactly against the native hook input.
+    """
+    site_id: str
+    request: dict
+    expected_block3: tuple[float, ...]
+    target_pass: int = 1
+    token_index: int = -1
+    num_loop_layers: int = 12
+    total_passes: int = 3
+
+    def __post_init__(self):
+        if not isinstance(self.site_id, str) or len(self.site_id) != 64 or any(c not in '0123456789abcdef' for c in self.site_id):
+            raise ValueError('invalid site ID')
+        if self.token_index != -1 or self.num_loop_layers != 12 or self.total_passes != 3 or self.target_pass not in (1, 2):
+            raise ValueError('unsupported intervention site')
+        r = self.request
+        if not isinstance(r, dict) or r.get('kind') not in ('component', 'radial_sham') or r.get('sign') not in (-1, 1) or type(r.get('component')) is not int or r['component'] < 0:
+            raise ValueError('invalid adapter request')
+        delta = r.get('delta')
+        if not isinstance(delta, list) or not delta or r.get('delta_sha256') != _adapter_digest(delta):
+            raise ValueError('request displacement hash mismatch')
+        if len(delta) != len(self.expected_block3) or not all(math.isfinite(float(x)) for x in (*delta, *self.expected_block3)):
+            raise ValueError('invalid source or displacement')
+
+
+class InklingAdditiveHook:
+    """Exact additive edit, with no rotation, at every read of one pass."""
+    def __init__(self, module, spec: AdditivePatchSpec):
+        self.module, self.spec = module, spec
+        self.calls = 0
+        self._handles = []
+        self._pass_inputs = {}
+        self._edited = None
+        self._pending = None
+        self.delivered = None
+        self.readers = []
+
+    def __enter__(self):
+        if self._handles or self.calls:
+            raise RuntimeError('hook cannot be reused')
+        if self.spec.request.get('delta_sha256') != _adapter_digest(self.spec.request.get('delta')):
+            raise ValueError('request displacement hash mismatch')
+        # Snapshot mutable request data; the caller cannot change the dose mid-run.
+        self._request = json.loads(json.dumps(self.spec.request, allow_nan=False))
+        self._handles = [self.module.register_forward_pre_hook(self._pre_hook),
+                         self.module.register_forward_hook(self._post_hook)]
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        for handle in reversed(self._handles):
+            handle.remove()
+        self._handles.clear()
+        if exc_type is None:
+            self.finish()
+        return False
+
+    def _pre_hook(self, module, inputs):
+        if len(inputs) != 3:
+            raise RuntimeError('Inkling message_input signature drift')
+        blocks, partial, layer = inputs
+        if blocks.ndim != 4 or partial.ndim != 3 or blocks.shape[:2] != partial.shape[:2] or blocks.shape[-2] != 1 or blocks.shape[-1] != partial.shape[-1] or partial.shape[0] != 1:
+            raise RuntimeError('unexpected previous block layout')
+        p, expected_layer = self.calls // 12 + 1, self.calls % 12
+        if type(layer) is not int or layer != expected_layer or p >= 3 or self._pending is not None:
+            raise RuntimeError('Inkling cross-loop call sequence changed')
+        self.calls += 1
+        # The complete clean inputs to all readers within a pass must match.
+        if p not in self._pass_inputs:
+            self._pass_inputs[p] = (blocks.detach().clone(), partial.detach().clone())
+        elif not torch.equal(blocks, self._pass_inputs[p][0]) or not torch.equal(partial, self._pass_inputs[p][1]):
+            raise RuntimeError('reader source or block 2 differs within pass')
+        old = partial[0, self.spec.token_index]
+        changed = partial
+        if p == self.spec.target_pass:
+            expected = torch.as_tensor(self.spec.expected_block3, device=old.device, dtype=torch.float64)
+            if expected.shape != old.shape or not torch.equal(old.float().double(), expected):
+                raise RuntimeError('wrong captured boundary site')
+            if self._edited is None:
+                delta = torch.as_tensor(self._request['delta'], device=old.device, dtype=torch.float64)
+                edited = (old.float().double() + delta).to(old.dtype)
+                actual = edited.float() - old.float()
+                error = torch.linalg.vector_norm(actual.double() - delta).item()
+                norm = torch.linalg.vector_norm(delta).item()
+                if not math.isfinite(error) or error > .01 * norm:
+                    raise RuntimeError('cast-delivered vector exceeds 1% relative L2 error')
+                self._edited = edited.detach().clone()
+                self.delivered = {'delivered_delta': actual.detach().cpu().tolist(),
+                                  'requested_l2': norm, 'error_l2': error,
+                                  'original_l2': torch.linalg.vector_norm(old.float()).item(),
+                                  'patched_l2': torch.linalg.vector_norm(edited.float()).item(),
+                                  'dtype': str(old.dtype)}
+            changed = partial.clone()
+            changed[0, self.spec.token_index] = self._edited
+        beta, expected_message = recompute_message(module, blocks[0, -1, 0], changed[0, -1], layer)
+        self._pending = (p, layer, beta.detach(), expected_message.detach())
+        return blocks, changed, layer
+
+    def _post_hook(self, module, inputs, output):
+        if self._pending is None:
+            raise RuntimeError('unexpected message output')
+        p, layer, beta, expected = self._pending
+        if output.ndim != 4 or output.shape[0] != 1 or output.shape[-2:] != expected.shape:
+            raise RuntimeError('native message output layout drift')
+        observed = output[0, -1].float()
+        err = (observed - expected).abs().max().item()
+        if not math.isfinite(err) or err > .003:
+            raise RuntimeError('native message parity failed')
+        self.readers.append({'pass': p, 'layer': layer, 'beta3': beta.cpu().tolist(),
+                             'output': observed.detach().cpu().tolist(), 'parity_max_abs': err})
+        self._pending = None
+
+    def finish(self):
+        if self.calls != 24 or self._pending is not None or len(self.readers) != 24 or self.delivered is None:
+            raise RuntimeError('incomplete additive intervention')
+        return {'schema': 'gg-bpd08/additive-hook/v1', 'site_id': self.spec.site_id,
+                'target_pass': self.spec.target_pass, 'target_reader_count': 12,
+                'delivered': self.delivered, 'readers': self.readers}
+
+    def outcome_row(self, *, contrasts, task_correct):
+        self.finish()
+        if type(task_correct) is not bool or not isinstance(contrasts, list) or not contrasts or not all(math.isfinite(float(x)) for x in contrasts):
+            raise ValueError('invalid actual task endpoint')
+        r = self._request
+        return {'site_id': self.spec.site_id, 'component': r['component'], 'kind': r['kind'],
+                'sign': r['sign'], 'requested_delta_sha256': r['delta_sha256'],
+                'delivered_delta': self.delivered['delivered_delta'],
+                'contrasts': contrasts, 'task_correct': task_correct}
