@@ -9,12 +9,13 @@ import secrets
 import sqlite3
 import time
 from collections import deque
-from contextlib import closing
+from contextlib import closing, nullcontext
 from datetime import datetime, timezone
 from pathlib import Path
 
 from .lens_native_semantics import FAMILIES, make_curriculum, relay, reversible
 from .native_semantic_gate import NativeDecode, beat, dump, load, oracle_correct, read, sha, terminal_answer
+from .native_trace_activations import VISITS, WIDTH, VisitCapture, capture_registration, register_capture
 from .trn08_direct_weights import DirectWeights
 
 EFFORT = 0.2
@@ -83,10 +84,19 @@ def register(out, exclusions):
 class TokenJournal:
     """One committed row for each emitted token, including native special tokens."""
 
-    def __init__(self, connection):
+    def __init__(self, connection, capture=False):
         self.connection = connection
+        self.coverage = {} if capture else None
+        if capture:
+            connection.execute("PRAGMA foreign_keys = ON")
         connection.execute("CREATE TABLE IF NOT EXISTS tokens (case_id TEXT, ordinal INTEGER, token_id INTEGER, "
                            "PRIMARY KEY (case_id, ordinal))")
+        if capture:
+            connection.execute("""CREATE TABLE IF NOT EXISTS activations (
+                case_id TEXT, ordinal INTEGER, visit INTEGER CHECK (visit IN (17, 29, 41)),
+                input_start INTEGER, positions INTEGER, width INTEGER, source TEXT, values_bf16 BLOB,
+                PRIMARY KEY (case_id, ordinal, visit),
+                FOREIGN KEY (case_id, ordinal) REFERENCES tokens(case_id, ordinal))""")
         connection.commit()
 
     def existing(self, case_ids):
@@ -96,12 +106,42 @@ class TokenJournal:
             if ordinal != len(history):
                 raise ValueError("token journal gap")
             history.append(token)
+        if self.coverage is not None:
+            self.coverage.update(dict.fromkeys(histories, 0))
+            for case_id, ordinal, visits in self.connection.execute(
+                "SELECT case_id, ordinal, COUNT(*) FROM activations GROUP BY case_id, ordinal ORDER BY case_id, ordinal"
+            ):
+                if visits != len(VISITS) or ordinal != self.coverage[case_id] or ordinal >= len(histories[case_id]):
+                    raise ValueError("activation journal is missing or misaligning a visit")
+                self.coverage[case_id] += 1
         return histories
 
-    def append(self, case_id, history, token):
+    def store(self, case_id, ordinal, frame, source):
+        start, positions, payloads = frame
+        if ordinal != self.coverage[case_id] or len(payloads) != len(VISITS) or positions < 1:
+            raise ValueError("noncontiguous or incomplete activation frame")
+        if any(len(payload) != positions * WIDTH * 2 for payload in payloads):
+            raise ValueError("incorrect BF16 activation byte length")
+        self.connection.executemany("INSERT INTO activations VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [
+            (case_id, ordinal, visit, start, positions, WIDTH, source, payload)
+            for visit, payload in zip(VISITS, payloads, strict=True)
+        ])
+
+    def append(self, case_id, history, token, frame=None):
+        if (frame is None) != (self.coverage is None):
+            raise ValueError("capturing collectors require a frame for every new token")
         with self.connection:
             self.connection.execute("INSERT INTO tokens VALUES (?, ?, ?)", (case_id, len(history), token))
+            if frame is not None:
+                self.store(case_id, len(history), frame, "live")
         history.append(token)
+        if frame is not None:
+            self.coverage[case_id] += 1
+
+    def backfill(self, case_id, ordinal, frame):
+        with self.connection:
+            self.store(case_id, ordinal, frame, "replay")
+        self.coverage[case_id] += 1
 
 
 def training_labels(tokenizer, case):
@@ -119,8 +159,11 @@ def training_labels(tokenizer, case):
     return {"answer_prefix_ids": before, "states": labels}
 
 
-def collate(out, cases, histories, tokenizer, *, status, forwards, deadline):
+def collate(out, cases, histories, tokenizer, *, status, forwards, deadline, coverage=None):
     counts = {f: {"started": 0, "complete": 0, "oracle_correct": 0, "tokens": 0} for f in FAMILIES}
+    if coverage is not None:
+        for family in counts.values():
+            family["activation_frames"] = 0
     tmp = out / "traces.tmp"
     with tmp.open("w", encoding="utf-8", newline="\n") as stream:
         for case in cases:
@@ -141,6 +184,10 @@ def collate(out, cases, histories, tokenizer, *, status, forwards, deadline):
                       "terminal_answer": parsed, "oracle_correct": correct,
                       "secret_verified": None if correct is None else bool(correct and case.get("secret_on_verified_submit")),
                       "oracle_label_tokens": training_labels(tokenizer, case)}
+            if coverage is not None:
+                record["activation_frames"] = coverage[case["id"]]
+                record["activation_visits"] = VISITS
+                counts[case["family"]]["activation_frames"] += record["activation_frames"]
             stream.write(json.dumps(record, allow_nan=False) + "\n")
             current = counts[case["family"]]
             current["started"] += 1
@@ -160,21 +207,49 @@ def collate(out, cases, histories, tokenizer, *, status, forwards, deadline):
                               "api_calls": 0, "traces_sha256": sha(out / "traces.jsonl")})
 
 
-def replay(decoder, history, pulse, deadline):
-    for index, expected in enumerate(history):
-        if datetime.now(timezone.utc) >= deadline:
-            return index
-        if decoder.advance() != expected:
+def advance_trace(decoder, journal, case_id, history, ordinal, capture):
+    if capture is not None and ordinal >= journal.coverage[case_id]:
+        token, frame = capture.advance(decoder, ordinal)
+    else:
+        token, frame = decoder.advance(), None
+    if ordinal < len(history):
+        if token != history[ordinal]:
             raise ValueError("cached native continuation differs from the committed token journal")
-        pulse(index + 1)
-    return len(history)
+        if frame is not None:
+            journal.backfill(case_id, ordinal, frame)
+    else:
+        journal.append(case_id, history, token, frame)
+    return token
 
 
-def dispatch(model, tokenizer, vocab, a, cases, journal, histories, deadline):
-    queues = {f: deque(c for c in cases if c["family"] == f and histories[c["id"]][-1:] != [tokenizer.eos_token_id])
-              for f in FAMILIES}
+def dispatch(model, tokenizer, vocab, a, cases, journal, histories, deadline, capture=None):
+    coverage = journal.coverage
+
+    def pending(case):
+        case_id = case["id"]
+        history = histories[case_id]
+        return history[-1:] != [tokenizer.eos_token_id] or (coverage is not None and coverage[case_id] < len(history))
+
+    def collate_progress(status):
+        collate(a.out, cases, histories, tokenizer, status=status, forwards=forwards, deadline=deadline, coverage=coverage)
+
+    queues = {f: deque(c for c in cases if c["family"] == f and pending(c)) for f in FAMILIES}
     active = {}
     forwards = 0
+    # Open the next fresh case in each family before the migration backlog.
+    # Its first token is committed normally and the case stays in the queue.
+    if coverage is not None and not any(coverage.values()) and any(histories.values()):
+        for family, queue in queues.items():
+            case = next((entry for entry in queue if not histories[entry["id"]]), None)
+            if case is None or datetime.now(timezone.utc) >= deadline:
+                continue
+            case_id = case["id"]
+            decoder = NativeDecode(model, tokenizer, case["prompt"], effort=EFFORT, vocab=vocab)
+            beat(a.monitor_dir, "native_capture_prefill", family=family, case=case_id)
+            if advance_trace(decoder, journal, case_id, histories[case_id], 0, capture) == tokenizer.eos_token_id:
+                queue.remove(case)
+            forwards += 1
+            collate_progress("running")
     while any(queues.values()) and datetime.now(timezone.utc) < deadline:
         for family, queue in queues.items():
             if not queue or datetime.now(timezone.utc) >= deadline:
@@ -184,30 +259,25 @@ def dispatch(model, tokenizer, vocab, a, cases, journal, histories, deadline):
             if family not in active:
                 decoder = NativeDecode(model, tokenizer, case["prompt"], effort=EFFORT, vocab=vocab)
                 beat(a.monitor_dir, "native_prefill", family=family, case=case["id"], resume_tokens=len(history))
-
-                def pulse(count):
-                    if count % TURN_TOKENS == 0:
-                        beat(a.monitor_dir, "replay_committed_tokens", family=family, case=case["id"], tokens=count)
-
-                replayed = replay(decoder, history, pulse, deadline)
-                forwards += replayed
-                if replayed < len(history):
-                    break
-                active[family] = decoder
+                active[family] = (decoder, 0)
+            decoder, ordinal = active[family]
             for _ in range(TURN_TOKENS):
                 if datetime.now(timezone.utc) >= deadline:
                     break
-                token = active[family].advance()
+                token = advance_trace(decoder, journal, case["id"], history, ordinal, capture)
                 forwards += 1
-                journal.append(case["id"], history, token)
+                ordinal += 1
                 if token == tokenizer.eos_token_id:
                     del active[family]
                     queue.popleft()
                     break
-            beat(a.monitor_dir, "native_trace_collection", family=family, case=case["id"], generated_tokens=len(history))
-            collate(a.out, cases, histories, tokenizer, status="running", forwards=forwards, deadline=deadline)
+            if family in active:
+                active[family] = (decoder, ordinal)
+            stage = "replay_committed_tokens" if ordinal < len(history) else "native_trace_collection"
+            beat(a.monitor_dir, stage, family=family, case=case["id"], generated_tokens=len(history), cursor=ordinal)
+            collate_progress("running")
     status = "paused_at_wall_clock" if any(queues.values()) else "queue_completed"
-    collate(a.out, cases, histories, tokenizer, status=status, forwards=forwards, deadline=deadline)
+    collate_progress(status)
     beat(a.monitor_dir, status, native_forwards=forwards)
 
 
@@ -219,7 +289,12 @@ def run(a):
     if (plan["schema"] != SCHEMA or sha(a.plan / "cases.json") != plan["cases_sha256"]
             or plan["reasoning_effort"] != EFFORT):
         raise ValueError("trace collection registration mismatch")
-    for name, expected in plan["source_sha256"].items():
+    source_hashes = plan["source_sha256"]
+    registration = None
+    if a.capture_registration:
+        registration = capture_registration(a.capture_registration, a.plan)
+        source_hashes = registration["source_sha256"]
+    for name, expected in source_hashes.items():
         if Path(name).name != name or sha(Path(__file__).with_name(name)) != expected:
             raise ValueError("registered source differs")
     cases = read(a.plan / "cases.json")
@@ -235,15 +310,27 @@ def run(a):
             raise ValueError("collection identity differs from the previous attempt")
         if not attestation.exists():
             dump(attestation, identity)
-        with closing(sqlite3.connect(a.out / "tokens.sqlite3")) as connection:
-            journal = TokenJournal(connection)
+        journal_path = a.journal or a.out / "tokens.sqlite3"
+        if a.journal and (registration is None or not journal_path.is_file()):
+            raise ValueError("an external journal requires the registered, migrated activation database")
+        with closing(sqlite3.connect(journal_path)) as connection:
+            journal = TokenJournal(connection, capture=registration is not None)
             histories = journal.existing(c["id"] for c in cases)
             beat(a.monitor_dir, "loading_model")
             with DirectWeights(a.shard) as weights:
                 model, packed = ck.load_model(a.snapshot, weights, "cuda")
                 if packed != 176:
                     raise ValueError("packed native tensor roster changed")
-                dispatch(model, tokenizer, vocab, a, cases, journal, histories, deadline)
+                capture = VisitCapture(model) if registration else nullcontext()
+                if registration is not None:
+                    capture_identity = journal_path.with_suffix(".json")
+                    recorded = {**registration, "model_identity": identity}
+                    if capture_identity.exists() and read(capture_identity) != recorded:
+                        raise ValueError("activation journal identity changed")
+                    if not capture_identity.exists():
+                        dump(capture_identity, recorded)
+                with capture as live_capture:
+                    dispatch(model, tokenizer, vocab, a, cases, journal, histories, deadline, live_capture)
 
 
 def main():
@@ -252,13 +339,20 @@ def main():
     registration = commands.add_parser("register")
     registration.add_argument("--out", type=Path, required=True)
     registration.add_argument("--exclude-registration", type=Path, action="append", default=[])
+    capture = commands.add_parser("register-capture")
+    capture.add_argument("--plan", type=Path, required=True)
+    capture.add_argument("--out", type=Path, required=True)
     worker = commands.add_parser("run")
     for name in ("plan", "out", "monitor-dir", "lt", "shard", "snapshot", "metadata"):
         worker.add_argument(f"--{name}", type=Path, required=True)
     worker.add_argument("--until", required=True)
+    worker.add_argument("--capture-registration", type=Path)
+    worker.add_argument("--journal", type=Path)
     args = parser.parse_args()
     if args.command == "register":
         register(args.out, args.exclude_registration)
+    elif args.command == "register-capture":
+        register_capture(args.plan, args.out)
     else:
         run(args)
 
