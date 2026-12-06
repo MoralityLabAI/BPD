@@ -100,3 +100,7 @@ prospective independent sham population (59 roots for a 95/95 max
 envelope), measured effect exceeding its scientific minimum, and a
 fresh protected cohort. No old sealed populations opened. No claim
 of equivalence, mechanism, or competition performance.
+
+## Error-directed feedback variant
+
+[TRN09_FEEDBACK.md](TRN09_FEEDBACK.md) specifies one bounded outer loop in which lens errors nominate native mechanistic measurements and independently qualified effects drive the next atlas/lens fit. It retains the entry gates and matched cost controls.
