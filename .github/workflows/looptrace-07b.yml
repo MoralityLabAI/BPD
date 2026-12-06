@@ -1,0 +1,61 @@
+name: LoopTrace-07B native fit pilot
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'Manifold/gym/looptrace07_native/**'
+      - '.github/workflows/looptrace-07b.yml'
+permissions:
+  contents: read
+jobs:
+  native-fp32:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: .
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.2.6 huggingface_hub psutil
+      - run: python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m unittest Manifold.gym.looptrace07_native.test_tinylora -v
+      - name: Fetch pinned checkpoint
+        run: |
+          python -c "from huggingface_hub import hf_hub_download; import shutil; shutil.copyfile(hf_hub_download(repo_id='gaoxin492/TinyRecursiveModels-Sudoku-Extreme-att',filename='step_21700'), 'checkpoint.pt')"
+          echo '932b5e0df4e90021c21a064d4e716154086c46fda7afa676ea294484a30e38c3  checkpoint.pt' | sha256sum -c -
+      - name: Corrected fixed-dose gates
+        run: |
+          mkdir -p receipt
+          for dtype in fp32 bf16; do
+            for mode in pulse persistent; do
+              for edit in rank1 tiny; do
+                arm="$dtype-$mode-$edit"
+                /usr/bin/time -v -o "receipt/$arm.resource" timeout 25s python -m Manifold.gym.looptrace07_native.native_gate --checkpoint checkpoint.pt --dtype "$dtype" --mode "$mode" --edit "$edit" > "receipt/$arm.json"
+              done
+            done
+          done
+          python - <<'PY'
+          import json,glob
+          for p in sorted(glob.glob('receipt/*.json')):
+              d=json.load(open(p))
+              assert abs(d['relative_weight_frobenius']-.01)<1e-6
+              if d['dtype']=='fp32': assert d['delivery_pass']
+              print('Delivery:',p,d['relative_weight_frobenius'],d['delivery_pass'],max(c['relative_l2'] or 0 for c in d['calls']))
+          PY
+      - name: Directional derivative
+        run: |
+          mkdir -p receipt/fd
+          /usr/bin/time -v -o receipt/fd/resource.txt timeout 25s python -m Manifold.gym.looptrace07_native.fit_pilot --checkpoint checkpoint.pt --mode fd --out receipt/fd
+      - name: Bounded four-coordinate fitting
+        run: |
+          mkdir -p receipt/fit
+          /usr/bin/time -v -o receipt/fit/resource.txt timeout 25s python -m Manifold.gym.looptrace07_native.fit_pilot --checkpoint checkpoint.pt --mode fit --out receipt/fit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: looptrace-07b-native-receipts
+          path: receipt/

@@ -28,3 +28,12 @@ class TinyLoRA(nn.Module):
 
     def forward(self, x):
         return F.linear(x, self.delta().to(dtype=x.dtype))
+
+
+def normalize_delta(delta, weight, relative_norm):
+    """Fixed nonzero engineering dose, independent of adapter coordinates."""
+    n = delta.float().norm()
+    w = weight.detach().float().norm()
+    if relative_norm < 0 or not torch.isfinite(n) or not torch.isfinite(w) or n <= 0 or w <= 0:
+        raise ValueError('invalid delta, reference weight or dose')
+    return delta.float() * (relative_norm * w / n)
