@@ -190,3 +190,56 @@ answers, teacher/lens/adapter hashes, gradient vectors or bounded
 summaries, finite update receipts and rollback checks, resource logs,
 stage status and per-root/per-visit/step outcomes. Push a stacked PR
 on #258 with a commit-pinned bundle and reproducible commands. No NDIF.
+
+## Shared retention and finite-update implementation (SLT-BPD04)
+
+LoopedTransformers [PR #460](https://github.com/MoralityLabAI/LoopedTransformers/pull/460),
+source 4b9c9fb2d794bab095363721c57690a23fab3d10,
+experiments/slt_bpd04/ provides the companion local objective and utility
+interface. Its constructed autoregressive stress fixture reproduces
+short wrong completions, shows that exact prefix KL alone can permit
+collapse, and finds substantially better retention with finite guards
+but still fails 95% on fresh retention roots. The guarded causal-credit
+contrast is negative. This is separate engineered evidence, not native
+mechanistic evidence. See RESULTS.md and RESULTS.json in that PR.
+
+Use a pinned sibling LoopedTransformers checkout on PYTHONPATH, then:
+
+    from experiments.slt_bpd04.native_utility import (
+        Prefix, bind_dense, capture_reference, gradient_path_smoke, utility_trials
+    )
+
+Bind one actual qualified dense projection (e.g. the site-17 query linear
+used in TRN08) with bind_dense after native checkpoint custody checks.
+The original dense base is frozen; the rank-four delta uses FP32 leaves.
+One module identity is reused across all actual recurrent calls. Supply
+forward(Prefix) that computes full-sequence next-token native logits,
+without inference-only detach or mutable cache. The invocation smoke
+checks early output cotangents; it is not a substitute for exact
+checkpoint replay and directional finite-difference parity.
+
+Build fixed Prefix rows from fresh independently verified full
+reasoning rollouts. Include selected actual pre-stop and final answer
+prefixes. capture_reference disables just the adapter, stores full
+teacher logits in a bounded CPU bank (default 64 MiB), and binds
+caller-attested checkpoint/head/tokenizer/site identity. Use separate
+retention-train and calibration banks. utility_trials streams one
+native prefix graph at a time to accumulate root-weighted task/KL and
+auxiliary gradients. Each frozen-lens auxiliary callback must execute
+the actual native differentiable read path on its declared prefix,
+with fixed semantic target and no per-case answer-option input.
+Compare matched forward/reversible/shuffled callbacks at gamma .1/.3
+and a predeclared norm ladder. For true two-state credit, use the exact
+antisymmetric credit loss, not an arbitrary negative lens loss.
+
+The free_score callback must execute actual full model generation with
+independent exact verification, on calibration only; a prefix argmax
+is insufficient for native retention. Include diverse difficult roots
+and both efforts where relevant, and report the actual reasoning
+length distribution and regressions. utility_trials measures task-only,
+task+retention and auxiliary directions, all with finite rollback.
+It never commits an update or authorizes training. Read all equal-radius
+comparisons, actual delivered norm, prefix KL, worst-root KL and
+premature-stop probability. Freeze direction selection on calibration
+before a separate prospective evaluation. Retention remains mandatory
+at the final checkpoint. No GPU run was executed in the CPU CI.
