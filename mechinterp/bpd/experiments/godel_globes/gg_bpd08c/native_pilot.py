@@ -19,6 +19,12 @@ CAL_HASH='16618c2f2e0f890e15613c5cf87d631d61c9efef1fe9c7a2835eeb30394e737a'
 FACTOR_HASH='817ef343a9dc02b8d843869680bff7e967b59b78e0232f68ddfcbf7435fe2a8f'
 
 
+def save_logits(path, logits):
+    z=np.asarray(logits)
+    if z.ndim!=1 or z.size==0 or not np.isfinite(z).all():raise ValueError('invalid full-head logits')
+    np.savez_compressed(path,logits=z)
+
+
 def verify_gate(cal,factors):
     if sha(cal)!=CAL_HASH or sha(factors)!=FACTOR_HASH:raise ValueError('frozen calibration or factor hash mismatch')
     data=json.loads(gzip.decompress(cal.read_bytes()))
@@ -95,6 +101,8 @@ def main():
                     with InklingAdditiveHook(module,AdditivePatchSpec(sid,q,tuple(base))) as hook:z=forward(row)
                     parity=float(np.max(np.abs(z-clean)))
                     if parity>.003:raise RuntimeError('zero-hook full-head parity failed')
+                    (a.out/'logits').mkdir(exist_ok=True)
+                    save_logits(a.out/'logits'/(rid+'-zero.npz'),z)
                     save('zero/'+rid+'.json.gz',{'max_abs':parity,'receipt':hook.finish()},True)
                     record={'root':rid,'clean_correct':bool(int(clean.argmax())==row['correct']),
                             'clean_contrast':float(clean[row['correct']]-clean[row['distractor']]),
@@ -114,6 +122,7 @@ def main():
                                     with InklingAdditiveHook(module,AdditivePatchSpec(sid,q,tuple(base))) as hook:z=forward(row)
                                     receipt=hook.finish();c=float(z[row['correct']]-z[row['distractor']]);correct=bool(int(z.argmax())==row['correct'])
                                     namefile=f'{rid}-{dose:.2f}-{kind}-{sign}.json.gz'
+                                    save_logits(a.out/'logits'/(namefile[:-8]+'.npz'),z)
                                     save('arms/'+namefile,{'contrast':c,'correct':correct,'receipt':receipt},True)
                                     entry['arms'].append({'kind':kind,'sign':sign,'contrast':c,'correct':correct,'delivery_error_l2':receipt['delivered']['error_l2']})
                                 except Exception as e:

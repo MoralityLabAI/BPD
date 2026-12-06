@@ -1,6 +1,7 @@
 import tempfile,unittest
 from pathlib import Path
-from native_pilot import evalmath_spec,verify_gate
+import numpy as np
+from native_pilot import evalmath_spec,verify_gate,save_logits
 
 
 class NativeContractTests(unittest.TestCase):
@@ -17,6 +18,13 @@ class NativeContractTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/'x';p.write_bytes(b'not a plan')
             with self.assertRaisesRegex(ValueError,'hash mismatch'):verify_gate(p,p)
+
+    def test_full_logits_roundtrip(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'head.npz';z=np.array([.5,-1.,3.],dtype=np.float32)
+            save_logits(p,z)
+            with np.load(p,allow_pickle=False) as f:self.assertTrue(np.array_equal(f['logits'],z))
+            with self.assertRaises(ValueError):save_logits(p,np.array([np.nan]))
 
 
 if __name__=='__main__':unittest.main()
