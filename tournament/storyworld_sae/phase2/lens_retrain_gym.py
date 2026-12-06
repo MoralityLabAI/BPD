@@ -177,7 +177,7 @@ def objective(m,adapter,lens,a,y,arm,w):
     if arm.endswith("_edge"):
         def edge(h,n,t):return BETA/T*permutation_consistency(lens(h,m.head),lens(n,m.head),P[a[:,t]])
     return h0,step,loss,edge
-def fit_adapter(m,lenses,ws,arm,seed,weights):
+def fit_adapter(m,lenses,ws,arm,seed,weights,*,steps=ADAPTER_STEPS,checkpoint=None):
     ad=Adapter(seed+500);params=tuple(ad.parameters())
     opt=torch.optim.AdamW(params,lr=.004,weight_decay=.001)
     a,y=data(ws);T=a.shape[1]
@@ -185,7 +185,9 @@ def fit_adapter(m,lenses,ws,arm,seed,weights):
     lens=None if arm.startswith("task_") else lenses["forward" if arm.startswith("forward") else "reverse"]
     w=weights if arm=="reverse_aligned" else weights[::-1] if arm=="reverse_shuffled" else [1/(T-1)]*(T-1)
     history=[];parity=None;max_state=0.;max_loss=0.;max_edge=0.;calls=0;slots=0;started=time.perf_counter()
-    for u in range(ADAPTER_STEPS):
+    if type(steps)is not int or steps<1:raise ValueError("invalid training budget")
+    if checkpoint is not None:checkpoint(0,ad)
+    for u in range(steps):
         i=torch.randint(len(a),(BATCH,),generator=gen);h0,step,loss,edge=objective(m,ad,lens,a[i],y[i],arm,w)
         r=replay_adjoint(step,loss,h0,params,depth=T,interval=3,atol=1e-6,rtol=1e-5,edge_loss=edge)
         if u==0:
@@ -203,10 +205,11 @@ def fit_adapter(m,lenses,ws,arm,seed,weights):
         for p,g in zip(params,r.parameter_grads):p.grad=g.clone()
         gn=float(nn.utils.clip_grad_norm_(params,1.))
         opt.step()
+        if checkpoint is not None:checkpoint(u+1,ad)
         history.append({"step":u+1,"loss":r.loss,"preclip_grad_norm":gn})
         q=r.receipt;calls+=q["total_step_calls"];slots=max(slots,q["peak_retained_state_slots_upper"])
         max_state=max(max_state,q["max_state_replay_error"]);max_loss=max(max_loss,q["max_loss_replay_error"]);max_edge=max(max_edge,q["max_edge_replay_error"])
-    return freeze(ad),{"arm":arm,"steps":ADAPTER_STEPS,"trainable_parameters":sum(p.numel() for p in params),
+    return freeze(ad),{"arm":arm,"steps":steps,"trainable_parameters":sum(p.numel() for p in params),
         "label_weights":w,"edge_weight":BETA if edge is not None else 0.,"step_calls":calls,
         "accounted_state_slots":slots,"max_state_replay_error":max_state,"max_local_loss_replay_error":max_loss,
         "max_edge_replay_error":max_edge,"first_step_full_tape_parity":parity,
