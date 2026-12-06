@@ -8,7 +8,7 @@ The input is the GG-BPD-08B evidence directory from BPD commit `7245e3fb19ef7188
 python Manifold/gym/looptrace07_native/delivery_replay.py PATH_TO_GG08B_EVIDENCE > delivery.json
 ```
 
-On this CPU, BF16 delivered 0/48 requests within the original 1% relative-L2 tolerance (errors 0.03949â€“0.12004); the FP32 arithmetic comparison delivered 48/48 (errors 6.32e-7â€“2.03e-6). Four development roots all come from one checkpoint and one grammar. This arithmetic result provides a reason to test an actual FP32 hook; it is not evidence of causal repair, safety, or an end-to-end solution. The existing independent `audit_residual_receipts.py` also passed, including rejection of incomplete outcomes.
+On this CPU, BF16 delivered 0/48 requests within the original 1% relative-L2 tolerance (errors 0.03949–0.12004); the FP32 arithmetic comparison delivered 48/48 (errors 6.32e-7–2.03e-6). Four development roots all come from one checkpoint and one grammar. This arithmetic result provides a reason to test an actual FP32 hook; it is not evidence of causal repair, safety, or an end-to-end solution. The existing independent `audit_residual_receipts.py` also passed, including rejection of incomplete outcomes.
 
 `delivery-receipt.json` preserves all 48 comparisons; `resource-receipt.json` records a supervised rerun, with 25-second and 6-GiB process-tree sampled RSS limits. Sampling can miss transient peaks. This is engineering only, with no independently measured behavioral effects or matched sham effect distribution; a valid effect-based EvalMath preflight cannot yet be calculated. Per repository instructions, run the preflight on independent development effects and matched shams before interpreting a benchmark or planning confirmation.
 
@@ -39,9 +39,7 @@ Both programs are run under `supervise.py` with a 25-second and 6-GiB sampled pr
 
 No matched-sham behavioral effect distribution exists, and these exposed two roots cannot support an effect-based EvalMath preflight or an inferential comparison. Do not invent inputs to the planner. Before interpreting a benchmark, acquire independent development roots and physically matched shams, define the comparison family and effect floor, and run the required preflight. No confirmation roots were opened.
 
-Remaining: resolve the GG-BPD-08B delivery path, validate more native sites and dtypes, train and evaluate the broader adapter/control sweep, execute remaining tasks and manifold experiments, retrieve and verify LT-01â€“06 artifacts, and produce the full dataset and audit. LT-06 CI logs describe synthetic engineering results, not a native calibration.
-=======
-Remaining: resolve the GG-BPD-08B delivery path, validate additional native sites and finite differences, train adapters, execute the behavioral and geometry experiments, retrieve and verify LT-01â€“06 artifacts, and produce the dataset and audit. LT-06 CI logs describe synthetic engineering results, not a native calibration. No scientific inference follows from these gates.
+Remaining: resolve the GG-BPD-08B delivery path, validate more native sites and dtypes, train and evaluate the broader adapter/control sweep, execute remaining tasks and manifold experiments, retrieve and verify LT-01–06 artifacts, and produce the full dataset and audit. LT-06 CI logs describe synthetic engineering results, not a native calibration.
 
 ## LT-07B: first native optimization and derivative gate
 
