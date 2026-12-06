@@ -1,0 +1,138 @@
+{
+  "schema": "BPD/CV-03/expansion/v1",
+  "evidence": "procedural_development_only",
+  "source_commit": "e9cfff6c70fbf67eae70ae8e3e57ce0e85df8835",
+  "gym_sha256": "3ff9d3f5bab10d53cbf56ae5e03ec34514371ed577d669d4f50c0c0b92acc243",
+  "evalmath_commit": "f59c001152e37aad5e09095cc0a340b0089f53f1",
+  "evalmath_sha256": {
+    "evaluation_cv": "5221fe5e7420c8f69ce20f53c138a9625da097d4fa227f9310c89bea5f40d4dd",
+    "evaluation_cv02": "14ebbcb987110b11d694a64e78131a027dd1d9dfbf32362762b286ffa2a23227"
+  },
+  "raw_receipt_sha256": "1292a1b6b304b28daf179cf3d44fa7ef1b77d92ffd76f4ebd77b640406d5715d",
+  "prior_pilot_receipt_sha256": "8a1ad414687eea132fb988b5c51a4248860005d8f2fafc5e7a48859c1941f16a",
+  "compact_csv_sha256": "2c76d1444c901cd632c16beff569f3f25902f907b6a0fca882bdbc357103fe19",
+  "full_summary_sha256": "00e05c69226f2cfa94786341ca8374c6eda880586770229c6a0ca26a5071332c",
+  "analysis_source_sha256": "4bbef5ed91b6eda3aa1c9abbe7a343286cf3a2150b70fee841ffcbd967f9bafc",
+  "counts": {
+    "paired_fits": 1920,
+    "scored_rows": 17920,
+    "reference_roots_per_panel": 512,
+    "paired_reference_scores": 983040
+  },
+  "resource": {
+    "cpu_seconds": 83.833721876,
+    "offline_reference_cpu_seconds": 75.50988324900004,
+    "peak_rss_kib": 122136,
+    "address_space_cap_bytes": 2147483648
+  },
+  "checks": {
+    "original_16_rows_fits_decisions_reproduced": true,
+    "equal_dose_and_no_sealed_ids": true,
+    "local_tests": "3/3"
+  },
+  "bootstrap": {
+    "seed": 20261208,
+    "replicates": 20000,
+    "unit": "independent outer procedural panel",
+    "interval": "paired percentile 95%, descriptive unadjusted"
+  },
+  "policy_order": [
+    "PILOT_ONLY",
+    "ADD_FRESH_ROOTS",
+    "ADD_FIT_SEEDS",
+    "RESAMPLE_SPLITS",
+    "ADAPTIVE"
+  ],
+  "all_64": {
+    "mse": [
+      0.0011746640786748387,
+      0.0008349192921851853,
+      0.000944548030291407,
+      0.001062535510376567,
+      0.0010237074013764239
+    ],
+    "adaptive_counts": {
+      "ADD_FIT_SEEDS": 24,
+      "ADD_FRESH_ROOTS": 11,
+      "RESAMPLE_SPLITS": 29
+    },
+    "reduction_ci": [
+      null,
+      [
+        0.05761129129361823,
+        0.47149172645285803
+      ],
+      [
+        0.07277542642395252,
+        0.2981524609017647
+      ],
+      [
+        -0.06878621443777133,
+        0.23124913428617883
+      ],
+      [
+        -0.08075814184413543,
+        0.3095576248459358
+      ]
+    ]
+  },
+  "repeated_16": {
+    "mse": [
+      0.0011260687748710658,
+      0.0010635906055903902,
+      0.0008294115027828316,
+      0.0009176245291928981,
+      0.0009281376290448992
+    ],
+    "adaptive_counts": {
+      "ADD_FIT_SEEDS": 9,
+      "ADD_FRESH_ROOTS": 2,
+      "RESAMPLE_SPLITS": 5
+    }
+  },
+  "new_48": {
+    "mse": [
+      0.0011908625132760968,
+      0.0007586955210501172,
+      0.000982926872794265,
+      0.0011108391707711233,
+      0.0010555639921535987
+    ],
+    "adaptive_counts": {
+      "ADD_FIT_SEEDS": 15,
+      "ADD_FRESH_ROOTS": 9,
+      "RESAMPLE_SPLITS": 24
+    },
+    "reduction_ci": [
+      null,
+      [
+        0.10205106289632503,
+        0.5450297925187083
+      ],
+      [
+        0.03721236435245943,
+        0.28736306397936384
+      ],
+      [
+        -0.14326230866329817,
+        0.23656533714663244
+      ],
+      [
+        -0.137645533399629,
+        0.32771213129608984
+      ]
+    ],
+    "adaptive_minus_fresh_mse": 0.00029686847110348147,
+    "adaptive_minus_fresh_ci": [
+      0.00004445543252157549,
+      0.0005790967392408664
+    ],
+    "mean_tranche_cpu_seconds": {
+      "ADD_FRESH_ROOTS": 0.01636125179167003,
+      "ADD_FIT_SEEDS": 0.017658325333336444,
+      "RESAMPLE_SPLITS": 0.017054012666671836,
+      "ADAPTIVE": 0.017248955166673612
+    }
+  },
+  "limits": "Same procedural generator and seed namespace; distinct panel IDs 16–63. No native TRM or confirmation. Work units illustrative; tranche timing excludes planner and offline reference. Finite per-fit benchmark; no multiplicity-adjusted inference. Compact CSV values rounded to 12 decimals. Full raw receipt and full analysis distributed separately."
+}
