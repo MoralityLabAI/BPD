@@ -90,9 +90,11 @@ def radial_direction(b,u,seed,radial_target=None):
 
 def choose_sham(b,u,cp,cm,dose,basis,seed,count=64):
     best=None
-    radial_target=float(cp@(b/np.linalg.norm(b))/dose)
+    # Match the snapped component's measured dose and radial displacement.
+    sham_dose=float(np.linalg.norm(cp))
+    radial_target=float(cp@(b/np.linalg.norm(b))/sham_dose)
     for i in range(count):
-        s=radial_direction(b,u,seed+i,radial_target);sp,sm=symmetric_pair(b,dose*s)
+        s=radial_direction(b,u,seed+i,radial_target);sp,sm=symmetric_pair(b,sham_dose*s)
         try:
             q=pair_geometry(b,cp,cm,sp,sm,dose)
             mp=metrics(b,sp,dose*s,basis);mm=metrics(b,sm,-dose*s,basis)
