@@ -5,7 +5,7 @@ Invoke under trn08_supervisor with a fresh output path and pinned sibling
 LoopedTransformers checkout. A failure receipt is a valid outcome.
 """
 from __future__ import annotations
-import argparse,hashlib,importlib,importlib.metadata,json,os,subprocess,sys,time,traceback
+import argparse,hashlib,importlib.util,importlib.metadata,json,os,subprocess,sys,time,traceback,types
 from pathlib import Path
 os.environ.update(HF_HUB_OFFLINE="1",TRANSFORMERS_OFFLINE="1",HF_HUB_DISABLE_PROGRESS_BARS="1")
 import torch
@@ -41,12 +41,22 @@ def bind_sources(root):
         # Canonical git blob compare with Windows CRLF explicitly allowed.
         raw=resolve(root,name).read_bytes();committed=subprocess.check_output(["git","-C",str(root),"show",f"{LT_PIN}:{name}"])
         if raw!=committed and raw.replace(b"\r\n",b"\n")!=committed:raise ValueError("source bytes changed: "+name)
-    sys.path.insert(0,str(root))
-    ck=importlib.import_module("research_gym.inkling_routing_01.checkpoint")
-    util=importlib.import_module("experiments.slt_bpd04.native_utility")
-    obj=importlib.import_module("experiments.slt_bpd04.objective")
-    for mod,name in zip((ck,util,obj),names):
-        if Path(mod.__file__).resolve()!=resolve(root,name):raise ValueError("unexpected source import")
+    # BPD has its own regular experiments package. An LT namespace package
+    # can lose import resolution even if its path precedes BPD on sys.path.
+    # Load only the pinned modules under an isolated package name.
+    ns="_lenscat_pinned_slt04"
+    pkg=types.ModuleType(ns);pkg.__path__=[str(resolve(root,"experiments/slt_bpd04"))]
+    sys.modules[ns]=pkg
+    def load(name,path):
+        spec=importlib.util.spec_from_file_location(name,resolve(root,path))
+        if spec is None or spec.loader is None:raise ValueError("unable to load pinned module")
+        mod=importlib.util.module_from_spec(spec);sys.modules[name]=mod
+        try:spec.loader.exec_module(mod)
+        except BaseException:sys.modules.pop(name,None);raise
+        return mod
+    ck=load("_lenscat_pinned_checkpoint",names[0])
+    obj=load(ns+".objective",names[2])
+    util=load(ns+".native_utility",names[1])
     return ck,util,{name:sha(resolve(root,name)) for name in names}
 
 def main(a):

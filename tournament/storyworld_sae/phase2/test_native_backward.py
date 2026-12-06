@@ -1,10 +1,12 @@
-import unittest
-from dataclasses import dataclass
+import unittest,os
+from pathlib import Path
 import torch
 from torch import nn
 from .native_backward import ExpertReplay,qualify,effective_delta_norm,factor_hash,direction_trials,CappedReferenceTape,capture_gradient,compare
 # CI uses the actual pinned SLT04 utility, on a small recurrent instrument.
-from experiments.slt_bpd04.native_utility import bind_dense,Prefix
+from .native_stage0 import bind_sources
+_,util,_=bind_sources(Path(os.environ["LENS_CAT_LT_ROOT"]))
+bind_dense,Prefix=util.bind_dense,util.Prefix
 
 class Expert(nn.Module):
     def __init__(self):
