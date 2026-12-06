@@ -8,7 +8,7 @@
     "training_runs": 0
   },
   "checks": {
-    "adapter_unittests": 9,
+    "adapter_unittests": 16,
     "BPD_Inkling_independent_CPU_fixture_tests": 20,
     "TRM_train_fit_decisions_verified": 10240
   },
@@ -26,7 +26,8 @@
       "quarantined_files": 114,
       "protected_signal": 97,
       "credential_signal": 63,
-      "off_topic_files": 3
+      "off_topic_files": 3,
+      "bounded_recovery_trajectories": 2
     },
     "local_active": {
       "files_seen": 1146,
@@ -75,16 +76,16 @@
     "cross_source_clusters": 0,
     "quarantined_clusters": 543
   },
-  "trajectories": 13,
+  "trajectories": 15,
   "trajectory_families": {
-    "parameter_decomposition": 1,
-    "BPD": 2,
+    "parameter_decomposition": 2,
+    "BPD": 3,
     "EvalMath": 3,
-    "low_VRAM": 5,
+    "low_VRAM": 7,
     "activation_intervention": 1,
     "LDT": 3,
     "TRM": 2,
-    "Inkling": 2
+    "Inkling": 3
   },
   "trajectory_families_by_source": {
     "local_active": {
@@ -96,27 +97,37 @@
       "LDT": 3,
       "TRM": 2,
       "Inkling": 2
+    },
+    "hf_archive": {
+      "BPD": 1,
+      "low_VRAM": 2,
+      "parameter_decomposition": 1,
+      "Inkling": 1
     }
   },
   "trajectory_events": {
     "user": 38,
     "tool_pair": 1381,
     "assistant": 159,
-    "tool_outputs_with_failure_signal": 86
+    "tool_outputs_with_failure_signal": 86,
+    "bounded_operation": 6
   },
   "trajectory_reference_counts": {
     "campaign_report_links": 3,
-    "observed_exact_commit_or_blob_links": 0
+    "observed_exact_commit_or_blob_links": 0,
+    "bounded_operation_links": 2
   },
   "campaign_groups": {
     "parameter-decomp": 1,
     "unresolved": 8,
     "ldt-fiber": 3,
-    "bdb-vram": 1
+    "bdb-vram": 1,
+    "nanbeige-bpd": 1,
+    "inkynano-residency": 1
   },
   "planned_trajectory_splits": {
     "train": 4,
-    "unresolved_review": 8,
+    "unresolved_review": 10,
     "development": 1
   },
   "candidate_counts_by_source": {
@@ -179,5 +190,29 @@
     "estimated_admitted_train_tokens": 0,
     "admitted_train_tokens": 0
   },
-  "training_admitted": 0
+  "training_admitted": 0,
+  "operation_deduplication": {
+    "local_trajectories": 13,
+    "remote_operations_checked": 6,
+    "local_tool_pairs_checked": 1381,
+    "local_session_identity_matches": 0,
+    "remote_operations_with_local_command_hits": 1,
+    "remote_operations_with_comparable_local_projections": 0,
+    "duplicates_against_local": 0,
+    "duplicates_within_recovery": 0,
+    "retained_remote_operations": 6
+  },
+  "bounded_remote_recovery": {
+    "trajectories": 2,
+    "operations": 6,
+    "source_sessions_released_from_quarantine": 0,
+    "operations_by_family": {
+      "low_VRAM": 2,
+      "BPD": 2,
+      "parameter_decomposition": 1,
+      "Inkling": 1
+    },
+    "candidate_rows_added": 0,
+    "training_admitted": 0
+  }
 }
