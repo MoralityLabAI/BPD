@@ -10,6 +10,8 @@ class ResourceSupervisorTest(unittest.TestCase):
         self.assertEqual(result['status'],'timeout')
         self.assertIn('READY test',result['stdout'])
         self.assertEqual(result['hard_working_set_limit_bytes'],6*1024**3)
+        self.assertEqual(result['job_commit_limit_bytes'],6*1024**3)
+        self.assertTrue(result['working_set_flags'] & 0x4)
         self.assertLess(result['arm_wall_seconds'],2)
     def test_success(self):
         result=run([sys.executable,'-c',"print('READY test',flush=True); print('done',flush=True)"],timeout=10,ready=True,setup_timeout=30)
