@@ -113,6 +113,22 @@ def main():
             parity.append(bool(torch.equal(model.digit_logits(h), assembled)))
         if not all(parity):
             raise RuntimeError('split execution differs from native ACT step')
+        # Gate each rank/coordinate basis at the intended weight scale before fitting.
+        generator = torch.Generator().manual_seed(17007)
+        coordinates.copy_(torch.randn(a.coordinates, generator=generator))
+        coordinates.mul_(.01 * weight.norm() / adapter.delta().norm())
+        preflight_delivery = []
+        logits(model, train_state, adapter, preflight_delivery)
+        logits(model, dev_state, adapter, preflight_delivery)
+        coordinates.zero_()
+        preflight_pass = len(preflight_delivery) == 2 and all(
+            x['relative_l2'] is not None and x['relative_l2'] <= .01 for x in preflight_delivery)
+        if not preflight_pass:
+            a.out.mkdir(parents=True, exist_ok=True)
+            (a.out/'receipt.json').write_text(json.dumps({'status':'PRETRAIN_DELIVERY_FAILED',
+                'checkpoint_sha256':digest, 'coordinates':a.coordinates, 'rank_bound':a.rank,
+                'preflight_delivery':preflight_delivery}, indent=2)+'\n')
+            raise SystemExit(2)
     losses = []
     for _ in range(a.steps):
         optimizer.zero_grad(set_to_none=True)
@@ -143,6 +159,7 @@ def main():
                'rank_bound': a.rank, 'coordinates': a.coordinates, 'optimizer': 'Adam', 'learning_rate': .002,
                'training_steps': a.steps, 'losses': losses, 'relative_weight_frobenius': float(np.linalg.norm(delta)/weight.detach().norm().item()),
                'split_execution_digit_logits_exact': parity,
+               'pretraining_delivery': preflight_delivery,
                'singular_values': singular.tolist(), 'delivery': checks,
                'train': {'question_sha256': hashlib.sha256(train['question'].encode()).hexdigest(), 'clean': score(clean_train, **{k: train[k] for k in ('question','answer')}), 'edited': score(edited_train, **{k: train[k] for k in ('question','answer')}) if passed else None},
                'dev': {'question_sha256': hashlib.sha256(dev['question'].encode()).hexdigest(), 'clean': score(clean_dev, **{k: dev[k] for k in ('question','answer')}), 'edited': score(edited_dev, **{k: dev[k] for k in ('question','answer')}) if passed else None},
