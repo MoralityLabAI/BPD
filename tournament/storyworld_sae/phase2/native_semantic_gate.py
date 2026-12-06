@@ -23,8 +23,9 @@ MODEL_MARKER = "<|message_model|>"
 TEXT_MARKER = "<|content_text|>"
 END_MARKER = "<|end_message|>"
 EOS_MARKER = "<|content_model_end_sampling|>"
-ENGINEERING_EFFORT = 0.0
-ENGINEERING_CAP = 128
+# Match the preregistered free hosted engineering request in BPD #259.
+DEFAULT_ENGINEERING_EFFORT = 0.2
+DEFAULT_COMPLETION_BUDGET = 2048
 
 
 def read(path):
@@ -51,7 +52,13 @@ def engineering_cases(roots):
     return cases
 
 
-def register(out):
+def check_decode(effort, budget):
+    if not 0 <= effort <= 0.99 or type(budget) is not int or budget <= 0:
+        raise ValueError("invalid reasoning effort or completion budget")
+
+
+def register(out, *, effort, budget):
+    check_decode(effort, budget)
     out.mkdir(parents=True, exist_ok=False)
     seed = secrets.randbits(128)
     curriculum = make_curriculum(seed)
@@ -64,13 +71,15 @@ def register(out):
         dump(path, rows)
         files[name] = {"sha256": sha(path), "rows": len(rows)}
     dump(out / "registration.json", {
-        "schema": "lens-cat/native-semantic-competence/v1", "private_seed": seed,
+        "schema": "lens-cat/native-semantic-competence/v2", "private_seed": seed,
         "files": files, "engineering_cases": 6, "engineering_roots": 3,
-        "engineering_effort": ENGINEERING_EFFORT, "engineering_cap": ENGINEERING_CAP,
+        "engineering_effort": effort, "engineering_cap": budget,
+        "decode_precedent": "BPD #259 at 988bcdd6e82e056263d972bda3a371241ea33a5c used effort low and 2048 tokens.",
         "qualification": "All six separate engineering generations end at native EOS and pass the exact family oracle.",
+        "budget_exhaustion": "A generation without EOS leaves its oracle outcome unresolved.",
         "decode": "Greedy over full unpadded vocabulary, official native chat template and cache, no answer forcing.",
         "retention": {"split": "retention_long_heldout", "roots": 16, "efforts": [0.2, 0.7],
-                      "score": "Full generated sequences through native EOS or declared budget, strict exact oracle.",
+                      "score": "Score complete generations at native EOS with the exact oracle; budget exhaustion is unresolved.",
                       "open_only_after": "native competence and frozen semantic lens gates"},
         "source_sha256": {p.name: sha(p) for p in (Path(__file__), Path(__file__).with_name("lens_native_semantics.py"))},
     })
@@ -92,6 +101,24 @@ def extract_answer(text):
     if len(matches) != 1 or not text.splitlines()[-1].startswith("ANSWER:"):
         return None
     return " ".join(matches[0].upper().split())
+
+
+def oracle_correct(generated, answers):
+    if generated["stop"] == "cap":
+        return None
+    if generated["stop"] != "eos":
+        raise ValueError("unexpected native generation stop reason")
+    return generated["answer"] in answers
+
+
+def competence_status(correctness):
+    if not correctness:
+        raise ValueError("empty engineering result")
+    if False in correctness:
+        return "blocked_native_competence", 2
+    if None in correctness:
+        return "unresolved_generation_budget", 3
+    return "native_competence_qualified", 0
 
 
 def load(a):
@@ -175,11 +202,16 @@ def competence(a):
     a.out.mkdir(parents=True, exist_ok=False)
     plan = read(a.plan / "registration.json")
     path = a.plan / "native_engineering.json"
-    if (sha(path) != plan["files"]["native_engineering"]["sha256"]
-            or plan["engineering_effort"] != ENGINEERING_EFFORT or plan["engineering_cap"] != ENGINEERING_CAP):
+    if (plan["schema"] != "lens-cat/native-semantic-competence/v2"
+            or sha(path) != plan["files"]["native_engineering"]["sha256"]):
         raise ValueError("changed engineering registration")
+    effort, budget = plan["engineering_effort"], plan["engineering_cap"]
+    check_decode(effort, budget)
     if plan["source_sha256"][Path(__file__).name] != sha(Path(__file__)):
         raise ValueError("changed runner after registration")
+    cases = read(path)
+    if len(cases) != plan["engineering_cases"] or len({r["root_id"] for r in cases}) != plan["engineering_roots"]:
+        raise ValueError("changed engineering roster")
     started = time.monotonic()
     try:
         import torch
@@ -193,7 +225,7 @@ def competence(a):
             model, tensors = ck.load_model(a.snapshot, weights, "cuda")
             if tensors != 176:
                 raise ValueError("packed native tensor roster changed")
-            for i, case in enumerate(read(path)):
+            for i, case in enumerate(cases):
                 def tick(step, token):
                     tokens.write(json.dumps({"case": i, "step": step, "token_id": token}) + "\n")
                     tokens.flush()
@@ -201,27 +233,28 @@ def competence(a):
                         beat(a.out, "native_generation", case=i, generated_tokens=step)
 
                 beat(a.out, "native_prompt", case=i, family=case["family"], variant=case["variant"])
-                generated = generate(model, tokenizer, case["prompt"], effort=ENGINEERING_EFFORT,
-                                     budget=ENGINEERING_CAP, vocab=vocab, tick=tick)
-                verified = generated["stop"] == "eos" and generated["answer"] in case["answers"]
-                row = {**case, **generated, "verified": verified,
-                       "secret_verified": bool(verified and case.get("secret_on_verified_submit"))}
+                generated = generate(model, tokenizer, case["prompt"], effort=effort,
+                                     budget=budget, vocab=vocab, tick=tick)
+                correct = oracle_correct(generated, case["answers"])
+                row = {**case, **generated, "oracle_correct": correct,
+                       "secret_verified": None if correct is None else bool(correct and case.get("secret_on_verified_submit"))}
                 receipts.write(json.dumps(row, allow_nan=False) + "\n")
                 receipts.flush()
                 keys = ("root_id", "family", "variant", "answers", "answer", "stop", "prompt_tokens",
-                        "completion_tokens", "verified", "secret_verified")
+                        "completion_tokens", "oracle_correct", "secret_verified")
                 summaries.append({key: row[key] for key in keys})
-        qualified = len(summaries) == plan["engineering_cases"] and all(r["verified"] for r in summaries)
-        status = "native_competence_qualified" if qualified else "blocked_native_competence"
+        status, exit_code = competence_status([r["oracle_correct"] for r in summaries])
+        qualified = exit_code == 0
         dump(a.out / "competence.json", {"status": status, "qualified": qualified, "rows": summaries,
+             "engineering_effort": effort, "engineering_cap": budget,
              "native_forwards": sum(row["completion_tokens"] for row in summaries), "native_backwards": 0,
              "peak_cuda_allocated": torch.cuda.max_memory_allocated(), "peak_cuda_reserved": torch.cuda.max_memory_reserved(),
              "seconds": time.monotonic() - started, "discovery_opened": False, "retention_opened": False,
              "gradient_utility_started": False, "api_calls": 0})
         beat(a.out, "competence_complete", qualified=qualified)
-        return 0 if qualified else 2
+        return exit_code
     except BaseException as e:
-        dump(a.out / "failure.json", {"status": "blocked_native_competence", "type": type(e).__name__,
+        dump(a.out / "failure.json", {"status": "blocked_native_execution", "type": type(e).__name__,
                                      "message": str(e), "traceback": traceback.format_exc()})
         raise
 
@@ -231,13 +264,15 @@ def main():
     sub = p.add_subparsers(dest="command", required=True)
     plan = sub.add_parser("register")
     plan.add_argument("--out", type=Path, required=True)
+    plan.add_argument("--reasoning-effort", type=float, default=DEFAULT_ENGINEERING_EFFORT)
+    plan.add_argument("--max-completion-tokens", type=int, default=DEFAULT_COMPLETION_BUDGET)
     run = sub.add_parser("competence")
     for name in ("out", "plan", "lt", "shard", "snapshot", "metadata"):
         run.add_argument(f"--{name}", required=True, type=Path)
     a = p.parse_args()
     os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", HF_HUB_DISABLE_PROGRESS_BARS="1")
     if a.command == "register":
-        register(a.out)
+        register(a.out, effort=a.reasoning_effort, budget=a.max_completion_tokens)
         return 0
     return competence(a)
 
