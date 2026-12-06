@@ -149,9 +149,10 @@ def measure(model, row, rank):
             if coefficients is None:
                 coefficients = factor.T @ join(pullbacks[site])
             delta = factor @ coefficients
-            if not torch.isfinite(delta).all() or delta.norm() == 0:
+            raw_norm = float(delta.double().norm())
+            if not torch.isfinite(delta).all() or raw_norm == 0:
                 raise RuntimeError("non-finite or degenerate edit")
-            delta = delta * (DOSE / delta.norm())
+            delta = delta * (DOSE / raw_norm)
         def edit(state):
             return tuple(v+d for v, d in zip(state, split(delta, state), strict=True))
         original = states[site]
@@ -165,18 +166,19 @@ def measure(model, row, rank):
         for _ in range(site, DEPTH):
             edited = advance(edited)
         result = logits(edited)
-        if not torch.equal(result, logits(replay_state)):
+        if not all(torch.equal(a, b) for a, b in zip(edited, replay_state, strict=True)):
             raise RuntimeError("native intervention replay diverged")
-        dose = float(actual.norm())
+        dose = float(actual.double().norm())
         if abs(dose - (0 if direction == "zero" else DOSE)) > 1e-4:
             raise RuntimeError("delivered dose mismatch")
         prediction = result.argmax(dim=-1)
         return {
             "site": site, "direction": direction, "delivered_state_norm": dose,
             "continuation_seconds": time.perf_counter()-branch_start,
-            "delivered_z_h_norm": float(actual[:original[0].numel()].norm()),
-            "delivered_z_l_norm": float(actual[original[0].numel():].norm()),
+            "delivered_z_h_norm": float(actual[:original[0].numel()].double().norm()),
+            "delivered_z_l_norm": float(actual[original[0].numel():].double().norm()),
             "edit_sha256": hashlib.sha256(actual.numpy().tobytes()).hexdigest(),
+            "pre_edit_state_norm": float(join(original).double().norm()),
             "exact": bool(torch.equal(prediction, gold)), "correct_cells": int((prediction == gold).sum()),
             "recovered_cells": int(((clean.argmax(-1) != gold) & (prediction == gold)).sum()),
             "corrupted_cells": int(((clean.argmax(-1) == gold) & (prediction != gold)).sum()),

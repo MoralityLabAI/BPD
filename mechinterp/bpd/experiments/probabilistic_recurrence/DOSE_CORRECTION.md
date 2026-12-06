@@ -1,0 +1,5 @@
+# Dose measurement correction before continuing development
+
+The first assigned root at rank 4 exited on the registered dose check before returning any outcome or selector value. Its receipt is retained as an intention-to-treat failure. A read-only diagnostic of the exception measured the same vector at 2.00010204 with the float32 norm and 2.00001944 with a float64 norm. The norm of the requested float32 edit also differed by 8.12e-5 across reductions. The measured L2 difference between the delivered and requested vectors was 8.81e-6.
+
+Use float64 reductions to normalize and verify dose from this point forward, while forming and applying the edit in float32 and retaining the registered target of 2 and absolute tolerance of 1e-4. The native intervention replay now checks equality of both full terminal states, which also implies full-head parity for the frozen heads. The existing root roster, selectors, comparison family, caps and failure policy remain in force. There are no retries of attempted development arms. The original failed record remains in the numerical gate.
