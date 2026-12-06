@@ -189,3 +189,7 @@ semantic permutation and admissible-set losses, gradient agreement,
 and rejection of impure replay or duplicated shared leaves. They are
 calculus/engineering fixtures. No native model optimization, true
 reversible Inkling layer or effect on task performance has been run.
+
+## Executed engineering receipt
+
+[CI run 47613780068](https://github.com/MoralityLabAI/BPD/actions/runs/47613780068) and [LENS_CAT_RESULTS.json](LENS_CAT_RESULTS.json) record 30 full-tape versus local-loss adjoint comparisons across depths 1/3/8/16/32, multiple replay intervals, and trainable/frozen lenses. Maximum measured absolute gradient error 0 in float64. All four implementation workflows passed. At depth 32 with frozen lens, the conservative accounted retained-state slot upper bound falls from 34 at interval 1 to 12 at interval 5 (2720 to 960 bytes in this fixture), with 96 step calls in both replay schedules. The full tape autograd reference has different storage/work accounting; no measured CUDA memory or speedup claim. Scope remains CPU calculus tests, not native model retraining.
