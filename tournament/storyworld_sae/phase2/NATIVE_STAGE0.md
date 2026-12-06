@@ -87,3 +87,7 @@ host RSS, CUDA peaks, cumulative copied bytes and unpack calls; do not
 compare its wall time to an on-device full tape without disclosure.
 The CPU test checks exact gradient parity and cap failure cleanup.
 If both references are blocked, no native qualification is claimed.
+
+## Verified CI contract receipt
+
+[Run 47650391354](https://github.com/MoralityLabAI/BPD/actions/runs/47650391354) passed five CPU contracts: tied replay and finite secants, capped host tape, low-rank weight accounting, wrong invocation roster rejection, and rollback on failed forward. All four implementation workflows passed at 2fa4d082. Three earlier CI attempts failed at sibling package imports; the runner now verifies the pinned sibling checkout and imports its exact files under an isolated namespace. NumPy dependency is explicit. See NATIVE_STAGE0_RESULTS.json for the receipt. The tests do not measure native Inkling gradients, GPU resource use, or training efficacy.
