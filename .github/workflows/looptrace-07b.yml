@@ -25,11 +25,26 @@ jobs:
       - run: python -m unittest Manifold.gym.looptrace07_native.test_tinylora -v
       - name: Replay archived adapter and responses
         run: python -m Manifold.gym.looptrace07_native.audit_artifacts > lt07c-replay.json
+      - name: Archived directional geometry
+        run: |
+          python -m Manifold.gym.looptrace07_native.curvature > lt07d-geometry.json
+          python - <<'PY'
+          import json
+          d=json.load(open('lt07d-geometry.json'))
+          print('JVP L2:',d['jvp_l2'])
+          print('Radii:',json.dumps(d['radii']))
+          print('Second secant cosine:',d['second_secant_cross_radius_cosine'])
+          print('Second secant cross-radius error:',d['full_vs_small_second_secant_relative_error'])
+          for k in ('board_and_prefix_at_small_radius','board_and_prefix_at_full_radius'):
+              print(k,json.dumps({a:d[k][a] for a in ('prefix','board')}))
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: lt07c-replay
-          path: lt07c-replay.json
+          path: |
+            lt07c-replay.json
+            lt07d-geometry.json
       # Repository policy forbids automatic pretrained-weight downloads.
       # Native experiments run locally with a SHA-locked checkpoint and
       # resource watchdog; CI runs only checkpoint-free unit tests.
