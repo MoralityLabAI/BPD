@@ -1,0 +1,12 @@
+W1206 08:10:55.472000 6984 Lib\site-packages\torch\distributed\elastic\multiprocessing\redirects.py:29] NOTE: Redirects are currently not supported in Windows or MacOs.
+Traceback (most recent call last):
+  File "C:\Users\patri\Documents\Codex\2026-12-05\files-pasted-by-the-user-trn\work\BPD-native\tournament\storyworld_sae\phase2\trn08_ablation.py", line 53, in <module>
+    try:main()
+        ^^^^^^
+  File "C:\Users\patri\Documents\Codex\2026-12-05\files-pasted-by-the-user-trn\work\BPD-native\tournament\storyworld_sae\phase2\trn08_ablation.py", line 34, in main
+    head=NativeHead(n,w).eval();identity=json.loads((RUN/'identity.json').read_text());identity.pop('head_sha256');identity.pop('visits');f=load_suite(RUN/'frozen',head,identity)
+                                                                                                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\patri\Documents\Codex\2026-12-05\files-pasted-by-the-user-trn\work\BPD-native\tournament\storyworld_sae\phase2\lens_tournament.py", line 239, in load_suite
+    if f.get("schema")!="bpd-sae/TRN07-frozen/v1" or not f["complete"] or f["source_lock"]!=lock() or f["identity"]!=identity or head_digest(head)!=f["head_sha256"]:raise ValueError("frozen tournament identity/head/source mismatch")
+                                                                                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: frozen tournament identity/head/source mismatch

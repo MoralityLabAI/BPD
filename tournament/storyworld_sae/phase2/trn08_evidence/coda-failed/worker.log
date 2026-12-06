@@ -1,0 +1,25 @@
+W1206 08:05:51.495000 35392 Lib\site-packages\torch\distributed\elastic\multiprocessing\redirects.py:29] NOTE: Redirects are currently not supported in Windows or MacOs.
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+Traceback (most recent call last):
+  File "C:\Users\patri\Documents\Codex\2026-12-05\files-pasted-by-the-user-trn\work\BPD-native\tournament\storyworld_sae\phase2\trn08_coda.py", line 88, in <module>
+    try:main()
+        ^^^^^^
+  File "C:\Users\patri\Documents\Codex\2026-12-05\files-pasted-by-the-user-trn\work\BPD-native\tournament\storyworld_sae\phase2\trn08_coda.py", line 77, in main
+    beat('coda_start',case_id=row['case_id'],visit=[29,41][t]);direct=lens(state[:,-1])[0].float().cpu().numpy();cod=coda(state)
+                                                                                                                     ^^^^^^^^^^^
+  File "C:\Users\patri\Documents\Codex\2026-12-05\files-pasted-by-the-user-trn\work\BPD-native\tournament\storyworld_sae\phase2\trn08_coda.py", line 46, in coda
+    final=core.final_input(bank,state)[0][:,-1];return lens(final)[0].float().cpu().numpy()
+                                                       ^^^^^^^^^^^
+  File "C:\Users\patri\Documents\Codex\2026-12-05\files-pasted-by-the-user-trn\work\BPD-native\tournament\storyworld_sae\phase2\trn08_coda.py", line 37, in lens
+    def lens(h):return model.lm_head(model.model.norm(h)).float()[:,:200058]
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\patri\.venvs\bluebeam\Lib\site-packages\torch\nn\modules\module.py", line 1779, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\patri\.venvs\bluebeam\Lib\site-packages\torch\nn\modules\module.py", line 1790, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\patri\.venvs\bluebeam\Lib\site-packages\torch\nn\modules\linear.py", line 134, in forward
+    return F.linear(input, self.weight, self.bias)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: expected mat1 and mat2 to have the same dtype, but got: float != struct c10::BFloat16
