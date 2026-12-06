@@ -197,3 +197,7 @@ reversible Inkling layer or effect on task performance has been run.
 ## Adjacent-state consistency and CI retraining
 
 [LENS_RETRAIN_GYM.md](LENS_RETRAIN_GYM.md) registers LENS-CAT-02, including an exact adjacent-state edge loss in the local replay adjoint and an actual paired frozen-lens shared-adapter training comparison. The native gates remain unchanged.
+
+## Completed CI learning pilots and native decision
+
+[LENS_RETRAIN_RESULTS.md](LENS_RETRAIN_RESULTS.md) records the null incremental model-training effect at both 64 updates and the short-budget curve. [LENS_NATIVE_GYM.md](LENS_NATIVE_GYM.md) specifies the next native derivative, lens-qualification, measured gradient-utility and bounded retraining pilot. No further structured-model sweep is registered.
