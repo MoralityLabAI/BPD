@@ -3,7 +3,7 @@ import argparse,gzip,hashlib,json,sys
 from pathlib import Path
 import numpy as np
 from safetensors.numpy import load_file
-from lattice import (digest,independent_pair,symmetric_pair,metrics,choose_sham,
+from lattice import (digest,independent_pair,symmetric_pair,best_symmetric_component,metrics,choose_sham,
                      pair_geometry,admitted,reader_effect)
 
 HERE=Path(__file__).resolve().parent
@@ -17,15 +17,14 @@ def build(case,basis,component=6,doses=(.02,.05,.10)):
     rows=[]
     for fraction in doses:
         dose=float(fraction*np.linalg.norm(b));target=dose*u
-        ip,im=independent_pair(b,target);cp,cm=symmetric_pair(b,target)
+        ip,im=independent_pair(b,target);cp,cm,cmp,scale=best_symmetric_component(b,target,basis)
         s,sp,sm,pair,smp,smm,index=choose_sham(b,u,cp,cm,dose,basis,seed+int(fraction*100000))
-        cmp=[metrics(b,cp,target,basis),metrics(b,cm,-target,basis)]
         shm=[smp,smm]
         rows.append({'relative_dose':fraction,'dose':dose,'component':component,'sham_candidate_index':index,
           'independent':{'plus':ip.tolist(),'minus':im.tolist(),
               'metrics':[metrics(b,ip,target,basis),metrics(b,im,-target,basis)],
               'sign_asymmetry':float(np.linalg.norm(ip+im)/dose)},
-          'symmetric':{'plus':cp.tolist(),'minus':cm.tolist(),'metrics':cmp},
+          'symmetric':{'plus':cp.tolist(),'minus':cm.tolist(),'metrics':cmp,'geometry_scale':scale},
           'sham':{'direction':s.tolist(),'plus':sp.tolist(),'minus':sm.tolist(),'metrics':shm},
           'pair':pair,'admitted':admitted(cmp,shm,pair),
           'fp32_reader_control':{'component_plus':reader_effect(spec,a,b,target),

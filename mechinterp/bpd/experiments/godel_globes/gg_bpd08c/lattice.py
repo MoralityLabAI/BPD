@@ -55,6 +55,19 @@ def metrics(b,d,target,basis):
             'subspace_fraction':float(np.linalg.norm(basis.T@d)/n)}
 
 
+def best_symmetric_component(b,target,basis):
+    choices=[]
+    for scale in np.linspace(.95,1.05,21):
+        p,m=symmetric_pair(b,target*scale)
+        try: mp=metrics(b,p,target,basis);mm=metrics(b,m,-target,basis)
+        except ValueError:continue
+        if mp['relative_dose_error']<=.05 and mm['relative_dose_error']<=.05:
+            choices.append((-mp['directional_cosine'],abs(float(scale)-1),p,m,mp,mm,float(scale)))
+    if not choices:raise ValueError('no symmetric component in dose band')
+    choices.sort(key=lambda x:(x[0],x[1])); _,_,p,m,mp,mm,scale=choices[0]
+    return p,m,[mp,mm],scale
+
+
 def pair_geometry(b,cp,cm,sp,sm,dose):
     e=b/np.linalg.norm(b)
     return {'sign_asymmetry_component':float(np.linalg.norm(cp+cm)/dose),
@@ -85,7 +98,8 @@ def choose_sham(b,u,cp,cm,dose,basis,seed,count=64):
             mp=metrics(b,sp,dose*s,basis);mm=metrics(b,sm,-dose*s,basis)
         except ValueError:continue
         score=max(q['dose_mismatch'],q['radial_mismatch'])
-        key=(score,i)
+        valid=all(z['directional_cosine']>=.99 and z['relative_dose_error']<=.05 for z in (mp,mm))
+        key=(not valid,score,i)
         if best is None or key<best[0]:best=(key,s,sp,sm,q,mp,mm,i)
     if best is None:raise ValueError('no nonzero sham candidate')
     _,s,sp,sm,q,mp,mm,i=best

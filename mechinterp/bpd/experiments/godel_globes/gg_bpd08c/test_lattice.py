@@ -1,6 +1,6 @@
 import unittest
 import numpy as np
-from lattice import (as_bf16,independent_pair,symmetric_pair,metrics,pair_geometry,
+from lattice import (as_bf16,independent_pair,symmetric_pair,best_symmetric_component,metrics,pair_geometry,
                      radial_direction,choose_sham,admitted,reader_effect)
 
 
@@ -20,6 +20,9 @@ class LatticeTests(unittest.TestCase):
         rng=np.random.default_rng(88);b=as_bf16(rng.normal(size=256));u=rng.normal(size=256);u/=np.linalg.norm(u)
         basis=np.linalg.qr(rng.normal(size=(256,8)))[0];dose=.1*np.linalg.norm(b)
         p,m=symmetric_pair(b,dose*u)
+        bp,bm,metric,scale=best_symmetric_component(b,dose*u,basis)
+        self.assertTrue(np.array_equal(bp,-bm))
+        self.assertGreaterEqual(metric[0]['directional_cosine'],metrics(b,p,dose*u,basis)['directional_cosine'])
         x=choose_sham(b,u,p,m,dose,basis,112)
         y=choose_sham(b,u,p,m,dose,basis,112)
         self.assertEqual(x[-1],y[-1]);self.assertTrue(np.array_equal(x[1],y[1]))
