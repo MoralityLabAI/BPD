@@ -23,7 +23,7 @@ class LatticeTests(unittest.TestCase):
         x=choose_sham(b,u,p,m,dose,basis,112)
         y=choose_sham(b,u,p,m,dose,basis,112)
         self.assertEqual(x[-1],y[-1]);self.assertTrue(np.array_equal(x[1],y[1]))
-        self.assertAlmostEqual(float(x[0]@b/np.linalg.norm(b)),float(u@b/np.linalg.norm(b)),places=12)
+        self.assertAlmostEqual(float(x[0]@b/np.linalg.norm(b)),float(p@b/np.linalg.norm(b)/dose),places=12)
         g=pair_geometry(b,p,m,x[1],x[2],dose)
         self.assertEqual(g['sign_asymmetry_component'],0)
         self.assertEqual(g['sign_asymmetry_sham'],0)

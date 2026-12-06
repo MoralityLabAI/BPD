@@ -28,12 +28,18 @@ def independent_pair(b, delta):
 def symmetric_pair(b,delta):
     b=check_base(b);delta=np.asarray(delta,dtype=np.float64)
     plus,minus=independent_pair(b,delta)
-    c1=np.sign(delta)*np.minimum(np.abs(plus),np.abs(minus))
-    c2=np.sign(delta)*np.maximum(np.abs(plus),np.abs(minus))
-    g1=(as_bf16(b+c1)==b+c1)&(as_bf16(b-c1)==b-c1)
-    g2=(as_bf16(b+c2)==b+c2)&(as_bf16(b-c2)==b-c2)
-    prefer1=g1&(~g2|(np.abs(c1-delta)<=np.abs(c2-delta)))
-    candidate=np.where(prefer1,c1,np.where(g2,c2,0.))
+    candidate=np.zeros_like(delta);cost=np.abs(delta)
+    # Check the nearest lattice state on each side and its two neighbors.
+    # This search is per coordinate, uses no model response, and retains zero
+    # when no tested symmetric pair is closer to the requested displacement.
+    for state,sign in ((b+plus,1.),(b+minus,-1.)):
+        t=torch.as_tensor(state,dtype=torch.bfloat16)
+        for neighbor in (t,torch.nextafter(t,torch.full_like(t,float('inf'))),
+                          torch.nextafter(t,torch.full_like(t,float('-inf')))):
+            c=sign*(neighbor.float().double().numpy()-b)
+            good=(as_bf16(b+c)==b+c)&(as_bf16(b-c)==b-c)
+            better=good&(np.abs(c-delta)<cost)
+            candidate=np.where(better,c,candidate);cost=np.where(better,np.abs(c-delta),cost)
     if not (np.array_equal(as_bf16(b+candidate),b+candidate) and np.array_equal(as_bf16(b-candidate),b-candidate)):
         raise ValueError('symmetric BF16 state not representable')
     return candidate,-candidate
@@ -58,19 +64,22 @@ def pair_geometry(b,cp,cm,sp,sm,dose):
             'state_radius_mismatch':float(max(abs(np.linalg.norm(b+cp)-np.linalg.norm(b+sp)),abs(np.linalg.norm(b+cm)-np.linalg.norm(b+sm)))/dose)}
 
 
-def radial_direction(b,u,seed):
-    e=b/np.linalg.norm(b);a=float(u@e);t=u-a*e;tn=np.linalg.norm(t)
+def radial_direction(b,u,seed,radial_target=None):
+    e=b/np.linalg.norm(b);original=float(u@e);t=u-original*e;tn=np.linalg.norm(t)
     if tn<=1e-8:raise ValueError('radial component direction')
     t/=tn;g=np.random.default_rng(seed).normal(size=len(b));g-=e*(g@e);g-=t*(g@t)
     n=np.linalg.norm(g)
     if n<=1e-12:raise ValueError('degenerate tangent')
-    return a*e+tn*g/n
+    a=original if radial_target is None else float(radial_target)
+    if abs(a)>=1:raise ValueError('invalid requested radial projection')
+    return a*e+math.sqrt(1-a*a)*g/n
 
 
 def choose_sham(b,u,cp,cm,dose,basis,seed,count=64):
     best=None
+    radial_target=float(cp@(b/np.linalg.norm(b))/dose)
     for i in range(count):
-        s=radial_direction(b,u,seed+i);sp,sm=symmetric_pair(b,dose*s)
+        s=radial_direction(b,u,seed+i,radial_target);sp,sm=symmetric_pair(b,dose*s)
         try:
             q=pair_geometry(b,cp,cm,sp,sm,dose)
             mp=metrics(b,sp,dose*s,basis);mm=metrics(b,sm,-dose*s,basis)
