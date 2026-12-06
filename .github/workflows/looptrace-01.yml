@@ -1,0 +1,27 @@
+name: LoopTrace-01 CPU reference
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'Manifold/gym/looptrace01/**'
+      - '.github/workflows/looptrace-01.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic-reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.2.6
+      - run: python Manifold/gym/looptrace01/looptrace.py > pilot.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: looptrace-01-synthetic-receipt
+          path: pilot.json
