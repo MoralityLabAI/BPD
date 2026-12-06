@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 
 from collate import dump_rows, file_sha
-from intake import PROTECTED, SECRET, archive_sessions
+from intake import HOME, PROTECTED, SECRET, archive_sessions, visible
 
 # Extra exclusions for selection from a mixed-custody session.
 EVALUATION = re.compile(
@@ -149,7 +149,13 @@ def project(call, output, command):
     return observations[0]
 
 
-def recover(archive, digest, revision, plan):
+def pair_fingerprint(call_text, result_text):
+    return hashlib.sha256(
+        json.dumps([call_text, result_text], ensure_ascii=True).encode()
+    ).hexdigest()
+
+
+def recover(archive, digest, revision, plan, *, pair_fingerprints=None):
     if not re.fullmatch(r"[0-9a-f]{40}", revision) or file_sha(archive) != digest:
         raise ValueError("archive pin or checksum is invalid")
     requests = defaultdict(dict)
@@ -195,6 +201,14 @@ def recover(archive, digest, revision, plan):
             observation = project(call, result.get("output"), spec["command"])
             if observation != spec["observation"]:
                 raise ValueError(f"reviewed observation changed for {spec['id']}")
+            if pair_fingerprints is not None:
+                call_item = visible({"type": "response_item", "payload": p})
+                result_item = visible({"type": "response_item", "payload": result})
+                texts = (item["text"] for item in (call_item, result_item))
+                if all(len(item["text"]) <= 12000 for item in (call_item, result_item)):
+                    pair_fingerprints[spec["id"]] = pair_fingerprint(
+                        *(HOME.sub("<HOME>", text) for text in texts)
+                    )
             accepted.add((sid, line))
             rows.append({
                 "schema": "mgo.remote_operation.v1", "id": spec["id"],

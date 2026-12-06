@@ -43,3 +43,9 @@ python mechinterp/gym_operation_adapter/recover_remote.py --archive <private-dow
 ```
 
 Recovery leaves source-session quarantine in place. It screens the complete selected call and result, rejects approval transcripts and ambiguous observations, and writes only recognized fixture test counts or GPU telemetry. It never executes recorded commands. The recovery plan, source locators and generated records belong in private storage. Recovered rows have no active training split.
+
+Merge an original private review ZIP and a bounded recovery ZIP with `merge_recovery.py`. The merge checks both ZIP manifests, verifies the projections again against the pinned archive, and compares them with existing local tool pairs. It maintains the original source quarantine and candidate datasets. The updated coverage and admission manifest identify the bounded observations as review material.
+
+```powershell
+python mechinterp/gym_operation_adapter/merge_recovery.py --base-bundle <original-private.zip> --recovery-bundle <private-recovery.zip> --archive <pinned-events.jsonl.gz> --out <new-private-review.zip>
+```
