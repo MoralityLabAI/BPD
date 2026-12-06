@@ -1,0 +1,125 @@
+{
+  "schema": "gg-bpd08a/engineering-summary/v1",
+  "evidence_class": "EXPOSED_NATIVE_ENGINEERING_ONLY",
+  "implementation_commit": "7a8990751de534ff6847241ae4143989a7e15252",
+  "final_hook_sha256": "5c23578f042a91ce745780087f14a3c02fa5e63104998e2c9940fa280a44c919",
+  "cpu_tests": {
+    "original_rotation": 8,
+    "additive": 8,
+    "passed": 16,
+    "total": 16,
+    "prior_failure": "Two test imports failed when launched from the repository root; corrected working directory and all tests passed."
+  },
+  "runs": [
+    {
+      "run": "initial",
+      "status": "ENGINEERING_PASS",
+      "clean": {
+        "contrast": -0.3223686218261719,
+        "top1_correct": false,
+        "boundary_l2": 198.90076754023676,
+        "prompt_sha256": "c35502425495a60671a2e4d748171d6ac707b8118158a38bb0d1db07ee6f285c",
+        "label_ids": [
+          198864,
+          198280
+        ]
+      },
+      "arms": {
+        "zero": {
+          "contrast": -0.3223686218261719,
+          "clean_logit_max_abs_difference": 0.0,
+          "requested_l2": 0.0,
+          "delivery_error_l2": 0.0,
+          "delivery_relative_error": 0,
+          "dtype": "torch.bfloat16"
+        },
+        "positive": {
+          "contrast": -0.3268165588378906,
+          "clean_logit_max_abs_difference": 0.4268455505371094,
+          "requested_l2": 3.978015350804735,
+          "delivery_error_l2": 0.0014528508047351174,
+          "delivery_relative_error": 0.0003652200096314892,
+          "dtype": "torch.bfloat16"
+        },
+        "negative": {
+          "contrast": -0.3223686218261719,
+          "clean_logit_max_abs_difference": 0.15317773818969727,
+          "requested_l2": 3.978015350804735,
+          "delivery_error_l2": 0.009265350804735117,
+          "delivery_relative_error": 0.0023291390272942958,
+          "dtype": "torch.bfloat16"
+        }
+      },
+      "native_model_forwards": 4,
+      "model_elapsed_seconds": 82.34300000000803,
+      "supervisor_elapsed_seconds": 111.42200000000594,
+      "sampled_peak_process_tree_rss_bytes": 2102005760,
+      "peak_cuda_allocated_bytes": 4035567616,
+      "peak_cuda_reserved_bytes": 4135583744,
+      "sampled_peak_device_memory_mib": 4184,
+      "device_memory_after_exit_mib": 0,
+      "exit_code": 0
+    },
+    {
+      "run": "final",
+      "status": "ENGINEERING_PASS",
+      "clean": {
+        "contrast": -0.3223686218261719,
+        "top1_correct": false,
+        "boundary_l2": 198.90076754023676,
+        "prompt_sha256": "c35502425495a60671a2e4d748171d6ac707b8118158a38bb0d1db07ee6f285c",
+        "label_ids": [
+          198864,
+          198280
+        ]
+      },
+      "arms": {
+        "zero": {
+          "contrast": -0.3223686218261719,
+          "clean_logit_max_abs_difference": 0.0,
+          "requested_l2": 0.0,
+          "delivery_error_l2": 0.0,
+          "delivery_relative_error": 0,
+          "dtype": "torch.bfloat16"
+        },
+        "positive": {
+          "contrast": -0.3268165588378906,
+          "clean_logit_max_abs_difference": 0.4268455505371094,
+          "requested_l2": 3.978015350804735,
+          "delivery_error_l2": 0.0014528508047351174,
+          "delivery_relative_error": 0.0003652200096314892,
+          "dtype": "torch.bfloat16"
+        },
+        "negative": {
+          "contrast": -0.3223686218261719,
+          "clean_logit_max_abs_difference": 0.15317773818969727,
+          "requested_l2": 3.978015350804735,
+          "delivery_error_l2": 0.009265350804735117,
+          "delivery_relative_error": 0.0023291390272942958,
+          "dtype": "torch.bfloat16"
+        }
+      },
+      "native_model_forwards": 4,
+      "model_elapsed_seconds": 76.98399999999674,
+      "supervisor_elapsed_seconds": 101.10899999999674,
+      "sampled_peak_process_tree_rss_bytes": 2105044992,
+      "peak_cuda_allocated_bytes": 4035567616,
+      "peak_cuda_reserved_bytes": 4135583744,
+      "sampled_peak_device_memory_mib": 4184,
+      "device_memory_after_exit_mib": 0,
+      "exit_code": 0
+    }
+  ],
+  "support_source_sha256": {
+    "looped/research_gym/inkling_routing_01/checkpoint.py": "62752d07695129126dadb5579a652d495fb294fedc2555987893740e1e951cee",
+    "bpd/tournament/storyworld_sae/phase2/trn08_direct_weights.py": "1179fd9fbe00fbd2ab3126b59e0fcae69902ca3cf234f6a2879613b2f840601c",
+    "bpd/tournament/storyworld_sae/phase2/trn08_supervisor.py": "0c209507eb1b3b68cf74ded2e34f6f0c4ace4376d23b3bdc59675b582166c389"
+  },
+  "development_status": "NOT_RUN_INCOMPATIBLE_FACTOR_SITE",
+  "reason": "The available trained site-17 decomposition is of self_attn.q_proj.linear. Its writes are query-space values used in attention, not additive residual writes into completed block 3. INK-BPD-06 requires a physically additive block write and an independently assembled remainder; substituting the query output violates that capture contract.",
+  "development_roots": 0,
+  "evalmath_sizing": "NOT_RUN_NO_ELIGIBLE_DEVELOPMENT_EFFECTS",
+  "confirmation_roots": 0,
+  "paid_compute": false,
+  "ndif": false
+}
