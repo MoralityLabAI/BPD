@@ -1,6 +1,7 @@
 """Root-level ITT analysis and strict EvalMath inputs for the registered development run."""
 import argparse
 from collections import Counter
+import gzip
 import hashlib
 import json
 import math
@@ -122,6 +123,15 @@ def analyze(roster, receipts):
         max_delayed = [max(v["delayed_local_sensitivity"] for v in r["sensitivity"].values())
                        for _,r,_ in valid]
         wrong = [not arms["fixed_depth"]["exact"] for _,_,arms in valid]
+        site_summary = {}
+        for site in ("1", "2"):
+            for field in ("current_local_sensitivity", "delayed_local_sensitivity",
+                          "forward_covariance_trace", "forward_covariance_current_score_variance",
+                          "forward_covariance_terminal_score_variance"):
+                observations = [result["sensitivity"][site][field] for _,result,_ in valid]
+                if observations:
+                    site_summary.setdefault(site, {})[field] = {
+                        "mean":mean(observations), "bootstrap_95":bootstrap(observations,None)}
         threshold = median(max_delayed) if max_delayed else None
         wrong_stable = [{"root_id": root["id"], "prediction": r["baseline_predictions"][-1],
                          "correct_cells": arms["fixed_depth"]["correct_cells"],
@@ -147,7 +157,8 @@ def analyze(roster, receipts):
                        "mean_extra_budget_minus_actual": mean(d) if (d := [arms["extra_depth"]["budget_seconds"]-arms["extra_depth"]["seconds"] for _,_,arms in valid if "extra_depth" in arms]) else None,
                        "mean_extra_depth": mean(ds) if (ds := [arms["extra_depth"]["depth"] for _,_,arms in valid if "extra_depth" in arms]) else None},
             "rank":rank, "statuses":dict(statuses), "arms":arm_metrics,
-            "paired_contrasts":contrasts, "localization":rho,
+            "paired_contrasts":contrasts, "localization":rho, "site_sensitivity":site_summary,
+            "discarded_covariance_trace_mean":mean(r["discarded_covariance_trace"] for _,r,_ in valid) if valid else None,
             "observational_wrong_board_auc":auc(list(zip(wrong,max_delayed,strict=True))),
             "observational_wrong_board_entropy_auc":auc([(not arms["fixed_depth"]["exact"],r["baseline_blank_entropy"]) for _,r,arms in valid]),
             "wrong_stable_predictions":wrong_stable, "sensitivity_low_threshold_dev_median":threshold,
@@ -186,6 +197,21 @@ def analyze(roster, receipts):
     return summary,pilot
 
 
+def archive_raw_receipts(directory, target, expected_hashes):
+    """Store original receipt bytes losslessly as a deterministic gzip JSONL."""
+    temporary = target.with_suffix(".tmp")
+    with temporary.open("wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as archive:
+        for name, expected in sorted(expected_hashes.items()):
+            data = (directory / name).read_bytes()
+            if hashlib.sha256(data).hexdigest() != expected:
+                raise ValueError(f"receipt changed during analysis: {name}")
+            envelope = {"filename": name, "sha256": expected, "json_utf8": data.decode("utf-8")}
+            archive.write((json.dumps(envelope, ensure_ascii=True) + "\n").encode("utf-8"))
+    temporary.replace(target)
+    with target.open("rb") as raw:
+        return hashlib.file_digest(raw, "sha256").hexdigest()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("roster","receipts","out"):
@@ -193,6 +219,8 @@ def main():
     args=parser.parse_args()
     summary,pilot=analyze(args.roster,args.receipts)
     args.out.mkdir(parents=True,exist_ok=True)
+    summary["raw_receipt_archive_sha256"] = archive_raw_receipts(
+        args.receipts, args.out/"RAW_RECEIPTS.jsonl.gz", summary["raw_receipt_sha256"])
     write_json(args.out/"ANALYSIS.json",summary)
     write_json(args.out/"EVALMATH_INPUT.json",pilot)
 
