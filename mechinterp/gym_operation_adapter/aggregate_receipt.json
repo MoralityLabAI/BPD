@@ -1,0 +1,183 @@
+{
+  "schema": "mgo.public-receipt.v1",
+  "preparation_commit": "17f4d4b156c5c16346dd7f3a2c6f647af21f0faf",
+  "date": "2026-12-06",
+  "compute": {
+    "cpu_only": true,
+    "paid_api_calls": 0,
+    "training_runs": 0
+  },
+  "checks": {
+    "adapter_unittests": 9,
+    "BPD_Inkling_independent_CPU_fixture_tests": 20,
+    "TRM_train_fit_decisions_verified": 10240
+  },
+  "source_counts": {
+    "hf_archive": {
+      "visible_user": 4458,
+      "visible_assistant": 2911,
+      "visible_call": 25017,
+      "visible_result": 25179,
+      "files_seen": 156,
+      "unmatched_calls": 9,
+      "topic_files": 39,
+      "unmatched_results": 171,
+      "ignored_events": 3859,
+      "quarantined_files": 114,
+      "protected_signal": 97,
+      "credential_signal": 63,
+      "off_topic_files": 3
+    },
+    "local_active": {
+      "files_seen": 1146,
+      "excluded_current_session": 1,
+      "ignored_events": 749409,
+      "visible_user": 21963,
+      "visible_assistant": 12616,
+      "visible_call": 93629,
+      "visible_result": 94648,
+      "unmatched_calls": 23,
+      "quarantined_files": 429,
+      "protected_signal": 226,
+      "credential_signal": 306,
+      "zstd_rollouts": 895,
+      "off_topic_files": 538,
+      "topic_files": 179,
+      "unmatched_results": 1042,
+      "selected_trajectories": 13
+    },
+    "local_archived": {
+      "files_seen": 1,
+      "ignored_events": 27,
+      "visible_user": 1,
+      "visible_result": 3,
+      "unmatched_results": 1,
+      "visible_assistant": 1,
+      "visible_call": 2,
+      "unmatched_calls": 0,
+      "topic_files": 1,
+      "zstd_rollouts": 1
+    }
+  },
+  "archive_manifest_sessions": 161,
+  "archive_nonempty_sessions": 156,
+  "archive_events": 61424,
+  "archive_event_types": {
+    "message": 11228,
+    "custom_tool_call": 20068,
+    "custom_tool_call_output": 20095,
+    "function_call": 4949,
+    "function_call_output": 5084
+  },
+  "deduplication": {
+    "unique_session_clusters": 1303,
+    "duplicate_source_records": 0,
+    "cross_source_clusters": 0,
+    "quarantined_clusters": 543
+  },
+  "trajectories": 13,
+  "trajectory_families": {
+    "parameter_decomposition": 1,
+    "BPD": 2,
+    "EvalMath": 3,
+    "low_VRAM": 5,
+    "activation_intervention": 1,
+    "LDT": 3,
+    "TRM": 2,
+    "Inkling": 2
+  },
+  "trajectory_families_by_source": {
+    "local_active": {
+      "parameter_decomposition": 1,
+      "BPD": 2,
+      "EvalMath": 3,
+      "low_VRAM": 5,
+      "activation_intervention": 1,
+      "LDT": 3,
+      "TRM": 2,
+      "Inkling": 2
+    }
+  },
+  "trajectory_events": {
+    "user": 38,
+    "tool_pair": 1381,
+    "assistant": 159,
+    "tool_outputs_with_failure_signal": 86
+  },
+  "trajectory_reference_counts": {
+    "campaign_report_links": 3,
+    "observed_exact_commit_or_blob_links": 0
+  },
+  "campaign_groups": {
+    "parameter-decomp": 1,
+    "unresolved": 8,
+    "ldt-fiber": 3,
+    "bdb-vram": 1
+  },
+  "planned_trajectory_splits": {
+    "train": 4,
+    "unresolved_review": 8,
+    "development": 1
+  },
+  "candidate_counts_by_source": {
+    "instruction_sft_candidates.jsonl": {
+      "public_reports": 8,
+      "local_active": 5
+    },
+    "tool_action_imitation_candidates.jsonl": {
+      "local_active": 6
+    },
+    "matched_preference_candidates.jsonl": {
+      "BPD_train_fit_receipts": 248,
+      "local_active": 1
+    }
+  },
+  "candidate_counts_by_family": {
+    "BPD": 253,
+    "low_VRAM": 3,
+    "activation_intervention": 254,
+    "TRM": 253,
+    "mechanistic_geometry": 4,
+    "EvalMath": 5,
+    "LDT": 9,
+    "parameter_decomposition": 2,
+    "LoopScope": 1,
+    "Inkling": 3
+  },
+  "token_accounting": {
+    "method": "CPU proxy tokenizer; separate text fields, no special tokens or chat template",
+    "scope": "Candidate payloads only; excludes dataset wrappers and result context.",
+    "tokenizer": {
+      "id": "Qwen/Qwen3-4B@1cfa9a7208912126459214e8b04321603b3df60c",
+      "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+    },
+    "preference_note": "Both alternatives count toward preference target volume, not an SFT quota.",
+    "lanes": {
+      "instruction_sft": {
+        "rows": 13,
+        "context_utf8_bytes": 1897,
+        "target_utf8_bytes": 3867,
+        "estimated_context_tokens": 365,
+        "estimated_target_tokens": 676
+      },
+      "tool_action_imitation": {
+        "rows": 6,
+        "context_utf8_bytes": 649,
+        "target_utf8_bytes": 701,
+        "estimated_context_tokens": 117,
+        "estimated_target_tokens": 196
+      },
+      "matched_preference": {
+        "rows": 249,
+        "context_utf8_bytes": 51211,
+        "target_utf8_bytes": 37507,
+        "estimated_context_tokens": 25933,
+        "estimated_target_tokens": 16457
+      }
+    },
+    "estimated_candidate_target_tokens": 17329,
+    "estimated_admitted_train_tokens": 0,
+    "admitted_train_tokens": 0
+  },
+  "training_admitted": 0
+}
