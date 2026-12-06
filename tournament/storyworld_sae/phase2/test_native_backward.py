@@ -2,7 +2,7 @@ import unittest
 from dataclasses import dataclass
 import torch
 from torch import nn
-from .native_backward import ExpertReplay,qualify,effective_delta_norm,factor_hash,direction_trials
+from .native_backward import ExpertReplay,qualify,effective_delta_norm,factor_hash,direction_trials,CappedReferenceTape,capture_gradient,compare
 # CI uses the actual pinned SLT04 utility, on a small recurrent instrument.
 from experiments.slt_bpd04.native_utility import bind_dense,Prefix
 
@@ -32,6 +32,21 @@ class NativeBackwardContract(unittest.TestCase):
         self.assertEqual(before,factor_hash(a))
         self.assertNotIn("forward",m.expert.__dict__)
         self.assertTrue(all(p.grad is None for p in m.parameters()))
+    def test_capped_reference_tape(self):
+        torch.set_num_threads(1);torch.manual_seed(78)
+        m=Core();a=bind_dense(m,m,"shared",rank=2,seed=3);row=Prefix("smoke",(1,2),4)
+        plain=capture_gradient(m,a,[m.expert],row,replay=False,expected_visits=3)
+        tape=CappedReferenceTape(100000,include_cpu=True)
+        saved=capture_gradient(m,a,[m.expert],row,replay=False,expected_visits=3,reference_tape=tape)
+        self.assertLess(compare(plain["gradients"],saved["gradients"])["relative_l2"],1e-6)
+        self.assertLess(compare(plain["visit_gradients"],saved["visit_gradients"])["relative_l2"],1e-6)
+        self.assertGreater(tape.receipt()["unpack_calls"],0)
+        before=factor_hash(a)
+        with self.assertRaisesRegex(RuntimeError,"tape cap"):
+            capture_gradient(m,a,[m.expert],row,replay=False,expected_visits=3,
+                reference_tape=CappedReferenceTape(1,include_cpu=True))
+        self.assertEqual(before,factor_hash(a))
+        self.assertNotIn("forward",m.expert.__dict__)
     def test_low_rank_weight_accounting(self):
         torch.manual_seed(14)
         a,b,c,d=torch.randn(5,2),torch.randn(2,7),torch.randn(5,2),torch.randn(2,7)

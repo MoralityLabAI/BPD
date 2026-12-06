@@ -71,3 +71,19 @@ CI tests exercise the actual shared dense adapter, expert replay,
 local gradient parity, factor rollback, effective-weight accounting,
 and failure admission on a tiny recurrent CPU module. They do not
 load pretrained weights. Full native stage0 execution remains local.
+
+
+### Reference tape fallback
+
+If the original device full tape is too large, preserve that run's OOM
+receipt and use a new output directory with `--reference-cpu-tape-mib
+3072` (or another prospectively bounded value, maximum 4096). The
+reference uses saved-tensor hooks to copy actual saved CUDA tensors
+to CPU without changing values or precision. An explicit cumulative
+payload cap refuses further copies; host available RAM must exceed
+the cap plus 8 GiB before loading. This is still a full-tape autograd
+reference, now offloaded, rather than recomputation. Record actual
+host RSS, CUDA peaks, cumulative copied bytes and unpack calls; do not
+compare its wall time to an on-device full tape without disclosure.
+The CPU test checks exact gradient parity and cap failure cleanup.
+If both references are blocked, no native qualification is claimed.

@@ -5,7 +5,7 @@ this gate on the owner's GPU. Checkpointing replays expert *forward*, not a
 learned inverse. Tiny CI contracts exercise the same mechanism on CPU.
 """
 from __future__ import annotations
-from contextlib import contextmanager
+from contextlib import contextmanager,nullcontext
 import hashlib,json,math
 import torch
 from torch import nn
@@ -42,10 +42,41 @@ def effective_delta_norm(A0,B0,A,B):
     effective weight delta, not the actual rounded activation write.
     """
     if A.ndim!=2 or B.ndim!=2 or A0.shape!=A.shape or B0.shape!=B.shape or A.shape[1]!=B.shape[0]:raise ValueError("LoRA factor geometry")
-    a=torch.cat([A.detach().double(),A0.detach().double()],dim=1)
-    b=torch.cat([B.detach().double(),-B0.detach().double()],dim=0)
+    # Difference-factor form avoids subtracting two large, nearly equal
+    # products after Gram formation.
+    a=torch.cat([A.detach().double()-A0.detach().double(),A0.detach().double()],dim=1)
+    b=torch.cat([B.detach().double(),B.detach().double()-B0.detach().double()],dim=0)
     v=float(((a.T@a)*(b@b.T)).sum())
     return math.sqrt(max(0.,v))
+
+class CappedReferenceTape:
+    """Conservative cap on cumulative saved-tensor payload bytes.
+
+    Offload native CUDA saved tensors, preserving their dtype/shape/values.
+    CPU-only fixture mode also copies CPU tensors to exercise the hooks.
+    Does not count allocator overhead, Python objects or live workspaces.
+    No compression, approximation, deduplication or learned backward.
+    """
+    def __init__(self,cap_bytes,*,include_cpu=False):
+        if type(cap_bytes)is not int or cap_bytes<1:raise ValueError("positive reference tape cap required")
+        self.cap_bytes=cap_bytes;self.include_cpu=include_cpu;self.bytes=0;self.count=0;self.restores=0
+    def pack(self,x):
+        if x.device.type!="cuda" and not self.include_cpu:return (None,x.detach())
+        n=x.numel()*x.element_size()
+        if self.bytes+n>self.cap_bytes:raise RuntimeError("bounded CPU reference tape cap exceeded")
+        self.bytes+=n;self.count+=1
+        return (x.device,x.detach().to("cpu",copy=True))
+    def unpack(self,payload):
+        device,tensor=payload
+        if device is None:return tensor
+        self.restores+=1
+        return tensor.to(device)
+    def context(self):
+        return torch.autograd.graph.saved_tensors_hooks(self.pack,self.unpack)
+    def receipt(self):
+        return {"cap_bytes":self.cap_bytes,"saved_payload_bytes_cumulative":self.bytes,
+            "offloaded_tensors":self.count,"unpack_calls":self.restores,
+            "scope":"cumulative tensor payload; excludes host allocator and live workspace"}
 
 class ExpertReplay:
     """Scoped eager expert replay, non-reentrant, same routing inputs.
@@ -93,15 +124,17 @@ def math_rng():
         torch.set_rng_state(cpu)
         if cuda is not None:torch.cuda.set_rng_state_all(cuda)
 
-def capture_gradient(forward,adapter,experts,row,*,replay,expected_visits,on_event=lambda *a,**k:None):
+def capture_gradient(forward,adapter,experts,row,*,replay,expected_visits,reference_tape=None,on_event=lambda *a,**k:None):
     """Differentiate actual terminal CE; retain all invocation cotangents."""
     outputs=[];leaves=adapter.leaves()
     def hook(_m,_a,out):
         if not torch.is_tensor(out) or not out.requires_grad:raise ValueError("detached shared invocation")
         outputs.append(out)
+    if replay and reference_tape is not None:raise ValueError("reference tape and replay must be separate")
     before=factor_hash(adapter);handle=adapter.register_forward_hook(hook)
+    tape_context=reference_tape.context() if reference_tape is not None else nullcontext()
     try:
-        with math_rng(),ExpertReplay(experts,replay) as context,torch.enable_grad():
+        with math_rng(),ExpertReplay(experts,replay) as context,torch.enable_grad(),tape_context:
             on_event("gradient_forward_start",replay=replay)
             z=forward(row)
             if z.ndim!=1 or not torch.isfinite(z).all() or not z.requires_grad or row.target>=z.numel():raise ValueError("invalid differentiable terminal logits")
@@ -118,7 +151,7 @@ def capture_gradient(forward,adapter,experts,row,*,replay,expected_visits,on_eve
             out={"loss":float(loss.detach()),"logits":z.detach().cpu().float().clone(),
                 "gradients":g,"visit_gradients":visit,"expert_calls":context.calls,
                 "recomputed_expert_calls":context.recompute_calls,"leaf_norms":[norm([x]) for x in g],
-                "visit_norms":[norm([x]) for x in visit]}
+                "visit_norms":[norm([x]) for x in visit],"reference_cpu_tape":reference_tape.receipt() if reference_tape is not None else None}
             on_event("gradient_backward_complete",replay=replay,expert_calls=context.calls,
                 recomputed_expert_calls=context.recompute_calls)
     finally:handle.remove()
@@ -171,7 +204,7 @@ def direction_trials(forward,adapter,row,gradients,*,radii,minimum_signal=1e-4,
         "rows":results,"any_admitted":any(r["admitted"] for r in results),"rollback_verified":True}
 
 def qualify(forward,adapter,experts,row,*,expected_visits=3,gradient_rtol=.025,logit_atol=1e-4,
-            radii=(.005,.02,.08,.32),minimum_signal=1e-4,relative_error_limit=.35,on_event=lambda *a,**k:None):
+            radii=(.005,.02,.08,.32),minimum_signal=1e-4,relative_error_limit=.35,reference_tape=None,on_event=lambda *a,**k:None):
     """One actual prompt, full-tape vs expert replay and finite secants.
 
     No optimizer or final training permission. A replay gate failure must
@@ -189,7 +222,7 @@ def qualify(forward,adapter,experts,row,*,expected_visits=3,gradient_rtol=.025,l
     refs=[]
     for replay in (False,True):
         if torch.cuda.is_available():torch.cuda.reset_peak_memory_stats()
-        q=capture_gradient(forward,adapter,experts,row,replay=replay,expected_visits=expected_visits,on_event=on_event)
+        q=capture_gradient(forward,adapter,experts,row,replay=replay,expected_visits=expected_visits,reference_tape=None if replay else reference_tape,on_event=on_event)
         q["peak_cuda_allocated"]=torch.cuda.max_memory_allocated() if torch.cuda.is_available() else None
         q["peak_cuda_reserved"]=torch.cuda.max_memory_reserved() if torch.cuda.is_available() else None
         refs.append(q)

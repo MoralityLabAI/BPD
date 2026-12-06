@@ -9,7 +9,7 @@ import argparse,hashlib,importlib,importlib.metadata,json,os,subprocess,sys,time
 from pathlib import Path
 os.environ.update(HF_HUB_OFFLINE="1",TRANSFORMERS_OFFLINE="1",HF_HUB_DISABLE_PROGRESS_BARS="1")
 import torch
-from .native_backward import qualify,factor_hash
+from .native_backward import qualify,CappedReferenceTape
 from .trn08_direct_weights import DirectWeights
 
 LT_PIN="4b9c9fb2d794bab095363721c57690a23fab3d10"
@@ -62,6 +62,8 @@ def main(a):
     def beat(stage,**kw):
         dump(out/"heartbeat.json",{"stage":stage,"time":time.time(),"cuda_allocated":torch.cuda.memory_allocated(),
             "cuda_reserved":torch.cuda.memory_reserved(),**kw})
+    if a.reference_cpu_tape_mib<0 or a.reference_cpu_tape_mib>4096:raise ValueError("reference CPU tape cap must be 0..4096 MiB")
+    if a.reference_cpu_tape_mib and psutil.virtual_memory().available<(a.reference_cpu_tape_mib/1024+8)*1024**3:raise ValueError("insufficient host RAM for capped tape plus reserve")
     beat("hashing_native_files")
     for path,want in ((a.shard,SHARD),(a.snapshot/"model.safetensors",DENSE),(a.tokenizer,TOKENIZER)):
         if sha(path)!=want:raise ValueError("native file digest differs: "+path.name)
@@ -78,7 +80,7 @@ def main(a):
     row=util.Prefix("native-stage0-engineering",tuple(ids),joined[-1])
     dump(out/"registration.json",{"schema":"lens-cat/native-stage0/v1","source_pin":LT_PIN,"source_hashes":locks,
         "checkpoint_sha256":SHARD,"dense_sha256":DENSE,"tokenizer_sha256":TOKENIZER,"dense_metadata":dense_files,
-        "site":SITE,"expected_invocations":3,"rank":4,"seed":111,"row":{"ids":ids,"target":row.target},
+        "reference_cpu_tape_mib":a.reference_cpu_tape_mib,"site":SITE,"expected_invocations":3,"rank":4,"seed":111,"row":{"ids":ids,"target":row.target},
         "gradient_relative_l2_max":.025,"logit_max_abs":1e-4,"radii":[.005,.02,.08,.32],
         "minimum_secant_signal":.0001,"secant_relative_error_max":.35,
         "scope":"native engineering smoke; no training or scientific claim","torch":torch.__version__,
@@ -101,7 +103,8 @@ def main(a):
             z=model.logit_softcap(model.lm_head(h[:,-1]).float())[0,:200058]
             beat("native_forward_complete",calls=calls)
             return z
-        result=qualify(forward,adapter,experts,row,on_event=beat)
+        tape=CappedReferenceTape(a.reference_cpu_tape_mib*1024**2) if a.reference_cpu_tape_mib else None
+        result=qualify(forward,adapter,experts,row,reference_tape=tape,on_event=beat)
         result.update(calls=calls,seconds=time.monotonic()-start,source_module=SITE,
             packed_tensors=n,physical_expert_layers=len(experts),
             status="stage0_prompt_qualified" if result["qualified"] else "blocked_stage0",
@@ -113,6 +116,7 @@ def cli():
     p=argparse.ArgumentParser(description=__doc__)
     for flag in ("lt","shard","snapshot","tokenizer","out"):p.add_argument("--"+flag,required=True,type=Path)
     p.add_argument("--package-dir",type=Path);p.add_argument("--min-free-gib",type=float,default=14.)
+    p.add_argument("--reference-cpu-tape-mib",type=int,default=0,help="optional exact CPU offload of reference saved tensors; separate new run, max 4096 MiB")
     a=p.parse_args();a.out.mkdir(parents=True,exist_ok=True)
     if any(a.out.iterdir()):raise FileExistsError("fresh output directory required")
     try:return main(a)
