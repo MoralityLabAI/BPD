@@ -22,6 +22,7 @@ EFFORT = 0.2
 TURN_TOKENS = 16
 ROOTS_PER_FAMILY = 4
 SCHEMA = "lens-cat/native-trace-collection/v1"
+RESUME_SCHEMA = "lens-cat/priority-activation-replay/v1"
 
 
 def cases_for(root_id, family, root, variant_index):
@@ -79,6 +80,15 @@ def register(out, exclusions):
         "scope": "Separate development collection. No evaluation or retention prompts and no fitting.",
         "trace_contract": "Full native decode through EOS or wall-clock checkpoint. Partial traces resume losslessly and stay unscored.",
     })
+
+
+def register_resume(out, capture_path, case_id):
+    if out.exists():
+        raise FileExistsError(out)
+    digest = read(capture_path)["source_sha256"][Path(__file__).name]
+    dump(out, {"schema": RESUME_SCHEMA, "activation_registration_sha256": sha(capture_path),
+               "previous_collector_sha256": digest, "resume_collector_sha256": sha(Path(__file__)),
+               "priority_case": case_id})
 
 
 class TokenJournal:
@@ -222,7 +232,7 @@ def advance_trace(decoder, journal, case_id, history, ordinal, capture):
     return token
 
 
-def dispatch(model, tokenizer, vocab, a, cases, journal, histories, deadline, capture=None):
+def dispatch(model, tokenizer, vocab, a, cases, journal, histories, deadline, capture=None, priority=None):
     coverage = journal.coverage
 
     def pending(case):
@@ -234,11 +244,21 @@ def dispatch(model, tokenizer, vocab, a, cases, journal, histories, deadline, ca
         collate(a.out, cases, histories, tokenizer, status=status, forwards=forwards, deadline=deadline, coverage=coverage)
 
     queues = {f: deque(c for c in cases if c["family"] == f and pending(c)) for f in FAMILIES}
+    if priority is not None:
+        selected = next((case for case in cases if case["id"] == priority), None)
+        if selected is None or coverage is None or histories[priority][-1:] != [tokenizer.eos_token_id]:
+            raise ValueError("priority replay requires an existing complete trace and activation journal")
+        if pending(selected):
+            queue = queues[selected["family"]]
+            queue.remove(selected)
+            queue.appendleft(selected)
+        else:
+            priority = None
     active = {}
     forwards = 0
     # Open the next fresh case in each family before the migration backlog.
     # Its first token is committed normally and the case stays in the queue.
-    if coverage is not None and not any(coverage.values()) and any(histories.values()):
+    if priority is None and coverage is not None and not any(coverage.values()) and any(histories.values()):
         for family, queue in queues.items():
             case = next((entry for entry in queue if not histories[entry["id"]]), None)
             if case is None or datetime.now(timezone.utc) >= deadline:
@@ -255,6 +275,8 @@ def dispatch(model, tokenizer, vocab, a, cases, journal, histories, deadline, ca
             if not queue or datetime.now(timezone.utc) >= deadline:
                 continue
             case = queue[0]
+            if priority is not None and case["id"] != priority:
+                continue
             history = histories[case["id"]]
             if family not in active:
                 decoder = NativeDecode(model, tokenizer, case["prompt"], effort=EFFORT, vocab=vocab)
@@ -270,6 +292,8 @@ def dispatch(model, tokenizer, vocab, a, cases, journal, histories, deadline, ca
                 if token == tokenizer.eos_token_id:
                     del active[family]
                     queue.popleft()
+                    if case["id"] == priority:
+                        priority = None
                     break
             if family in active:
                 active[family] = (decoder, ordinal)
@@ -291,9 +315,22 @@ def run(a):
         raise ValueError("trace collection registration mismatch")
     source_hashes = plan["source_sha256"]
     registration = None
+    priority = None
     if a.capture_registration:
         registration = capture_registration(a.capture_registration, a.plan)
         source_hashes = registration["source_sha256"]
+    if a.resume_registration:
+        if registration is None:
+            raise ValueError("priority replay requires an activation registration")
+        resume = read(a.resume_registration)
+        name = Path(__file__).name
+        if (resume["schema"] != RESUME_SCHEMA
+                or resume["activation_registration_sha256"] != sha(a.capture_registration)
+                or resume["previous_collector_sha256"] != source_hashes[name]):
+            raise ValueError("resume registration differs from the activation journal")
+        source_hashes = {**source_hashes, name: resume["resume_collector_sha256"]}
+        priority = resume["priority_case"]
+        dump(a.monitor_dir / "resume-registration.json", resume)
     for name, expected in source_hashes.items():
         if Path(name).name != name or sha(Path(__file__).with_name(name)) != expected:
             raise ValueError("registered source differs")
@@ -330,7 +367,7 @@ def run(a):
                     if not capture_identity.exists():
                         dump(capture_identity, recorded)
                 with capture as live_capture:
-                    dispatch(model, tokenizer, vocab, a, cases, journal, histories, deadline, live_capture)
+                    dispatch(model, tokenizer, vocab, a, cases, journal, histories, deadline, live_capture, priority)
 
 
 def main():
@@ -342,17 +379,24 @@ def main():
     capture = commands.add_parser("register-capture")
     capture.add_argument("--plan", type=Path, required=True)
     capture.add_argument("--out", type=Path, required=True)
+    resume = commands.add_parser("register-resume")
+    resume.add_argument("--capture-registration", type=Path, required=True)
+    resume.add_argument("--priority-case", required=True)
+    resume.add_argument("--out", type=Path, required=True)
     worker = commands.add_parser("run")
     for name in ("plan", "out", "monitor-dir", "lt", "shard", "snapshot", "metadata"):
         worker.add_argument(f"--{name}", type=Path, required=True)
     worker.add_argument("--until", required=True)
     worker.add_argument("--capture-registration", type=Path)
+    worker.add_argument("--resume-registration", type=Path)
     worker.add_argument("--journal", type=Path)
     args = parser.parse_args()
     if args.command == "register":
         register(args.out, args.exclude_registration)
     elif args.command == "register-capture":
         register_capture(args.plan, args.out)
+    elif args.command == "register-resume":
+        register_resume(args.out, args.capture_registration, args.priority_case)
     else:
         run(args)
 

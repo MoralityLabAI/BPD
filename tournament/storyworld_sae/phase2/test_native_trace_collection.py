@@ -3,14 +3,15 @@ import sqlite3
 import tempfile
 import unittest
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 import torch
 
 from .native_trace_activations import VISITS, WIDTH, VisitCapture
-from .native_trace_collection import TokenJournal, advance_trace, collate, register
+from .native_trace_collection import TokenJournal, advance_trace, collate, dispatch, register
 
 
 class FixtureTokenizer:
@@ -105,3 +106,28 @@ class TraceCollectionTest(unittest.TestCase):
             self.assertEqual(journal.coverage["case"], 2)
             rows = db.execute("SELECT ordinal, visit, source FROM activations ORDER BY ordinal, visit").fetchall()
         self.assertEqual(rows, [(i, v, source) for i, source in enumerate(("replay", "live")) for v in VISITS])
+
+    def test_priority_finishes_saved_trace_before_new_generation(self):
+        cases = [{"id": i, "family": family, "prompt": i, "answers": ["A"]}
+                 for i, family in (("fresh", "permutation"), ("target", "relay_audit"))]
+        valid = bytes(WIDTH * 2)
+        capture = SimpleNamespace(advance=lambda decoder, ordinal: (decoder.advance(), (ordinal, 1, [valid] * 3)))
+        opened = []
+
+        def decoder(_model, _tokenizer, prompt, **_):
+            opened.append(prompt)
+            return SimpleNamespace(advance=iter((12, 99) if prompt == "target" else (99,)).__next__)
+
+        with tempfile.TemporaryDirectory() as tmp, closing(sqlite3.connect(":memory:")) as db:
+            journal = TokenJournal(db)
+            history = []
+            for token in (12, 99):
+                journal.append("target", history, token)
+            journal = TokenJournal(db, capture=True)
+            histories = journal.existing(("fresh", "target"))
+            a = SimpleNamespace(out=Path(tmp), monitor_dir=Path(tmp))
+            with patch("phase2.native_trace_collection.NativeDecode", decoder):
+                dispatch(None, FixtureTokenizer(), 100, a, cases, journal, histories,
+                         datetime.now(timezone.utc) + timedelta(seconds=60), capture, "target")
+            self.assertEqual(journal.coverage, {"fresh": 1, "target": 2})
+        self.assertEqual(opened, ["target", "fresh"])
