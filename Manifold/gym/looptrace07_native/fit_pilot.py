@@ -114,8 +114,11 @@ def derivative(m,adapter,board):
             fd=(lp-lm)/(2*eps); err=abs(fd-ad)
             checks.append({'eps':eps,'fd':fd,'abs_error':err,'pass':err<=max(1e-4,.03*abs(ad))})
         adapter.coordinates.zero_()
+    # Agreement with zero below the absolute tolerance does not validate a derivative.
+    resolved = abs(ad) > 1e-4 and any(abs(z['fd']) > 1e-4 for z in checks)
     return {'autograd':ad,'gradient_l2':float(grad.norm()),'direction_l2':float(direction.norm()),
-            'passes':sum(z['pass'] for z in checks),'checks':checks,'pass':sum(z['pass'] for z in checks)>=2}
+            'passes':sum(z['pass'] for z in checks),'checks':checks,'resolved_signal':resolved,
+            'pass':resolved and sum(z['pass'] for z in checks)>=2}
 
 def spectrum_sham(d):
     g=torch.Generator().manual_seed(72631)
