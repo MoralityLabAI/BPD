@@ -63,6 +63,26 @@ def adjudicate(envelope):
     return "completed", output
 
 
+def stable_wrong_predictions(rows, sensitivities, wrong, threshold):
+    records = []
+    for (root, result, arms), sensitivity, is_wrong in zip(rows, sensitivities, wrong, strict=True):
+        earlier, latest = result["baseline_predictions"][-2:]
+        if not is_wrong or earlier != latest:
+            continue
+        later = arms.get("extra_depth")
+        later_depth = later["depth"] if later is not None and later["depth"] > 3 else None
+        records.append({
+            "root_id": root["id"], "prediction": latest,
+            "correct_cells": arms["fixed_depth"]["correct_cells"],
+            "maximum_delayed_sensitivity": sensitivity,
+            "low_sensitivity": sensitivity <= threshold,
+            "sampled_later_depth": later_depth,
+            "same_wrong_prediction_at_later_depth": (
+                later["prediction"] == latest if later_depth is not None else None),
+        })
+    return records
+
+
 def analyze(roster, receipts):
     reg = json.loads(REGISTRATION.read_text())
     roots = json.loads(roster.read_text())["roots"]
@@ -146,12 +166,8 @@ def analyze(roster, receipts):
                     site_summary.setdefault(site, {})[field] = {
                         "mean":mean(observations), "bootstrap_95":bootstrap(observations,None)}
         threshold = median(max_delayed) if max_delayed else None
-        wrong_stable = [{"root_id": root["id"], "prediction": r["baseline_predictions"][-1],
-                         "correct_cells": arms["fixed_depth"]["correct_cells"],
-                         "maximum_delayed_sensitivity": sensitivity,
-                         "low_sensitivity": sensitivity <= threshold}
-                        for (root,r,arms),sensitivity,is_wrong in zip(valid,max_delayed,wrong,strict=True)
-                        if is_wrong and r["baseline_predictions"][-1] == r["baseline_predictions"][-2]]
+        wrong_stable = stable_wrong_predictions(valid, max_delayed, wrong, threshold)
+        wrong_stable_low = [record for record in wrong_stable if record["low_sensitivity"]]
         rho = {}
         for method in ("credit", "entropy", "displacement", "diagonal", "covariance"):
             agreement = []
@@ -175,7 +191,11 @@ def analyze(roster, receipts):
             "observational_wrong_board_auc":auc(list(zip(wrong,max_delayed,strict=True))),
             "observational_wrong_board_entropy_auc":auc([(not arms["fixed_depth"]["exact"],r["baseline_blank_entropy"]) for _,r,arms in valid]),
             "wrong_stable_predictions":wrong_stable, "sensitivity_low_threshold_dev_median":threshold,
-            "wrong_stable_low_sensitivity_count":sum(w["low_sensitivity"] for w in wrong_stable),
+            "wrong_stable_low_sensitivity_count":len(wrong_stable_low),
+            "wrong_stable_low_sensitivity_later_depth_checked_count":sum(
+                r["sampled_later_depth"] is not None for r in wrong_stable_low),
+            "wrong_stable_low_sensitivity_persisted_at_later_depth_count":sum(
+                r["same_wrong_prediction_at_later_depth"] is True for r in wrong_stable_low),
             "derivatives_and_continuations": {k:sum(r["operations"][k] for _,r,_ in valid) for k in ("primal","jvp_directions","vjp","readout_grad")},
         }
         if rank == 4:
