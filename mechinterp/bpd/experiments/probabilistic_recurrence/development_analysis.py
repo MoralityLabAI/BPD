@@ -47,6 +47,22 @@ def auc(values):
     return sum((a > b) + 0.5*(a == b) for a in positives for b in negatives)/(len(positives)*len(negatives))
 
 
+def adjudicate(envelope):
+    output = payload(envelope)
+    if output is None:
+        return envelope["status"], None
+    limit = 6 * 1024**3
+    # A late supervisor observation can report exit code zero after the hard
+    # deadline. Preserve that receipt and apply the registered ITT failure rule.
+    if (envelope["arm_wall_seconds"] > 25
+            or envelope["peak_process_commit_bytes"] > limit
+            or envelope["working_set_flags"] & 4 == 0
+            or envelope["job_commit_limit_bytes"] != limit
+            or envelope["hard_working_set_limit_bytes"] != limit):
+        return "resource_rejected", None
+    return "completed", output
+
+
 def analyze(roster, receipts):
     reg = json.loads(REGISTRATION.read_text())
     roots = json.loads(roster.read_text())["roots"]
@@ -72,16 +88,13 @@ def analyze(roster, receipts):
                 receipt_hashes[path.name] = hashlib.sha256(data).hexdigest()
                 envelopes.append(json.loads(data))
             shared, extra = envelopes
-            model_out, extra_out = payload(shared), payload(extra)
-            for envelope, output in zip(envelopes, (model_out, extra_out), strict=True):
-                if output is not None and (envelope["arm_wall_seconds"] > 25
-                        or envelope["peak_process_commit_bytes"] > 6 * 1024**3
-                        or envelope["working_set_flags"] & 4 == 0
-                        or envelope["job_commit_limit_bytes"] != 6 * 1024**3
-                        or envelope["hard_working_set_limit_bytes"] != 6 * 1024**3):
-                    raise ValueError(f"invalid resource receipt at {i}, rank {rank}")
-            statuses["shared_" + shared["status"]] += 1
-            statuses["extra_" + extra["status"]] += 1
+            shared_status, model_out = adjudicate(shared)
+            extra_status, extra_out = adjudicate(extra)
+            if model_out is None and extra_out is not None:
+                # The extra-depth time was set using a policy that failed admission.
+                extra_status, extra_out = "unmatched_after_resource_rejection", None
+            statuses["shared_" + shared_status] += 1
+            statuses["extra_" + extra_status] += 1
             if shared.get("arm_wall_seconds") is not None:
                 timings.append(shared["arm_wall_seconds"])
                 peaks.append(shared["peak_process_commit_bytes"])
