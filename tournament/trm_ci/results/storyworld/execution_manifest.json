@@ -1,0 +1,119 @@
+{
+  "config": {
+    "adapter_updates": 64,
+    "boundary_depth": 2,
+    "calibration_roots_per_task": 2,
+    "comparison_roots_per_task": 4,
+    "discovery_cases": 12,
+    "evaluation_cases": 16,
+    "evaluation_horizons": [
+      4,
+      6,
+      10
+    ],
+    "fit_horizons": [
+      1,
+      2,
+      4
+    ],
+    "full_head_parity_tolerance": 1e-06,
+    "h_state_energy_fraction": 0.2,
+    "measurement_resolution_mse": 1e-12,
+    "multiplicity_family_size": 18,
+    "phase": "development",
+    "physical_dose": 0.5,
+    "planning_target_mse_difference": 1e-05,
+    "projection_dimensions": 16,
+    "projection_scale_floor": 0.05,
+    "resource_caps_per_root_per_family": {
+      "adapter_parameters": 1000000,
+      "backward_calls": 1000,
+      "dose_search_rollouts": 0,
+      "external_labels": 16384,
+      "forward_calls": 100000,
+      "hyperparameter_trials": 1,
+      "intervention_candidates": 4,
+      "model_parameters": 14082,
+      "optimizer_updates": 128,
+      "peak_memory_bytes": 4294967296,
+      "training_examples": 100000,
+      "wall_seconds": 1800
+    },
+    "root_namespace": "BPD-T02-20261205-registered-r1",
+    "schema_version": 1,
+    "scientific_minimum_mse_difference": 1e-06,
+    "story_episodes": 16,
+    "study_id": "BPD-T02",
+    "tasks": [
+      "sudoku4",
+      "arc_style",
+      "storyworld"
+    ],
+    "teacher_batch_size": 16,
+    "teacher_task_depths": [
+      6,
+      8,
+      12
+    ],
+    "teacher_updates": 64,
+    "torch_threads": 1,
+    "v1_batch_size": 8,
+    "v1_rank": 8
+  },
+  "confirmation_roots_created": 0,
+  "host": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+  "numpy_version": "2.3.5",
+  "phase": "development",
+  "python": "3.12.16",
+  "resource_units": {
+    "adapter_parameters": "largest fitted surrogate at one root plus shared fitted normalizer",
+    "forward_calls": "native physical block example invocations + v2c transition row evaluations",
+    "model_parameters": "one common frozen teacher; equal across families",
+    "peak_memory_bytes": "conservative whole-process high-water RSS, shared across entrants",
+    "training_examples": "teacher case exposures + shared discovery rows + actual fit row exposures",
+    "wall_seconds": "shared teacher/discovery preparation plus exclusive family fit and prediction"
+  },
+  "roots": [
+    {
+      "ordinal": 0,
+      "phase": "calibration",
+      "root_id": "BPD-T02/storyworld/calibration-00",
+      "seed": 3883202416
+    },
+    {
+      "ordinal": 1,
+      "phase": "calibration",
+      "root_id": "BPD-T02/storyworld/calibration-01",
+      "seed": 3192811263
+    },
+    {
+      "ordinal": 0,
+      "phase": "comparison",
+      "root_id": "BPD-T02/storyworld/comparison-00",
+      "seed": 4214631130
+    },
+    {
+      "ordinal": 1,
+      "phase": "comparison",
+      "root_id": "BPD-T02/storyworld/comparison-01",
+      "seed": 1897784762
+    },
+    {
+      "ordinal": 2,
+      "phase": "comparison",
+      "root_id": "BPD-T02/storyworld/comparison-02",
+      "seed": 3788989640
+    },
+    {
+      "ordinal": 3,
+      "phase": "comparison",
+      "root_id": "BPD-T02/storyworld/comparison-03",
+      "seed": 2632424858
+    }
+  ],
+  "source_commit": "58ee61fb5f6cb0623c6b20d0f403c22e1af9a0bf",
+  "source_lock_sha256": "1283d880dd822945e5a330ca919674c6aa09c063ea8796a1148b3e51b605624e",
+  "study_id": "BPD-T02",
+  "task": "storyworld",
+  "torch_version": "2.5.1+cpu"
+}
