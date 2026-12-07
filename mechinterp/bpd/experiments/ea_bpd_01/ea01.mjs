@@ -70,4 +70,21 @@ function ea01(){
   bs.sort((a,b)=>a-b);
   return {schema:"ea-bpd-01/v1",evidence_class:"synthetic instrument validation only",unit:"generated root",train_roots:64,development_roots:64,rows:train.length+dev.length,visits,primary_visit:5,primary_contrast:"synthetic probe minus shuffled-label probe balanced accuracy",root_mean_effect:mean,descriptive_root_bootstrap_95:[bs[50],bs[1949]],task_accuracy:dev.filter(x=>x.visit===5&&x.task_correct).length/256,scientific_causal_effect:null,physical_dose:null,matched_physical_sham_floor:null,evalmath_verdict:"PILOT_ONLY: native root effects and physical shams unavailable; preflight not executed",confirmation:"SEALED: no confirmation roots generated",checks:{split_disjoint:true,known_signal_recovered:true,null_visit_checked:true,shuffled_control_checked:true},limitations:["Latent label is injected synthetic ground truth; no native belief label or model activation measured.","Task score and report process are simulated and cannot demonstrate behavior preservation or faithful introspection.","All visit sweeps exploratory except the preselected fixture visit 5; no native causal claim."]};
 }
-console.log(JSON.stringify(ea01(),null,2));
+// Amendment: a shuffled-label fit can recover the same planted axis with reversed sign.
+const result = ea01();
+result.raw_signed_comparator_invalid = {
+  root_mean_effect: result.root_mean_effect,
+  descriptive_root_bootstrap_95: result.descriptive_root_bootstrap_95,
+  reason: "A reversed shuffled probe detects the planted axis; signed accuracy exaggerates separation."
+};
+delete result.root_mean_effect;
+delete result.descriptive_root_bootstrap_95;
+result.primary_contrast = "No accepted causal or specificity contrast; synthetic recovery diagnostic only";
+result.orientation_audit = result.visits.map(v => {
+  const p = v.scores.probe.balanced_accuracy, s = v.scores.shuffled.balanced_accuracy;
+  return {visit:v.visit, probe:p, shuffled_signed:s, shuffled_orientation_free:Math.max(s,1-s), descriptive_gap:p-Math.max(s,1-s)};
+});
+result.checks.shuffled_control_checked = "FAILED AS SPECIFICITY CONTROL: reversed direction retains signal";
+result.evalmath_verdict = "REDESIGN_OR_PILOT_ONLY: shuffled specificity control fails; native effects and physical shams unavailable; preflight not executed";
+result.limitations.push("Orientation-free sham score selects polarity on development data and is a retrospective upper-bound diagnostic only. Named train/development families use the same generator.");
+console.log(JSON.stringify(result,null,2));
