@@ -11,7 +11,9 @@ from unittest.mock import patch
 import torch
 
 from .native_trace_activations import VISITS, WIDTH, VisitCapture
-from .native_trace_collection import TokenJournal, advance_trace, collate, dispatch, register
+from .native_trace_collection import (
+    TokenJournal, advance_trace, collate, dispatch, register, register_resume, resume_vram_requirement,
+)
 
 
 class FixtureTokenizer:
@@ -33,6 +35,22 @@ class FixtureTokenizer:
 
 
 class TraceCollectionTest(unittest.TestCase):
+    def test_startup_vram_override_is_registered_only_for_selected_continuations(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            capture = Path(tmp) / "capture.json"
+            capture.write_text(json.dumps({"source_sha256": {"native_trace_collection.py": "original"}}))
+            resume = Path(tmp) / "resume.json"
+            with self.assertRaisesRegex(ValueError, "selected continuation roster"):
+                register_resume(resume, capture, case_id="saved", min_free_vram_gib=12)
+            with self.assertRaisesRegex(ValueError, "12–14 GiB"):
+                register_resume(resume, capture, selected_cases=["saved"], min_free_vram_gib=11)
+            register_resume(resume, capture, selected_cases=["saved"], min_free_vram_gib=12)
+            manifest = json.loads(resume.read_bytes())
+        self.assertEqual(manifest["min_free_vram_gib"], 12)
+        self.assertEqual(manifest["previous_collector_sha256"], "original")
+        self.assertRegex(manifest["resume_loader_sha256"], r"^[0-9a-f]{64}$")
+        self.assertEqual(resume_vram_requirement(None, None), 14)
+
     def test_registration_keeps_the_three_gyms_and_groups_variants(self):
         with tempfile.TemporaryDirectory() as tmp:
             plan = Path(tmp) / "plan"

@@ -26,6 +26,7 @@ EOS_MARKER = "<|content_model_end_sampling|>"
 # Match the preregistered free hosted engineering request in BPD #259.
 DEFAULT_ENGINEERING_EFFORT = 0.2
 DEFAULT_COMPLETION_BUDGET = 2048
+DEFAULT_MIN_FREE_VRAM_GIB = 14
 
 
 def read(path):
@@ -121,7 +122,7 @@ def competence_status(correctness):
     return "native_competence_qualified", 0
 
 
-def load(a):
+def load(a, *, min_free_vram_gib=DEFAULT_MIN_FREE_VRAM_GIB):
     import psutil
     import torch
     from transformers import AutoTokenizer
@@ -129,7 +130,7 @@ def load(a):
     ck, _, locks = bind_sources(a.lt)
     if not torch.cuda.is_available() or "RTX 5080" not in torch.cuda.get_device_name(0):
         raise ValueError("RTX 5080 CUDA runtime required")
-    if torch.cuda.mem_get_info()[0] < 14 * 2**30 or psutil.virtual_memory().available < 8 * 2**30:
+    if torch.cuda.mem_get_info()[0] < min_free_vram_gib * 2**30 or psutil.virtual_memory().available < 8 * 2**30:
         raise ValueError("insufficient starting resources")
     if importlib.metadata.version("transformers") != ck.TRANSFORMERS_VERSION:
         raise ValueError("unexpected Transformers version")
