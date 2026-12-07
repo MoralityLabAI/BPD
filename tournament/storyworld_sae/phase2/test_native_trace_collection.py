@@ -131,3 +131,27 @@ class TraceCollectionTest(unittest.TestCase):
                          datetime.now(timezone.utc) + timedelta(seconds=60), capture, "target")
             self.assertEqual(journal.coverage, {"fresh": 1, "target": 2})
         self.assertEqual(opened, ["target", "fresh"])
+
+    def test_selected_continuation_finishes_only_registered_saved_prefixes(self):
+        cases = [{"id": key, "family": "permutation", "prompt": key, "answers": ["A"]}
+                 for key in ("first", "second", "other")]
+        data = bytes(WIDTH * 2)
+        capture = SimpleNamespace(advance=lambda decoder, ordinal: (decoder.advance(), (ordinal, 1, [data] * 3)))
+        opened = []
+
+        def decoder(_model, _tokenizer, prompt, **_):
+            opened.append(prompt)
+            return SimpleNamespace(advance=iter((12, 99)).__next__)
+
+        with tempfile.TemporaryDirectory() as tmp, closing(sqlite3.connect(":memory:")) as db:
+            journal = TokenJournal(db, capture=True)
+            histories = journal.existing(case["id"] for case in cases)
+            for case_id in ("first", "second"):
+                journal.append(case_id, histories[case_id], 12, (0, 1, [data] * 3))
+            a = SimpleNamespace(out=Path(tmp), monitor_dir=Path(tmp))
+            with patch("phase2.native_trace_collection.NativeDecode", decoder):
+                dispatch(None, FixtureTokenizer(), 100, a, cases, journal, histories,
+                         None, capture, selected_cases=["first", "second"])
+            self.assertEqual(journal.coverage, {"first": 2, "second": 2, "other": 0})
+            self.assertEqual(json.loads((Path(tmp) / "status.json").read_bytes())["status"], "queue_completed")
+        self.assertEqual(opened, ["first", "second"])

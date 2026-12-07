@@ -82,13 +82,15 @@ def register(out, exclusions):
     })
 
 
-def register_resume(out, capture_path, case_id):
+def register_resume(out, capture_path, case_id=None, selected_cases=None):
     if out.exists():
         raise FileExistsError(out)
+    if selected_cases is not None and len(set(selected_cases)) != len(selected_cases):
+        raise ValueError("duplicate case in resume roster")
     digest = read(capture_path)["source_sha256"][Path(__file__).name]
     dump(out, {"schema": RESUME_SCHEMA, "activation_registration_sha256": sha(capture_path),
                "previous_collector_sha256": digest, "resume_collector_sha256": sha(Path(__file__)),
-               "priority_case": case_id})
+               "priority_case": case_id, "selected_cases": selected_cases})
 
 
 class TokenJournal:
@@ -212,7 +214,7 @@ def collate(out, cases, histories, tokenizer, *, status, forwards, deadline, cov
             if attempt == 99:
                 raise
             time.sleep(0.05)
-    dump(out / "status.json", {"status": status, "end_time": deadline.isoformat(), "by_family": counts,
+    dump(out / "status.json", {"status": status, "end_time": deadline.isoformat() if deadline else None, "by_family": counts,
                               "native_forwards_this_attempt": forwards, "retention_cases_run": 0,
                               "api_calls": 0, "traces_sha256": sha(out / "traces.jsonl")})
 
@@ -232,8 +234,11 @@ def advance_trace(decoder, journal, case_id, history, ordinal, capture):
     return token
 
 
-def dispatch(model, tokenizer, vocab, a, cases, journal, histories, deadline, capture=None, priority=None):
+def dispatch(model, tokenizer, vocab, a, cases, journal, histories, deadline, capture=None, priority=None, selected_cases=None):
     coverage = journal.coverage
+
+    def time_remaining():
+        return deadline is None or datetime.now(timezone.utc) < deadline
 
     def pending(case):
         case_id = case["id"]
@@ -243,7 +248,12 @@ def dispatch(model, tokenizer, vocab, a, cases, journal, histories, deadline, ca
     def collate_progress(status):
         collate(a.out, cases, histories, tokenizer, status=status, forwards=forwards, deadline=deadline, coverage=coverage)
 
-    queues = {f: deque(c for c in cases if c["family"] == f and pending(c)) for f in FAMILIES}
+    if selected_cases is None:
+        queues = {f: deque(c for c in cases if c["family"] == f and pending(c)) for f in FAMILIES}
+    else:
+        if priority is not None or coverage is None or not selected_cases or any(not histories.get(key) for key in selected_cases):
+            raise ValueError("selected continuation requires nonempty saved prefixes and an activation journal")
+        queues = {c["id"]: deque([c]) for c in cases if c["id"] in selected_cases and pending(c)}
     if priority is not None:
         selected = next((case for case in cases if case["id"] == priority), None)
         if selected is None or coverage is None or histories[priority][-1:] != [tokenizer.eos_token_id]:
@@ -258,10 +268,10 @@ def dispatch(model, tokenizer, vocab, a, cases, journal, histories, deadline, ca
     forwards = 0
     # Open the next fresh case in each family before the migration backlog.
     # Its first token is committed normally and the case stays in the queue.
-    if priority is None and coverage is not None and not any(coverage.values()) and any(histories.values()):
+    if selected_cases is None and priority is None and coverage is not None and not any(coverage.values()) and any(histories.values()):
         for family, queue in queues.items():
             case = next((entry for entry in queue if not histories[entry["id"]]), None)
-            if case is None or datetime.now(timezone.utc) >= deadline:
+            if case is None or not time_remaining():
                 continue
             case_id = case["id"]
             decoder = NativeDecode(model, tokenizer, case["prompt"], effort=EFFORT, vocab=vocab)
@@ -270,33 +280,34 @@ def dispatch(model, tokenizer, vocab, a, cases, journal, histories, deadline, ca
                 queue.remove(case)
             forwards += 1
             collate_progress("running")
-    while any(queues.values()) and datetime.now(timezone.utc) < deadline:
-        for family, queue in queues.items():
-            if not queue or datetime.now(timezone.utc) >= deadline:
+    while any(queues.values()) and time_remaining():
+        for lane, queue in queues.items():
+            if not queue or not time_remaining():
                 continue
             case = queue[0]
+            family = case["family"]
             if priority is not None and case["id"] != priority:
                 continue
             history = histories[case["id"]]
-            if family not in active:
+            if lane not in active:
                 decoder = NativeDecode(model, tokenizer, case["prompt"], effort=EFFORT, vocab=vocab)
                 beat(a.monitor_dir, "native_prefill", family=family, case=case["id"], resume_tokens=len(history))
-                active[family] = (decoder, 0)
-            decoder, ordinal = active[family]
+                active[lane] = (decoder, 0)
+            decoder, ordinal = active[lane]
             for _ in range(TURN_TOKENS):
-                if datetime.now(timezone.utc) >= deadline:
+                if not time_remaining():
                     break
                 token = advance_trace(decoder, journal, case["id"], history, ordinal, capture)
                 forwards += 1
                 ordinal += 1
                 if token == tokenizer.eos_token_id:
-                    del active[family]
+                    del active[lane]
                     queue.popleft()
                     if case["id"] == priority:
                         priority = None
                     break
-            if family in active:
-                active[family] = (decoder, ordinal)
+            if lane in active:
+                active[lane] = (decoder, ordinal)
             stage = "replay_committed_tokens" if ordinal < len(history) else "native_trace_collection"
             beat(a.monitor_dir, stage, family=family, case=case["id"], generated_tokens=len(history), cursor=ordinal)
             collate_progress("running")
@@ -306,8 +317,8 @@ def dispatch(model, tokenizer, vocab, a, cases, journal, histories, deadline, ca
 
 
 def run(a):
-    deadline = datetime.fromisoformat(a.until)
-    if deadline.tzinfo is None or datetime.now(timezone.utc) >= deadline:
+    deadline = datetime.fromisoformat(a.until) if a.until else None
+    if deadline is not None and (deadline.tzinfo is None or datetime.now(timezone.utc) >= deadline):
         raise ValueError("supply a future deadline with an explicit time zone")
     plan = read(a.plan / "plan.json")
     if (plan["schema"] != SCHEMA or sha(a.plan / "cases.json") != plan["cases_sha256"]
@@ -316,6 +327,7 @@ def run(a):
     source_hashes = plan["source_sha256"]
     registration = None
     priority = None
+    selected_cases = None
     if a.capture_registration:
         registration = capture_registration(a.capture_registration, a.plan)
         source_hashes = registration["source_sha256"]
@@ -330,7 +342,10 @@ def run(a):
             raise ValueError("resume registration differs from the activation journal")
         source_hashes = {**source_hashes, name: resume["resume_collector_sha256"]}
         priority = resume["priority_case"]
+        selected_cases = resume.get("selected_cases")
         dump(a.monitor_dir / "resume-registration.json", resume)
+    if deadline is None and not selected_cases:
+        raise ValueError("supply a future deadline or a registered continuation roster")
     for name, expected in source_hashes.items():
         if Path(name).name != name or sha(Path(__file__).with_name(name)) != expected:
             raise ValueError("registered source differs")
@@ -367,7 +382,7 @@ def run(a):
                     if not capture_identity.exists():
                         dump(capture_identity, recorded)
                 with capture as live_capture:
-                    dispatch(model, tokenizer, vocab, a, cases, journal, histories, deadline, live_capture, priority)
+                    dispatch(model, tokenizer, vocab, a, cases, journal, histories, deadline, live_capture, priority, selected_cases)
 
 
 def main():
@@ -381,12 +396,14 @@ def main():
     capture.add_argument("--out", type=Path, required=True)
     resume = commands.add_parser("register-resume")
     resume.add_argument("--capture-registration", type=Path, required=True)
-    resume.add_argument("--priority-case", required=True)
+    selection = resume.add_mutually_exclusive_group(required=True)
+    selection.add_argument("--priority-case")
+    selection.add_argument("--continue-case", action="append")
     resume.add_argument("--out", type=Path, required=True)
     worker = commands.add_parser("run")
     for name in ("plan", "out", "monitor-dir", "lt", "shard", "snapshot", "metadata"):
         worker.add_argument(f"--{name}", type=Path, required=True)
-    worker.add_argument("--until", required=True)
+    worker.add_argument("--until")
     worker.add_argument("--capture-registration", type=Path)
     worker.add_argument("--resume-registration", type=Path)
     worker.add_argument("--journal", type=Path)
@@ -396,7 +413,7 @@ def main():
     elif args.command == "register-capture":
         register_capture(args.plan, args.out)
     elif args.command == "register-resume":
-        register_resume(args.out, args.capture_registration, args.priority_case)
+        register_resume(args.out, args.capture_registration, args.priority_case, args.continue_case)
     else:
         run(args)
 
