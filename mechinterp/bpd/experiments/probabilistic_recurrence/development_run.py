@@ -21,14 +21,20 @@ def write_json(path, data):
     temporary.replace(path)
 
 
+def matches_text_sha256(path, expected):
+    """Accept the same frozen text with Git's LF or CRLF checkout."""
+    raw = path.read_bytes()
+    lf = raw.replace(b"\r\n", b"\n")
+    return any(sha256(data).hexdigest() == expected
+               for data in (raw, lf, lf.replace(b"\n", b"\r\n")))
+
+
 def generate(output):
     from mechinterp.dark_fiber_gyms import sudoku_roster as sudoku
 
     parity = json.loads((HERE / "fresh_native_validation/SUMMARY.json").read_text())
-    freeze_sha = sha256((HERE / "PARITY_NATIVE_FREEZE.json").read_bytes()).hexdigest()
-    # Git may translate line endings on checkout; accept the corresponding canonical hash.
-    canonical_sha = sha256((HERE / "PARITY_NATIVE_FREEZE.json").read_bytes().replace(b"\r\n", b"\n")).hexdigest()
-    if parity["status"] != "PASS" or parity["freeze_sha256"] not in (freeze_sha, canonical_sha):
+    if (parity["status"] != "PASS" or not matches_text_sha256(
+            HERE / "PARITY_NATIVE_FREEZE.json", parity["freeze_sha256"])):
         raise ValueError("fresh native parity admission is missing or stale")
     reg = json.loads(REGISTRATION.read_text())
     rng = random.Random(reg["generator_seed"])
@@ -70,7 +76,7 @@ def execute(checkpoint, roster, receipts, scratch):
     document = json.loads(roster.read_text())
     reg = json.loads(REGISTRATION.read_text())
     if (document["scope"] != "fresh development only"
-            or document["registration_sha256"] != sha256(REGISTRATION.read_bytes()).hexdigest()
+            or not matches_text_sha256(REGISTRATION, document["registration_sha256"])
             or len(document["roots"]) != reg["root_count"]
             or len({r["id"] for r in document["roots"]}) != reg["root_count"]):
         raise ValueError("roster or registration changed")
