@@ -38,6 +38,10 @@ jobs:
           for k in ('board_and_prefix_at_small_radius','board_and_prefix_at_full_radius'):
               print(k,json.dumps({a:d[k][a] for a in ('prefix','board')}))
           PY
+      - name: Coupled-state visit tangent fixture
+        run: |
+          timeout 90s python -m Manifold.gym.looptrace07_native.visit_atlas --fixture --out lt07m-fixture
+          python -m Manifold.gym.looptrace07_native.atlas_replay --atlas lt07m-fixture --require-complete --out lt07m-summary.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -45,6 +49,8 @@ jobs:
           path: |
             lt07c-replay.json
             lt07d-geometry.json
+            lt07m-summary.json
+            lt07m-fixture/**/receipt.json
       # Repository policy forbids automatic pretrained-weight downloads.
       # Native experiments run locally with a SHA-locked checkpoint and
       # resource watchdog; CI runs only checkpoint-free unit tests.
