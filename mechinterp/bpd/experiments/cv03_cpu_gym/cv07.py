@@ -110,7 +110,7 @@ def opportunity(rows):
     loss=sum(r['clean_input']['blank_accuracy']>r['zero']['blank_accuracy'] for r in rows)
     delta=avg('oracle','random_sham'); gain=avg('oracle','zero')
     reasons=[]
-    if fails<MIN_FAILURES: reasons.append('insufficient_uncorrupted_answer_errors')
+    if fails<MIN_FAILURES: reasons.append('insufficient_corrupted_zero_edit_failures')
     if loss<MIN_CORRUPTION_LOSSES: reasons.append('insufficient_clean_to_corrupt_degradation')
     if delta<MIN_EFFECT: reasons.append('oracle_vs_sham_below_floor')
     if gain<MIN_EFFECT: reasons.append('oracle_vs_zero_below_floor')
