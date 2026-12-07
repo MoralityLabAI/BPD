@@ -1,0 +1,13 @@
+{
+  "id": "BPD-PHASE-03", "status": "unsealed development pilot on frozen PHASE-02b surrogate checkpoints",
+  "seeds": [739, 853, 967], "root_offsets": [7, 8, 9], "root_counts": [384, 192, 384],
+  "noise_fractions": [0.5, 1.0, 1.5, 2.0], "dose_fraction": 0.15, "rank": 3, "pca_dim": 12, "ridge": 0.1,
+  "objective": "terminal true-goal logit minus logsumexp of all rival logits; calibration gradients only",
+  "features": "observed post-corruption h4; fit centering and scale only; no test labels, goal or gradient as policy inputs",
+  "primary": "rank-3 objective eigenspace with signed ridge-predicted gradient, compare rank-3 random-subspace gradient, rank-3 denoising, high-GEVP shrinkage and zero edit",
+  "controls": "sign flip, root shuffled, matched oracle, exact undo, full rank gradient policy (capacity diagnostic)",
+  "gate": "clean shallow accuracy >= .80, corrupt baseline terminal accuracy in [.10,.95]; report every dose; evaluate forced same-dose edits on clean readout as safety stress",
+  "advancement": "for eligible root-dose conditions: objective exceeds each rank-matched comparator by >= .02 in paired net accuracy averaged by root across doses, every checkpoint positive vs zero, clean forced edit harm <= .02, and root-cluster bootstrap 95% lower bound >0 vs strongest rank-matched comparator; development only regardless",
+  "gradient_check": "dev-only directional central differences and actual margin response at full edit dose; no tuning",
+  "bootstrap": "2000 stratified root resamples within checkpoint, paired across eligible doses; conditional on 3 checkpoints; no confirmatory claim"
+}
