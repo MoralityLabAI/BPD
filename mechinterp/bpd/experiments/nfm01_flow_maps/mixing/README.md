@@ -1,0 +1,32 @@
+# NFM-01D: learned orthogonal mixing (2026-12-07)
+
+CPU-only synthetic development in one teacher family, with fresh independently rotated worlds, training and development samples and fit seeds. Base 9582b55779fc19f039ed03ba4af63450886afc44; prospective registration 8194478d70430d5d65ffde7cdeabb7fee9fadc87. Source frozen locally before scoring; source SHA-256 d50c8176cae1e6c23599d6fe291edc104a3e0697fb332030b585f1152f633ccf. Python 3.13.5 / PyTorch 2.10.0+cpu, one thread and deterministic algorithms. Prior C replay passed before the study. No protected cohorts, native models, GPU, or confirmation.
+
+## Geometry and training
+All 12 worlds recovered rank 7 from the training-anchor Jacobian SVD at the frozen .01 threshold; maximum null-axis angle 1.70755e-6 degrees. Each world has 512 training pairs and 256 development inputs. Five fits per world, 400 Adam updates per arm, batch 128, LR .003. Fixed SVD, frozen random, trainable identity-initialized Cayley conjugation, privileged shear-aligned basis and paired MLP. Orthogonal mixing adds 21 learned degrees of freedom (1521 vs 1500 fixed flows and 1454 MLP). Common flow initial weights and minibatch order per world; no oracle access in learned rotation or selection of best fit. All inverse arms use the same copied source-derived scalar and the true teacher endpoint. The privileged alignment is a structural information ceiling, not deployable inference.
+
+| Arm | Signs /3072 | Mean forward projected MSE | Mean ambient inverse MSE | Mean fit seconds | Cached B1 forward/inverse us |
+|---|---:|---:|---:|---:|---:|
+| SVD flow |1666|.14264765|.06679426|.88322683|138.458/144.362|
+| Random flow |1573|.10214319|.08584726|.88193166|138.237/144.457|
+| Learned flow |1912|.06401194|.04936006|1.01867964|138.733/142.248|
+| Privileged aligned |2694|.00355260|.00302451|.86844787|138.011/143.809|
+| Quotient MLP |2202|.04426179|.02170739|.27264486|15.285/15.211|
+
+Linear inverse 1368/3072. Learned flow improved over fixed SVD in 11/12 worlds and over random in 10/12. It beat raw MLP in 2/12 and aligned flow in 0/12. Fixed SVD to learned gain 246/3072 = +8.0078125 pp; 246/1028 = 23.93% of fixed-to-privileged sign-count gap. These are descriptive comparisons. Learned mixing cost about 9.35x the MLP cached inverse latency; no native serving claim.
+
+## Registered matched comparison
+Unit: one independently rotated synthetic world with independent train/dev draws and fit seeds, within one teacher family. 12 units; 256 repeated inputs per unit. Baseline linear inverse 1368; flow 1912; matched MLP 2090; four isotropic matched quotient shams 1071/1043/1057/1066. Flow recovery/corruption 804/260; MLP 913/191. Mean L2 dose .73901113, maximum 2.52888966; maximum parity discrepancy 2.38419e-7. Primary mean -178/3072 = -5.794270833 pp (2 wins/10 losses); root SD 7.252350206 pp. One planned comparison, alpha .05; 8 pp scientific floor; .390625 pp measurement resolution; target 16 pp. Observed worst sham 21.09375 pp; 95/95 sham bound unavailable with 12 worlds. Pinned EvalMath REDESIGN_OR_PILOT_ONLY: unsealed heldout, sham quantile uncalibrated, pilot below floor. Its nominal estimate of 7 worlds for 80% power and 9.7959 pp resolvable effect at hypothetical 128 units use an uncalibrated floor and confer no readiness. This is a reconstruction diagnostic under matched physical displacement, not a native causal repair or equivalence claim.
+
+## Precision
+Learned rotation max orthogonality error 2.38419e-7, FP64 roundtrip 6.21725e-15, FP32 3.33786e-6, BF16 .109375. All FP32 roundtrip and dose gates passed. FP64 learned rotation is recomputed in FP64, while frozen random and aligned rotations were generated then stored in FP32 (FP64 roundtrip about 9e-7 due to that cast). Hence frozen and learned FP64 errors are not directly comparable as intrinsic numerical stability; BF16 uses an FP32 solve/cast for the learned rotation. Cached latency excludes fit and rotation refresh. No full forward head fidelity, density-calibration, or distribution-matching claim.
+
+## Replay and provenance
+From this directory:
+    python audit_d.py
+    python pilot_d.py
+
+Local full training exited 0. Local standard-library audit passed 33792 exact outcome bits, totals, recovery/corruption, world wins, source/dependency hashes and pinned preflight. No hosted replay run at the time of this report; cross-host training determinism untested. masks.b64 contains 12 world records, 11 big-endian 32-byte bit masks each, ordered linear/SVD/random/learned/aligned/raw MLP/matched MLP/sham1..4, bit j = case j. Decoded SHA-256 29d95941e62674badfebcf47a39f19e4858d3b419cd09dd0adf0910cd1db7ccd. world_metrics.csv and world_inputs.csv contain all per-world arm metrics and input hashes rounded to eight significant digits for floating values; mask data are exact. Full raw receipt.json SHA-256 9c2e3c5629554af77497f5b7f15256e4544c1a0cd5ef7d52bf21a0edc998d576; retained in downloadable full replay archive and regenerated by pilot_d.py (timings vary). Ordered rotation/anchor/train/dev hash concatenation SHA-256 8ca5b315fc133f08f768c3ac81e394d2febc77fa7f6ab81a79b316f99fff835a. Source locks in audit_d.py include exact prior pilot dependencies and EvalMath planner. No result from protected confirmation.
+
+## Next development decision
+The observed alignment headroom justifies one bounded structure-recovery pilot, not further unconstrained mixing sweeps. NFM-01E: use train-only Jacobian structure to initialize an orthogonal basis (e.g. joint approximate block diagonalization of local symmetric Jacobian products); compare equal-budget fixed SVD, random and identity Cayley initializations, Jacobian-initialized Cayley, privileged alignment and quotient MLP. Freeze the method, seed and budget on fresh worlds before readout, and report total discovery+fit+inference cost. A cheap supervised Jacobian-derived rotation might help; original shear axes need not be identifiable and no theorem of recovery is claimed. Keep the MLP as the practical default, with no native GPU or confirmation until an improvement over it, precision gates and matched-sham calibration are resolved.
