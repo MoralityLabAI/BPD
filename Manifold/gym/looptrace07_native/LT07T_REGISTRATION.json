@@ -1,0 +1,24 @@
+{
+  "schema": "lt07t/noise-null-audit/v1",
+  "source_commit": "4f7911870099050bcd8de5f0bd45db1c6aacf691",
+  "scope": "retrospective engineering of benign local monitoring under specified simulated Gaussian noise only",
+  "source_regimes": [
+    "bf16_noise_002",
+    "bf16_noise_01"
+  ],
+  "pointwise_alpha": 0.05,
+  "primary": {
+    "regime": "bf16_noise_002",
+    "budget": "96x24"
+  },
+  "methods": [
+    "source_ratio_max",
+    "model_ratio_max",
+    "source_noise_energy_max",
+    "known_gaussian_pointwise"
+  ],
+  "replicate_null_draws": 64,
+  "replicate_budget": "96x24",
+  "replicate_seed_namespace": "lt07t-null-v1",
+  "new_independent_roots": 0
+}

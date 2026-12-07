@@ -1,0 +1,46 @@
+name: LoopTrace-07W native handoff checks
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'Manifold/gym/looptrace07_native/native_portability_run.py'
+      - 'Manifold/gym/looptrace07_native/test_native_portability_run.py'
+      - 'Manifold/gym/looptrace07_native/LT07W.md'
+      - '.github/workflows/looptrace-07w.yml'
+permissions:
+  contents: read
+jobs:
+  offline-handoff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONPATH: .
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest Manifold.gym.looptrace07_native.test_native_portability_run -v
+      - name: Missing-cache preflight is a recorded blocker
+        run: |
+          set +e
+          python -m Manifold.gym.looptrace07_native.native_portability_run --out lt07w-plan --checkpoint gaoxin492=/nonexistent/step_21700 --checkpoint yagizdevre=/nonexistent/model.pt
+          rc=$?
+          set -e
+          test "$rc" -eq 2
+          python - <<'PY'
+          import json,pathlib
+          p=list(pathlib.Path('lt07w-plan').glob('preflight-*.json'))
+          assert len(p)==1
+          d=json.loads(p[0].read_text())
+          assert len(d['cases'])==40
+          assert all(v['path'] is None for v in d['inventory'].values())
+          assert not (pathlib.Path('lt07w-plan')/'execution-lock.json').exists()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lt07w-offline-plan
+          path: lt07w-plan/
