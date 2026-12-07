@@ -50,6 +50,8 @@ jobs:
         run: python -m Manifold.gym.looptrace07_native.cycle_frames --atlas lt07n-fixture --summary lt07n-summary.json --out lt07o-cycle-frames.json
       - name: Held-out response forecasting
         run: python -m Manifold.gym.looptrace07_native.response_forecast --atlas lt07n-fixture --summary lt07n-summary.json --out lt07p-forecast.json
+      - name: Clean-context native response forecasting
+        run: python -m Manifold.gym.looptrace07_native.clean_context --out lt07q-clean-context.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -63,6 +65,7 @@ jobs:
             lt07n-summary.json
             lt07o-cycle-frames.json
             lt07p-forecast.json
+            lt07q-clean-context.json
             lt07n-fixture/**/receipt.json
             lt07n-fixture/**/responses.npz
             lt07n-fixture/frame.json
