@@ -1,0 +1,50 @@
+name: LoopTrace-02 trained CPU audit
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'Manifold/gym/looptrace01/cloud.py'
+      - '.github/workflows/looptrace-02.yml'
+permissions:
+  contents: read
+jobs:
+  tied-transformer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.2.6
+      - run: python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Train and audit
+        run: |
+          /usr/bin/time -v -o resource.txt python Manifold/gym/looptrace01/cloud.py > cloud-receipt.json
+          python - <<'PY'
+          import json, os, collections
+          d=json.load(open('cloud-receipt.json'))
+          print('Models:',d['models'])
+          print('Valid edits:',d['valid_edits'],'/',len(d['rows']))
+          for m in sorted({r['method'] for r in d['rows']}):
+              a=[r for r in d['rows'] if r['method']==m]
+              print(m, 'intended match',sum(r['measured_label']==r['intended_label'] for r in a),'/',len(a),'sham resolved',sum(r['sham_label']>=0 for r in a))
+          print('Audits:',json.dumps(d['audits']))
+          print('Max JVP FD error:',max(r['causal']['jvp_fd_relative_error'] for r in d['rows'] if 'causal' in r))
+          print('Seconds:',d['seconds'])
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('## LT-02 synthetic trained transformer\n\n')
+              f.write(f"Resolved edits: {d['valid_edits']}/{len(d['rows'])}\n\n")
+              f.write('Engineering-only grouped audits. SFT; no native checkpoint or GRPO.\n')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: looptrace-02-cloud-receipt
+          path: |
+            cloud-receipt.json
+            resource.txt
