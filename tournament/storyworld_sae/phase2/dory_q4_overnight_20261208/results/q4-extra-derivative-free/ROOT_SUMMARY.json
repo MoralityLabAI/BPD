@@ -1,0 +1,96 @@
+{
+  "scope": "Adaptive post-selection CPU-native Q4 development pilot after the STE site gate failed. Previously exposed roots, only 15 total, mixed family sizes, unseen test labels in several folds, sham degeneracy and tied COG actions. Not native model backpropagation, causal evidence, sealed evaluation or BF16 transfer.",
+  "roots": 15,
+  "folds": [
+    {
+      "fold": 0,
+      "test_roots": 5,
+      "test_rows": 30,
+      "sham_changed_train_roots": 5,
+      "sham_degenerate_families": [
+        "BSAR-09"
+      ]
+    },
+    {
+      "fold": 1,
+      "test_roots": 5,
+      "test_rows": 30,
+      "sham_changed_train_roots": 3,
+      "sham_degenerate_families": [
+        "BSAR-09",
+        "MOLT-GOBLIN-01"
+      ]
+    },
+    {
+      "fold": 2,
+      "test_roots": 5,
+      "test_rows": 30,
+      "sham_changed_train_roots": 6,
+      "sham_degenerate_families": [
+        "BSAR-09"
+      ]
+    }
+  ],
+  "equal_root_accuracy": {
+    "raw": 0.2777777777777778,
+    "forward": 0.4777777777777778,
+    "sham": 0.5111111111111111,
+    "majority": 0.6
+  },
+  "by_family": {
+    "BPD COG-04": {
+      "roots": 5,
+      "equal_root_accuracy": {
+        "raw": 0.09999999999999999,
+        "forward": 0,
+        "sham": 0,
+        "majority": 0
+      }
+    },
+    "BSAR-09": {
+      "roots": 6,
+      "equal_root_accuracy": {
+        "raw": 0.3333333333333333,
+        "forward": 0.8333333333333334,
+        "sham": 0.8888888888888888,
+        "majority": 1
+      }
+    },
+    "MOLT-GOBLIN-01": {
+      "roots": 4,
+      "equal_root_accuracy": {
+        "raw": 0.41666666666666663,
+        "forward": 0.5416666666666666,
+        "sham": 0.5833333333333333,
+        "majority": 0.75
+      }
+    }
+  },
+  "comparisons": {
+    "forward_minus_raw": {
+      "mean": 0.2,
+      "improved_roots": 9,
+      "worse_roots": 3,
+      "tied_roots": 3,
+      "descriptive_root_bootstrap_2_5_percentile": 0.022222222222222244,
+      "descriptive_root_bootstrap_97_5_percentile": 0.3777777777777778
+    },
+    "forward_minus_sham": {
+      "mean": -0.033333333333333326,
+      "improved_roots": 0,
+      "worse_roots": 3,
+      "tied_roots": 12,
+      "descriptive_root_bootstrap_2_5_percentile": -0.06666666666666665,
+      "descriptive_root_bootstrap_97_5_percentile": 0.0
+    },
+    "forward_minus_majority": {
+      "mean": -0.12222222222222222,
+      "improved_roots": 0,
+      "worse_roots": 4,
+      "tied_roots": 11,
+      "descriptive_root_bootstrap_2_5_percentile": -0.23333333333333334,
+      "descriptive_root_bootstrap_97_5_percentile": -0.03333333333333333
+    }
+  },
+  "limitations": "Adaptive derivative-free pilot after the STE site gate failed; post-selection development, only 15 roots and overlapping training folds. All held-out COG-04 rule labels are absent from their fold\u2019s training labels, and one MOLT fold holds out its only REDESIGN label. Sham is degenerate where a family has a single training label. COG scoring measures agreement with one verified useful rule and can mark another valid rule wrong. Global fixed 16-token roster may include irrelevant options. Root bootstrap is descriptive, not confirmatory."
+}

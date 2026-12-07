@@ -1,0 +1,70 @@
+{
+  "schema": "dory-q4-boolean-normalization-selection-exposed-v1",
+  "model_sha256": "7c70b0d949722201a5af6bc42c1d2552a300901d93d194f13c3fe1fb1cea3cab",
+  "roots": 16,
+  "roots_by_family": {
+    "boolean_affine_single_edit_engineering": 16
+  },
+  "captured_rows": 1536,
+  "paired_root_start_site_units": 768,
+  "cases_sha256": "11367d35bde8a3a8722932f541a14353db5de2b957922821739a288d93cd71d6",
+  "source_native_sha256": "90506edc02fa69b3bae9e0f6dc035cd54498c3108b677d3b259d94bff72e2c07",
+  "source_gym_registration_sha256": "03902966f847dbe4e89e7e91e52b7cdf632b9652459ac246eda569fa28b14381",
+  "sites": [
+    "l_out-16",
+    "l_out-28",
+    "l_out-40",
+    "l_out-56",
+    "l_out-68",
+    "l_out-80"
+  ],
+  "global_semantic_token_roster": [
+    1349,
+    1398,
+    1359,
+    1407,
+    1436,
+    1439,
+    1461,
+    1443
+  ],
+  "target_token_counts": {
+    "1359": 192,
+    "1407": 192,
+    "1349": 192,
+    "1398": 192,
+    "1461": 192,
+    "1443": 192,
+    "1436": 192,
+    "1439": 192
+  },
+  "arms": [
+    "forward_full_vocabulary_ce",
+    "reversible_full_vocabulary_ce_plus_symmetric_semantic_transport_kl"
+  ],
+  "semantics": "The global eight-state code roster is fixed. Each paired prompt has exact verifier permutation P between tick 1 and tick 2; KL compares P-pushed distributions symmetrically.",
+  "model": "One shared residual translator 2560-to-32-to-2560, with six Dory virtual-layer addresses; frozen Q6_K head and Q8_1 forward.",
+  "optimizer": "Adam, learning rate 0.001, gradient clip 1.0; matched initialization, sampled root/start/site schedule, 2048 steps per arm; KL weight 0.1",
+  "gradient_scope": "Straight-through Q8 head surrogate, previously tested against finite native head perturbations. No end-to-end native model gradient is claimed.",
+  "checkpoint_steps": [
+    0,
+    1,
+    2,
+    4,
+    8,
+    16,
+    32,
+    64,
+    128,
+    256,
+    512,
+    1024,
+    2048
+  ],
+  "runner_sha256": "a11eab6638ae2446a38dbad7d6a28401dca8858e4eebe76a2e4bcbbd32cf4aba",
+  "head_gate_sha256": "343dd529e948f007cfede775e79fad0e0be962f7aeef4cc65d0805f3a52d2cf5",
+  "eval_policy": "Simplified engineering grammar; training and metrics are in-sample, and final LENS evaluation remains unopened.",
+  "parent_registration_sha256": "3a55a0618372dc5c8e48541337104adfa65464681d78b0dea111559be12ada57",
+  "normalization": "Unsupervised per-site training-state mean and scalar RMS; frozen buffers. Both arms use the same normalization and optimizer schedule.",
+  "selection_exposure": "Selected after inspecting poor in-sample state accuracy of the first forward fit; same roots are reused. No independent generalization claim."
+}

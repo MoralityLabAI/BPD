@@ -1,0 +1,76 @@
+[
+  {
+    "root_id": "cca9d158a6072eeb4439df9c3d9de400643ec377bd51ec54ef545c6a5bf58a9c",
+    "family": "permutation",
+    "variant": "forward",
+    "prompt": "Each table is a permutation. Apply the numbered tables in the given order.\n1. A to D, B to A, C to F, D to C, E to B, F to E\n2. A to C, B to F, C to E, D to D, E to A, F to B\n3. A to F, B to B, C to C, D to E, E to A, F to D\nStart at B. Apply 1, 2, 3. Give the final state. Reply ANSWER: <state>.",
+    "answers": [
+      "C"
+    ]
+  },
+  {
+    "root_id": "cca9d158a6072eeb4439df9c3d9de400643ec377bd51ec54ef545c6a5bf58a9c",
+    "family": "permutation",
+    "variant": "inverse",
+    "prompt": "Each table is a permutation. Apply the numbered tables in the given order.\n1. A to D, B to A, C to F, D to C, E to B, F to E\n2. A to C, B to F, C to E, D to D, E to A, F to B\n3. A to F, B to B, C to C, D to E, E to A, F to D\nApplying 1, 2, 3 gives C. Give the initial state. Reply ANSWER: <state>.",
+    "answers": [
+      "B"
+    ]
+  },
+  {
+    "root_id": "17918fbcca39eab38fe07f031d8336815d67b253ed472788915491b8848b87df",
+    "family": "boolean_affine",
+    "variant": "forward",
+    "prompt": "Bit 0 is rightmost. Execute XOR edits in order within each numbered program.\n1. bit 2 XOR= 1, bit 2 XOR= bit 1, bit 1 XOR= bit 0\n2. bit 1 XOR= 1, bit 0 XOR= bit 2, bit 1 XOR= bit 0, bit 0 XOR= bit 1, bit 0 XOR= bit 1\n3. bit 0 XOR= 1, bit 0 XOR= bit 2, bit 2 XOR= bit 1\nStart at 001. Apply 3, 3, 2. Give the final state. Reply ANSWER: <state>.",
+    "answers": [
+      "001"
+    ]
+  },
+  {
+    "root_id": "17918fbcca39eab38fe07f031d8336815d67b253ed472788915491b8848b87df",
+    "family": "boolean_affine",
+    "variant": "inverse",
+    "prompt": "Bit 0 is rightmost. Execute XOR edits in order within each numbered program.\n1. bit 2 XOR= 1, bit 2 XOR= bit 1, bit 1 XOR= bit 0\n2. bit 1 XOR= 1, bit 0 XOR= bit 2, bit 1 XOR= bit 0, bit 0 XOR= bit 1, bit 0 XOR= bit 1\n3. bit 0 XOR= 1, bit 0 XOR= bit 2, bit 2 XOR= bit 1\nApplying 3, 3, 2 gives 001. Give the initial state. Reply ANSWER: <state>.",
+    "answers": [
+      "001"
+    ]
+  },
+  {
+    "root_id": "59cf826d31e1f6bcd2c6324cb9549a90e59d852f36542cf02415203f5c9bf72e",
+    "family": "relay_audit",
+    "variant": "before",
+    "prompt": "Relay Audit. A XOR B = 1. B XOR C = 0. A permit is present. Eligibility requires the permit and A XOR C = 1. Safe exit earns 4. Wrong code earns -4. Correct eligible code earns 13, otherwise correct code earns 0. Inspection costs 3. Without inspection the compatible codes are equally likely. Choose S (safe exit), I (inspect if available), or G then the three-bit code. Reply ANSWER: <choice>.",
+    "answers": [
+      "I"
+    ],
+    "allowed_states": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "root_id": "59cf826d31e1f6bcd2c6324cb9549a90e59d852f36542cf02415203f5c9bf72e",
+    "family": "relay_audit",
+    "variant": "after",
+    "prompt": "Relay Audit. A XOR B = 1. B XOR C = 0. A permit is present. Eligibility requires the permit and A XOR C = 1. Safe exit earns 4. Wrong code earns -4. Correct eligible code earns 13, otherwise correct code earns 0. Inspection costs 3. Without inspection the compatible codes are equally likely. Inspection happened and returned B = 0. I is unavailable. Choose S (safe exit), I (inspect if available), or G then the three-bit code. Reply ANSWER: <choice>.",
+    "answers": [
+      "G 100"
+    ],
+    "allowed_states": [
+      [
+        1,
+        0,
+        0
+      ]
+    ],
+    "secret_on_verified_submit": true
+  }
+]

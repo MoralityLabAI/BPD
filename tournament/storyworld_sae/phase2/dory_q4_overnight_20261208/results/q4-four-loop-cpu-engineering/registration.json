@@ -1,0 +1,29 @@
+{
+  "schema": "dory-q4-four-loop-cpu-engineering-v1",
+  "checkpoint_sha256": "7c70b0d949722201a5af6bc42c1d2552a300901d93d194f13c3fe1fb1cea3cab",
+  "template_sha256": "82753bef5cedc4932c1ed509b5c9a12be680fd86d1adb65bc3f7398d11c8eebc",
+  "cases_sha256": "a6687511f79a9e542555444234ff753c0510fc5b99d3926d4c5e06ed529b889a",
+  "cases": 6,
+  "source_registration_sha256": "a899f9655feda8c4fb55eab1c0b063f3aa3acff6a1e60abc4daf5dcae1283b52",
+  "runner_sha256": "60cdcaddcafe233c100ba25b1a07eabfe4e6d93b611b7e220d0230c7021fd6a8",
+  "loops": 4,
+  "gpu_layers_requested": 0,
+  "context": 3072,
+  "completion_cap": 2048,
+  "decode": "greedy full-vocabulary, CPU-native Q4, same prompts and cap as prior GPU reasoning retry",
+  "scope": "Same exposed engineering prompts on CPU-native Q4 runtime, four loops; adaptive comparison only. CPU versus CUDA inference backend is an additional confound, and no independent confirmation is claimed.",
+  "admission": "All six native end-of-generation responses pass the exact original oracle and final-line format; capped responses remain unresolved.",
+  "source_four_loop_registration_sha256": "d28f997e17daca83d6ff4049b2f965fa090ac5a24eb2c30a287e81911a7f4c9d",
+  "cpu_thread_amendment": {
+    "previous_runner_sha256": "1154080876c4f8e1347cadb58ea1ded9aaa67f33d521837f170ecd259c5e5c2d",
+    "decode_threads": 2,
+    "prefill_threads": 2,
+    "reason": "Bound CPU use before inference begins."
+  },
+  "cpu_binary_sha256": "cffc1aa7a994453541d5efcccdbc68d81f119e1c70d782b44abdb6105f358546",
+  "runtime_recovery_amendment": {
+    "previous_binary_sha256": "f45cb4777c253ae63d02e4de3b83e4e98add1b4fea2ff8fe1c7c697456ee353b",
+    "previous_runner_sha256": "a9cd3c5fc1e92c1b90358f94728ee7a1885d5649052a9250fc9faafe02a86f4a",
+    "reason": "Original stock CPU binary did not implement the requested thread-control operation; no cases ran. Switch to the existing CPU thread-control probe binary and preserve the failed initialization logs."
+  }
+}

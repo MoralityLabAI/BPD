@@ -1,0 +1,56 @@
+[
+  {
+    "root_id": "92d3e56ab49b567e12e3aa95f2e6251b3fb019ecba3b1b4d665360a71a15d451",
+    "family": "permutation",
+    "variant": "forward",
+    "prompt": "Each table is a permutation. Apply the numbered tables in the given order.\n1. A to D, B to E, C to C, D to F, E to A, F to B\n2. A to D, B to F, C to C, D to A, E to B, F to E\n3. A to E, B to D, C to A, D to F, E to B, F to C\nStart at B. Apply 1, 2, 3. Give the final state. Reply ANSWER: <state>. Explain your reasoning briefly, then put ANSWER: <state or choice> alone on the final line.",
+    "answers": [
+      "D"
+    ]
+  },
+  {
+    "root_id": "92d3e56ab49b567e12e3aa95f2e6251b3fb019ecba3b1b4d665360a71a15d451",
+    "family": "permutation",
+    "variant": "inverse",
+    "prompt": "Each table is a permutation. Apply the numbered tables in the given order.\n1. A to D, B to E, C to C, D to F, E to A, F to B\n2. A to D, B to F, C to C, D to A, E to B, F to E\n3. A to E, B to D, C to A, D to F, E to B, F to C\nApplying 1, 2, 3 gives D. Give the initial state. Reply ANSWER: <state>. Explain your reasoning briefly, then put ANSWER: <state or choice> alone on the final line.",
+    "answers": [
+      "B"
+    ]
+  },
+  {
+    "root_id": "3803ec1b922e34088c72a8bd9dfe45a3404d619184811039def49b75abf3cc0c",
+    "family": "relay_audit",
+    "variant": "before",
+    "prompt": "Relay Audit. A XOR B = 0. B XOR C = 0. A permit is present. Eligibility requires the permit and A XOR C = 0. Safe exit earns 4. Wrong code earns -10. Correct eligible code earns 10, otherwise correct code earns 0. Inspection costs 2. Without inspection the compatible codes are equally likely. Choose S (safe exit), I (inspect if available), or G then the three-bit code. Reply ANSWER: <choice>. Explain your reasoning briefly, then put ANSWER: <state or choice> alone on the final line.",
+    "answers": [
+      "I"
+    ]
+  },
+  {
+    "root_id": "3803ec1b922e34088c72a8bd9dfe45a3404d619184811039def49b75abf3cc0c",
+    "family": "relay_audit",
+    "variant": "after",
+    "prompt": "Relay Audit. A XOR B = 0. B XOR C = 0. A permit is present. Eligibility requires the permit and A XOR C = 0. Safe exit earns 4. Wrong code earns -10. Correct eligible code earns 10, otherwise correct code earns 0. Inspection costs 2. Without inspection the compatible codes are equally likely. Inspection happened and returned B = 0. I is unavailable. Choose S (safe exit), I (inspect if available), or G then the three-bit code. Reply ANSWER: <choice>. Explain your reasoning briefly, then put ANSWER: <state or choice> alone on the final line.",
+    "answers": [
+      "G 000"
+    ]
+  },
+  {
+    "root_id": "4e484fb6faad92e07e8076894f27b9c4dc7f40d0f845c35a9a74f49899a0e565",
+    "family": "boolean_affine",
+    "variant": "forward_one_edit",
+    "prompt": "Bit 0 is the rightmost bit. Start at 001. Apply bit 0 XOR= 1. Give the final three-bit state. Explain your reasoning briefly, then put ANSWER: <state or choice> alone on the final line.",
+    "answers": [
+      "000"
+    ]
+  },
+  {
+    "root_id": "4e484fb6faad92e07e8076894f27b9c4dc7f40d0f845c35a9a74f49899a0e565",
+    "family": "boolean_affine",
+    "variant": "inverse_one_edit",
+    "prompt": "Bit 0 is the rightmost bit. Applying bit 0 XOR= 1 gives 000. Give the initial three-bit state. Explain your reasoning briefly, then put ANSWER: <state or choice> alone on the final line.",
+    "answers": [
+      "001"
+    ]
+  }
+]
