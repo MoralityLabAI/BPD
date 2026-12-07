@@ -2,10 +2,20 @@
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 
 
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def wilson(success,n):
+    """Descriptive nominal 95% Wilson interval; root independence is unverified."""
+    if n<1: raise ValueError('empty denominator')
+    z=1.959963984540054;p=success/n;den=1+z*z/n
+    center=(p+z*z/(2*n))/den
+    half=z*math.sqrt(p*(1-p)/n+z*z/(4*n*n))/den
+    return [max(0.,center-half),min(1.,center+half)]
 
 
 def main():
@@ -38,13 +48,18 @@ def main():
                                   'zero_score':s['zero'][budget], 'false_alarm':s['zero'][budget]>threshold,
                                   'edit_scores':{name:s[name][budget] for name in edits},
                                   'detected':{name:s[name][budget]>threshold for name in edits}})
+            false_alarms=sum(x['false_alarm'] for x in eval_rows)
+            detections={name:sum(x['detected'][name] for x in eval_rows) for name in edits}
             results[regime][budget]={'threshold':threshold,'calibration_roots':len(cal),
                 'evaluation_roots':len(test),'false_alarm_roots':sum(x['false_alarm'] for x in eval_rows),
-                'detected_by_kind':{name:sum(x['detected'][name] for x in eval_rows) for name in edits},
+                'false_alarm_wilson95':wilson(false_alarms,len(test)),
+                'detected_by_kind':detections,
+                'detection_wilson95_by_kind':{name:wilson(detections[name],len(test)) for name in edits},
                 'rows':eval_rows}
     result={'scope':reg['scope'],'registration_sha256':sha(registration),
             'calibration':'maximum observed zero score per fixed budget and precision regime',
-            'limitation':reg['limitations'],'behavioral_safety_endpoint':'not evaluated',
+            'limitation':reg['limitations'],'interval_caveat':'post-run descriptive nominal root-level Wilson intervals assume independent identically distributed roots; independence and checkpoint transfer are not established',
+            'behavioral_safety_endpoint':'not evaluated',
             'results':results}
     a.out.mkdir(parents=True,exist_ok=True)
     (a.out/'summary.json').write_text(json.dumps(result,indent=2,allow_nan=False)+'\n',encoding='utf-8')
