@@ -1,0 +1,30 @@
+{
+  "evidence": "SYNTHETIC_ONLY",
+  "run_before_native_integration": true,
+  "environment": "CPython 3.12; NumPy 2.5.4; single BLAS thread",
+  "commands": [
+    {
+      "command": "python subspace.py",
+      "exit_code": 0,
+      "outcome": "synthetic self-test passed"
+    },
+    {
+      "command": "python -m unittest discover -s . -p 'test_*.py'",
+      "exit_code": 0,
+      "tests": 4,
+      "outcome": "OK"
+    }
+  ],
+  "executed_sources": {
+    "subspace.py": {
+      "repository_lf_sha256": "cb667bc5ebe243d438b7d82664d572219d405c6b2e80416e38f36e677279a511",
+      "executed_sha256": "5f4c81a78066ff4ecbd7aad494effecf987448b703e06f4c218706d793858611",
+      "archived_exact_bytes": "subspace.py.executed-source"
+    },
+    "test_subspace.py": {
+      "repository_lf_sha256": "12733648c5cbc19c22556fd9fb0ca737c3146c1d810a6d0c041cd5548e38eb5d",
+      "executed_sha256": "12733648c5cbc19c22556fd9fb0ca737c3146c1d810a6d0c041cd5548e38eb5d",
+      "archived_exact_bytes": null
+    }
+  }
+}
