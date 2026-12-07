@@ -43,7 +43,9 @@ class DoryCapture:
         self.counts = {}
         self.positions = 0
         for visit in VISITS:
-            handle = model.model.layers[visit].register_forward_pre_hook(self.hook(visit))
+            # The checkpoint counts attention and MLP separately. Transformers pairs them.
+            norm = model.model.layers[visit // 2].pre_feedforward_layernorm
+            handle = norm.register_forward_pre_hook(self.hook(visit))
             stack.callback(handle.remove)
 
     def hook(self, visit):
@@ -84,7 +86,7 @@ def selected_cases(plan, registration):
 def score(raw, eos):
     if not raw.endswith(eos):
         raise ValueError("the decoded response omitted EOS")
-    reasoning, delimiter, visible = raw.removesuffix(eos).partition("</think>")
+    _, delimiter, visible = raw.removesuffix(eos).partition("</think>")
     if not delimiter or "<|im_start|>" in visible or "<think>" in visible or "</think>" in visible:
         return None
     return extract_answer(visible.strip())
@@ -147,14 +149,16 @@ def run(args):
         cfg = model.config
         geometry = (cfg.num_hidden_layers, cfg.n_input_layers, cfg.n_recurrent_layers,
                     cfg.n_recurrent_loops, cfg.hidden_size, cfg.recurrent_kv_cache_mode)
-        if geometry != (72, 16, 40, 2, WIDTH, "per_loop") or model.device.type != "cuda":
-            raise ValueError("unexpected native Dory model geometry or placement")
+        if geometry != (36, 8, 20, 2, WIDTH, "per_loop") or model.device.type != "cuda":
+            raise ValueError(f"unexpected native Dory geometry {geometry} or placement {model.device}")
         identity = {"model": MODEL_ID, "revision": REVISION, "source_sha256": sha(Path(__file__)),
                     "cases_sha256": sha(args.plan / "cases.json"), "selection_sha256": sha(args.registration),
                     "file_sha256": FILE_HASHES, "gpu": torch.cuda.get_device_name(0), "torch": torch.__version__,
                     "transformers": transformers.__version__, "eos_token_id": tokenizer.eos_token_id,
                     "thinking": True, "loops": 2, "cache": "per_loop", "attention": "eager",
-                    "activation_visits": list(VISITS), "capture_site": "Dory physical sublayer input, first traversal",
+                    "activation_visits": list(VISITS), "capture_site": "Dory pre-MLP residual input, first traversal",
+                    "capture_modules": {str(visit): f"model.layers.{visit // 2}.pre_feedforward_layernorm"
+                                        for visit in VISITS},
                     "hidden_width": WIDTH, "dtype": "bfloat16", "byte_order": "little",
                     "decode": "greedy full vocabulary to native EOS"}
         identity_path = args.out / "identity.json"
@@ -165,6 +169,9 @@ def run(args):
               ExitStack() as stack, torch.inference_mode()):
             journal = DoryJournal(connection, capture=True)
             histories = journal.existing(prompts)
+            if any(journal.coverage[key] != len(tokens) or tokenizer.eos_token_id in tokens[:-1]
+                   for key, tokens in histories.items()):
+                raise ValueError("Dory journal has an invalid terminal token or missing capture frame")
             capture = DoryCapture(model, stack)
             try:
                 for case in cases:
