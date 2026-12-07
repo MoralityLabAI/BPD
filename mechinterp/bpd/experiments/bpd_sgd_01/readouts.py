@@ -4,7 +4,7 @@ import numpy as np
 import torch
 from torch.func import jvp
 
-from .native import DEVELOPMENT_SEED, DOSE_RATIO, VISITS, bases, root, rollout
+from .native import DEVELOPMENT_SEED, DOSE_RATIO, VISITS, bases, root, rollout, sha
 from mechinterp.loopscope02.scripts.trm_sudoku import encode_questions
 
 
@@ -74,6 +74,12 @@ def jvp_probe(model, weight, factor, calibration, index, noise_arm):
         for j, visit in enumerate(VISITS):
             channels = {}
             for k, (channel, expected) in enumerate(predicted[j].items()):
+                sigma = expected.double().square().mean(0).sqrt()
+                supported = sigma > 0
+                normal_limit = 1.6448536269514722 * sigma[supported]
+                widths = None
+                if supported.any():
+                    widths = torch.quantile(normal_limit, torch.tensor([.5, .9], dtype=torch.float64))
                 channels[channel] = {
                     "predicted_covariance_trace_per_unit_amplitude_squared": float(expected.square().sum() / n),
                     "scales": {},
@@ -84,10 +90,15 @@ def jvp_probe(model, weight, factor, calibration, index, noise_arm):
                         "covariance_error": covariance_error(finite, expected),
                         "relative_directional_error": float((finite - expected).norm() / expected.norm().clamp_min(1e-20)),
                         "finite_covariance_trace_per_unit_amplitude_squared": float(finite.square().sum() / n),
+                        "linear_gaussian_90pct_halfwidth_p50_p90": None if widths is None else (amplitude * widths).tolist(),
+                        "cubature_coverage_on_nonzero_marginals": None if widths is None else float(
+                            (finite[:, supported].abs() <= normal_limit).float().mean()
+                        ),
                     }
             measurements[arm]["visits"].append({"visit": visit, "channels": channels})
     return {"root": record, "fit_seed": calibration["seed"], "measurements": measurements,
             "calibration_directions": n,
+            "readouts_source_sha256": sha(__file__),
             "resampled_scope": "matched antithetic finite schedule ensemble; four draws per root",
             "uncertainty_scope": "fit covariance shape normalized to weight Frobenius RMS; projected gradients"}
 

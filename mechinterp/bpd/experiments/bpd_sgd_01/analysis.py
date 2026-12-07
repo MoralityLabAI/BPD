@@ -215,7 +215,8 @@ def uncertainty_analysis(directory):
             scoring[name] = {"brier": float(np.mean((probs - ys)**2)),
                              "log_loss": float(-np.mean(ys * np.log(probs) + (1 - ys) * np.log1p(-probs))),
                              "reliability": bins}
-        out[seed] = {"scores": scoring, "assessment": dev, "fit_root_ids": [r["id"] for r in fit]}
+        out[seed] = {"scores": scoring, "assessment": dev, "fit_root_ids": [r["id"] for r in fit],
+                     "fit_error_roots": sum(r["wrong"] for r in fit)}
     return out
 
 

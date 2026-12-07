@@ -14,7 +14,12 @@ For a weighted stratified estimator sum_l w_l mean(g_l), projected trace varianc
 
 For fixed random weight offset dtheta with covariance V, dh_(r+1)=J_r dh_r+K_r dtheta, S_(r+1)=J_r S_r+K_r and cov(dh_r)=S_r V S_r^T from fixed initial state. Fresh offsets have F_(r+1)=J_r F_r J_r^T+K_r V K_r^T. Cross-visit covariance is essential for shared weights. The fixture uses a linear stable nonnormal recurrence; shared variance can also cancel in other fixtures. No universal variance ordering is claimed.
 
-## Native continuation protocol (not executed)
+## Native continuation
+
+See [continuation results and reproduction commands](RESULTS.md) for the
+bounded development run, failed gates, and compute allocation decision.
+
+## Registered native continuation protocol
 
 Stage C: locate and pin existing 7M Sudoku TRM checkpoint, BPD factors, physical weight sites, actual optimizer state if available, and native zero-hook parity receipts. Never access ARG-03-N sealed test. Start from fresh synthetic boards and a disjoint development cohort; log root IDs and content hashes. CPU FP32, one process, one BLAS/torch thread, externally enforced 6 GiB process-tree limit and 25 s per native worker (split work into separate bounded workers if needed). Fail closed on missing provenance, parity, or memory enforcement. Use float64 for the tiny covariance algebra.
 
