@@ -2,6 +2,8 @@
 
 **Status — draft protocol.** This is a CPU-only development pilot with a zero-worker confirmation budget. Its primary question is whether projecting the visit-42 gradient into the frozen BPD enrichment improves whole-board repair over full-site descent at the same physical dose, while preserving clean boards.
 
+The bounded execution stopped at screening. The [execution report](RESULTS.md) records the synthetic passes, native deadline terminations, and the single independent gradient recovered.
+
 SGD-02 built its directions from visit-7 loss and measured repair at visit 42. Its enriched edit repaired 2/7 and 0/7 wrong boards across the two fits and harmed 2/4 clean boards in each. Full-site descent repaired 2/7 and 3/7 with zero observed clean-board harms. SGD-03 changes the differentiation objective to the scored endpoint and holds the physical site, dose and enriched spans fixed. A direct comparison between early and endpoint gradients would require paired arms on the same roots. [SGD-02 results](https://github.com/MoralityLabAI/BPD/blob/a212ae9e6008e1f59b5961aabf57d00f03d4c8ef/mechinterp/bpd/experiments/bpd_sgd_02/RESULTS.md)
 
 ## Locked model and interventions
