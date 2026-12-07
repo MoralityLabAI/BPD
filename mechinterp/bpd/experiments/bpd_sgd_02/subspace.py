@@ -7,6 +7,12 @@ No model or dataset is loaded by this module.
 import numpy as np
 
 
+def oriented_qr(columns):
+    """Orthonormalize in float64 while preserving the input column signs."""
+    q, r = np.linalg.qr(columns.astype(np.float64), mode="reduced")
+    return q * np.where(np.diag(r) < 0, -1.0, 1.0)
+
+
 def _check(P, A):
     P, A = np.asarray(P, dtype=np.float64), np.asarray(A, dtype=np.float64)
     if P.ndim != 2 or A.shape != P.shape or not np.isfinite(P).all() or not np.isfinite(A).all():
@@ -18,7 +24,13 @@ def _check(P, A):
 
 def leakage(P, A):
     """Relative Frobenius norm outside span(P); undefined for zero action."""
-    P, A = _check(P, A)
+    P = np.asarray(P, dtype=np.float64)
+    if P.ndim != 2:
+        raise ValueError("basis must be a matrix")
+    P, _ = _check(P, np.zeros_like(P))
+    A = np.asarray(A, dtype=np.float64)
+    if A.ndim != 2 or A.shape[0] != P.shape[0] or not np.isfinite(A).all():
+        raise ValueError("invalid Hessian action")
     norm = np.linalg.norm(A)
     return None if norm == 0 else float(np.linalg.norm(A-P@(P.T@A))/norm)
 
@@ -52,6 +64,31 @@ def signed_descent(P, g, dose):
     if norm <= 1e-12*np.linalg.norm(g) or norm == 0:
         return None
     return -dose*(P@coeff)/norm
+
+
+def fit_enrichment(P, actions, gradients):
+    """Fit from exactly two construction roots, with no audit inputs."""
+    actions, gradients = np.asarray(actions), np.asarray(gradients)
+    if actions.shape != (2, *P.shape) or gradients.shape != (2, P.shape[0]):
+        raise ValueError("expected two fit roots at the same physical site")
+    if not np.isfinite(actions).all() or not np.isfinite(gradients).all():
+        raise ValueError("nonfinite fit data")
+    average_action = actions.mean(axis=0, dtype=np.float64)
+    average_gradient = gradients.mean(axis=0, dtype=np.float64)
+    E, singular_values = enrich(P, average_action)
+    return E, singular_values, average_action, average_gradient
+
+
+def delivered_edit(weight, delta, dose):
+    """Measure the norm of the actual FP32 weight change after rounding."""
+    if weight.dtype != np.float32 or weight.shape != delta.shape:
+        raise ValueError("physical edit requires matching FP32 weight shape")
+    if not np.isfinite(weight).all() or not np.isfinite(delta).all() or not np.isfinite(dose) or dose < 0:
+        raise ValueError("invalid physical edit")
+    edited = weight + delta.astype(np.float32)
+    actual = float(np.linalg.norm(edited.astype(np.float64) - weight.astype(np.float64)))
+    within_tolerance = actual == 0 if dose == 0 else abs(actual / dose - 1) <= 0.002
+    return edited, actual, within_tolerance
 
 
 def response_descent(P, g, J, dose, ridge=1e-3):
