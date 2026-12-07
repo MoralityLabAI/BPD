@@ -88,3 +88,5 @@ The registration and 128 development-only roots were committed before scoring. T
     python <EvalMath>/skills/evalmath-mechinterp-power/scripts/preflight.py --pilot <results-directory>/EVALMATH_INPUT.json --out <results-directory>/EVALMATH_PREFLIGHT.json --strict
 
 The development analysis requires one shared and one extra-depth envelope for every assigned rank and root. It reports the primary exact paired outcome, performance of the registered controls, correct-cell recovery and corruption, numerical and resource failures, and wrong predictions stable over depths 2 and 3 with low sensitivity. Sensitivity is a local perturbation measurement. Calibration would require probability estimates and separate validation. Any recovery claims depend on physical interventions and task outcomes.
+
+The registered development run is complete. See [the Stage 1 report](development_results/RESULTS.md) for the verified outcomes, all assigned failures, and the EvalMath decision.
