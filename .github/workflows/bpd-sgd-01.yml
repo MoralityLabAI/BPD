@@ -36,9 +36,7 @@ jobs:
           /usr/bin/time -v -o ci-receipts/resources.txt timeout -k 1s 25s prlimit --as=6442450944:6442450944 -- python gym.py > ci-receipts/synthetic.json
           python -c 'import json; r=json.load(open("ci-receipts/synthetic.json")); assert (r["evidence"],r["seed"],r["replicas"]) == ("SYNTHETIC_ONLY",20261207,16384); assert len(r["gates"]) == 8 and all(r["gates"].values()); print(r["gates"])'
       - name: Check AdamW equations and paired analysis
-        working-directory: .
-        run: |
-          python -m unittest mechinterp.bpd.experiments.bpd_sgd_01.test_adamw mechinterp.bpd.experiments.bpd_sgd_01.test_analysis
+        run: python -m unittest discover -s . -p 'test_*.py'
       - name: Check cancellation, expansion and nonnormal recurrence
         run: python recurrence_fixture.py > ci-receipts/recurrence-fixtures.json
       - uses: actions/upload-artifact@v4

@@ -2,7 +2,10 @@ import unittest
 
 import numpy as np
 
-from .adamw import linearize, predict, propagate, stationary
+if __package__:
+    from .adamw import linearize, predict, propagate, stationary
+else:
+    from adamw import linearize, predict, propagate, stationary
 
 
 class AdamWTests(unittest.TestCase):

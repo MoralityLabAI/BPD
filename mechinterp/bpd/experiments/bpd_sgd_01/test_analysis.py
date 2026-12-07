@@ -2,7 +2,10 @@ import unittest
 
 import numpy as np
 
-from .analysis import crossed_components, exact_mcnemar, holm, paired_analysis
+if __package__:
+    from .analysis import crossed_components, exact_mcnemar, holm, paired_analysis
+else:
+    from analysis import crossed_components, exact_mcnemar, holm, paired_analysis
 
 
 class PairedAnalysisTests(unittest.TestCase):
