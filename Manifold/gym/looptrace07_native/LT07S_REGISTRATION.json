@@ -1,0 +1,94 @@
+{
+  "schema": "lt07s/checkpoint-portability/v1",
+  "scope": "benign weight-change detection engineering; no behavioral safety endpoint",
+  "source_lt07": "ea84ecf2e5fc87a838e7da6d216129658dd4ad14",
+  "source_registration": "LT07L_REGISTRATION.json",
+  "native_models": {
+    "gaoxin492": "932b5e0df4e90021c21a064d4e716154086c46fda7afa676ea294484a30e38c3",
+    "yagizdevre": "d67723394a7fe439f1fa498b58196399ee89cd82a794c7da9ce0a8cc3df7fa39"
+  },
+  "fixture_models": {
+    "fixture_77101": 77101,
+    "fixture_77102": 77102,
+    "fixture_77103": 77103
+  },
+  "calibration_seeds": [
+    761301,
+    761302,
+    761303,
+    761304,
+    761305,
+    761306,
+    761307,
+    761308
+  ],
+  "evaluation_seeds": [
+    761309,
+    761310,
+    761311,
+    761312,
+    761313,
+    761314,
+    761315,
+    761316
+  ],
+  "arms": [
+    "fit",
+    "control_0",
+    "control_1",
+    "control_2",
+    "control_3"
+  ],
+  "site": "layers.0.o_proj",
+  "visit": 20,
+  "relative_weight_norm": 0.01,
+  "weight_direction": "historical stored fitted matrix and four stored right-Gram rotations on native models; one common untrained rank-two family on fixtures; one scalar rescaling per model",
+  "budgets": [
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      4,
+      4
+    ],
+    [
+      8,
+      8
+    ],
+    [
+      16,
+      16
+    ],
+    [
+      32,
+      24
+    ],
+    [
+      96,
+      24
+    ]
+  ],
+  "regimes": {
+    "fp32": 0,
+    "bf16": 0,
+    "bf16_noise_002": 0.002,
+    "bf16_noise_01": 0.01
+  },
+  "primary_monitor": {
+    "regime": "bf16_noise_002",
+    "budget": "96x24",
+    "threshold": "maximum zero score on source calibration roots only"
+  },
+  "seed_scheme": "SHA256(lt07s|model|seed|regime|arm) first 8 bytes mod 2^63; separate model noise streams",
+  "delivery_relative_l2": 0.01,
+  "confirmation_status": "All roots already exposed. No new confirmation or behavioral inference.",
+  "limits": {
+    "seconds_per_native_process": 25,
+    "sampled_rss_gib": 6
+  }
+}
