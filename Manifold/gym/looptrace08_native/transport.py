@@ -107,7 +107,9 @@ def experiment(model,q,ans,deltas,visit,reg):
     zero=torch.zeros_like(deltas['fit'])
     z,zt,zcap=run(model,x,states,roles,visit,zero)
     assert torch.equal(zt,clean_trace) and torch.equal(zcap[0],local)
-    assert torch.equal(model.lm_head(z[0]),model.lm_head(clean_terminal[0]))
+    clean_full_logits=model.lm_head(clean_terminal[0])[0]
+    zero_full_logits=model.lm_head(z[0])[0]
+    assert torch.equal(zero_full_logits,clean_full_logits)
     assert torch.count_nonzero(zcap[3])==0
     head=model.lm_head.weight.detach().float();centered=head[2:11]-head[2:11].mean(0)
     basis=row_basis(centered)
@@ -115,9 +117,10 @@ def experiment(model,q,ans,deltas,visit,reg):
     clean,clean_logits,base=metric(model,clean_terminal[0],labels,mask)
     fit_request=F.linear(local,deltas['fit'])
     target_dose=fit_request.norm(dim=-1)
-    arrays={'clean_local_input':local.numpy(),'clean_local_output':local_out.numpy(),
+    arrays={'clean_encoded_input':x.numpy(),'clean_local_input':local.numpy(),'clean_local_output':local_out.numpy(),
       'clean_states':torch.stack([va.stack(s) for s in states]).numpy(),
-      'clean_digit_logits':clean_logits.numpy(),'full_head':head.numpy(),
+      'clean_digit_logits':clean_logits.numpy(),'clean_full_logits':clean_full_logits.numpy(),
+      'zero_full_logits':zero_full_logits.numpy(),'full_head':head.numpy(),
       'visible_basis':basis.numpy()}
     rows=[]
     for name,d in deltas.items():
@@ -150,7 +153,8 @@ def experiment(model,q,ans,deltas,visit,reg):
           'requested_token_dose_relative_l2':requested_match,'actual_token_dose_relative_l2':actual_match,
           'local_write_l2':norm(actual),'score':sc if ok else None,'geometry':geoms})
         arrays.update({name+'_delta':d.numpy(),name+'_local_requested':req.numpy(),
-            name+'_local_actual':actual.numpy(),name+'_displacement':diff.numpy(),name+'_digit_logits':logits.numpy()})
+            name+'_local_actual':actual.numpy(),name+'_displacement':diff.numpy(),name+'_digit_logits':logits.numpy(),
+            name+'_full_logits':model.lm_head(terminal[0])[0].numpy()})
     return rows,arrays,clean
 
 def main():

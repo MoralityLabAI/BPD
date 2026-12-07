@@ -27,17 +27,28 @@ def audit(folder,reg):
     q,a=r['question'],r['answer'];mask=np.array([c=='.' for c in q])
     with np.load(p,allow_pickle=False) as f:
         assert all(np.isfinite(f[k]).all() for k in f.files)
+        head=f['full_head']
+        full=f['clean_full_logits']
+        assert full.shape==(f['clean_states'].shape[-2],head.shape[0])
+        assert full.dtype==np.float32 and np.array_equal(f['zero_full_logits'],full)
+        assert np.array_equal(full[-81:,2:11],f['clean_digit_logits'])
         base,n,nll=score(f['clean_digit_logits'],q,a)
         assert n==r['clean']['correct_blanks'] and abs(nll-r['clean']['blank_nll'])<2e-5
         x=f['clean_local_input'].astype(np.float64)
         target=np.linalg.norm(f['fit_local_requested'].astype(np.float64),axis=-1)
         for z in r['rows']:
             k=z['arm'];d=f[k+'_delta'].astype(np.float64)
-            request=f[k+'_local_requested'].astype(np.float64);actual=f[k+'_local_actual'].astype(np.float64)
+            requested_fp32=f[k+'_local_requested'];actual_fp32=f[k+'_local_actual'];out=f['clean_local_output']
+            assert requested_fp32.dtype==actual_fp32.dtype==out.dtype==np.float32
+            assert np.array_equal((out+requested_fp32)-out,actual_fp32)
+            request=requested_fp32.astype(np.float64);actual=actual_fp32.astype(np.float64)
             assert z['admitted'] and rel(request,x@d.T)<2e-5
             assert rel(actual,request)<=reg['delivery']['relative_l2']
             assert rel(np.linalg.norm(request,axis=-1),target)<=reg['delivery']['requested_token_dose_relative_l2']
             assert rel(np.linalg.norm(actual,axis=-1),target)<=reg['delivery']['actual_token_dose_relative_l2']
+            full=f[k+'_full_logits']
+            assert full.shape==f['zero_full_logits'].shape and full.dtype==np.float32
+            assert np.array_equal(full[-81:,2:11],f[k+'_digit_logits'])
             hit,count,nll=score(f[k+'_digit_logits'],q,a)
             sc=z['score'];assert count==sc['correct_blanks'] and abs(nll-sc['blank_nll'])<2e-5
             assert int((~base&hit&mask).sum())==sc['recovered'] and int((base&~hit&mask).sum())==sc['corrupted']
