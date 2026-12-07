@@ -69,7 +69,6 @@ for split,fs in splits.items():
 
 def tensors(fs):
     return (torch.tensor([inputs(f,y) for f in fs for y in range(4)],dtype=torch.float32),torch.tensor([f['eligible'] for f in fs for _ in range(4)],dtype=torch.bool),torch.tensor([j for f in fs for j in f['labels']]))
-
 X,M,Y=tensors(splits['train']); assert X.shape==(1536,62)
 
 class Student(nn.Module):
