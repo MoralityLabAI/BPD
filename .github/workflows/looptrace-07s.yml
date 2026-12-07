@@ -7,6 +7,7 @@ on:
       - 'Manifold/gym/looptrace07_native/LT07S*'
       - 'Manifold/gym/looptrace07_native/LT07T*'
       - 'Manifold/gym/looptrace07_native/LT07U*'
+      - 'Manifold/gym/looptrace07_native/LT07V*'
       - 'Manifold/gym/looptrace07_native/precision_*.py'
       - 'Manifold/gym/looptrace07_native/noise_null_audit.py'
       - '.github/workflows/looptrace-07s.yml'
@@ -38,6 +39,10 @@ jobs:
         run: python -m Manifold.gym.looptrace07_native.noise_null_audit --runs lt07s-fixture --fixture --archived-l --out lt07t-null-audit.json
       - name: Fixed-request precision budget
         run: python -m Manifold.gym.looptrace07_native.precision_budget --fixture-runs lt07s-fixture --out lt07u-precision.json
+      - name: Precision semantics trajectory fixture
+        run: |
+          /usr/bin/time -v -o lt07v-capture-resource.txt timeout 90s python -m Manifold.gym.looptrace07_native.precision_semantics --fixture --out lt07v-fixture
+          python -m Manifold.gym.looptrace07_native.precision_semantics_replay --fixture --runs lt07v-fixture --out lt07v-summary.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -49,3 +54,6 @@ jobs:
             lt07t-l-replay.json
             lt07t-null-audit.json
             lt07u-precision.json
+            lt07v-fixture/
+            lt07v-summary.json
+            lt07v-capture-resource.txt
