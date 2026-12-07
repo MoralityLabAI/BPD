@@ -59,7 +59,7 @@ def load(a,reg):
     torch.manual_seed(88001)
     if a.fixture:
         m=trm.PureSudokuTRM(hidden_size=24,num_heads=4,l_layers=2,h_cycles=3,l_cycles=6).eval()
-        w=m.layers[0].o_proj.weight
+        w=m.layers[0].o_proj.weight.detach()
         g=torch.Generator().manual_seed(88002)
         d=torch.randn(24,2,generator=g)@torch.randn(2,24,generator=g)
         d=d*(.01*w.norm()/d.norm())
@@ -136,8 +136,14 @@ def experiment(model,q,ans,deltas,visit,reg):
             for b,key in enumerate(('H','L')):
                 v=st[b,:,model.puzzle_emb_len:].double()
                 bb=basis.double();vis=(v@bb)@bb.T
+                clean_board=clean_trace[k,b,:,model.puzzle_emb_len:].double()
+                edited_board=trace[k,b,:,model.puzzle_emb_len:].double()
+                clean_radius=clean_board.norm(dim=-1)
+                edited_radius=edited_board.norm(dim=-1)
                 r[key]={'l2':norm(v),'visible_energy_fraction':(norm(vis)/norm(v))**2 if norm(v)>0 else None,
-                   'local_write_normalized_l2':norm(v)/max(norm(actual),1e-30)}
+                   'local_write_normalized_l2':norm(v)/max(norm(actual),1e-30),
+                   'clean_radius_l2':norm(clean_radius),'edited_radius_l2':norm(edited_radius),
+                   'radius_change_l2':norm(edited_radius-clean_radius)}
             geoms.append(r)
         sc,logits,_=metric(model,terminal[0],labels,mask,base)
         rows.append({'arm':name,'admitted':bool(ok),'delivery_relative_l2':e,
