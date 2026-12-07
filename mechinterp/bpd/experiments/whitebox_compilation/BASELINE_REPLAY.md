@@ -1,0 +1,11 @@
+# WB-RLT-05 baseline import
+
+This directory preserves the source and receipts of the supplied WB-RLT-04 development bundle. The four teacher checkpoint files are excluded from this public tree because their public-release status was not established. Their SHA-256 hashes remain in `wb_rlt_04/MANIFEST.json`; obtain the original bundle through an authorized channel to run the teacher-dependent replay. The manifest covers 26 files, including the four excluded checkpoints; verification of the complete supplied archive found no mismatches. It is an integrity check against that archive, not independent provenance or validation of training.
+
+On Windows, Python 3.12.10, NumPy 2.5.4, PyTorch 2.15.0+cpu, with OPENBLAS_NUM_THREADS=1 and OMP_NUM_THREADS=2, `python -m unittest -v test_wb04` passed six tests. A separate-copy `python teaching_set.py` reproduced 21 separating pairs among 276, selected indices (4,5), unique exact reference fits for all four saved teachers, 42/64 solved at depth 16 for both teacher and compiled solver, and 320/320 matching recorded masks. Its JSON was semantically identical to the archived result; bytewise output differed only in the platform newline at EOF. This is replay of the same four engineered candidate-mask teachers, not a replication with newly trained models or a result for native TRM.
+
+The separate-copy `python audit04.py` also passed: 16 calibration boards, 128 new puzzles, 3,072 pool states, 3,136 acquisition labels, 14,080 arm-depth outputs and 3,072 post-selection diagnostic labels were replayed. This validates receipt consistency against the saved weights, within the script scope; it does not independently verify training provenance.
+
+Source context inspected: BPD commit d93fb15ec5d9e87caefb5a7c8c983d982ef08e6c; LoopedTransformers commit 68eb6f1c2cca99809e83142f6802c429decb6d3a. BPD's `mechinterp/loopscope02/scripts/trm_sudoku.py` declares checkpoint SHA-256 932b5e0df4e90021c21a064d4e716154086c46fda7afa676ea294484a30e38c3 for gaoxin492 step_21700. These identifiers alone do not verify native forward parity or checkpoint bytes in this run.
+
+Native transition audit, effective responses, and any mechanistic-access comparison remain unimplemented and unvalidated. No confirmation cohort was released or used.

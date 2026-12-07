@@ -153,9 +153,11 @@ class PureSudokuTRM(nn.Module):
                 blk.o_proj.weight.copy_(sd[lp + "self_attn.o_proj.weight"].float())
                 blk.gate_up_proj.weight.copy_(sd[lp + "mlp.gate_up_proj.weight"].float())
                 blk.down_proj.weight.copy_(sd[lp + "mlp.down_proj.weight"].float())
+        # Preserve the original float32 RoPE tables: casting the whole module
+        # down and then back up irreversibly rounds these nonpersistent buffers.
+        cos, sin = m.cos, m.sin
         m.to(dtype=dtype)
-        m.cos = m.cos.float()
-        m.sin = m.sin.float()
+        m.cos, m.sin = cos, sin
         return m.eval()
 
     def encode_inputs(self, inputs: torch.Tensor) -> torch.Tensor:
