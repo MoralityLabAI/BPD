@@ -48,6 +48,8 @@ jobs:
           python -m Manifold.gym.looptrace07_native.coordinate_replay --atlas lt07n-fixture --require-complete --out lt07n-summary.json
       - name: Cross-cycle tangent-frame compression
         run: python -m Manifold.gym.looptrace07_native.cycle_frames --atlas lt07n-fixture --summary lt07n-summary.json --out lt07o-cycle-frames.json
+      - name: Held-out response forecasting
+        run: python -m Manifold.gym.looptrace07_native.response_forecast --atlas lt07n-fixture --summary lt07n-summary.json --out lt07p-forecast.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -60,6 +62,7 @@ jobs:
             lt07m-fixture/**/states.npz
             lt07n-summary.json
             lt07o-cycle-frames.json
+            lt07p-forecast.json
             lt07n-fixture/**/receipt.json
             lt07n-fixture/**/responses.npz
             lt07n-fixture/frame.json
