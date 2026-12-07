@@ -1,6 +1,6 @@
 # BPD-SGD-02: residual-enriched, signed repair pilot
 
-Status: PROTOCOL_AND_SOURCE_ONLY. No native execution, no new results. Parent bundle: https://github.com/MoralityLabAI/BPD/tree/6e9a6fe4c152cf24588edce3a38e5e3a5ae9a485/mechinterp/bpd/experiments/bpd_sgd_01
+The execution results, audit receipts, and reproduction commands are in [RESULTS.md](RESULTS.md). The registration below records the protocol from [PR #270](https://github.com/MoralityLabAI/BPD/pull/270). [SGD-01 parent bundle](https://github.com/MoralityLabAI/BPD/tree/6e9a6fe4c152cf24588edce3a38e5e3a5ae9a485/mechinterp/bpd/experiments/bpd_sgd_01)
 
 ## Motivation
 
