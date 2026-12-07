@@ -1,0 +1,14 @@
+# fusion and runtime
+
+[Back to the BPD workstream index](../README.md). This is a point-in-time routing map, not a CI result or promotion decision.
+
+| PR | Work | Snapshot head / base | Routing note |
+|---|---|---|---|
+| [#213](https://github.com/MoralityLabAI/BPD/pull/213) | BPD Kit: native Goose GDK research console and CPU evidence bridge | [`3741152a`](https://github.com/MoralityLabAI/BPD/tree/3741152a8ac32cebd46d5adb65ea15a1fd00bd13) → `main` | Draft. Needs exact-head and evidence review before promotion. |
+| [#189](https://github.com/MoralityLabAI/BPD/pull/189) | FUSE-14: record gradient mismatches and enforce native parity in CI | [`3910869c`](https://github.com/MoralityLabAI/BPD/tree/3910869c773833e50767f2803caebe491dab860e) → `research/fuse14-whole-block-casts-20261128` | Draft. Needs exact-head and evidence review before promotion. |
+| [#188](https://github.com/MoralityLabAI/BPD/pull/188) | FUSE-14: frozen projection cast compactification (CPU probe) | [`d8317548`](https://github.com/MoralityLabAI/BPD/tree/d83175486d9c1cd44b62d55ef26ddb1056c2366d) → `research/fuse13-precision-aware-20261128` | Draft. Needs exact-head and evidence review before promotion. |
+| [#187](https://github.com/MoralityLabAI/BPD/pull/187) | FUSE-13: precision-aware retained residual diagnostic gym | [`7a087263`](https://github.com/MoralityLabAI/BPD/tree/7a0872632e345501bce81733db30800b2d7079ea) → `research/fuse12-cuda-validation-20261127` | Draft. Needs exact-head and evidence review before promotion. |
+| [#186](https://github.com/MoralityLabAI/BPD/pull/186) | FUSE-12: opt-in CUDA residual cache, 7-arm benchmark, FUSE-12B/12C pipeline (HOLD) | [`f0d042b2`](https://github.com/MoralityLabAI/BPD/tree/f0d042b25306e4efcbb1d35b266d2ab85fb7bb49) → `research/fuse11-retained-pgd-20261127` | Draft. Needs exact-head and evidence review before promotion. |
+| [#185](https://github.com/MoralityLabAI/BPD/pull/185) | FUSE-11: retained adversarial PGD residual cache (HOLD) | [`a4cc3d86`](https://github.com/MoralityLabAI/BPD/tree/a4cc3d861df531f41d91000d8dd0922a5ef953ec) → `research/fuse10-calibration-20261127` | Draft. Needs exact-head and evidence review before promotion. |
+| [#184](https://github.com/MoralityLabAI/BPD/pull/184) | FUSE-10: bounded clean calibration residual cache (HOLD) | [`da81dab1`](https://github.com/MoralityLabAI/BPD/tree/da81dab14226c413cd5d0a71f61c4fe8143bba6a) → `research/crd28-fused-residual-20261127` | Draft. Needs exact-head and evidence review before promotion. |
+| [#178](https://github.com/MoralityLabAI/BPD/pull/178) | BPD-FUSE-01–09: independent adjoints, exact step-wide PGD cache (HOLD) | [`1ee5a870`](https://github.com/MoralityLabAI/BPD/tree/1ee5a870c25e88ba6cafa07f349297498daf945f) → `main` | Draft. Needs exact-head and evidence review before promotion. |
