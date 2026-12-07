@@ -46,6 +46,8 @@ jobs:
         run: |
           timeout 100s python -m Manifold.gym.looptrace07_native.coordinate_atlas --fixture --out lt07n-fixture
           python -m Manifold.gym.looptrace07_native.coordinate_replay --atlas lt07n-fixture --require-complete --out lt07n-summary.json
+      - name: Cross-cycle tangent-frame compression
+        run: python -m Manifold.gym.looptrace07_native.cycle_frames --atlas lt07n-fixture --summary lt07n-summary.json --out lt07o-cycle-frames.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -57,6 +59,7 @@ jobs:
             lt07m-fixture/**/receipt.json
             lt07m-fixture/**/states.npz
             lt07n-summary.json
+            lt07o-cycle-frames.json
             lt07n-fixture/**/receipt.json
             lt07n-fixture/**/responses.npz
             lt07n-fixture/frame.json
