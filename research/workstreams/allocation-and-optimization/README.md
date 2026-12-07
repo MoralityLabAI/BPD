@@ -1,0 +1,15 @@
+# allocation and optimization
+
+[Back to the BPD workstream index](../README.md). This is a point-in-time routing map, not a CI result or promotion decision.
+
+| PR | Work | Snapshot head / base | Routing note |
+|---|---|---|---|
+| [#272](https://github.com/MoralityLabAI/BPD/pull/272) | BPD-SGD-03: late-window descent and fit-only margin protection | [`b499c5bc`](https://github.com/MoralityLabAI/BPD/tree/b499c5bc97f8ffec6d104946385ff92aa6a7542d) → `research/bpd-sgd-02-20261207` | Draft. Needs exact-head and evidence review before promotion. |
+| [#270](https://github.com/MoralityLabAI/BPD/pull/270) | BPD-SGD-02: residual-enriched signed intervention pilot | [`5c3eaa4b`](https://github.com/MoralityLabAI/BPD/tree/5c3eaa4b11c2ef66ff0cfd63a97b05bf8906bd2f) → `research/bpd-sgd-01-20261207` | Draft. Needs exact-head and evidence review before promotion. |
+| [#269](https://github.com/MoralityLabAI/BPD/pull/269) | BPD-SGD-01: synthetic SGD covariance and shared-weight recurrence controls | [`6e9a6fe4`](https://github.com/MoralityLabAI/BPD/tree/6e9a6fe4c152cf24588edce3a38e5e3a5ae9a485) → `main` | Draft. Needs exact-head and evidence review before promotion. |
+| [#267](https://github.com/MoralityLabAI/BPD/pull/267) | BPD-CV-03–08: CPU allocation gym and native TRM repair diagnostics | [`81fd9c2a`](https://github.com/MoralityLabAI/BPD/tree/81fd9c2a3a4fc5203d1ecf18e0d398cf8089c402) → `main` | Draft. Needs exact-head and evidence review before promotion. |
+| [#231](https://github.com/MoralityLabAI/BPD/pull/231) | CM-AUDIT: fixed-gain optimality gap and independent-root trajectory audit | [`3ee7d2ca`](https://github.com/MoralityLabAI/BPD/tree/3ee7d2ca2c44a05942d1693a8e6439c621e1768e) → `research/causal-muon-04` | Draft. Needs exact-head and evidence review before promotion. |
+| [#230](https://github.com/MoralityLabAI/BPD/pull/230) | CM-04: repeated revision under a cumulative old-task causal budget | [`dfc4cdea`](https://github.com/MoralityLabAI/BPD/tree/dfc4cdea20764776f03e061fcd6cecd9f206c667) → `research/causal-muon-03` | Draft. Needs exact-head and evidence review before promotion. |
+| [#228](https://github.com/MoralityLabAI/BPD/pull/228) | CM-03: trained tied attention, transported vs visit-local causal revision | [`2b64111a`](https://github.com/MoralityLabAI/BPD/tree/2b64111aef85a4009d38c28e271807d61410e525) → `research/causal-muon-02` | Draft. Needs exact-head and evidence review before promotion. |
+| [#227](https://github.com/MoralityLabAI/BPD/pull/227) | CM-02: constrained Pareto mechanism revision and matched learning progress | [`390457dc`](https://github.com/MoralityLabAI/BPD/tree/390457dc4ec32815a292ff720133d0b17773c244) → `research/causal-muon-01` | Draft. Needs exact-head and evidence review before promotion. |
+| [#176](https://github.com/MoralityLabAI/BPD/pull/176) | BPD-TRM-CURATE-03A: exact read-only AdamW candidate screening | [`2a8ebb19`](https://github.com/MoralityLabAI/BPD/tree/2a8ebb19aaacb851ddea0e11279f21cf172fcf08) → `research/bpd-trm-curation-02-20261127` | Draft. Needs exact-head and evidence review before promotion. |
