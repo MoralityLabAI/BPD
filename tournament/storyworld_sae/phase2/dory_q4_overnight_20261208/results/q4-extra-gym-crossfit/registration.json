@@ -1,0 +1,62 @@
+{
+  "schema": "q4-cpu-extra-gym-crossfit-v1",
+  "folds": 3,
+  "roots": 15,
+  "steps_per_arm": 1024,
+  "runner_sha256": "c9ad3944d38aee7dabf463bffae16718e15be1b309c24ad828b8f94a8e303010",
+  "folds_sha256": "18545f670bf6f4c3b023715f93bddc435bde74a19e98886d9af01df2d4062e8c",
+  "cases_sha256": "2a2579cef9a59438287673dd6bbda90cc5d54c7510e816a951bc542f219aacdd",
+  "model_sha256": "7c70b0d949722201a5af6bc42c1d2552a300901d93d194f13c3fe1fb1cea3cab",
+  "head_gate_sha256": "4bf488f4723ca9a576e15a8227410981f314d34f4091e4bccfaa97d4221da9e3",
+  "gradient_gate_sha256": "fd202d729c3c0076f1e385cae4ba0cbb43de28d59e295902302ed139e882a47d",
+  "sites": [
+    "l_out-25",
+    "l_out-45",
+    "l_out-55",
+    "l_out-65",
+    "l_out-85",
+    "l_out-95"
+  ],
+  "token_ids": [
+    1349,
+    1398,
+    1359,
+    1407,
+    1436,
+    1439,
+    1461,
+    1443,
+    1362,
+    1507,
+    1550,
+    1424,
+    1373,
+    1464,
+    1535,
+    1390
+  ],
+  "plan": "Three root-disjoint folds, train-only site mean and RMS, same initialization and schedule for true labels and deterministic within-family root-rotated label sham. Full-vocabulary CE, fixed 16-token conditional readout, 1024 steps each. Majority baseline uses training roots only.",
+  "scope": "Adaptive exploratory development on 15 previously exposed source-train roots. Q8_K straight-through surrogate; finite check covers one prompt and three directions. BSAR-09 is single-label so its sham is degenerate; COG useful actions may tie. No sealed final, causal or BF16 transfer claim.",
+  "torch_full_head_gate_sha256": "e223499eb77b41dd8334da822d48dff8c9a9d34d5de177ff84f5349e9bd3c45d",
+  "quantizer_amendment": {
+    "previous_runner_sha256": "ef6727076eb96dc443eb6318d928cd1b59cf5ff5c4e72ac35e6ac778f4b424b1",
+    "reason": "The bitwise scale audit differed by 1.49e-8; the training quantizer passed the original full-head tolerance on all 14 native states. Bind that independent result before training."
+  },
+  "site_gradient_plan_sha256": "b196349ad9132eee343d64f97127a4b83a4f2834c2a15d8289bcd7c2adcad8e7",
+  "site_gate_amendment": {
+    "previous_runner_sha256": "63e295901ddf92502d52bf06eb3eb105bd4019d158f07b59d977c9bf03997cf8",
+    "reason": "Require the predeclared finite check on three captured gym-site activations before training."
+  },
+  "site_link_amendment": {
+    "previous_runner_sha256": "7542705145d5b5a8e579d511c6da3374163d2ed9f8b4b8e7caea5287fea1cf2f",
+    "reason": "Bind the site-gradient result to its fixed plan and the completed capture before training."
+  },
+  "site_runner_amendment": {
+    "previous_plan_sha256": "9e209411746ecca176dd506b338de58cc7bb81172d38c8988afd3b039ceaeb83",
+    "reason": "Bind the resumable site-check runner before running the check."
+  },
+  "source_gate_link_amendment": {
+    "previous_runner_sha256": "e5418f49bdf624e724a7d4d9218e9977c2d4abd3603b5ae6bde00e4f037ea57e",
+    "reason": "Require the site check to reference the same prior CPU head and finite gates."
+  }
+}

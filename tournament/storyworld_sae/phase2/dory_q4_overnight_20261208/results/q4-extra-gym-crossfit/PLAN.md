@@ -1,0 +1,9 @@
+# Extra-gym Q4_K_M lens study
+
+This is an adaptive engineering study on 15 previously exposed training roots: five BPD COG-04, six BSAR-09, and four MOLT-GOBLIN-01 matched-control roots. Source labels were replayed against their available verifiers. COG-04 records one useful rule; other rules may also be useful. All six BSAR-09 targets are SATISFIES.
+
+The 15 roots are assigned to three fixed, family-stratified folds. Each fold trains a small activation-only residual lens on ten roots and evaluates on five different roots at six fixed Q4 graph sites. The frozen CPU-native Q6_K output head uses Q8_K activation reconstruction and a straight-through surrogate. Its full-vocabulary replay passed on 14 native states; finite differences passed the predefined direction gate on one prompt, with errors at some radii. Before training, a further predeclared check will test three actual captured gym-site states. This is not native model backpropagation or a BF16 transfer test.
+
+The matched sham rotates the training labels within each family while preserving the family label counts. It is unchanged for BSAR-09 in every fold and for MOLT in one fold, so those sham comparisons cannot test label dependence in those groups. Every held-out COG rule label is absent from the corresponding training fold; MOLT's only REDESIGN label is absent from training in one fold. These coverage limits are fixed in [label-coverage-audit.json](label-coverage-audit.json) and [sham-plan-audit.json](sham-plan-audit.json).
+
+Scores will include a fixed global 16-token roster, which includes irrelevant choices for some families, and a per-family majority baseline fitted on training roots only. Family samples are small, sites repeat within roots, and the folds were designed after earlier results. This is development evidence, not a sealed final evaluation or a measure of free-generation competence.

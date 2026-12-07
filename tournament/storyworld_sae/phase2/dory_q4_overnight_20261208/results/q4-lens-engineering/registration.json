@@ -1,0 +1,49 @@
+{
+  "schema": "dory-q4-lens-engineering-v1",
+  "seed": 214030081879456864292994137822788163795,
+  "root_files": {
+    "discovery": {
+      "roots": 16,
+      "sha256": "6043e1725ee9c5075fe99fb674bb2d99076b354a4ff89753d46a93ed73297e27"
+    },
+    "lens_train": {
+      "roots": 16,
+      "sha256": "e234e97256747a0d6dc89993955ad5bda1522d4784e79584cd89ce611fcc247e"
+    },
+    "calibration": {
+      "roots": 8,
+      "sha256": "0f237810fd2f0e83ddcbdb0b49812c94cd834f03268d9a734c3f335c0a47e965"
+    },
+    "loop_update": {
+      "roots": 16,
+      "sha256": "db2a8cd2043271ed4cef53d1b284db019139591b83d1bf77cfe0739b102784d1"
+    },
+    "final_dev": {
+      "roots": 16,
+      "sha256": "dbbd6cd5ac1541f507a45daf5b189c5fff793e5463acb1c19d9bc8dd8dd7b3e5"
+    },
+    "retention_long_heldout": {
+      "roots": 16,
+      "sha256": "7633a817af77364ca4216d2492c59a8329672c99455808d3904ba9b2052bf825"
+    },
+    "hosted_engineering": {
+      "roots": 3,
+      "sha256": "dd44879e95c56c192d0ae259a6a57f6e965e148aa16ec5939209ab1d2e217ab0"
+    }
+  },
+  "cases_sha256": "5a99056cbd448d08006e2dd382176a1bbcc7a8cd67290d47f6b136c2ae5d18fc",
+  "cases": 6,
+  "checkpoint_sha256": "7c70b0d949722201a5af6bc42c1d2552a300901d93d194f13c3fe1fb1cea3cab",
+  "template_sha256": "82753bef5cedc4932c1ed509b5c9a12be680fd86d1adb65bc3f7398d11c8eebc",
+  "base": "Dory1.0 4B Q4_K_M GGUF",
+  "backend": "llama.cpp CUDA",
+  "loops": 2,
+  "decode": "greedy, native full-vocabulary, template enable_thinking=False",
+  "effort_note": "Inkling effort 0.2 has no established equivalent in this Dory template",
+  "completion_cap": 2048,
+  "context": 3072,
+  "admission": "all six native end-of-generation responses pass the registered exact oracle",
+  "cap_policy": "cap without native end-of-generation is unresolved",
+  "next_step": "Native captures and frozen-head parity, followed by forward/reversible lens fitting; no update until derivative and utility gates pass",
+  "status": "registered; no training or inference yet"
+}
