@@ -3,7 +3,7 @@
 The source registrations are `PROTOCOL.md`, `DORY_SMOKE_REGISTRATION.md`,
 `DORY_PILOT_REGISTRATION.md`, and the prospective
 `DORY_PREFIX_AMENDMENT.md`. The atlas is a source-linked, non-exhaustive
-collation of the four specified PR snapshots. Each row gives the immutable
+collation of the four specified PR snapshots and the later continuation checks. Each row gives the immutable
 source commit, path and Git blob; null means not established from that
 receipt. The summaries are not labels or independent observations.
 
