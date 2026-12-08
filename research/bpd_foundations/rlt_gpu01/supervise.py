@@ -15,6 +15,14 @@ MODULE = 'research.bpd_foundations.rlt_gpu01'
 GIB = 2**30
 
 
+def confirm_lease(lease):
+    ledger = json.loads(subprocess.check_output(['vramorama', 'leases', '--json'], text=True, timeout=10))
+    entries = ledger['leases']
+    if not any(entry['id'] == lease and entry['state'] == 'admitted' and entry['vram_mib'] >= 3072
+               for entry in entries):
+        raise RuntimeError('the inherited 3 GiB lease is absent from the live VRAMorama ledger')
+
+
 def monitor(root, process, stop_at):
     now = time.monotonic()
     if now >= stop_at:
@@ -54,6 +62,7 @@ def main():
     lease = os.environ.get('VRAMORAMA_LEASE')
     if not lease:
         parser.error('launch using vramorama run --vram 3G')
+    confirm_lease(lease)
     stop_at = time.monotonic() + min(2700, args.deadline_epoch - time.time())
     args.output.mkdir(parents=True, exist_ok=False)
     me = psutil.Process()

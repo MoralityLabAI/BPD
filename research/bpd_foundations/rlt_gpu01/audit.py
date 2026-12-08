@@ -23,6 +23,20 @@ def audit(path, partial=False):
     for r in rec['roots']:
         f=path/f"raw-{r['seed']}.npz"; assert hashlib.sha256(f.read_bytes()).hexdigest()==rec['raw_sha256'][f.name]
         with np.load(f,allow_pickle=False) as a:
+            steps=2 if smoke else 96
+            restart_shape=(1 if smoke else 4,steps,128)
+            traces=[]
+            if 'once_train_loss' in a:
+                traces.extend([('once_train_loss',(steps,2)),('repeat_train_loss',(steps,2)),
+                               ('fixed_train_loss',(steps,)),('privileged_train_loss',restart_shape)])
+            if 'once_loss_history' in a:
+                traces.extend([('once_loss_history',(steps,)),('repeat_loss_history',(steps,)),
+                               ('fixed_loss_history',(steps,)),('privileged_loss_history',restart_shape)])
+            if 'teacher_loss_history' in a:
+                traces.append(('teacher_loss_history',(8 if smoke else 128,)))
+                assert float(a['teacher_loss_history'][-1])==r['teacher_loss']
+            for key,shape in traces:
+                assert a[key].shape==shape and np.isfinite(a[key]).all(), key
             s,t=a['state'],a['tokens']; gold,cf=expected(s,t),expected(s,t,True)
             assert np.array_equal(gold,a['gold']) and np.array_equal(cf,a['counterfactual'])
             reset=(gold==cf).all(0); rev=~reset; rev2=rev.copy(); rev2[:4]=False

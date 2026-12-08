@@ -71,7 +71,7 @@ def parity(cls, device):
 
 
 def run_root(seed, device, cls, smoke):
-    model, tokens, training, held, initial, teacher_loss = teacher(seed, 8 if smoke else 128)
+    model, tokens, training, held, initial, teacher_loss, teacher_history = teacher(seed, 8 if smoke else 128)
     thash = digest(model)
     initial_hash = digest(initial)
     model.to(device)
@@ -87,6 +87,7 @@ def run_root(seed, device, cls, smoke):
         clean = clean_logits.argmax(-1) == gold
     arrays = {name: value.cpu().numpy() for name, value in dict(
         H=h, L=l, state=s, tokens=tokens, gold=gold, counterfactual=target, clean_logits=clean_logits).items()}
+    arrays['teacher_loss_history'] = np.asarray(teacher_history)
     arms = {}
     hits = {}
     for name in ('adamw', 'muon'):
