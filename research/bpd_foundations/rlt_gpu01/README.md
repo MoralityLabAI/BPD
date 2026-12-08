@@ -1,5 +1,7 @@
 # RLT-GPU-01 preparation receipt
 
+The Dory RTX 5080 run, independent replay, strict EvalMath preflight and native Prime Muon comparison are recorded in the [2026-12-08 results](results/DORY_RTX5080_20261208/RESULTS.md), with the [archive manifest](results/DORY_RTX5080_20261208/ARCHIVE_MANIFEST.json) and [reproduction commands](results/DORY_RTX5080_20261208/REPRODUCE.md).
+
 Status: GPU-native gym ready for Dory's local smoke and leased development run. Protocol registered before outcomes at e1043d929a2544926cf453a981c09503fcc31585. Source commit 8d56ea415b3fe5c4852d2c58b745060e24a5742d. Parent RLT-PI-01 fef884ca22801c025e57cddc6d3a9073c9e5c958. Twelve registered development roots untouched. No scientific readout, CUDA fit, upstream Prime GPU arm, full-checkout integration, or hosted CI run here. No confirmation access. EvalMath preflight awaits independent development effects; never run a planning gate on the engineering smoke.
 
 ## Local engineering checks
