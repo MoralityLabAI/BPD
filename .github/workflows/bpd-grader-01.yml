@@ -1,0 +1,46 @@
+name: BPD-GRADER-01 finite replay
+on:
+  push:
+    branches: ['research/bpd-grader-01-20261208']
+    paths:
+      - 'mechinterp/bpd/experiments/bpd_grader_01/**'
+      - '.github/workflows/bpd-grader-01.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  finite:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: MoralityLabAI/EvalMath
+          ref: 814bc8f4bdac895f13c2811a204ba711503b8516
+          path: evalmath-pinned
+          persist-credentials: false
+      - name: Replay finite fixture and storyworld
+        working-directory: mechinterp/bpd/experiments/bpd_grader_01
+        run: |
+          node --version
+          mkdir -p /tmp/grader-receipts
+          sha256sum fixture.cjs storyworld.cjs receipt.json storyworld_counts.json negative_gate_fixture.json README.md > /tmp/grader-receipts/input_sha256.txt
+          node fixture.cjs > /tmp/grader-receipts/replayed.json
+          cmp /tmp/grader-receipts/replayed.json receipt.json
+          node storyworld.cjs > /tmp/grader-receipts/stories.json
+          node -e 'require("node:assert/strict").deepEqual(require("/tmp/grader-receipts/stories.json").counts,require("./storyworld_counts.json"))'
+      - name: EvalMath fails closed on nonindependent synthetic layouts
+        shell: bash
+        run: |
+          set +e
+          python evalmath-pinned/skills/evalmath-mechinterp-power/scripts/preflight.py --pilot mechinterp/bpd/experiments/bpd_grader_01/negative_gate_fixture.json --out /tmp/grader-receipts/preflight.json --report --strict
+          status=$?
+          set -e
+          test "$status" -eq 2
+          python -c 'import json; x=json.load(open("/tmp/grader-receipts/preflight.json")); assert x["statistical_gate"]=="BLOCKED" and x["confirmation_authorized"] is False and x["verdict"]=="AUDIT_PROVENANCE" and "independence_unverified" in x["reasons"]'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grader-01-receipts
+          path: /tmp/grader-receipts/
