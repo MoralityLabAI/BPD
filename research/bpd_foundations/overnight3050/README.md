@@ -27,6 +27,8 @@ incompatible Theta dependency combination found in an existing environment.
 
 `FDN07_NATIVE_AUDIT_RESULTS.md` records a same-host reconstruction of the
 historical Mean6 and Maximin6 native states and physical constraints.
+`FDN07_SHAM_AUDIT_RESULTS.md` separately records the corresponding clean and
+matched-sham reconstruction.
 
 The 24-root CPU export and the independent first-chunk directional checks
 are in `receipts/cpu_export/`. These are native lens gradients prepared
