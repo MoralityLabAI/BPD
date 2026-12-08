@@ -1,0 +1,44 @@
+name: BPD-GRADER-02 CPU replay
+on:
+  push:
+    branches: ['research/bpd-grader-02-20261208']
+    paths:
+      - 'mechinterp/bpd/experiments/bpd_grader_02/**'
+      - '.github/workflows/bpd-grader-02.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: MoralityLabAI/EvalMath
+          ref: 814bc8f4bdac895f13c2811a204ba711503b8516
+          path: evalmath-pinned
+          persist-credentials: false
+      - name: CPU replay of all trained roots and controls
+        working-directory: mechinterp/bpd/experiments/bpd_grader_02
+        run: |
+          mkdir -p /tmp/grader02-receipts
+          node --version | tee /tmp/grader02-receipts/node.txt
+          sha256sum *.cjs *.json *.md > /tmp/grader02-receipts/source_sha256.txt
+          node gym.cjs > /tmp/grader02-receipts/replayed.json
+          node verify_replay.cjs /tmp/grader02-receipts/replayed.json
+      - name: Pinned EvalMath independent-root preflight
+        shell: bash
+        run: |
+          set +e
+          python evalmath-pinned/skills/evalmath-mechinterp-power/scripts/preflight.py --pilot mechinterp/bpd/experiments/bpd_grader_02/pilot.json --out /tmp/grader02-receipts/preflight.json --report --strict
+          status=$?
+          set -e
+          test "$status" -eq 2
+          python -c 'import json; x=json.load(open("/tmp/grader02-receipts/preflight.json")); assert x["statistical_gate"]=="BLOCKED" and x["confirmation_authorized"] is False and x["verdict"]=="NO_POSITIVE_PILOT_SIGNAL" and "zero_variance_pilot_power_uninformative" in x["reasons"]'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: grader02-receipts
+          path: /tmp/grader02-receipts/
