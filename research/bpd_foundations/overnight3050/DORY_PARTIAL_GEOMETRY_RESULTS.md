@@ -31,3 +31,8 @@ one symbol environment and a partially observed fit roster. They do not show
 that Dory identifies the intended state, that its representation generalizes,
 or that conditioning improves repair. No new independent root, fitted lens,
 development outcome, statistical gate or causal conclusion was produced.
+
+The atlas includes separate source-locked rows for the thermal stop and this
+descriptive inspection. An initial atlas validation rejected a mistyped Git
+blob ID; after correction all three source-link and retrieval-logic tests
+passed. Both test runs are retained in `receipts/atlas_dory_update/`.
