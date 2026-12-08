@@ -48,6 +48,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
     parser.add_argument('--deadline-epoch', type=float, required=True)
+    parser.add_argument('--prime-checkout', type=Path)
     args = parser.parse_args()
     lease = os.environ.get('VRAMORAMA_LEASE')
     if not lease:
@@ -90,6 +91,20 @@ def main():
 
     def audit(name):
         stage(f'{name} independent audit', f'{MODULE}.audit', args.output / name)
+
+    if args.prime_checkout is not None:
+        prime = f'{MODULE}.prime_comparison'
+        shared = ('--checkout', args.prime_checkout)
+        smoke_dir = args.output / 'prime-smoke'
+        development_dir = args.output / 'prime-development'
+        stage('Prime CUDA smoke', prime, *shared, '--mode', 'smoke', '--out', smoke_dir)
+        stage('Prime smoke independent audit', f'{MODULE}.summarize', 'prime', smoke_dir,
+              '--out', smoke_dir / 'audit.json')
+        stage('Prime development', prime, *shared, '--mode', 'development',
+              '--smoke-receipt', smoke_dir / 'receipt.json', '--out', development_dir)
+        stage('Prime development independent audit', f'{MODULE}.summarize', 'prime', development_dir,
+              '--out', development_dir / 'audit.json')
+        return
 
     gym('cuda-smoke', '--smoke')
     audit('cuda-smoke')
