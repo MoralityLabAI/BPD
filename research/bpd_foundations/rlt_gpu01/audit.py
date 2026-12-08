@@ -15,6 +15,9 @@ def audit(path):
     for r in rec['roots']:
         f=path/f"raw-{r['seed']}.npz"; assert hashlib.sha256(f.read_bytes()).hexdigest()==rec['raw_sha256'][f.name]
         with np.load(f,allow_pickle=False) as a:
+            steps=2 if smoke else 96
+            for key,shape in [('teacher_loss_history',(8 if smoke else 128,)),('once_loss_history',(steps,)),('repeat_loss_history',(steps,)),('fixed_loss_history',(steps,)),('privileged_loss_history',(1 if smoke else 4,steps,128))]:
+                assert a[key].shape==shape and np.isfinite(a[key]).all(), key
             s,t=a['state'],a['tokens']; gold,cf=expected(s,t),expected(s,t,True)
             assert np.array_equal(gold,a['gold']) and np.array_equal(cf,a['counterfactual'])
             reset=(gold==cf).all(0); rev=~reset; rev2=rev.copy(); rev2[:4]=False
