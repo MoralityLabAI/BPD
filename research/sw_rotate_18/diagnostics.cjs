@@ -1,0 +1,9 @@
+"use strict";
+function diagnostics(dev,cal){
+ const contrasts=[["BB-UB",r=>r.out[8].BB.expected-r.out[8].UB.expected],["BB-UU",r=>r.out[8].BB.expected-r.out[8].UU.expected],["BU-UU",r=>r.out[8].BU.expected-r.out[8].UU.expected],["UB-UU",r=>r.out[8].UB.expected-r.out[8].UU.expected],["interaction",r=>r.out[8].BB.expected-r.out[8].UB.expected-r.out[8].BU.expected+r.out[8].UU.expected],["BB-FF",r=>r.out[8].BB.expected-r.out[8].FF.expected],["HB-BB",r=>r.out[8].HB.expected-r.out[8].BB.expected],["BB-XB",r=>r.out[8].BB.expected-r.out[8].XB.expected],["HB-ZU",r=>r.out[8].HB.expected-r.out[8].ZU.expected],["BB-OO",r=>r.out[8].BB.expected-r.out[8].OO.expected]];
+ const mean=v=>v.reduce((s,x)=>s+x,0)/v.length, sign=(w,l)=>{const n=w+l;if(!n)return 1;let t=2**(-n),s=t;for(let i=1;i<=Math.min(w,l);i++){t*= (n-i+1)/i;s+=t}return Math.min(1,2*s)};
+ function rng(seed){let s=seed>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/2**32}}
+ function stats(rows,seed){const res=contrasts.map(([key,fn],i)=>{let v=rows.map(fn),w=v.filter(x=>x>1e-12).length,l=v.filter(x=>x< -1e-12).length,rr=rng(seed+i),b=[];for(let j=0;j<10000;j++){let t=0;for(let k=0;k<v.length;k++)t+=v[Math.floor(rr()*v.length)];b.push(t/v.length)}b.sort((a,b)=>a-b);return{key,mean:mean(v),wins:w,ties:v.length-w-l,losses:l,signP:sign(w,l),bootstrap95:[b[249],b[9749]]}});let sorted=[...res].sort((a,b)=>a.signP-b.signP),p=0;for(let i=0;i<sorted.length;i++){p=Math.max(p,Math.min(1,sorted[i].signP*(sorted.length-i)));sorted[i].holmP=p}return res}
+ return {scope:"post-run descriptive root-level diagnostics; nominal independence conditional, not confirmation",bootstrap:"10000 ordinary root resamples per contrast, percentile indices 249/9749; seeds 180190+i development, 180290+i calibration",sign:"two-sided exact binomial sign test, tie tolerance 1e-12; Holm within ten contrasts separately per cohort",dev:stats(dev,180190),cal:stats(cal,180290)}
+}
+module.exports=diagnostics;
