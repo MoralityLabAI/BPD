@@ -31,4 +31,6 @@ dummy SHA-locked metadata file is not a checkpoint. Retain both pass and
 failure, including errors and raw numerical witnesses. This test does not
 evaluate Theta-200M, pretrained weights, CUDA parity, conditioning quality,
 gradient capture or behavior. Resource supervision uses the existing CPU
-watchdog (20 minutes, 4 GiB process-tree RSS, >=2 GiB host free).
+watchdog (20 minutes, 4 GiB process-tree RSS, >=2 GiB host free, <=2 GiB
+staged output and an 82 C sensor stop). `strict_cpu_supervisor.py` applies
+these limits and records the absolute deadline and sampled telemetry.
