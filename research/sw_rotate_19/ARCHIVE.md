@@ -1,0 +1,3 @@
+# Pre-execution archive clarification
+
+Store all episode/arm fields and aggregates in a lossless positional JSON schema to limit repeated keys. Eight roots per dev/cal shard, eight audit roots in one shard. The codec is frozen before data generation; round-trip equality is required. Source/algorithm and registered estimands unchanged. The independent HMM audit reconstructs all 32 context coordinates internally, compares recorded pre/post true-context mass and MAP; its hmmCoordinates counter counts reconstructed entries, not separately recorded coordinate comparisons. No claims of complete independent controller-choice replay.
