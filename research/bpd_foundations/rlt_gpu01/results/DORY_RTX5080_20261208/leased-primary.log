@@ -1,0 +1,54 @@
+vramorama: lease 6adf4223 waits for 3,072 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 21:04:19): 15,399 MiB free; confirming it stays free and stops growing for 15s
+vramorama: lease 6adf4223 waits for 3,072 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 21:04:22): 15,403 MiB free; confirming it stays free and stops growing for 15s
+vramorama: lease 6adf4223 admitted after 16s; starting <userdir>/.venvs/bluebeam/Scripts/python.exe -B -u -m research.bpd_foundations.rlt_gpu01.supervise ../leased-primary --deadline-epoch 1796737756
+vramorama: holding the machine awake with the screen on while the job runs (no setting changes; --no-keep-awake opts out)
+VRAMORAMA_LEASE=6adf4223; deadline_epoch=1796737756.0
+cuda-smoke started
+1261599 0.0 {'clean': 0, 'once': 0, 'repeat': 0, 'once_reused': 0, 'repeat_once': 0, 'wrong_repeat': 0, 'scalar': 0, 'fixed': 0, 'sham0': 0, 'sham1': 0, 'sham2': 0, 'sham3': 0, 'privileged': 0}
+cuda-smoke exit=0 elapsed_seconds=9.875
+cuda-smoke independent audit started
+{
+  "roots": 1,
+  "endpoints": 33280,
+  "max_path_geometry_error": 1.430511474609375e-06,
+  "primary_mean": 0.0,
+  "scope": "raw label, score, L path and restart selection audit; H/head parity relies on runner"
+}
+cuda-smoke independent audit exit=0 elapsed_seconds=0.375
+development started
+1261501 -0.1484375 {'clean': 9, 'once': 42, 'repeat': 23, 'once_reused': 18, 'repeat_once': 34, 'wrong_repeat': 0, 'scalar': 35, 'fixed': 6, 'sham0': 4, 'sham1': 7, 'sham2': 8, 'sham3': 7, 'privileged': 59}
+1261502 -0.03125 {'clean': 0, 'once': 42, 'repeat': 38, 'once_reused': 11, 'repeat_once': 16, 'wrong_repeat': 0, 'scalar': 22, 'fixed': 15, 'sham0': 2, 'sham1': 0, 'sham2': 1, 'sham3': 0, 'privileged': 51}
+1261503 -0.2890625 {'clean': 0, 'once': 57, 'repeat': 20, 'once_reused': 1, 'repeat_once': 4, 'wrong_repeat': 0, 'scalar': 1, 'fixed': 0, 'sham0': 0, 'sham1': 0, 'sham2': 0, 'sham3': 0, 'privileged': 54}
+1261504 0.1171875 {'clean': 0, 'once': 2, 'repeat': 17, 'once_reused': 1, 'repeat_once': 1, 'wrong_repeat': 0, 'scalar': 0, 'fixed': 0, 'sham0': 0, 'sham1': 0, 'sham2': 0, 'sham3': 0, 'privileged': 18}
+1261505 -0.2890625 {'clean': 0, 'once': 37, 'repeat': 0, 'once_reused': 2, 'repeat_once': 4, 'wrong_repeat': 0, 'scalar': 0, 'fixed': 0, 'sham0': 0, 'sham1': 0, 'sham2': 0, 'sham3': 0, 'privileged': 15}
+1261506 0.0 {'clean': 0, 'once': 0, 'repeat': 0, 'once_reused': 0, 'repeat_once': 0, 'wrong_repeat': 0, 'scalar': 0, 'fixed': 0, 'sham0': 0, 'sham1': 0, 'sham2': 0, 'sham3': 0, 'privileged': 1}
+Traceback (most recent call last):
+  File "<workspace>\work\BPD\research\bpd_foundations\rlt_gpu01\supervise.py", line 73, in stage
+    try:
+
+  File "<userdir>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 1264, in wait
+    return self._wait(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<userdir>\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\Lib\subprocess.py", line 1593, in _wait
+    raise TimeoutExpired(self.args, timeout)
+subprocess.TimeoutExpired: Command '['C:\\Users\\patri\\.venvs\\bluebeam\\Scripts\\python.exe', '-B', '-u', '-m', 'research.bpd_foundations.rlt_gpu01.gym', '--device', 'cuda', '--lease-id', '6adf4223', '--out', '..\\leased-primary\\development', '--smoke-receipt', '..\\leased-primary\\cuda-smoke\\receipt.json']' timed out after 3 seconds
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "<workspace>\work\BPD\research\bpd_foundations\rlt_gpu01\supervise.py", line 107, in <module>
+    return
+  File "<workspace>\work\BPD\research\bpd_foundations\rlt_gpu01\supervise.py", line 97, in main
+    shared = ('--checkout', args.prime_checkout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<workspace>\work\BPD\research\bpd_foundations\rlt_gpu01\supervise.py", line 88, in gym
+    def gym(name, *arguments):
+               ^^^^^^^^^^^^^^^
+  File "<workspace>\work\BPD\research\bpd_foundations\rlt_gpu01\supervise.py", line 76, in stage
+    except subprocess.TimeoutExpired:
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<workspace>\work\BPD\research\bpd_foundations\rlt_gpu01\supervise.py", line 42, in monitor
+    raise RuntimeError(f'GPU admission or live telemetry failed: {gpu}')
+RuntimeError: GPU admission or live telemetry failed: NVIDIA GeForce RTX 5080 Laptop GPU, 577.05, 82, 15518, 8
