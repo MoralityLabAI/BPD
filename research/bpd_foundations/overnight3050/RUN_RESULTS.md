@@ -1,5 +1,9 @@
 # Local run: partial engineering and thermal stop
 
+For later CPU gradient baselines and a tiny random-model Theta CUDA smoke,
+see [CONTINUATION_RESULTS.md](CONTINUATION_RESULTS.md). Those checks do not
+change the pretrained Theta or Dory behavioral status described below.
+
 No new behavioral or Theta geometry conclusion was obtained. The Dory
 development capture stopped at its registered 82 C limit before the first
 fit root completed. The Qwen and Theta checkpoints and Theta LAPE store were

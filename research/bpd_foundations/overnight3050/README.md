@@ -7,6 +7,11 @@ collation of the four specified PR snapshots. Each row gives the immutable
 source commit, path and Git blob; null means not established from that
 receipt. The summaries are not labels or independent observations.
 
+The later fixed-rank CPU gradient baselines and random-architecture
+CPU/CUDA Theta engineering smoke are documented in
+`CONTINUATION_RESULTS.md`, with the prospective plans and raw numerical
+witnesses alongside them. No pretrained Theta checkpoint was used.
+
 The 24-root CPU export and the independent first-chunk directional checks
 are in `receipts/cpu_export/`. These are native lens gradients prepared
 for observational geometry; no Theta model was loaded and the gradient
