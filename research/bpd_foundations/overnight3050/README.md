@@ -29,6 +29,8 @@ incompatible Theta dependency combination found in an existing environment.
 historical Mean6 and Maximin6 native states and physical constraints.
 `FDN07_SHAM_AUDIT_RESULTS.md` separately records the corresponding clean and
 matched-sham reconstruction.
+`FDN07_PREFLIGHT_REPLAY_RESULTS.md` binds those reconstructed root effects
+and controls to a strict replay of the historical pinned EvalMath preflight.
 
 The 24-root CPU export and the independent first-chunk directional checks
 are in `receipts/cpu_export/`. These are native lens gradients prepared
