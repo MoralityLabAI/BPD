@@ -10,7 +10,7 @@ class Tests(unittest.TestCase):
     def test_algebra(self):
         s=torch.tensor([0,1]); t=torch.arange(6); a,b=labels(s,t),labels(1-s,t); self.assertEqual(len(REV2),4); self.assertEqual(len(RESET2),12); self.assertTrue((a[:,REV2]!=b[:,REV2]).all()); self.assertTrue(torch.equal(a[:,RESET2],b[:,RESET2]))
     def test_batched_order(self):
-        m,t,_,rows,lens,_=teacher(1261599,2); h,l,s=(x[:5] for x in rows)
+        m,t,_,rows,lens,_,_=teacher(1261599,2); h,l,s=(x[:5] for x in rows)
         with torch.no_grad():
             torch.testing.assert_close(rollout(m,h,l,t,1-s,None),future(m,h,l,t),rtol=2e-4,atol=2e-4)
             p,cert,_=rollout(m,h,l,t,1-s,lambda x,y,j:lens(x,y)[-1],True,True)

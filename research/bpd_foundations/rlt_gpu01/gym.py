@@ -76,15 +76,15 @@ def score(p,gold,cf,base):
 def teacher(seed,steps):
     torch.manual_seed(seed); tokens=torch.tensor(random.Random(seed).sample(range(1,11),6))
     m=PureSudokuTRM(hidden_size=32,num_heads=4,l_layers=1,h_cycles=1,l_cycles=1,puzzle_emb_len=1,seq_len=1).cpu().float()
-    opt=torch.optim.AdamW(m.parameters(),lr=.004)
+    opt=torch.optim.AdamW(m.parameters(),lr=.004); history=[]
     for _ in range(steps):
         loss=sum(F.cross_entropy(head(m,h)[:,-1],tokens[s]) for h,l,s in roll(m,roster(2),tokens))/3
-        opt.zero_grad(set_to_none=True); loss.backward(); torch.nn.utils.clip_grad_norm_(m.parameters(),2.,error_if_nonfinite=True); opt.step()
+        history.append(float(loss.detach())); opt.zero_grad(set_to_none=True); loss.backward(); torch.nn.utils.clip_grad_norm_(m.parameters(),2.,error_if_nonfinite=True); opt.step()
     m.eval().requires_grad_(False)
     with torch.no_grad():
         tr=tuple(torch.cat(x) for x in zip(*(roll(m,roster(k),tokens)[-1] for k in (1,2))))
         dev=roll(m,roster(3),tokens)[-1]
-    return m,tokens,tr,dev,Lens(),float(loss.detach())
+    return m,tokens,tr,dev,Lens(),float(loss.detach()),history
 
 
 def parity(m,tokens,rows,lens,device):
@@ -108,20 +108,22 @@ def parity(m,tokens,rows,lens,device):
 
 
 def run(seed,device,smoke=False):
-    m,tokens,tr,dev,base,teacher_loss=teacher(seed,8 if smoke else 128); thash=digest(m)
+    m,tokens,tr,dev,base,teacher_loss,teacher_history=teacher(seed,8 if smoke else 128); thash=digest(m)
     check=parity(m,tokens,dev,base,device) if smoke else None
     m=m.to(device); tokens=tokens.to(device); th,tl,ts=(x.to(device) for x in tr); h,l,s=(x.to(device) for x in dev); base=base.to(device)
     centers=torch.stack([tl[ts==i].mean(0) for i in range(2)]); steps=2 if smoke else 96
     tg,tc=labels(ts,tokens),labels(1-ts,tokens); gold,cf=labels(s,tokens),labels(1-s,tokens)
     with torch.no_grad(): tb=rollout(m,th,tl,tokens,1-ts,None).argmax(-1)==tg; clean=rollout(m,h,l,tokens,1-s,None).argmax(-1)==gold
-    fits={}; fitted={}; raw={}; arms={}; hits={}
+    fits={}; fitted={}; raw={'teacher_loss_history':np.array(teacher_history)}; arms={}; hits={}
     def lensdir(a): return lambda x,y,j:a(x,y)[-1]
     for name,repeat in [('once',False),('repeat',True)]:
         a=copy.deepcopy(base); opt=torch.optim.AdamW(a.parameters(),lr=.004,weight_decay=.01); sync(device); start=time.perf_counter()
+        history=[]
         for _ in range(steps):
             z,r,n,_=a(tl,1-ts); obs=F.mse_loss(r,tl.flatten(1)/8)+F.mse_loss(z[:,0],(2*ts-1).float())+F.mse_loss(n,centers[1-ts].flatten(1)/8)
             p=rollout(m,th,tl,tokens,1-ts,lensdir(a),repeat); cost=obs+2*losses(p,tc).mean()
-            opt.zero_grad(set_to_none=True); cost.backward(); opt.step()
+            history.append(cost.detach()); opt.zero_grad(set_to_none=True); cost.backward(); opt.step()
+        raw[name+'_loss_history']=torch.stack(history).cpu().numpy()
         sync(device); elapsed=time.perf_counter()-start; fitted[name]=a
         with torch.no_grad():
             p=rollout(m,th,tl,tokens,1-ts,lensdir(a),repeat); fits[name]=dict(train=score(p,tg,tc,tb),joint_loss=float(losses(p,tc).mean()),weight_sha256=digest(a),seconds=elapsed)
@@ -129,9 +131,10 @@ def run(seed,device,smoke=False):
     def noise(shape): return torch.randn(shape,generator=g).to(device)
     v=nn.Parameter(noise((2,32))); opt=torch.optim.AdamW([v],lr=.004,weight_decay=.01)
     def fixed(x,y,j): return (2*y-1).float()[:,None,None]*v
-    sync(device); start=time.perf_counter()
+    sync(device); start=time.perf_counter(); history=[]
     for _ in range(steps):
-        cost=losses(rollout(m,th,tl,tokens,1-ts,fixed),tc).mean(); opt.zero_grad(set_to_none=True); cost.backward(); opt.step()
+        cost=losses(rollout(m,th,tl,tokens,1-ts,fixed),tc).mean(); history.append(cost.detach()); opt.zero_grad(set_to_none=True); cost.backward(); opt.step()
+    raw['fixed_loss_history']=torch.stack(history).cpu().numpy()
     sync(device); elapsed=time.perf_counter()-start
     with torch.no_grad():
         p=rollout(m,th,tl,tokens,1-ts,fixed); fits['fixed']=dict(train=score(p,tg,tc,tb),joint_loss=float(losses(p,tc).mean()),weight_sha256=hashlib.sha256(v.detach().cpu().numpy().tobytes()).hexdigest(),seconds=elapsed)
@@ -147,15 +150,17 @@ def run(seed,device,smoke=False):
     for j in range(4):
         d0=noise(l.shape); d1=noise((4*len(l),*l.shape[1:])); evaluate(f'sham{j}',lambda x,y,k:d0 if k==0 else d1,True)
     # Separate privileged diagnostic: per-recipient directions, no selection of ordinary policies.
-    best=torch.full((len(l),),torch.inf,device=device); selected=torch.zeros_like(l); index=torch.full((len(l),),-1,device=device,dtype=torch.long); all_losses=[]
+    best=torch.full((len(l),),torch.inf,device=device); selected=torch.zeros_like(l); index=torch.full((len(l),),-1,device=device,dtype=torch.long); all_losses=[]; trajectories=[]
     for j in range(1 if smoke else 4):
         d=nn.Parameter(noise(l.shape)); opt=torch.optim.AdamW([d],lr=.03)
+        history=[]
         for _ in range(steps):
-            cost=losses(rollout(m,h,l,tokens,1-s,lambda x,y,k:d),cf).sum(); opt.zero_grad(set_to_none=True); cost.backward(); opt.step()
+            per_recipient=losses(rollout(m,h,l,tokens,1-s,lambda x,y,k:d),cf); history.append(per_recipient.detach()); cost=per_recipient.sum(); opt.zero_grad(set_to_none=True); cost.backward(); opt.step()
+        trajectories.append(torch.stack(history).cpu().numpy())
         with torch.no_grad():
             p=rollout(m,h,l,tokens,1-s,lambda x,y,k:d); c=losses(p,cf); assert torch.isfinite(c).all(); take=c<best
             best=torch.minimum(best,c); selected=torch.where(take[:,None,None],d,selected); index=torch.where(take,j,index); all_losses.append(c.cpu().numpy())
-    evaluate('privileged',lambda x,y,j:selected); raw['privileged_losses']=np.stack(all_losses); raw['privileged_index']=index.cpu().numpy()
+    evaluate('privileged',lambda x,y,j:selected); raw['privileged_loss_history']=np.stack(trajectories); raw['privileged_losses']=np.stack(all_losses); raw['privileged_index']=index.cpu().numpy()
     assert digest(m)==thash
     raw.update({k:x.cpu().numpy() for k,x in dict(H=h,L=l,state=s,tokens=tokens,gold=gold,counterfactual=cf).items()})
     primary=float(hits['repeat'].mean()-hits['once'].mean()); shams=[float(hits[f'sham{j}'].mean()-hits['clean'].mean()) for j in range(4)]+[float(hits[f'sham{j}'].mean()-hits[f'sham{j+1}'].mean()) for j in (0,2)]
@@ -180,6 +185,7 @@ def main():
         except Exception as e:
             (a.out/'failure.json').write_text(json.dumps(dict(seed=seed,error=repr(e),completed=roots),indent=2)+'\n'); raise
         f=a.out/f'raw-{seed}.npz'; np.savez(f,**raw); hashes[f.name]=hashlib.sha256(f.read_bytes()).hexdigest(); roots.append(r)
+        (a.out/'partial.json').write_text(json.dumps(dict(roots=roots,raw_sha256=hashes),indent=2)+'\n')
         print(seed,r['primary'],{k:v['rev2'] for k,v in r['arms'].items()},flush=True)
     receipt=dict(scope='engineering smoke' if a.smoke else 'fresh development',device=str(d),gpu=torch.cuda.get_device_name() if d.type=='cuda' else None,lease_id=a.lease_id,python=platform.python_version(),torch=str(torch.__version__),cuda=torch.version.cuda,numpy=np.__version__,wall_seconds=time.monotonic()-start,peak_allocated=torch.cuda.max_memory_allocated() if d.type=='cuda' else None,peak_reserved=torch.cuda.max_memory_reserved() if d.type=='cuda' else None,source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),raw_sha256=hashes,roots=roots)
     (a.out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
