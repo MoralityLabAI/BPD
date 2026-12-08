@@ -66,8 +66,9 @@ as engineering data and does not pass the gate.
 
 Run the Q4 Dory model with zero GPU-offloaded layers and one CPU thread to
 reduce thermal load. Require a genuine 3 GiB lease even for this staged run,
-and hide CUDA from PyTorch. Keep a 6 GiB total process budget (5 GiB Linux
-native RSS plus 1 GiB Windows runner), >=2 GiB free host RAM, <=2 GiB staged
+and hide CUDA from PyTorch. Keep a 6 GiB total process budget (4,750 MiB Linux
+native RSS plus 768 MiB Windows runner, with the remainder for supervision),
+>=2 GiB free host RAM, <=2 GiB staged
 output, 82 C hard stop, and a 120-minute maximum for capture and analysis.
 The external supervisor and native worker both enforce stops. No restart,
 new seeds, automatic checkpoint download, cloud use, or other job takeover.

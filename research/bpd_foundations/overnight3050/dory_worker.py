@@ -31,7 +31,7 @@ def monitor():
             print('WATCHDOG temp_c=%d rss_kb=%d available_kb=%d seconds=%.2f'%(temp,rss_kb,avail_kb,time.monotonic()-start),file=sys.stderr,flush=True)
             if stop_file.exists(): stop('external marker'); return
             if temp>=82: stop('temperature'); return
-            if rss_kb>(5 if layers==0 else 6)*1024*1024: stop('native RSS'); return
+            if rss_kb>(4750*1024 if layers==0 else 6*1024*1024): stop('native RSS'); return
             if avail_kb<2*1024*1024: stop('Linux available memory'); return
             if time.monotonic()-start>timeout: stop('deadline'); return
         except Exception as e:
