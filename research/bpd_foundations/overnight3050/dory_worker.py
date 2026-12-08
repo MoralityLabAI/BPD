@@ -3,12 +3,16 @@ import os, signal, subprocess, sys, threading, time
 from pathlib import Path
 
 stop_file=Path(sys.argv[1])
+layers=int(sys.argv[2]) if len(sys.argv)>2 else 4
+timeout=float(sys.argv[3]) if len(sys.argv)>3 else 180
+if layers not in (0,4) or not 0 < timeout <= 7200:
+    raise ValueError('invalid layer count or deadline')
 scratch='/var/tmp/codex-dory-q4-1000-98a74c97ea09ac72f6ceda1559808fc0a2f447ce'
 exe='/mnt/c/Users/patri/Documents/Codex/2026-12-07/dory-finished-at-11-34-p/work/q4_dory_live_stream'
 model=scratch+'/storyworld/sprite-dory-Q4_K_M.gguf'
-env={**os.environ,'CUDA_VISIBLE_DEVICES':'0','GGML_CUDA_DISABLE_GRAPHS':'1','OMP_NUM_THREADS':'1',
+env={**os.environ,'CUDA_VISIBLE_DEVICES':'0' if layers else '-1','GGML_CUDA_DISABLE_GRAPHS':'1','OMP_NUM_THREADS':'1',
      'OPENBLAS_NUM_THREADS':'1','LD_LIBRARY_PATH':scratch+'/cuda/lib:/usr/lib/wsl/lib'}
-child=subprocess.Popen([exe,model,'2','4','-','512'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,
+child=subprocess.Popen([exe,model,'2',str(layers),'-','512'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,
                        stderr=sys.stderr,text=True,bufsize=1,env=env,start_new_session=True)
 start=time.monotonic()
 def stop(reason):
@@ -27,9 +31,9 @@ def monitor():
             print('WATCHDOG temp_c=%d rss_kb=%d available_kb=%d seconds=%.2f'%(temp,rss_kb,avail_kb,time.monotonic()-start),file=sys.stderr,flush=True)
             if stop_file.exists(): stop('external marker'); return
             if temp>=82: stop('temperature'); return
-            if rss_kb>6*1024*1024: stop('native RSS'); return
+            if rss_kb>(5 if layers==0 else 6)*1024*1024: stop('native RSS'); return
             if avail_kb<2*1024*1024: stop('Linux available memory'); return
-            if time.monotonic()-start>180: stop('deadline'); return
+            if time.monotonic()-start>timeout: stop('deadline'); return
         except Exception as e:
             stop('telemetry error '+repr(e)); return
         time.sleep(1)

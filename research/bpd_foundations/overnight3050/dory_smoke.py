@@ -7,7 +7,9 @@ from research.bpd_foundations.rlt_gpu01.gym import teacher,digest
 
 VRAM=r'C:\Users\patri\Documents\Codex\2026-11-28\get-dor\work\vramorama\target\release\vramorama.exe'
 ROOT=Path(__file__).resolve().parent
-out=Path(sys.argv[1]); deadline=float(sys.argv[2]); out.mkdir(parents=True,exist_ok=False)
+out=Path(sys.argv[1]); deadline=float(sys.argv[2]); layers=int(sys.argv[3]) if len(sys.argv)>3 else 4
+if layers not in (0,4): raise ValueError('invalid GPU layer count')
+out.mkdir(parents=True,exist_ok=False)
 lease=os.environ.get('VRAMORAMA_LEASE')
 def check_lease():
     ledger=json.loads(subprocess.check_output([VRAM,'leases','--json'],text=True,timeout=10))
@@ -28,7 +30,7 @@ def wsl_path(p):
     return '/mnt/'+p[0].lower()+p[2:]
 marker=out/'STOP'
 log=(out/'worker.log').open('w',encoding='utf8');events=(out/'telemetry.jsonl').open('w',encoding='utf8')
-cmd=['wsl.exe','-d','Ubuntu','--','python3',wsl_path(base),wsl_path(marker)]
+cmd=['wsl.exe','-d','Ubuntu','--','python3',wsl_path(base),wsl_path(marker),str(layers),'180']
 p=subprocess.Popen(cmd,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=log,text=True,encoding='utf8',bufsize=1)
 lines=queue.Queue()
 def read():
@@ -88,7 +90,7 @@ try:
     report={'scope':'engineering delivery smoke only','teacher_sha256':digest(m),'lease_id':lease,
             'state_indices':[i,j],'state_bits':[int(s[i]),int(s[j])],'results':results,
             'pass':all(v['downstream_max_abs_change']>1e-7 for v in results.values()),
-            'wall_seconds':time.monotonic()-started}
+            'gpu_offloaded_layers':layers,'wall_seconds':time.monotonic()-started}
     (out/'report.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf8')
     if not report['pass']: raise RuntimeError('downstream delivery check failed')
 finally:
