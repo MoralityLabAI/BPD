@@ -5,6 +5,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 from research.bpd_foundations.rlt_gpu01.gym import teacher, rollout, labels, score, losses, digest, sync, REV2, RESET2
+from research.bpd_foundations.rlt_gpu01.thermal import cooldown
 
 SEEDS=tuple(range(1261801,1261813)); SMOKE=1261899
 GAMMA=.25
@@ -88,6 +89,8 @@ def run(seed,device,smoke=False):
     for j in range(4):
         d0=noise(l.shape); d1=noise((4*len(l),*l.shape[1:])); evaluate(f'sham{j}',lambda x,y,k:d0 if k==0 else d1,True)
     for repeat in (False,True):
+        if device.type=='cuda' and not smoke:
+            cooldown()
         name='priv_repeat' if repeat else 'priv_once'; best=torch.full((len(l),),torch.inf,device=device); sel0=torch.zeros_like(l); sel1=torch.zeros_like(l.repeat(4,1,1)); idx=torch.full((len(l),),-1,device=device,dtype=torch.long); finals=[]; traces=[]; logits=[]
         for j in range(1 if smoke else 4):
             d0=nn.Parameter(noise(l.shape)); d1=nn.Parameter(noise(sel1.shape)) if repeat else None
