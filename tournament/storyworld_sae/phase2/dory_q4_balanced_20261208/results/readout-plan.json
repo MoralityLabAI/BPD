@@ -1,0 +1,54 @@
+{
+  "schema": "q4-balanced-readout-training-v1",
+  "source_registration_sha256": "af5f6b5cf7d8556ea1489f9498f3c3e21dce96830b4c808203a95818f2b0f6b7",
+  "case_audit_sha256": "4dae6883caac0e32837448d92cabdd1c00d5ef03472bd8cc1785de64bfc3e99d",
+  "seed": 826422,
+  "steps": 512,
+  "checkpoint_interval": 64,
+  "batch_per_family": 16,
+  "learning_rate": 0.001,
+  "optimizer": "Adam",
+  "gradient_clip": 1.0,
+  "activation_preprocessing": "per-site training-only mean and scalar RMS; six-site one-hot input",
+  "families": [
+    "Boolean-4bit",
+    "AGN-02"
+  ],
+  "sites": [
+    "l_out-25",
+    "l_out-45",
+    "l_out-55",
+    "l_out-65",
+    "l_out-85",
+    "l_out-95"
+  ],
+  "arms": [
+    "shared_true",
+    "shared_sham",
+    "separate_true",
+    "separate_sham",
+    "prompt_only",
+    "prompt_only_sham",
+    "raw",
+    "majority"
+  ],
+  "parameterization": "shared trunk 2566\u219216 with family-specific 2-way heads; separate 2566\u21928 trunk and 2-way head for each family; both total about 41k trainable parameters",
+  "sham_flip_roots": {
+    "Boolean-4bit": [
+      "bool4-0976f0c5244c0d13ce914c0c",
+      "bool4-dbd589c9796cc0af8bb8e6b4",
+      "bool4-8e68976620124ae4b8fb8a74",
+      "bool4-a50cb769b5a098b842e61f83"
+    ],
+    "AGN-02": [
+      "agn02-bae6329ca8b9c8545ff91030",
+      "agn02-4119b2bcca20192cefa526ab",
+      "agn02-dfd57283c8f3d9627f16539e",
+      "agn02-291701a7d5c056cb2512dfb2"
+    ]
+  },
+  "sham": "flip A/B target on all four prompts of half the training roots within each family",
+  "prompt_only": "512 deterministic hash bins over lowercase word and adjacent-word tokens; two family-specific linear heads; train on same examples/schedule",
+  "metrics": "A/B conditional accuracy and log loss, per root and family; root is the aggregation unit; six sites and four prompts repeat within a root",
+  "scope": "Development pilot, not sealed final or causal; no gradient through the Q4 head; derivative-free vocabulary lens is a separate optional arm."
+}
