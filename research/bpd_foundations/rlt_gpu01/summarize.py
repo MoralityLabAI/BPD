@@ -84,7 +84,7 @@ def summarize_primary(path, output, replay):
                    advance=dict(primary_at_least_10pp=contrasts['mean'] >= .10, repeat_beats=controls,
                                 repeat_full2_at_least_once=repeat['full2'] >= arms['once']['full2'],
                                 repeat_gross_reset_corruption_at_most_5pp=repeat['reset_corrupted']/(128*14) <= .05),
-                   end_to_end_held_endpoints_per_second=audited['endpoints']/receipt['wall_seconds'])
+                   run_segment_held_endpoints_per_second=(len(roots)-receipt.get('carried_roots',0))*13*128*20/receipt['wall_seconds'])
     if replay is not None:
         summary['replay'] = replay_comparison(path, replay)
     return summary

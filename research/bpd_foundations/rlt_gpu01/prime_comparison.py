@@ -18,6 +18,7 @@ from torch.nn import functional as F
 
 from research.bpd_foundations.rlt_pi01.prime_cpu import orthogonalize
 from .gym import REV2, digest, labels, losses, rollout, score, sync, teacher
+from .thermal import cooldown
 
 
 UPSTREAM = '0c846e03b025a65b3c9a62a439f547a48ecc938a'
@@ -173,6 +174,7 @@ def main():
         parity_records = dict(cpu_parity=parity(cls, torch.device('cpu')), cuda_parity=parity(cls, device))
         roots = []
         for seed in ((SMOKE,) if smoke else ROOTS):
+            cooldown()
             result, arrays = run_root(seed, device, cls, smoke)
             output = args.out / f'raw-{seed}.npz'
             np.savez(output, **arrays)

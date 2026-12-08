@@ -1,5 +1,5 @@
 """Dory RLT-GPU-01. Native CUDA lens fits, matched two-visit path budget."""
-import argparse, copy, hashlib, json, math, platform, random, time
+import argparse, copy, hashlib, json, math, platform, random, shutil, time
 from pathlib import Path
 import numpy as np
 import torch
@@ -7,6 +7,7 @@ from torch import nn
 from torch.nn import functional as F
 from research.bpd_foundations.fdn03.causal import PureSudokuTRM, roster, roll, head
 from research.bpd_foundations.rlt01.lens import Lens, WORDS, REV, RESET
+from .thermal import cooldown
 
 SEEDS=tuple(range(1261501,1261513)); SMOKE=1261599
 REV2=[i for i,w in enumerate(WORDS) if len(w)==2 and max(w)<2]
@@ -170,7 +171,9 @@ def run(seed,device,smoke=False):
 
 
 def main():
-    p=argparse.ArgumentParser(); p.add_argument('--device',choices=['cpu','cuda'],required=True); p.add_argument('--lease-id'); p.add_argument('--smoke',action='store_true'); p.add_argument('--smoke-receipt',type=Path); p.add_argument('--out',type=Path,required=True); a=p.parse_args()
+    p=argparse.ArgumentParser(); p.add_argument('--device',choices=['cpu','cuda'],required=True); p.add_argument('--lease-id'); p.add_argument('--smoke',action='store_true'); p.add_argument('--smoke-receipt',type=Path); p.add_argument('--out',type=Path,required=True); p.add_argument('--resume-from',type=Path); a=p.parse_args()
+    if a.resume_from and (a.smoke or a.device!='cuda'):
+        p.error('resume is available only for CUDA development')
     torch.set_num_threads(1); torch.use_deterministic_algorithms(True); d=torch.device(a.device)
     if d.type=='cuda':
         if not a.lease_id or not torch.cuda.is_available(): p.error('CUDA and externally verified lease ID required')
@@ -182,14 +185,26 @@ def main():
         free,total=torch.cuda.mem_get_info(); assert free>=3*2**30,'less than 3 GiB free'; torch.cuda.set_per_process_memory_fraction(min(1.,2*2**30/total)); torch.cuda.reset_peak_memory_stats()
     elif not a.smoke: p.error('CPU limited to engineering smoke; development requires CUDA')
     a.out.mkdir(parents=True,exist_ok=False); roots=[]; hashes={}; start=time.monotonic()
-    for seed in ((SMOKE,) if a.smoke else SEEDS):
+    if a.resume_from:
+        for i, saved in enumerate(sorted(a.resume_from.glob('root-*.json'))):
+            record=json.loads(saved.read_text()); root=record['root']; seed=SEEDS[i]
+            f=a.resume_from/f'raw-{seed}.npz'
+            assert root['seed']==seed and hashlib.sha256(f.read_bytes()).hexdigest()==record['raw_sha256'], saved
+            shutil.copyfile(f,a.out/f.name); shutil.copyfile(saved,a.out/saved.name)
+            roots.append(root); hashes[f.name]=record['raw_sha256']
+        if not 0<len(roots)<len(SEEDS):
+            p.error('resume requires a nonempty, incomplete prefix of finished registered roots')
+        print(f'Resuming after verifying {len(roots)} archived roots',flush=True)
+    carried=len(roots)
+    for seed in ((SMOKE,) if a.smoke else SEEDS[carried:]):
+        if d.type=='cuda': cooldown()
         try: r,raw=run(seed,d,a.smoke)
         except Exception as e:
             (a.out/'failure.json').write_text(json.dumps(dict(seed=seed,error=repr(e),completed=roots),indent=2)+'\n'); raise
         f=a.out/f'raw-{seed}.npz'; np.savez(f,**raw); hashes[f.name]=hashlib.sha256(f.read_bytes()).hexdigest(); roots.append(r)
         (a.out/f'root-{seed}.json').write_text(json.dumps(dict(root=r,raw_sha256=hashes[f.name]),indent=2)+'\n')
         print(seed,r['primary'],{k:v['rev2'] for k,v in r['arms'].items()},flush=True)
-    receipt=dict(scope='engineering smoke' if a.smoke else 'fresh development',device=str(d),gpu=torch.cuda.get_device_name() if d.type=='cuda' else None,lease_id=a.lease_id,python=platform.python_version(),torch=str(torch.__version__),cuda=torch.version.cuda,numpy=np.__version__,wall_seconds=time.monotonic()-start,peak_allocated=torch.cuda.max_memory_allocated() if d.type=='cuda' else None,peak_reserved=torch.cuda.max_memory_reserved() if d.type=='cuda' else None,source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),raw_sha256=hashes,roots=roots)
+    receipt=dict(scope='engineering smoke' if a.smoke else 'fresh development',device=str(d),gpu=torch.cuda.get_device_name() if d.type=='cuda' else None,lease_id=a.lease_id,python=platform.python_version(),torch=str(torch.__version__),cuda=torch.version.cuda,numpy=np.__version__,wall_seconds=time.monotonic()-start,peak_allocated=torch.cuda.max_memory_allocated() if d.type=='cuda' else None,peak_reserved=torch.cuda.max_memory_reserved() if d.type=='cuda' else None,source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),carried_roots=carried,raw_sha256=hashes,roots=roots)
     (a.out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
     if not a.smoke:
         spec=dict(schema_version=1,experiment_id='BPD-RLT-GPU-01',independent_unit='independently fitted model/symbol root in one unary algebra',alpha='0.05',scientific_min_effect='0.10',target_effect='0.20',measurement_resolution='1/128',sham_quantile='0.95',sham_confidence='0.95',planned_comparisons=1,confirm_units_planned=64,pilot_from_development_only=True,heldout_sealed=False,units_independent=True,pilot=[dict(unit_id=str(r['seed']),paired_effect=str(r['primary']),sham_effects=list(map(str,r['shams']))) for r in roots])

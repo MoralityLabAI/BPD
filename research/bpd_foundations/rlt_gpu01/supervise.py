@@ -49,6 +49,7 @@ def main():
     parser.add_argument('output', type=Path)
     parser.add_argument('--deadline-epoch', type=float, required=True)
     parser.add_argument('--prime-checkout', type=Path)
+    parser.add_argument('--resume-from', type=Path)
     args = parser.parse_args()
     lease = os.environ.get('VRAMORAMA_LEASE')
     if not lease:
@@ -57,7 +58,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=False)
     me = psutil.Process()
     os.environ.update(CUBLAS_WORKSPACE_CONFIG=':4096:8', CUDA_VISIBLE_DEVICES='0',
-                      OMP_NUM_THREADS='1', MKL_NUM_THREADS='1', PYTHONUTF8='1')
+                      OMP_NUM_THREADS='1', MKL_NUM_THREADS='1', PYTHONUTF8='1', DORY_RLT_COOL_TO_C='71')
     print(f'VRAMORAMA_LEASE={lease}; deadline_epoch={args.deadline_epoch}', flush=True)
 
     def stage(name, module, *arguments):
@@ -109,9 +110,11 @@ def main():
     gym('cuda-smoke', '--smoke')
     audit('cuda-smoke')
     smoke = args.output / 'cuda-smoke' / 'receipt.json'
-    duration = gym('development', '--smoke-receipt', smoke)
+    resume = ('--resume-from', args.resume_from) if args.resume_from is not None else ()
+    duration = gym('development', '--smoke-receipt', smoke, *resume)
     audit('development')
-    if stop_at - time.monotonic() >= duration * 1.2 + 60:
+    estimate = duration * (2 if resume else 1)
+    if stop_at - time.monotonic() >= estimate * 1.2 + 60:
         gym('replay', '--smoke-receipt', smoke)
         audit('replay')
     else:
