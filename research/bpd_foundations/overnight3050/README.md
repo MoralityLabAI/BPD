@@ -1,0 +1,44 @@
+# BPD-ATLAS-3050 execution and evidence
+
+The source registrations are `PROTOCOL.md`, `DORY_SMOKE_REGISTRATION.md`,
+`DORY_PILOT_REGISTRATION.md`, and the prospective
+`DORY_PREFIX_AMENDMENT.md`. The atlas is a source-linked, non-exhaustive
+collation of the four specified PR snapshots. Each row gives the immutable
+source commit, path and Git blob; null means not established from that
+receipt. The summaries are not labels or independent observations.
+
+The 24-root CPU export and the independent first-chunk directional checks
+are in `receipts/cpu_export/`. These are native lens gradients prepared
+for observational geometry; no Theta model was loaded and the gradient
+export is not evidence of behavioral improvement. The audit verifies one
+fixed direction for the first chunk per root, not every direction or chunk.
+The smoke roots and their independent audits are recorded separately.
+
+Replay using a compatible local Python environment with NumPy, PyTorch and
+psutil; do not download a model. Use fresh output directories, the registered
+external watchdog and the same limits:
+
+```text
+python -m research.bpd_foundations.overnight3050.collect_pairs --selftest
+python -m research.bpd_foundations.overnight3050.lape_bridge --selftest
+python research/bpd_foundations/theta01/geometry.py --selftest
+python -m unittest research.bpd_foundations.overnight3050.test_dory_design -v
+python -m research.bpd_foundations.theta01.probe export --smoke --out OUT_SMOKE
+python -m research.bpd_foundations.overnight3050.audit_export OUT_SMOKE 8
+python -m research.bpd_foundations.theta01.probe export --out OUT_DEV
+python -m research.bpd_foundations.overnight3050.audit_export OUT_DEV 128
+```
+
+Byte-for-byte hashes can depend on platform, serialization and library
+versions. Compare root identities, numerical audit results and source hashes,
+and record differences. The Dory smoke needs the exact local Q4 file and
+native reader named in the registration and an externally admitted lease;
+its machine-specific invocation is in the run receipt, not a portable model
+download. Never reuse cached Dory features after the state from which they
+were captured has changed.
+
+The amended Theta `probe` command additionally requires
+`--checkpoint-manifest`; CUDA also needs `--device cuda --lease-id` and
+`--vramorama`, an admitted lease and an external watchdog. See
+`THETA_CUDA_AMENDMENT.md` and `QWEN_GUARDS.md` for the new prerequisites;
+the older command examples in the inherited protocols predate these guards.

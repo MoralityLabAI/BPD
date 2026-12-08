@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import time
@@ -31,6 +32,21 @@ def parse(rows):
                 raise ValueError('family leakage')
     return np.array(keys), np.array(families), np.array(splits)
 
+def validate_tokens(inputs, eos_token_id):
+    ids, mask = inputs['input_ids'], inputs['attention_mask']
+    if (ids.shape != mask.shape or ids.shape[1] > 256 or
+        not bool(mask[:, -1].all()) or eos_token_id is None or
+        not bool((ids[:, -1] == eos_token_id).all())):
+        raise ValueError('prompt too long, invalid padding, or missing tokenizer EOS')
+
+def calibration_keys(keys, split):
+    selected=sorted(str(k) for k,s in zip(keys,split) if s=='fit')[:16]
+    if len(selected)!=16: raise ValueError('16 fit metadata prompts required for parity')
+    return selected
+
+def keys_hash(keys):
+    return hashlib.sha256(json.dumps(keys,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
+
 
 def selftest():
     a = dict(key='E.weight', shape=[4,64], family='rlt', split='custom')
@@ -46,17 +62,35 @@ def selftest():
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--selftest', action='store_true'); p.add_argument('--manifest', type=Path); p.add_argument('--qwen', type=Path); p.add_argument('--store', type=Path); p.add_argument('--out', type=Path)
-    p.add_argument('--device', choices=['cpu','cuda'], default='cpu'); p.add_argument('--lease-id'); p.add_argument('--batch', type=int, default=4)
+    p.add_argument('--qwen-manifest',type=Path);p.add_argument('--store-manifest',type=Path);p.add_argument('--parity-receipt',type=Path)
+    p.add_argument('--device', choices=['cpu','cuda'], default='cpu'); p.add_argument('--lease-id'); p.add_argument('--vramorama', type=Path); p.add_argument('--batch', type=int, default=4)
     a = p.parse_args()
     if a.selftest: selftest(); return
-    if not all((a.manifest,a.qwen,a.store,a.out)) or not 1 <= a.batch <= 8 or not a.qwen.is_dir() or not a.store.is_dir(): p.error('local directories, manifest, output and batch 1..8 required')
+    if not all((a.manifest,a.qwen,a.store,a.out,a.qwen_manifest,a.store_manifest,a.parity_receipt)) or not 1 <= a.batch <= 4 or not a.qwen.is_dir() or not a.store.is_dir(): p.error('local directories, SHA manifests, parity receipt, metadata and output required; batch must be 1..4')
     os.environ['HF_HUB_OFFLINE']='1'; os.environ['TRANSFORMERS_OFFLINE']='1'
     import torch
     from safetensors import safe_open
     from transformers import AutoModel, AutoTokenizer
     from theta.lape import LAYER_PROMPT, layer_string
+    from research.bpd_foundations.theta01.probe import verify_checkpoint,sha_stream
     assert PROMPT == LAYER_PROMPT and layer_string('E.weight',(4,64)) == 'name: E.weight, shape: (4, 64)'
     keys,family,split = parse(json.loads(a.manifest.read_text()))
+    qwen_hash=verify_checkpoint(a.qwen,a.qwen_manifest)
+    store_hash=verify_checkpoint(a.store,a.store_manifest)
+    parity=json.loads(a.parity_receipt.read_text())
+    parity_source=Path(__file__).with_name('qwen_parity.py')
+    if (parity.get('metadata_sha256')!=sha_stream(a.manifest) or
+        parity.get('qwen_manifest_sha256')!=qwen_hash or
+        parity.get('calibration_keys_sha256')!=keys_hash(calibration_keys(keys,split)) or
+        parity.get('source_sha256')!=sha_stream(parity_source) or
+        parity.get('n_prompts')!=16 or parity.get('cpu_finite') is not True):
+        raise ValueError('missing or mismatched real Qwen parity receipt')
+    if a.device=='cuda' and (parity.get('passed') is not True or
+        parity.get('cuda_finite') is not True or
+        not isinstance(parity.get('minimum_cosine'),(int,float)) or
+        not math.isfinite(parity['minimum_cosine']) or
+        parity['minimum_cosine'] < .995):
+        raise ValueError('FP32/FP16 parity failed; CUDA collection prohibited')
     paired = split != 'custom'
     index = {k:i for i,k in enumerate(json.loads((a.store/'lape_index.json').read_text()))}
     if not all(k in index for k in keys[paired]): raise ValueError('missing real bundled target')
@@ -65,17 +99,16 @@ def main():
         y=np.stack([mat[index[k]:index[k]+1].float().numpy()[0,:512] for k in keys[paired]]) if paired.any() else np.empty((0,512),np.float32)
     torch.set_num_threads(2); device=torch.device(a.device)
     if device.type=='cuda':
-        if not a.lease_id or not torch.cuda.is_available(): p.error('actual external lease and CUDA required')
-        free,total=torch.cuda.mem_get_info()
-        if free < 3*2**30: p.error('less than 3 GiB free')
-        torch.cuda.set_per_process_memory_fraction(min(1.,2*2**30/total)); torch.cuda.reset_peak_memory_stats()
+        if not a.lease_id or not a.vramorama: p.error('actual external lease and VRAMorama executable required')
+        from research.bpd_foundations.theta01.probe import check_cuda_lease
+        check_cuda_lease(a.lease_id,a.vramorama)
     tok=AutoTokenizer.from_pretrained(str(a.qwen.resolve()), local_files_only=True, padding_side='left', trust_remote_code=False)
     model=AutoModel.from_pretrained(str(a.qwen.resolve()), local_files_only=True, trust_remote_code=False, torch_dtype=torch.float16 if device.type=='cuda' else torch.float32, attn_implementation='eager').eval().requires_grad_(False).to(device)
     start=time.monotonic(); chunks=[]
     with torch.inference_mode():
         for i in range(0,len(keys),a.batch):
             inputs=tok([PROMPT+k for k in keys[i:i+a.batch]],padding=True,return_tensors='pt',truncation=False).to(device)
-            if inputs['input_ids'].shape[1]>256 or not bool(inputs['attention_mask'][:,-1].all()): raise ValueError('prompt too long or not left padded')
+            validate_tokens(inputs, tok.eos_token_id)
             h=model(**inputs,use_cache=False).last_hidden_state[:,-1,:512].float()
             if h.shape[1]!=512 or not torch.isfinite(h).all() or not bool((h.norm(dim=1)>1e-12).all()): raise ValueError('invalid embedding')
             chunks.append(torch.nn.functional.normalize(h,dim=1).cpu().numpy())
@@ -84,7 +117,7 @@ def main():
     if paired.any(): np.savez(a.out/'pairs.npz',small=x[paired],target=y,keys=keys[paired],family=family[paired],split=split[paired])
     if (~paired).any(): np.savez(a.out/'custom.npz',small=x[~paired],keys=keys[~paired],family=family[~paired],tensor_keys=np.array([r['key'] for r,k in zip(json.loads(a.manifest.read_text()),paired) if not k]))
     sha=lambda path:hashlib.sha256(path.read_bytes()).hexdigest()
-    receipt=dict(device=str(device),dtype=str(next(model.parameters()).dtype),torch=str(torch.__version__),lease_id=a.lease_id,n_pairs=int(paired.sum()),n_custom=int((~paired).sum()),seconds=time.monotonic()-start,peak_allocated=torch.cuda.max_memory_allocated() if device.type=='cuda' else None,manifest_sha256=sha(a.manifest),outputs={f.name:sha(f) for f in a.out.glob('*.npz')},source_sha256=sha(Path(__file__)))
+    receipt=dict(device=str(device),dtype=str(next(model.parameters()).dtype),torch=str(torch.__version__),lease_id=a.lease_id,n_pairs=int(paired.sum()),n_custom=int((~paired).sum()),seconds=time.monotonic()-start,peak_allocated=torch.cuda.max_memory_allocated() if device.type=='cuda' else None,manifest_sha256=sha(a.manifest),qwen_manifest_sha256=qwen_hash,store_manifest_sha256=store_hash,parity_receipt_sha256=sha(a.parity_receipt),outputs={f.name:sha(f) for f in a.out.glob('*.npz')},source_sha256=sha(Path(__file__)))
     (a.out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
 
 
