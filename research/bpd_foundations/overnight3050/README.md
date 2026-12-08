@@ -25,6 +25,9 @@ independent root.
 `LOCAL_RUNTIME_AUDIT.md` records the offline Qwen class import and the
 incompatible Theta dependency combination found in an existing environment.
 
+`FDN07_NATIVE_AUDIT_RESULTS.md` records a same-host reconstruction of the
+historical Mean6 and Maximin6 native states and physical constraints.
+
 The 24-root CPU export and the independent first-chunk directional checks
 are in `receipts/cpu_export/`. These are native lens gradients prepared
 for observational geometry; no Theta model was loaded and the gradient
