@@ -51,6 +51,15 @@ class TraceCollectionTest(unittest.TestCase):
         self.assertRegex(manifest["resume_loader_sha256"], r"^[0-9a-f]{64}$")
         self.assertEqual(resume_vram_requirement(None, None), 14)
 
+    def test_low_vram_continuation_requires_a_bounded_single_trace(self):
+        self.assertEqual(resume_vram_requirement(6, ["saved"], 5120), 6)
+        with self.assertRaisesRegex(ValueError, "startup VRAM threshold"):
+            resume_vram_requirement(6, ["saved"])
+        with self.assertRaisesRegex(ValueError, "startup headroom"):
+            resume_vram_requirement(6, ["saved"], 5121)
+        with self.assertRaisesRegex(ValueError, "one selected trace"):
+            resume_vram_requirement(6, ["first", "second"], 5120)
+
     def test_registration_keeps_the_three_gyms_and_groups_variants(self):
         with tempfile.TemporaryDirectory() as tmp:
             plan = Path(tmp) / "plan"

@@ -26,6 +26,7 @@ ROOTS_PER_FAMILY = 4
 SCHEMA = "lens-cat/native-trace-collection/v1"
 RESUME_SCHEMA = "lens-cat/priority-activation-replay/v1"
 MIN_RESUME_VRAM_GIB = 12
+MIN_SINGLE_TRACE_VRAM_GIB = 6
 NATIVE_LOADER = "native_semantic_gate.py"
 
 
@@ -86,7 +87,15 @@ def register(out, exclusions):
     })
 
 
-def resume_vram_requirement(value, selected_cases):
+def resume_vram_requirement(value, selected_cases, max_cuda_reserved_mib=None):
+    if max_cuda_reserved_mib is not None:
+        minimum = DEFAULT_MIN_FREE_VRAM_GIB if value is None else value
+        if (not selected_cases or len(selected_cases) != 1 or type(minimum) is not int
+                or not MIN_SINGLE_TRACE_VRAM_GIB <= minimum <= DEFAULT_MIN_FREE_VRAM_GIB
+                or type(max_cuda_reserved_mib) is not int
+                or not 0 < max_cuda_reserved_mib <= (minimum - 1) * 1024):
+            raise ValueError("the CUDA allocator limit requires one selected trace and at least 1 GiB of startup headroom")
+        return minimum
     if value is None:
         return DEFAULT_MIN_FREE_VRAM_GIB
     if not selected_cases or type(value) is not int or not MIN_RESUME_VRAM_GIB <= value <= DEFAULT_MIN_FREE_VRAM_GIB:
@@ -94,17 +103,19 @@ def resume_vram_requirement(value, selected_cases):
     return value
 
 
-def register_resume(out, capture_path, case_id=None, selected_cases=None, min_free_vram_gib=None):
+def register_resume(out, capture_path, case_id=None, selected_cases=None, min_free_vram_gib=None,
+                    max_cuda_reserved_mib=None):
     if out.exists():
         raise FileExistsError(out)
     if selected_cases is not None and len(set(selected_cases)) != len(selected_cases):
         raise ValueError("duplicate case in resume roster")
-    resume_vram_requirement(min_free_vram_gib, selected_cases)
+    resume_vram_requirement(min_free_vram_gib, selected_cases, max_cuda_reserved_mib)
     digest = read(capture_path)["source_sha256"][Path(__file__).name]
     dump(out, {"schema": RESUME_SCHEMA, "activation_registration_sha256": sha(capture_path),
                "previous_collector_sha256": digest, "resume_collector_sha256": sha(Path(__file__)),
                "resume_loader_sha256": sha(Path(__file__).with_name(NATIVE_LOADER)),
                "min_free_vram_gib": min_free_vram_gib,
+               "max_cuda_reserved_mib": max_cuda_reserved_mib,
                "priority_case": case_id, "selected_cases": selected_cases})
 
 
@@ -344,6 +355,7 @@ def run(a):
     priority = None
     selected_cases = None
     min_free_vram_gib = DEFAULT_MIN_FREE_VRAM_GIB
+    max_cuda_reserved_mib = None
     if a.capture_registration:
         registration = capture_registration(a.capture_registration, a.plan)
         source_hashes = registration["source_sha256"]
@@ -361,7 +373,10 @@ def run(a):
             source_hashes[NATIVE_LOADER] = resume["resume_loader_sha256"]
         priority = resume["priority_case"]
         selected_cases = resume.get("selected_cases")
-        min_free_vram_gib = resume_vram_requirement(resume.get("min_free_vram_gib"), selected_cases)
+        max_cuda_reserved_mib = resume.get("max_cuda_reserved_mib")
+        min_free_vram_gib = resume_vram_requirement(
+            resume.get("min_free_vram_gib"), selected_cases, max_cuda_reserved_mib,
+        )
         dump(a.monitor_dir / "resume-registration.json", resume)
     if deadline is None and not selected_cases:
         raise ValueError("supply a future deadline or a registered continuation roster")
@@ -375,6 +390,11 @@ def run(a):
     with closing(sqlite3.connect(a.out / ".writer.sqlite3", timeout=0)) as writer:
         writer.execute("BEGIN IMMEDIATE")
         ck, tokenizer, vocab, identity = load(a, min_free_vram_gib=min_free_vram_gib)
+        if max_cuda_reserved_mib is not None:
+            import torch
+
+            total = torch.cuda.get_device_properties(0).total_memory
+            torch.cuda.set_per_process_memory_fraction(max_cuda_reserved_mib * 2**20 / total, device=0)
         identity.update(plan_sha256=sha(a.plan / "plan.json"), decode="native greedy cached, full unpadded vocabulary")
         attestation = a.out / "identity.json"
         if attestation.exists() and read(attestation) != identity:
@@ -418,8 +438,11 @@ def main():
     selection = resume.add_mutually_exclusive_group(required=True)
     selection.add_argument("--priority-case")
     selection.add_argument("--continue-case", action="append")
-    resume.add_argument("--min-free-vram-gib", type=int, choices=range(MIN_RESUME_VRAM_GIB, DEFAULT_MIN_FREE_VRAM_GIB + 1),
+    resume.add_argument("--min-free-vram-gib", type=int,
+                        choices=range(MIN_SINGLE_TRACE_VRAM_GIB, DEFAULT_MIN_FREE_VRAM_GIB + 1),
                         help="startup VRAM threshold for a selected continuation roster")
+    resume.add_argument("--max-cuda-reserved-mib", type=int,
+                        help="PyTorch CUDA allocator limit for a single selected trace")
     resume.add_argument("--out", type=Path, required=True)
     worker = commands.add_parser("run")
     for name in ("plan", "out", "monitor-dir", "lt", "shard", "snapshot", "metadata"):
@@ -434,7 +457,8 @@ def main():
     elif args.command == "register-capture":
         register_capture(args.plan, args.out)
     elif args.command == "register-resume":
-        register_resume(args.out, args.capture_registration, args.priority_case, args.continue_case, args.min_free_vram_gib)
+        register_resume(args.out, args.capture_registration, args.priority_case, args.continue_case,
+                        args.min_free_vram_gib, args.max_cuda_reserved_mib)
     else:
         run(args)
 
