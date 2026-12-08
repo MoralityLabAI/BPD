@@ -52,10 +52,10 @@ def monitor(root, process, stop_at):
         raise RuntimeError(f'RAM or output limit: free={ram} working={working} output={size}')
 
 
-def main():
+def main(*, unlimited_time=False):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
-    parser.add_argument('--deadline-epoch', type=float, required=True)
+    parser.add_argument('--deadline-epoch', type=float, required=not unlimited_time)
     parser.add_argument('--prime-checkout', type=Path)
     parser.add_argument('--resume-from', type=Path)
     args = parser.parse_args()
@@ -63,12 +63,13 @@ def main():
     if not lease:
         parser.error('launch using vramorama run --vram 3G')
     confirm_lease(lease)
-    stop_at = time.monotonic() + min(2700, args.deadline_epoch - time.time())
+    stop_at = float('inf') if unlimited_time else time.monotonic() + min(2700, args.deadline_epoch - time.time())
     args.output.mkdir(parents=True, exist_ok=False)
     me = psutil.Process()
     os.environ.update(CUBLAS_WORKSPACE_CONFIG=':4096:8', CUDA_VISIBLE_DEVICES='0',
                       OMP_NUM_THREADS='1', MKL_NUM_THREADS='1', PYTHONUTF8='1', DORY_RLT_COOL_TO_C='71')
-    print(f'VRAMORAMA_LEASE={lease}; deadline_epoch={args.deadline_epoch}', flush=True)
+    deadline = 'unlimited' if unlimited_time else args.deadline_epoch
+    print(f'VRAMORAMA_LEASE={lease}; deadline_epoch={deadline}', flush=True)
 
     def stage(name, module, *arguments):
         print(f'{name} started', flush=True)
