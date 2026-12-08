@@ -8,9 +8,17 @@ REPEATED={'repeat','once_reused','wrong_repeat',*[f'sham{j}' for j in range(4)]}
 ARMS=REPEATED|{'clean','once','repeat_once','scalar','fixed','privileged'}
 
 
-def audit(path):
-    rec=json.loads((path/'receipt.json').read_text()); n=0; worst=0.; effects=[]
-    smoke=rec['scope']=='engineering smoke'; seeds=[1261599] if smoke else list(range(1261501,1261513))
+def read_partial(path):
+    completed=[json.loads(f.read_text()) for f in sorted(path.glob('root-*.json'))]
+    assert 0<len(completed)<=12, 'no completed development roots or too many roots'
+    return dict(scope='partial development', roots=[record['root'] for record in completed],
+                raw_sha256={f"raw-{record['root']['seed']}.npz": record['raw_sha256'] for record in completed})
+
+
+def audit(path, partial=False):
+    rec=read_partial(path) if partial else json.loads((path/'receipt.json').read_text()); n=0; worst=0.; effects=[]
+    smoke=rec['scope']=='engineering smoke'
+    seeds=[1261599] if smoke else list(range(1261501,1261501+(len(rec['roots']) if partial else 12)))
     assert [r['seed'] for r in rec['roots']]==seeds
     for r in rec['roots']:
         f=path/f"raw-{r['seed']}.npz"; assert hashlib.sha256(f.read_bytes()).hexdigest()==rec['raw_sha256'][f.name]
@@ -36,4 +44,4 @@ def audit(path):
     return dict(roots=len(seeds),endpoints=n,max_path_geometry_error=worst,primary_mean=float(np.mean(effects)),scope='raw label, score, L path and restart selection audit; H/head parity relies on runner')
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('path',type=Path);a=p.parse_args();print(json.dumps(audit(a.path),indent=2))
+    p=argparse.ArgumentParser();p.add_argument('path',type=Path);p.add_argument('--partial',action='store_true');a=p.parse_args();print(json.dumps(audit(a.path,a.partial),indent=2))
