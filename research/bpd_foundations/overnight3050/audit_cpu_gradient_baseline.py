@@ -24,8 +24,16 @@ for row in report['root_rows']:
     x=dev[dr==row['root']]
     val=float(np.mean(np.sum((x@q)**2,axis=1)/np.sum(x*x,axis=1)))
     per.append(abs(val-row['pca_capture']))
-result={'status':'PASS' if max(per)<1e-8 and projector_error<1e-6 and spec_error<1e-8 else 'FAIL',
+random_errors=[]
+for j,seed in enumerate((801,802,803,804)):
+    random_basis=np.linalg.qr(np.random.default_rng(seed).normal(size=(532,16)),mode='reduced')[0]
+    for row in report['root_rows']:
+        x=dev[dr==row['root']]
+        value=float(np.mean(np.sum((x@random_basis)**2,axis=1)/np.sum(x*x,axis=1)))
+        random_errors.append(abs(value-row['random_capture'][j]))
+result={'status':'PASS' if max(per)<1e-8 and max(random_errors)<1e-8 and projector_error<1e-6 and spec_error<1e-8 else 'FAIL',
         'method':'independent Gram eigendecomposition','max_root_capture_abs_error':max(per),
+        'random_method':'independent QR decomposition','max_random_capture_abs_error':max(random_errors),
         'projector_frobenius_error':projector_error,'max_singular_abs_error':spec_error}
 (out/'independent-audit.json').write_text(json.dumps(result,indent=2)+'\n')
 print(json.dumps(result))

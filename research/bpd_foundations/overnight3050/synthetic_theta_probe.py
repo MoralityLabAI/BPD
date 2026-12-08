@@ -1,11 +1,17 @@
 """Exercise the pinned real Theta architecture with synthetic random weights, CPU only."""
-import hashlib,importlib,json,os,subprocess,sys,types
+import argparse,hashlib,importlib,json,os,subprocess,sys,types
 from pathlib import Path
 import torch
 from torch import nn
 from research.bpd_foundations.theta01 import probe
 
-upstream=Path(sys.argv[1]).resolve();inputs=Path(sys.argv[2]).resolve();root=Path(sys.argv[3]).resolve()
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument('upstream',type=Path);p.add_argument('inputs',type=Path);p.add_argument('root',type=Path)
+p.add_argument('--device',choices=('cpu','cuda'),default='cpu');p.add_argument('--lease-id');p.add_argument('--vramorama',type=Path)
+args=p.parse_args()
+args.lease_id=args.lease_id or os.environ.get('VRAMORAMA_LEASE')
+if args.device=='cuda' and not (args.lease_id and args.vramorama):p.error('CUDA requires an actual lease and VRAMorama executable')
+upstream=args.upstream.resolve();inputs=args.inputs.resolve();root=args.root.resolve()
 head=subprocess.check_output(['git','-C',str(upstream),'rev-parse','HEAD'],text=True).strip()
 if head!='4c77ccff3332889664bd60f9fd81ff9ac7562998': raise ValueError('unexpected Theta source')
 root.mkdir(parents=True,exist_ok=False)
@@ -58,7 +64,8 @@ gen=torch.Generator().manual_seed(3002)
 vectors={k:torch.randn(512,generator=gen) for k in state}
 lape_file=root/'synthetic-lape.pt';torch.save(vectors,lape_file)
 out=root/'probe';out.mkdir()
-(root/'scope.json').write_text(json.dumps({'evidence':'synthetic random Theta architecture, CPU only',
+(root/'scope.json').write_text(json.dumps({'evidence':'synthetic random Theta architecture',
+    'device':args.device,
     'upstream_commit':head,'no_pretrained_checkpoint':True,'input_scope':'engineering-smoke roots only'},indent=2)+'\n')
-probe.probe(out,inputs,fake,lape_file,manifest,torch.device('cpu'),None,None)
-print(json.dumps({'status':'PASS','scope':'synthetic random Theta architecture on CPU; not Theta-200M'}))
+probe.probe(out,inputs,fake,lape_file,manifest,torch.device(args.device),args.lease_id,args.vramorama)
+print(json.dumps({'status':'PASS','scope':'synthetic random Theta architecture; not Theta-200M','device':args.device}))
