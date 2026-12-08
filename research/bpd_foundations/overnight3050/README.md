@@ -18,6 +18,10 @@ operating instructions are in `LAPE_CACHE.md`, `ARCHITECTURE_PROVENANCE.md`
 and `SEMANTIC_INDEX.md`. No real Qwen index or native conditioning cache was
 created in these tests.
 
+The stopped Dory fit-root capture also has a fixed-plan descriptive feature
+audit in `DORY_PARTIAL_GEOMETRY_RESULTS.md`. It adds no behavioral result or
+independent root.
+
 The 24-root CPU export and the independent first-chunk directional checks
 are in `receipts/cpu_export/`. These are native lens gradients prepared
 for observational geometry; no Theta model was loaded and the gradient
