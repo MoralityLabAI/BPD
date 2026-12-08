@@ -12,6 +12,12 @@ CPU/CUDA Theta engineering smoke are documented in
 `CONTINUATION_RESULTS.md`, with the prospective plans and raw numerical
 witnesses alongside them. No pretrained Theta checkpoint was used.
 
+`ENGINEERING_PATH_RESULTS.md` records synthetic tests of the new LAPE cache,
+architecture-provenance checks and source-linked retrieval-index path. Their
+operating instructions are in `LAPE_CACHE.md`, `ARCHITECTURE_PROVENANCE.md`
+and `SEMANTIC_INDEX.md`. No real Qwen index or native conditioning cache was
+created in these tests.
+
 The 24-root CPU export and the independent first-chunk directional checks
 are in `receipts/cpu_export/`. These are native lens gradients prepared
 for observational geometry; no Theta model was loaded and the gradient

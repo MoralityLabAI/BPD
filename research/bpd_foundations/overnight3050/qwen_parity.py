@@ -51,6 +51,7 @@ def main():
                 minimum_cosine=float(cosine.min()) if finite else None,eos_token_id=tok.eos_token_id,
                 calibration_keys_sha256=keys_hash(selected),metadata_sha256=sha_stream(args.manifest),
                 qwen_manifest_sha256=qwen_hash,source_sha256=sha_stream(Path(__file__)),
+                collector_source_sha256=sha_stream(Path(__file__).with_name('collect_pairs.py')),
                 vectors_sha256=sha_stream(args.out/'vectors.npz'),lease_id=args.lease_id,
                 peak_allocated=torch.cuda.max_memory_allocated(),peak_reserved=torch.cuda.max_memory_reserved(),
                 wall_seconds=time.monotonic()-start)

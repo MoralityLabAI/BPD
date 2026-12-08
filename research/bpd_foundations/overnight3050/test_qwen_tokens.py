@@ -1,6 +1,6 @@
 import unittest
 import torch
-from research.bpd_foundations.overnight3050.collect_pairs import validate_tokens,calibration_keys,keys_hash
+from research.bpd_foundations.overnight3050.collect_pairs import validate_tokens,calibration_keys,keys_hash,validate_parity_receipt
 
 class TokenGuardTest(unittest.TestCase):
     def test_left_padding_and_eos_are_required(self):
@@ -16,4 +16,13 @@ class TokenGuardTest(unittest.TestCase):
         self.assertEqual(selected,keys[:16])
         self.assertEqual(keys_hash(selected),keys_hash(list(selected)))
         with self.assertRaises(ValueError): calibration_keys(keys,['fit']*15+['dev']*5)
+    def test_parity_is_bound_and_cuda_fails_closed(self):
+        receipt=dict(metadata_sha256='m',qwen_manifest_sha256='q',calibration_keys_sha256='k',
+                     source_sha256='s',collector_source_sha256='c',n_prompts=16,cpu_finite=True,cuda_finite=True,
+                     passed=True,minimum_cosine=.996)
+        validate_parity_receipt(receipt,'m','q','k','s','c','cuda')
+        for change in ({'metadata_sha256':'wrong'},{'minimum_cosine':float('nan')},{'passed':False}):
+            bad={**receipt,**change}
+            with self.assertRaises(ValueError):validate_parity_receipt(bad,'m','q','k','s','c','cuda')
+        validate_parity_receipt({**receipt,'passed':False},'m','q','k','s','c','cpu')
 if __name__=='__main__': unittest.main()

@@ -29,13 +29,14 @@ the amended command shapes are:
 
 ```text
 python -m research.bpd_foundations.overnight3050.qwen_parity --manifest LAYERS.json --qwen LOCAL_QWEN --qwen-manifest QWEN_SHA.json --vramorama VRAMORAMA_EXE --lease-id ACTUAL_LEASE --out PARITY_OUT
-python -m research.bpd_foundations.overnight3050.collect_pairs --manifest LAYERS.json --qwen LOCAL_QWEN --qwen-manifest QWEN_SHA.json --store LOCAL_THETA_PREPROCESSING --store-manifest STORE_SHA.json --parity-receipt PARITY_OUT/report.json --device cuda --vramorama VRAMORAMA_EXE --lease-id ACTUAL_LEASE --batch 2 --out PAIRS_OUT
+python -m research.bpd_foundations.overnight3050.collect_pairs --manifest LAYERS.json --family-provenance FAMILY_PROVENANCE.json --qwen LOCAL_QWEN --qwen-manifest QWEN_SHA.json --store LOCAL_THETA_PREPROCESSING --store-manifest STORE_SHA.json --parity-receipt PARITY_OUT/report.json --device cuda --vramorama VRAMORAMA_EXE --lease-id ACTUAL_LEASE --batch 2 --out PAIRS_OUT
 ```
 
 The parity process must exit and release its lease before the collection
 process acquires its own fresh lease. If CUDA parity fails but leaves a finite
 CPU receipt, select `--device cpu` for the collector and retain the failure.
 The command examples in the original protocol predate these extra guards.
+See `ARCHITECTURE_PROVENANCE.md` for the separate family-evidence contract.
 
 The genuine Theta preprocessing store, approved local checkpoints, upstream
 Theta runtime, 16-prompt parity and architecture-provenance manifest were

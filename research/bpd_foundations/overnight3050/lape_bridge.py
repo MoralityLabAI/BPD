@@ -30,7 +30,7 @@ def ridge(x, y, groups, alpha=.01):
     return c, b - a @ c
 
 
-def analyze(small, target, keys, family, split):
+def analyze(small, target, keys, family, split, return_models=False):
     x, y = unit(small), unit(target)
     keys, family, split = map(np.asarray, (keys, family, split))
     n = len(x)
@@ -44,11 +44,15 @@ def analyze(small, target, keys, family, split):
     c, b = ridge(x[f], y[f], family[f])
     rng = np.random.default_rng(305001)
     cs, bs = ridge(x[f], y[f][rng.permutation(f.sum())], family[f])
-    pred = {'raw': x[d], 'mean': unit(np.repeat((weights(family[f]) @ y[f])[None], d.sum(), axis=0)), 'ridge': unit(x[d] @ c + b), 'shuffled': unit(x[d] @ cs + bs)}
+    mean = unit((weights(family[f]) @ y[f])[None])[0]
+    pred = {'raw': x[d], 'mean': np.repeat(mean[None], d.sum(), axis=0), 'ridge': unit(x[d] @ c + b), 'shuffled': unit(x[d] @ cs + bs)}
     cos = {k: np.sum(v * y[d], axis=1) for k, v in pred.items()}
     rows = [dict(family=str(g), n_pairs=int(np.sum(family[d] == g)), **{k: float(v[family[d] == g].mean()) for k, v in cos.items()}) for g in np.unique(family[d])]
     summary = {k: float(np.mean([r[k] for r in rows])) for k in pred}
-    return c, b, dict(evidence='observational LAPE alignment', fit_pairs=int(f.sum()), dev_pairs=int(d.sum()), fit_families=len(set(family[f])), dev_families=len(rows), alpha=.01, scores=summary, families=rows, confirmation_authorized=False)
+    report = dict(evidence='observational LAPE alignment', fit_pairs=int(f.sum()), dev_pairs=int(d.sum()), fit_families=len(set(family[f])), dev_families=len(rows), alpha=.01, scores=summary, families=rows, confirmation_authorized=False)
+    if return_models:
+        return c, b, report, dict(coef=c, bias=b, coef_shuffled=cs, bias_shuffled=bs, mean=mean)
+    return c, b, report
 
 
 def selftest():
@@ -84,15 +88,16 @@ def main():
     if a.input is None or a.out is None:
         p.error('--input and --out required')
     with np.load(a.input, allow_pickle=False) as z:
-        c, b, r = analyze(z['small'][:, :512], z['target'][:, :512], z['keys'], z['family'], z['split'])
+        c, b, r, models = analyze(z['small'][:, :512], z['target'][:, :512], z['keys'], z['family'], z['split'], return_models=True)
     if c.shape != (512, 512) or r['fit_families'] < 8 or r['dev_families'] < 4 or r['fit_pairs'] < 256 or r['dev_pairs'] < 128:
         raise ValueError('registered cohort minimum unmet')
     a.out.mkdir(parents=True, exist_ok=False)
-    np.savez(a.out / 'bridge.npz', coef=c, bias=b)
+    np.savez(a.out / 'bridge.npz', **models)
     r['input_sha256'] = hashlib.sha256(a.input.read_bytes()).hexdigest()
     r['bridge_sha256'] = hashlib.sha256((a.out / 'bridge.npz').read_bytes()).hexdigest()
     r['source_sha256'] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     r['geometry_gate'] = r['scores']['ridge'] - max(r['scores']['raw'], r['scores']['mean'], r['scores']['shuffled']) >= .05
+    r['gate_scope'] = 'numeric alignment only; independent architecture provenance review and Theta gates required'
     (a.out / 'report.json').write_text(json.dumps(r, indent=2, allow_nan=False) + '\n')
 
 
