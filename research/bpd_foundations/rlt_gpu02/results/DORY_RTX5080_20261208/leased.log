@@ -1,0 +1,21 @@
+vramorama: 2026-12-08 22:20:29 lease f134389d no longer reserves its 12,800 MiB: 10m then 600 s pending with no tag or renewal; it is charged for the 9,227 MiB its tagged processes hold
+vramorama: lease 54609a57 waits for 3,072 MiB on NVIDIA GeForce RTX 5080 Laptop GPU (as of 22:20:29): 6,172 MiB free; confirming it stays free and stops growing for 15s
+vramorama: lease 54609a57 admitted after 16s; starting <userdir>/.venvs/bluebeam/Scripts/python.exe -B -u -m research.bpd_foundations.rlt_gpu02.supervise ../gpu02/leased --deadline-epoch 1796742329
+vramorama: holding the machine awake with the screen on while the job runs (no setting changes; --no-keep-awake opts out)
+VRAMORAMA_LEASE=54609a57; deadline_epoch=1796742329.0
+cuda-smoke started
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "<workspace>\work\BPD-gpu02\research\bpd_foundations\rlt_gpu02\supervise.py", line 9, in <module>
+    supervise.main()
+  File "<workspace>\work\BPD-gpu02\research\bpd_foundations\rlt_gpu01\supervise.py", line 119, in main
+    gym('cuda-smoke', '--smoke')
+  File "<workspace>\work\BPD-gpu02\research\bpd_foundations\rlt_gpu01\supervise.py", line 99, in gym
+    return stage(name, f'{MODULE}.gym', '--device', 'cuda', '--lease-id', lease,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<workspace>\work\BPD-gpu02\research\bpd_foundations\rlt_gpu01\supervise.py", line 75, in stage
+    monitor(args.output, me, stop_at)
+  File "<workspace>\work\BPD-gpu02\research\bpd_foundations\rlt_gpu01\supervise.py", line 50, in monitor
+    raise RuntimeError(f'GPU admission or live telemetry failed: {gpu}')
+RuntimeError: GPU admission or live telemetry failed: NVIDIA GeForce RTX 5080 Laptop GPU, 577.05, 83, 6688, 99
