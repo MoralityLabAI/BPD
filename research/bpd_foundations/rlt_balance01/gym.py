@@ -18,7 +18,7 @@ FIT = tuple(range(1263001,1263013))
 DEV = tuple(range(1263101,1263113))
 SMOKE_FIT = (1263197,1263198)
 SMOKE_DEV = (1263199,)
-TRAINED = ('direct','scaled8','compensated8','target4','state16','pca16','random16')
+TRAINED = ('direct','scaled8','compensated8','lr8_equivalent','target4','state16','pca16','random16')
 ARMS = ('clean',*TRAINED,'wrong_scaled8','scalar','sham0','sham1','sham2','sham3')
 
 
@@ -74,10 +74,10 @@ def run(seed,q,smoke):
     centers=torch.stack([l[s==i].mean(0) for i in range(2)])
     dh,dl,ds=dev; assert len(ds)==128
     for x,y in zip(native(l,1-s),forward(w,l,1-s)): assert torch.equal(x,y)
-    models={'direct':Full(w),'scaled8':Full(w,8),'compensated8':Full(w,8,True),'target4':Subspace(w,coordinate(w,TARGET)),'state16':Subspace(w,coordinate(w,STATE)),'pca16':Subspace(w,q),'random16':Subspace(w,random_basis(w,16,1263020))}
-    opts={k:a.optimizer() for k,a in models.items()}
+    models={'direct':Full(w),'scaled8':Full(w,8),'compensated8':Full(w,8,True),'lr8_equivalent':Full(w),'target4':Subspace(w,coordinate(w,TARGET)),'state16':Subspace(w,coordinate(w,STATE)),'pca16':Subspace(w,q),'random16':Subspace(w,random_basis(w,16,1263020))}
+    opts={k:a.optimizer(canonical_boost=8.) if k=='lr8_equivalent' else a.optimizer() for k,a in models.items()}
     for a in models.values(): assert torch.equal(a.weights(),w)
-    traces={k:[] for k in models}; max_null=0.; first_ratio=None
+    traces={k:[] for k in models}; max_null=0.; max_lr8=0.; first_ratio=None
     for step in range(2 if smoke else 96):
         for k,a in models.items():
             opt=opts[k]; opt.zero_grad(set_to_none=True)
@@ -92,6 +92,8 @@ def run(seed,q,smoke):
         with torch.no_grad():
             a,c=models['direct'].weights(),models['compensated8'].weights()
             max_null=max(max_null,float((a-c).abs().max())); torch.testing.assert_close(a,c,rtol=2e-5,atol=2e-6)
+            b,d=models['scaled8'].weights(),models['lr8_equivalent'].weights()
+            max_lr8=max(max_lr8,float((b-d).abs().max())); torch.testing.assert_close(b,d,rtol=2e-5,atol=2e-6)
     raw=dict(H=dh.numpy(),L=dl.numpy(),state=ds.numpy(),tokens=t.numpy(),teacher_loss_history=np.asarray(history),initial=w.numpy())
     gold,cf=labels(ds,t),labels(1-ds,t)
     dirs={k:lambda x,y,j,a=a:a(x,y)[-1] for k,a in models.items()}
@@ -111,11 +113,13 @@ def run(seed,q,smoke):
             if k in models:
                 a=models[k]; raw[k+'_weights']=a.weights().numpy(); raw[k+'_trace']=np.array(traces[k]); fits[k]=dict(final_train_loss=float(objective(m,t,tr,a.weights(),centers)),canonical_displacement=float((a.weights()-w).norm()))
         assert np.array_equal(hits['direct'],hits['compensated8'])
+        assert np.array_equal(hits['scaled8'],hits['lr8_equivalent'])
+        torch.testing.assert_close(torch.from_numpy(raw['scaled8_logits']),torch.from_numpy(raw['lr8_equivalent_logits']),rtol=2e-4,atol=2e-4)
         torch.testing.assert_close(torch.from_numpy(raw['direct_logits']),torch.from_numpy(raw['compensated8_logits']),rtol=2e-4,atol=2e-4)
     assert digest(m)==thash
     primary=float(hits['scaled8'].mean()-hits['direct'].mean())
     shams=[float(hits['sham0'].mean()-hits['sham1'].mean()),float(hits['sham2'].mean()-hits['sham3'].mean())]
-    return dict(seed=seed,teacher_sha256=thash,teacher_loss=teacher_loss,first_gradient_ratio=first_ratio,compensated_max_weight_error=max_null,arms=outcomes,fits=fits,primary=primary,shams=shams,paired_gain=int((hits['scaled8']&~hits['direct']).sum()),paired_loss=int((~hits['scaled8']&hits['direct']).sum())),raw
+    return dict(seed=seed,teacher_sha256=thash,teacher_loss=teacher_loss,first_gradient_ratio=first_ratio,compensated_max_weight_error=max_null,lr8_equivalent_max_weight_error=max_lr8,arms=outcomes,fits=fits,primary=primary,shams=shams,paired_gain=int((hits['scaled8']&~hits['direct']).sum()),paired_loss=int((~hits['scaled8']&hits['direct']).sum())),raw
 
 
 def main():
