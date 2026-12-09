@@ -55,6 +55,8 @@ audited fresh cohort's local gradient norms and tanh inputs.
 a fixed frozen-upstream algebraic reference.
 `R_UPSTREAM_GRADIENT_RESULTS.md` directly audits the corresponding
 per-example preactivation gradients on the fresh one-block roots.
+`CONTINUATION_20261209_RESULTS.md` summarizes the later independent lanes,
+including retained failures and their limits.
 
 `ENGINEERING_PATH_RESULTS.md` records synthetic tests of the new LAPE cache,
 architecture-provenance checks and source-linked retrieval-index path. Their

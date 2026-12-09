@@ -1,5 +1,11 @@
 # Research roadmap after the provisioned run
 
+Later continuation work strengthened the need for simple controls: the
+fixed target-bit R-column coordinate basis accounted for most R-gradient
+energy, and changing latent-input scale altered gradient composition and
+upstream derivatives. These are exploratory same-algebra observations, not
+evidence of repair; see `CONTINUATION_20261209_RESULTS.md`.
+
 1. **Strongest measured behavioral basis: historical FDN-07 Maximin6.** Its
    matched native comparison improved the reported all-six count by 5.99
    percentage points across 12 model/symbol roots, below the registered
