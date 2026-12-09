@@ -24,6 +24,8 @@ post-result discrimination check is in `LAPE_EXPLORATORY_RESULTS.md`.
 The post-result PCA sensitivity check and research priorities are in
 `PCA_ROOT_STABILITY_RESULTS.md` and `RESEARCH_ROADMAP.md`.
 `HANDOFF_20261209.md` records the final input, test and statistical checks.
+`LAPE_ADDITIONAL_FAMILIES_RESULTS.md` records the subsequent two-family
+development extension of the already frozen translator.
 
 `ENGINEERING_PATH_RESULTS.md` records synthetic tests of the new LAPE cache,
 architecture-provenance checks and source-linked retrieval-index path. Their
