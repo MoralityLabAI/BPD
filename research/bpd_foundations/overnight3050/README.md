@@ -19,7 +19,8 @@ The real Qwen index and pretrained Theta diagnostic are distinct from the
 earlier synthetic engineering tests. `LAPE_FAMILY_RESULTS.md` records the
 subsequently passed family-heldout alignment criterion.
 `THETA_TRANSLATED_RESULTS.md` records the numerical shortfall and the
-incomplete cross-device control checks; no causal claim follows.
+incomplete cross-device control checks; no causal claim follows. The
+post-result discrimination check is in `LAPE_EXPLORATORY_RESULTS.md`.
 
 `ENGINEERING_PATH_RESULTS.md` records synthetic tests of the new LAPE cache,
 architecture-provenance checks and source-linked retrieval-index path. Their
