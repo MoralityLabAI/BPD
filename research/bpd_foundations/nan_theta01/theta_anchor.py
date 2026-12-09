@@ -13,7 +13,7 @@ import torch
 from mechinterp.bpd.experiments.collatz_3050.streaming import sha256_file
 from research.bpd_foundations.theta01.probe import configure, theta_config_compat
 from .audit_metadata import audit_header, read_json
-from .native_lape import REGISTRATION, THETA_STORE_SHA256, registered_keys
+from .native_lape import THETA_STORE_SHA256, registered_keys, registration_hash
 from .native_parity import HostBudget, LOCK
 
 THETA_FILES = {
@@ -108,6 +108,7 @@ def main():
     p.add_argument("--theta-source", type=Path, required=True)
     p.add_argument("--nanbeige", type=Path, required=True)
     p.add_argument("--lape-run", type=Path, required=True)
+    p.add_argument("--bridge-run", type=Path)
     p.add_argument("--out-dir", type=Path, required=True)
     args = p.parse_args()
     started = time.monotonic()
@@ -130,7 +131,7 @@ def main():
     lape_path = args.lape_run / "parity.json"
     lape = json.loads(lape_path.read_text(encoding="utf-8"))
     vectors_path = args.lape_run / "vectors.npz"
-    if (not lape["passed"] or lape["registration_sha256"] != sha256_file(REGISTRATION)
+    if (not lape["passed"] or lape["registration_sha256"] != registration_hash(reg)
             or lape["theta_store_sha256"] != THETA_STORE_SHA256 or lape["vectors_sha256"] != sha256_file(vectors_path)):
         raise ValueError("Theta anchor requires the passed immutable Qwen LAPE calibration")
     with np.load(vectors_path, allow_pickle=False) as vectors:
@@ -139,6 +140,21 @@ def main():
         native = torch.from_numpy(vectors["native"][selected].copy())
         published = torch.from_numpy(vectors["reference"][selected].copy())
         wrong = torch.from_numpy(vectors["native"][spec["wrong_key_index"]].copy())
+    conditions = {"native_qwen8": native, "published_lape": published, "wrong_lape": wrong}
+    bridge_receipt_sha = None
+    if args.bridge_run:
+        bridge_receipt_path = args.bridge_run / "bridge.json"
+        bridge_receipt = json.loads(bridge_receipt_path.read_text(encoding="utf-8"))
+        bridge_vectors = args.bridge_run / "bridge_vectors.npz"
+        if (bridge_receipt["native_lape_receipt_sha256"] != sha256_file(lape_path)
+                or bridge_receipt["bridge_sha256"] != reg["bridge"]["coefficients_sha256"]
+                or bridge_receipt["output_sha256"] != sha256_file(bridge_vectors)):
+            raise ValueError("Translated LAPE comparator differs from its frozen receipt")
+        bridge_receipt_sha = sha256_file(bridge_receipt_path)
+        with np.load(bridge_vectors, allow_pickle=False) as data:
+            if data["keys"].tolist() != keys:
+                raise ValueError("Translated LAPE lookup keys differ from the registered keys")
+            conditions["translated_qwen06"] = torch.from_numpy(data["translated"][selected].astype(np.float32))
     base = read_weight(args.nanbeige, key)
     import theta
     from theta.pipeline_weight_space import PIPELINE_CONFIG, WeightSpacePipeline
@@ -153,7 +169,7 @@ def main():
     pipeline = WeightSpacePipeline(model=model, **PIPELINE_CONFIG)
     args.out_dir.mkdir(exist_ok=False)
     arms, witnesses = {}, {}
-    for name, vector in (("native_qwen8", native), ("published_lape", published), ("wrong_lape", wrong)):
+    for name, vector in conditions.items():
         arms[name], raw = score_arm(pipeline, base, key, vector, spec, budget)
         witnesses.update({f"{name}_{field}": data for field, data in raw.items()})
         print(f"{name}: derivative audit passed={arms[name]['pass']}", flush=True)
@@ -161,17 +177,20 @@ def main():
     np.savez_compressed(raw_path, **witnesses)
     primary = torch.from_numpy(witnesses["native_qwen8_fd"][1]).flatten(1)
     cosine = {}
-    for name in ("published_lape", "wrong_lape"):
+    for name in conditions:
+        if name == "native_qwen8":
+            continue
         other = torch.from_numpy(witnesses[f"{name}_fd"][1]).flatten(1)
         cosine[name] = torch.nn.functional.cosine_similarity(primary, other).tolist()
     receipt = {"scope": "bounded pretrained Theta decoder arithmetic on one weight window", "key": key,
                "shape": list(base.shape), "theta_revision": reg["theta_revision"], "theta_source": head,
                "theta_parameter_count": sum(p.numel() for p in model.parameters()), "compatibility": compatibility,
-               "lape_receipt_sha256": sha256_file(lape_path), "derivatives_sha256": sha256_file(raw_path),
+               "lape_receipt_sha256": sha256_file(lape_path), "bridge_receipt_sha256": bridge_receipt_sha,
+               "derivatives_sha256": sha256_file(raw_path),
                "arms": arms, "native_direction_cosines_at_middle_epsilon": cosine,
                "elapsed_seconds": time.monotonic() - started, "torch": str(torch.__version__),
                "sampled_peak_rss_bytes": budget.peak_rss, "minimum_sampled_available_memory_bytes": budget.min_available}
-    (args.out_dir / "anchor.json").write_text(json.dumps(receipt, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    (args.out_dir / "anchor.json").write_text(json.dumps(receipt, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\n")
     if not all(arm["pass"] for arm in arms.values()):
         raise SystemExit(2)
 

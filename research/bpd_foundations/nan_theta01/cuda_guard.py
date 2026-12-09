@@ -20,6 +20,7 @@ GPU_START_FREE_MIB = 12288
 MIN_AVAILABLE_BYTES = 8 * 1024**3
 MAX_PROCESS_RSS_BYTES = 14 * 1024**3
 TIMEOUT_S = 240
+LAPE_TIMEOUT_S = 480
 
 
 def smi(*args):
@@ -82,7 +83,8 @@ def main():
     if lape and (not args.lape_nanbeige or not args.lape_theta or args.fixture or args.collatz_smoke or args.comparator):
         parser.error("Provide both LAPE inputs and use a separate run from Nanbeige parity or Collatz")
     args.out_dir.mkdir(parents=False, exist_ok=False)
-    receipt = {"registered_temperature_limit_c": THERMAL_STOP_C, "gpu_cap_mib": GPU_CAP_MIB,
+    deadline_s = LAPE_TIMEOUT_S if lape else TIMEOUT_S
+    receipt = {"registered_temperature_limit_c": THERMAL_STOP_C, "gpu_cap_mib": GPU_CAP_MIB, "deadline_seconds": deadline_s,
                "start_free_mib": GPU_START_FREE_MIB, "started": False, "child_exit": None}
     started = time.monotonic()
     reason = None
@@ -125,7 +127,7 @@ def main():
                     receipt["maximum_sampled_temperature_c"] = max(receipt["maximum_sampled_temperature_c"],
                                                                   current["temperature_c"])
                     reason = resource_stop(current, limit)
-                    if reason or time.monotonic() - started >= TIMEOUT_S:
+                    if reason or time.monotonic() - started >= deadline_s:
                         reason = reason or "worker deadline"
                         break
                     time.sleep(0.5)

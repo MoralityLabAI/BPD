@@ -27,13 +27,31 @@ QWEN_LOCK = ROOT / "qwen8b_lock.json"
 THETA_STORE_SHA256 = "cec11468762c75ee42fb50ecc1a275e3705b546671613ec472113d44dc173178"
 
 
-def verify_qwen(snapshot):
-    lock = json.loads(QWEN_LOCK.read_text(encoding="utf-8"))
+def registration_hash(reg):
+    return hashlib.sha256(json.dumps(reg, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def verify_qwen(snapshot, lock_path=QWEN_LOCK):
+    lock = json.loads(lock_path.read_text(encoding="utf-8"))
     for name, record in lock["files"].items():
         path = snapshot / name
         if path.stat().st_size != record["bytes"] or sha256_file(path) != record["sha256"]:
             raise ValueError(f"Qwen path differs from pinned file: {name}")
     return lock
+
+
+def encode_lape(model, tokenizer, keys, device):
+    terminal = validate_qwen_tokenizer(tokenizer)
+    tokens = tokenizer([PROMPT + key for key in keys], padding=True, return_tensors="pt", truncation=False)
+    validate_tokens(tokens, terminal)
+    counts = tokens.attention_mask.sum(dim=1).tolist()
+    raw = model(**tokens.to(device), use_cache=False).last_hidden_state[:, -1].float()
+    if list(raw.shape) != [len(keys), model.config.hidden_size] or not torch.isfinite(raw).all():
+        raise ValueError("Malformed Qwen embedding")
+    prefix = raw[:, :512].cpu()
+    if prefix.shape[1] != 512 or (prefix.norm(dim=1) <= 1e-12).any():
+        raise ValueError("Invalid Qwen LAPE prefix")
+    return F.normalize(prefix, dim=1), counts
 
 
 def registered_keys(nanbeige):
@@ -163,24 +181,12 @@ def main():
     terminal = validate_qwen_tokenizer(tokenizer)
     model, groups, tensors = load_encoder(args.snapshot, device, lock)
 
-    def encode(prompts):
-        tokens = tokenizer([PROMPT + prompt for prompt in prompts], padding=True, return_tensors="pt", truncation=False)
-        validate_tokens(tokens, terminal)
-        token_counts = tokens.attention_mask.sum(dim=1).tolist()
-        raw = model(**tokens.to(device), use_cache=False).last_hidden_state[:, -1].float()
-        if list(raw.shape) != [len(prompts), 4096] or not torch.isfinite(raw).all():
-            raise ValueError("Malformed Qwen embedding")
-        prefix = raw[:, :512].cpu()
-        if (prefix.norm(dim=1) <= 1e-12).any():
-            raise ValueError("Zero Qwen LAPE prefix")
-        return F.normalize(prefix, dim=1), token_counts
-
     with torch.inference_mode(), ExitStack() as stack:
         num_bytes = stream_module_weights(groups, stack, budget, device=device, dtype=torch.bfloat16,
                                           root=args.snapshot, tensors=tensors)
-        vectors, counts = encode(keys)
+        vectors, counts = encode_lape(model, tokenizer, keys, device)
         solo = reg["batch_solo_key_index"]
-        isolated, _ = encode(keys[solo:solo + 1])
+        isolated, _ = encode_lape(model, tokenizer, keys[solo:solo + 1], device)
         torch.cuda.synchronize()
 
     batch_cosine = F.cosine_similarity(vectors[solo:solo + 1], isolated).item()
@@ -201,7 +207,7 @@ def main():
                                                for v in references]).numpy())
     receipt = {"scope": "native LAPE numerical calibration", "revision": lock["revision"], "theta_index_sha256": LAPE_INDEX_SHA256,
                "theta_store_sha256": THETA_STORE_SHA256, "theta_store_dtype": store_dtype,
-               "registration_sha256": sha256_file(REGISTRATION), "qwen_lock_sha256": sha256_file(QWEN_LOCK),
+               "registration_sha256": registration_hash(reg), "qwen_lock_sha256": sha256_file(QWEN_LOCK),
                "vectors_sha256": sha256_file(vector_file), "torch": str(torch.__version__), "transformers": transformers.__version__,
                "terminal_token": terminal, "encoder_parameters": sum(t.numel() for t in model.parameters()),
                "streamed_checkpoint_bytes": num_bytes[0], "batch_vs_solo_cosine": batch_cosine,
