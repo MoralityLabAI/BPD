@@ -1,0 +1,38 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\patri\Documents\Codex\2026-12-08\g\work\BPD\research\bpd_foundations\theta01\probe.py", line 248, in <module>
+    main()
+  File "C:\Users\patri\Documents\Codex\2026-12-08\g\work\BPD\research\bpd_foundations\theta01\probe.py", line 243, in main
+    probe(a.out, a.inputs, a.checkpoint, a.lape, a.checkpoint_manifest,
+  File "C:\Users\patri\Documents\Codex\2026-12-08\g\work\BPD\research\bpd_foundations\theta01\probe.py", line 147, in probe
+    pipeline = WeightSpacePipeline.from_pretrained(str(checkpoint.resolve()), local_files_only=True, use_amp=False).to("cpu")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\patri\Documents\Codex\2026-12-08\g\work\theta-upstream\src\theta\pipeline_weight_space.py", line 105, in from_pretrained
+    model = ThetaModel.from_pretrained(
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\patri\Documents\Codex\2026-12-08\g\work\theta-upstream\src\theta\modeling.py", line 55, in from_pretrained
+    return super().from_pretrained(pretrained_model_name_or_path, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\patri\Documents\Codex\2026-12-08\g\work\provisioning-20261209\runtime\transformers\modeling_utils.py", line 277, in _wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\patri\Documents\Codex\2026-12-08\g\work\provisioning-20261209\runtime\transformers\modeling_utils.py", line 4843, in from_pretrained
+    config, model_kwargs = cls.config_class.from_pretrained(
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\patri\Documents\Codex\2026-12-08\g\work\provisioning-20261209\runtime\transformers\configuration_utils.py", line 640, in from_pretrained
+    return cls.from_dict(config_dict, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\patri\Documents\Codex\2026-12-08\g\work\provisioning-20261209\runtime\transformers\configuration_utils.py", line 839, in from_dict
+    logger.info(f"Model config {config}")
+                               ^^^^^^^^
+  File "C:\Users\patri\Documents\Codex\2026-12-08\g\work\provisioning-20261209\runtime\transformers\configuration_utils.py", line 873, in __repr__
+    return f"{self.__class__.__name__} {self.to_json_string()}"
+                                        ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\patri\Documents\Codex\2026-12-08\g\work\provisioning-20261209\runtime\transformers\configuration_utils.py", line 985, in to_json_string
+    config_dict = self.to_diff_dict()
+                  ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\patri\Documents\Codex\2026-12-08\g\work\provisioning-20261209\runtime\transformers\configuration_utils.py", line 893, in to_diff_dict
+    class_config_dict = self.__class__().to_dict() if not self.has_no_defaults_at_init else {}
+                        ^^^^^^^^^^^^^^^^
+TypeError: ThetaConfig.__init__() missing 2 required positional arguments: 'd_model' and 'num_layers'

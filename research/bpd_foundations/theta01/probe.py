@@ -83,6 +83,15 @@ def configure():
     torch.backends.cudnn.allow_tf32 = False
 
 
+def theta_config_compat(theta_module):
+    """Tell Transformers that the pinned ThetaConfig has required constructor args."""
+    config_class = getattr(theta_module, 'ThetaConfig', None)
+    if config_class is None:
+        return 'not applicable to synthetic adapter'
+    config_class.has_no_defaults_at_init = True
+    return 'ThetaConfig.has_no_defaults_at_init=True; serialization compatibility only'
+
+
 def export(out, smoke):
     from research.bpd_foundations.rlt01.lens import Lens
     from research.bpd_foundations.rlt_gpu01.gym import teacher, rollout, labels, losses, digest
@@ -126,8 +135,10 @@ def export(out, smoke):
 
 def probe(out, inputs, checkpoint, lape_file, checkpoint_manifest, device, lease, vramorama):
     # Based on the pinned upstream notebooks/train.ipynb differentiable path.
+    import theta
     from theta import WeightSpacePipeline
     from theta.windowing import Window, to_state_dict
+    compatibility = theta_config_compat(theta)
     rec = json.loads((inputs/"export.json").read_text())
     if rec["base_sha256"] != sha(inputs/"base.pt") or rec["gradients_sha256"] != sha(inputs/"gradients.npz"):
         raise ValueError("input hash mismatch")
@@ -209,7 +220,7 @@ def probe(out, inputs, checkpoint, lape_file, checkpoint_manifest, device, lease
     approx = v @ j
     vjp_error = float((exact-approx).norm()/exact.norm().clamp_min(1e-12))
     np.savez(out/"jacobian_raw.npz", jacobian=j.detach().numpy(), coarse=both[0].numpy(), z0=z0.cpu().numpy(), directions=directions.cpu().numpy(), v=v.numpy(), vjp=exact.detach().numpy(), finite_difference=approx.detach().numpy())
-    receipt = dict(input_sha256=rec["gradients_sha256"], base_sha256=rec["base_sha256"], lape_sha256=sha(lape_file), checkpoint_manifest_sha256=manifest_hash, jacobian_sha256=sha(out/"jacobian_raw.npz"), theta_parameter_count=sum(p.numel() for p in pipeline.model.parameters()), n_tokens=n, latent_shape=list(z0.shape), half_step_relative_error=half_error, vjp_relative_error=vjp_error, exact_residual_init=True, dtype=str(z0.dtype), device=str(device), lease_id=lease, cpu_cuda_parity=parity, wall_seconds=time.monotonic()-started, peak_allocated=torch.cuda.max_memory_allocated() if device.type=='cuda' else None, peak_reserved=torch.cuda.max_memory_reserved() if device.type=='cuda' else None, torch=str(torch.__version__), source_sha256=sha(Path(__file__)))
+    receipt = dict(input_sha256=rec["gradients_sha256"], base_sha256=rec["base_sha256"], lape_sha256=sha(lape_file), checkpoint_manifest_sha256=manifest_hash, jacobian_sha256=sha(out/"jacobian_raw.npz"), theta_parameter_count=sum(p.numel() for p in pipeline.model.parameters()), n_tokens=n, latent_shape=list(z0.shape), half_step_relative_error=half_error, vjp_relative_error=vjp_error, exact_residual_init=True, compatibility=compatibility, dtype=str(z0.dtype), device=str(device), lease_id=lease, cpu_cuda_parity=parity, wall_seconds=time.monotonic()-started, peak_allocated=torch.cuda.max_memory_allocated() if device.type=='cuda' else None, peak_reserved=torch.cuda.max_memory_reserved() if device.type=='cuda' else None, torch=str(torch.__version__), source_sha256=sha(Path(__file__)))
     receipt["engineering_pass"] = bool(torch.isfinite(j).all() and half_error <= .05 and vjp_error <= .05)
     (out/"probe.json").write_text(json.dumps(receipt, indent=2)+"\n")
     if not receipt["engineering_pass"]:

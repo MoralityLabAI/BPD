@@ -1,7 +1,7 @@
-import hashlib,json,tempfile,unittest
+import hashlib,json,tempfile,unittest,types
 from pathlib import Path
 import torch
-from research.bpd_foundations.theta01.probe import admitted_lease,parity_metrics,verify_checkpoint
+from research.bpd_foundations.theta01.probe import admitted_lease,parity_metrics,verify_checkpoint,theta_config_compat
 
 class ThetaGuardsTest(unittest.TestCase):
     def test_lease_must_be_admitted_and_large_enough(self):
@@ -24,4 +24,11 @@ class ThetaGuardsTest(unittest.TestCase):
         x=torch.tensor([1.,2.])
         self.assertTrue(parity_metrics([x],[x.clone()])['passed'])
         self.assertFalse(parity_metrics([x],[x+.1])['passed'])
+    def test_config_compatibility_only_sets_serialization_flag(self):
+        class Config:
+            has_no_defaults_at_init=False
+            d_model=1024
+        theta_config_compat(types.SimpleNamespace(ThetaConfig=Config))
+        self.assertTrue(Config.has_no_defaults_at_init);self.assertEqual(Config.d_model,1024)
+        self.assertEqual(theta_config_compat(types.SimpleNamespace()),'not applicable to synthetic adapter')
 if __name__=='__main__': unittest.main()
