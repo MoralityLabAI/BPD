@@ -43,7 +43,7 @@ python research/molt/mlt01/verify_bundle.py
 python -m unittest discover -s research/molt/mlt01 -p 'test_*.py' -v
 ```
 
-The published test receipt contains **24 passing tests**. The suite checks
+The final local test receipt contains **25 passing tests**. The suite checks
 causality, cache parity, the independent unary oracle, full-vocabulary scoring,
 sham geometry, and failure-receipt preservation. Its architecture cases exercise
 loop counts 1, 2, 4, and 8.
@@ -104,7 +104,13 @@ its checkpoint, full logits, geometry receipts, losses, metadata, file hashes,
 and replay result. `MANIFEST.json` covers the complete bundle.
 
 The CPU workflow at `.github/workflows/bpd-mlt01-cpu.yml` verifies the source
-locks, runs the test suite, and replays copied checkpoints. Hosted run status is
-reported in the PR. This experiment covers the short unary task and fixed-loop
+locks, runs the test suite, and replays copied checkpoints. The first
+[hosted run](https://github.com/MoralityLabAI/BPD/actions/runs/48314572305) passed
+its 24 tests and reproduced all 192,000 predictions and integer metrics. All
+twelve models exceeded the frozen 1e-6 cross-host logit tolerance, with maximum
+drift 7.43866e-5; the strict replay check remains failed. The
+[hosted audit](results/hosted_48314572305/AUDIT.json) and original artifact retain
+that result. A subsequent regression test separates numeric replay from the
+cache parity gate. This experiment covers the short unary task and fixed-loop
 schedule; GPU kernels, hybrid-decoding performance, language-model benchmarks,
 and the proposed 5–10M model stage remain unexecuted.

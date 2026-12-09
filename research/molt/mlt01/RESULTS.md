@@ -149,7 +149,7 @@ Both trees equal `7f64149238a94efbf172bed63ab957e2c18735fe`.
 source hashes, frozen roster hash, checkpoint hash, software versions, and
 training command.
 
-The local suite has **24 passing tests**, including attention and cache
+The final local suite has **25 passing tests**, including attention and cache
 subcases at loop counts 1, 2, 4, and 8. Full-prefix causality, strict-prefix
 feedback, complete-cache replay, the independent unary oracle, sham geometry,
 full-head scoring, and failed-receipt retention are exercised.
@@ -165,8 +165,38 @@ Recorded training took **194.64 summed model-seconds** and evaluation took
 **20.91 summed model-seconds**, with two CPU workers. The environment used
 PyTorch 2.5.1+cpu, NumPy 2.3.5, Python 3.12.16, and one PyTorch thread per fit.
 GPU training, Triton execution, hybrid latency measurement, larger language
-models, and additional task families were unexecuted. The CPU workflow replays
-the published artifacts; its hosted status belongs to the PR and handoff.
+models, and additional task families were unexecuted.
+
+## Hosted numeric replay
+
+The [hosted run at the first result commit](https://github.com/MoralityLabAI/BPD/actions/runs/48314572305)
+verified the bundle, checked the external source, and passed its 24 tests. It
+replayed all twelve checkpoints on GitHub's runner. **All 192,000 argmax
+predictions and every integer condition metric matched the archived outputs.**
+The underlying logits varied across hosts: maximum drift was
+**7.43865966796875e-5**, and every model exceeded the frozen **1e-6** tolerance.
+The hosted strict replay check therefore failed.
+
+Within that hosted execution, every reported full-prefix/cache parity subgate
+passed its 2e-5 threshold. MoLT-KV seed 11's measured parity status changed
+across hosts, while its original failure remains in the experiment record.
+Hosted replay receipts omit a standalone geometry-gate status, so the hosted
+parity observation does not establish a complete structural pass.
+
+The original replay-audit helper compared a combined pass flag with the original
+structural flag, which obscured this distinction on a failed cross-host replay.
+The updated helper reconstructs parity from its measured fields. Its added
+regression test raises the local total to 25. All original hosted files remain
+unchanged, and [AUDIT.json](results/hosted_48314572305/AUDIT.json) gives the
+corrected interpretation with separate fields.
+
+The hosted ZIP's SHA-256 matches GitHub's published digest:
+`7346cbead3de04270c2bd407bd61eee7c62fde6adbdb566392d34ac8cd4039eb`.
+The bundle includes the archive, extracted receipts, and compressed workflow
+log under [results/hosted_48314572305](results/hosted_48314572305). The original
+source commit was `714f401e757043c032e4514bf36b2379268d562f`. Neither the local
+parity threshold nor the cross-host replay threshold was changed after these
+observations.
 
 ## Next unresolved decision
 

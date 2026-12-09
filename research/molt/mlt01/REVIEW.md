@@ -197,3 +197,61 @@ limitations. All four strict EvalMath calls return exit 2 and
 three-root pilot, and observed effect below the mechanism floor. The summary's
 `analysis_complete=false` accompanies the recorded structural failure; every
 scheduled output and integer-score audit is present.
+
+## Hosted replay review
+
+The review inspected the archived receipts from workflow run `48314572305`.
+The ZIP SHA-256 is
+`7346cbead3de04270c2bd407bd61eee7c62fde6adbdb566392d34ac8cd4039eb`.
+Every extracted member matches its bytes inside the archive. Each hosted
+checkpoint hash agrees with the corresponding original checkpoint. The workflow
+log records head commit `714f401e757043c032e4514bf36b2379268d562f` within the
+tested PR merge commit `a92bd0fd2b6790e116f38691a53a2222cb8fff80`.
+
+| Hosted check | Receipt evidence |
+|---|---|
+| Unit tests | 24 passed |
+| Model replays with verified source and artifact hashes | 12 of 12 |
+| Replays within the absolute cross-host logit tolerance of 1e-6 | 0 of 12 |
+| Replays with exact condition metrics and other saved arrays | 12 of 12 |
+| Argmax disagreements | 0 across 192,000 endpoint predictions |
+| Reported full-prefix/cache parity subgates within 2e-5 | 12 of 12 |
+| Identity and complete donor-cache replay | Exact logits in all twelve receipts |
+
+The maximum cross-host logit difference is `7.43865966796875e-5`, occurring in
+U-MoLT seed 23. Every strict replay command exits 1, preserving the registered
+numeric failure. The archived receipts contain comparison statistics and metric
+equality flags; the hosted logit arrays themselves were not uploaded.
+
+The largest hosted full-prefix/cache parity error is
+`1.5974044799804688e-5`. MoLT-KV seed 11 changes from a failed local parity
+subgate to a passing hosted parity subgate. Its original failure remains in the
+historical run receipt. This observation records variation across execution
+hosts; attributing it to a particular hardware or library component requires a
+separate diagnostic.
+
+The original replay receipt combines cross-host logit tolerance, prediction
+agreement, and structural checks in its single `passed` field. It does not
+save an independent structural-gate field or hosted geometry residuals. The
+available fields therefore establish the hosted parity result, while complete
+hosted structural status remains unrecorded.
+
+The archived `REPLAY_AUDIT.json` contains a related field ambiguity:
+`original_gate_outcome_preserved` compares this combined `passed` value with the
+original structural flag. Under the hosted numeric failures, that comparison
+marks eleven originally passing rows as changed and marks MoLT-KV seed 11 as
+preserved. A direct comparison of the recorded parity fields shows eleven
+unchanged parity outcomes and the one MoLT-KV parity change described above.
+Historical receipts retain their original bytes. A corrected interpretation
+must distinguish strict output reproduction, exact behavioral agreement, and
+the observed parity subgate, with complete structural status recorded only when
+its own evidence is available. The strict hosted numeric gate remains failed.
+
+The version-two replay auditor now reconstructs original and replayed parity
+outcomes separately. The derived hosted `AUDIT.json` agrees with this review's
+counts and explicitly records the raw receipt's field ambiguity. Both numeric
+tolerances retain their registered values. `SOURCE.json` records the archive
+digest and the compressed and uncompressed workflow-log hashes; the log is
+preserved losslessly as `workflow.log.gz`. The later auditor regression check
+brings the local suite to 25 passing tests. The archived hosted run executed
+the earlier 24-test suite.
