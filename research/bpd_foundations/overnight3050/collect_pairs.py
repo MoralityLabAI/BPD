@@ -32,12 +32,21 @@ def parse(rows):
                 raise ValueError('family leakage')
     return np.array(keys), np.array(families), np.array(splits)
 
-def validate_tokens(inputs, eos_token_id):
+def validate_qwen_tokenizer(tokenizer):
+    """Check the pinned Qwen tokenizer's distinct conversation EOS and terminal token."""
+    if (not getattr(tokenizer,'is_fast',False) or tokenizer.eos_token_id!=151645 or
+        tokenizer.pad_token_id!=151643 or
+        tokenizer.convert_tokens_to_ids('<|im_end|>')!=151645 or
+        tokenizer.convert_tokens_to_ids('<|endoftext|>')!=151643):
+        raise ValueError('unexpected Qwen tokenizer special-token configuration')
+    return 151643
+
+def validate_tokens(inputs, terminal_token_id):
     ids, mask = inputs['input_ids'], inputs['attention_mask']
     if (ids.shape != mask.shape or ids.shape[1] > 256 or
-        not bool(mask[:, -1].all()) or eos_token_id is None or
-        not bool((ids[:, -1] == eos_token_id).all())):
-        raise ValueError('prompt too long, invalid padding, or missing tokenizer EOS')
+        not bool(mask[:, -1].all()) or terminal_token_id is None or
+        not bool((ids[:, -1] == terminal_token_id).all())):
+        raise ValueError('prompt too long, invalid padding, or missing attended terminal token')
 
 def calibration_keys(keys, split):
     selected=sorted(str(k) for k,s in zip(keys,split) if s=='fit')[:16]
@@ -53,6 +62,7 @@ def validate_parity_receipt(parity, metadata_sha, qwen_manifest_sha, calibration
         parity.get('calibration_keys_sha256')!=calibration_sha or
         parity.get('source_sha256')!=source_sha or
         parity.get('collector_source_sha256')!=collector_sha or
+        parity.get('eos_token_id')!=151645 or parity.get('terminal_token_id')!=151643 or
         parity.get('n_prompts')!=16 or parity.get('cpu_finite') is not True):
         raise ValueError('missing or mismatched real Qwen parity receipt')
     if device=='cuda' and (parity.get('passed') is not True or
@@ -111,12 +121,13 @@ def main():
         from research.bpd_foundations.theta01.probe import check_cuda_lease
         check_cuda_lease(a.lease_id,a.vramorama)
     tok=AutoTokenizer.from_pretrained(str(a.qwen.resolve()), local_files_only=True, padding_side='left', trust_remote_code=False)
+    terminal_token_id=validate_qwen_tokenizer(tok)
     model=AutoModel.from_pretrained(str(a.qwen.resolve()), local_files_only=True, trust_remote_code=False, torch_dtype=torch.float16 if device.type=='cuda' else torch.float32, attn_implementation='eager').eval().requires_grad_(False).to(device)
     start=time.monotonic(); chunks=[]
     with torch.inference_mode():
         for i in range(0,len(keys),a.batch):
             inputs=tok([PROMPT+k for k in keys[i:i+a.batch]],padding=True,return_tensors='pt',truncation=False).to(device)
-            validate_tokens(inputs, tok.eos_token_id)
+            validate_tokens(inputs, terminal_token_id)
             h=model(**inputs,use_cache=False).last_hidden_state[:,-1,:512].float()
             if h.shape[1]!=512 or not torch.isfinite(h).all() or not bool((h.norm(dim=1)>1e-12).all()): raise ValueError('invalid embedding')
             chunks.append(torch.nn.functional.normalize(h,dim=1).cpu().numpy())

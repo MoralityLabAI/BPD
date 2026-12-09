@@ -2,7 +2,7 @@
 
 The original collector's CUDA path accepted any nonempty lease string. It
 now requires an inherited ID matched to the live VRAMorama ledger, and it
-checks for the tokenizer EOS at the last non-padding position. The Qwen model
+checks the pinned tokenizer's attended terminal token at the last position. The Qwen model
 and Theta preprocessing store each require an exact local SHA-256 inventory.
 No real model has been loaded or evaluated by this change.
 
@@ -20,9 +20,12 @@ from a different manifest, checkpoint or source.
 The [Qwen model card](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B)
 describes last-token pooling and normalization. Its
 [tokenizer revision 97b0c61](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/blob/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3/tokenizer.json)
-describes automatic EOS insertion. Verify that the actual approved local
-revision and tokens match the intended protocol. The collector refuses a
-different EOS behavior rather than silently substituting vectors.
+describes its automatic `<|endoftext|>` terminal token (ID 151643), which is
+also the pad token. The separately configured conversation EOS is `<|im_end|>`
+(ID 151645). A real-tokenizer audit confirmed the terminal token is attended.
+The collector checks both token identities and requires the final position's
+attention mask to be one; it refuses a different behavior rather than silently
+substituting vectors. See `QWEN_TOKENIZER_AMENDMENT.md`.
 
 After preparing the approved local files and an externally supervised lease,
 the amended command shapes are:

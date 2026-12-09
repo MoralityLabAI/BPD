@@ -63,7 +63,8 @@ class LapeCacheIntegrationTest(unittest.TestCase):
         parity_source=collector.with_name('qwen_parity.py')
         cls.parity.write_text(json.dumps(dict(scope='synthetic test',metadata_sha256=sha(cls.metadata),
             qwen_manifest_sha256=sha(cls.qwen),calibration_keys_sha256=keys_hash(calibration_keys(keys,split)),
-            source_sha256=sha(parity_source),collector_source_sha256=sha(collector),n_prompts=16,cpu_finite=True)))
+            source_sha256=sha(parity_source),collector_source_sha256=sha(collector),eos_token_id=151645,
+            terminal_token_id=151643,n_prompts=16,cpu_finite=True)))
         cls.collector=cls.root/'collector.json'
         cls.collector.write_text(json.dumps(dict(manifest_sha256=sha(cls.metadata),family_provenance_sha256=sha(cls.provenance),
             architecture_provenance=architecture,qwen_manifest_sha256=sha(cls.qwen),

@@ -5,7 +5,7 @@ os.environ['OPENBLAS_NUM_THREADS']='2'
 os.environ['OMP_NUM_THREADS']='2'
 import numpy as np
 from research.bpd_foundations.overnight3050.collect_pairs import (
-    parse,calibration_keys,keys_hash,validate_parity_receipt,validate_tokens)
+    parse,calibration_keys,keys_hash,validate_parity_receipt,validate_tokens,validate_qwen_tokenizer)
 from research.bpd_foundations.theta01.probe import verify_checkpoint,sha_stream
 
 FIELDS=('objective','physical_constraints','activation_geometry','weight_geometry','model_checkpoint','optimizer','controls')
@@ -67,6 +67,7 @@ def main():
         check_cuda_lease(a.lease_id,a.vramorama)
     start=time.monotonic()
     tok=AutoTokenizer.from_pretrained(str(a.qwen.resolve()),local_files_only=True,padding_side='left',trust_remote_code=False)
+    terminal_token_id=validate_qwen_tokenizer(tok)
     model=AutoModel.from_pretrained(str(a.qwen.resolve()),local_files_only=True,trust_remote_code=False,
         torch_dtype=torch.float16 if a.device=='cuda' else torch.float32,attn_implementation='eager').eval().requires_grad_(False).to(a.device)
     load_seconds=time.monotonic()-start
@@ -77,7 +78,7 @@ def main():
                 batch=texts[i:i+a.batch]
                 counts.extend(len(tok(t,add_special_tokens=True,truncation=False)['input_ids']) for t in batch)
                 inputs=tok(batch,padding=True,truncation=True,max_length=256,return_tensors='pt').to(a.device)
-                validate_tokens(inputs,tok.eos_token_id)
+                validate_tokens(inputs,terminal_token_id)
                 hidden=model(**inputs,use_cache=False).last_hidden_state[:,-1,:].float()
                 if hidden.shape!=(len(batch),1024) or not torch.isfinite(hidden).all() or not bool((hidden.norm(dim=1)>1e-12).all()):
                     raise ValueError('invalid Qwen index embedding')

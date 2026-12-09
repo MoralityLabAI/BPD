@@ -3,7 +3,7 @@ import argparse,json,os,time
 from pathlib import Path
 import numpy as np
 import torch
-from research.bpd_foundations.overnight3050.collect_pairs import PROMPT,parse,validate_tokens,calibration_keys,keys_hash
+from research.bpd_foundations.overnight3050.collect_pairs import PROMPT,parse,validate_tokens,validate_qwen_tokenizer,calibration_keys,keys_hash
 from research.bpd_foundations.theta01.probe import check_cuda_lease,sha_stream,verify_checkpoint
 
 def main():
@@ -20,12 +20,13 @@ def main():
     selected=calibration_keys(keys,split)
     check_cuda_lease(args.lease_id,args.vramorama)
     tok=AutoTokenizer.from_pretrained(str(args.qwen.resolve()),local_files_only=True,padding_side='left',trust_remote_code=False)
+    terminal_token_id=validate_qwen_tokenizer(tok)
     model=AutoModel.from_pretrained(str(args.qwen.resolve()),local_files_only=True,trust_remote_code=False,
                                    torch_dtype=torch.float32,attn_implementation='eager').eval().requires_grad_(False)
     start=time.monotonic();encoded=[]
     for key in selected:
         item=tok([PROMPT+key],padding=True,return_tensors='pt',truncation=False)
-        validate_tokens(item,tok.eos_token_id);encoded.append(item)
+        validate_tokens(item,terminal_token_id);encoded.append(item)
     def run(device):
         rows=[]
         with torch.inference_mode():
@@ -48,7 +49,7 @@ def main():
     args.out.mkdir(parents=True,exist_ok=False)
     np.savez(args.out/'vectors.npz',cpu=cpu.numpy(),cuda=cuda.numpy(),cosine=cosine.numpy())
     report=dict(n_prompts=16,cpu_finite=True,cuda_finite=finite,passed=passed,gpu_error=gpu_error,
-                minimum_cosine=float(cosine.min()) if finite else None,eos_token_id=tok.eos_token_id,
+                minimum_cosine=float(cosine.min()) if finite else None,eos_token_id=tok.eos_token_id,terminal_token_id=terminal_token_id,
                 calibration_keys_sha256=keys_hash(selected),metadata_sha256=sha_stream(args.manifest),
                 qwen_manifest_sha256=qwen_hash,source_sha256=sha_stream(Path(__file__)),
                 collector_source_sha256=sha_stream(Path(__file__).with_name('collect_pairs.py')),
