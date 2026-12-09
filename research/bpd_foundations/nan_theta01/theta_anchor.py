@@ -41,7 +41,7 @@ def read_weight(nanbeige, key):
     return torch.frombuffer(buffer, dtype=torch.bfloat16).reshape(schema[key]["shape"])
 
 
-def score_arm(pipeline, base, key, conditioning, spec, budget):
+def score_arm(pipeline, base, key, conditioning, spec, budget, decoder_conditioning=None):
     windows = pipeline.prepare_state({key: base.float()}, {key: conditioning})
     source = windows[spec["window_index"]]
     count = spec["decoder_tokens"]
@@ -54,6 +54,11 @@ def score_arm(pipeline, base, key, conditioning, spec, budget):
     signals = {name: value[:count].clone() for name, value in source.signals.items()}
     with torch.no_grad():
         z0 = pipeline.model.encode([tokens], [positions], signals=[signals])[0].clone()
+    if decoder_conditioning is not None:
+        decoder_window = pipeline.prepare_state({key: base.float()}, {key: decoder_conditioning})[spec["window_index"]]
+        if not torch.equal(decoder_window.pos[:count], positions) or not torch.equal(decoder_window.tokens[:count], tokens):
+            raise ValueError("Changing decoder conditioning changed the registered weight window")
+        signals = {name: value[:count].clone() for name, value in decoder_window.signals.items()}
 
     def decode(z):
         return pipeline.model.decode(z[None], positions[None], signals={k: v[None] for k, v in signals.items()})[0]
@@ -98,7 +103,7 @@ def score_arm(pipeline, base, key, conditioning, spec, budget):
               "projected_relative_errors": errors.tolist(), "vector_step_change_relative": convergence.tolist(),
               "weight_frobenius_fp32": float_dose, "weight_frobenius_after_bf16": bf16_dose, "pass": passed}
     witness = {"vjp": analytic.numpy(), "projected_fd": estimates.numpy(), "fd": fd.numpy(),
-               "anchored_change": (actual - prefix).numpy()}
+               "anchored_change": (actual - prefix).numpy(), "latent0": z0.numpy()}
     return report, witness
 
 
@@ -109,8 +114,11 @@ def main():
     p.add_argument("--nanbeige", type=Path, required=True)
     p.add_argument("--lape-run", type=Path, required=True)
     p.add_argument("--bridge-run", type=Path)
+    p.add_argument("--crossed", action="store_true", help="Exploratory encoder/decoder conditioning swaps")
     p.add_argument("--out-dir", type=Path, required=True)
     args = p.parse_args()
+    if args.crossed and not args.bridge_run:
+        p.error("The crossed runs require the frozen bridge comparator")
     started = time.monotonic()
     os.environ["CUDA_VISIBLE_DEVICES"] = ""
     configure()
@@ -169,15 +177,21 @@ def main():
     pipeline = WeightSpacePipeline(model=model, **PIPELINE_CONFIG)
     args.out_dir.mkdir(exist_ok=False)
     arms, witnesses = {}, {}
-    for name, vector in conditions.items():
-        arms[name], raw = score_arm(pipeline, base, key, vector, spec, budget)
+    arm_inputs = [(name, vector, None) for name, vector in conditions.items()]
+    if args.crossed:
+        for label in ("published_lape", "translated_qwen06"):
+            other = conditions[label]
+            arm_inputs.extend(((f"native_encode__{label}_decode", native, other),
+                               (f"{label}_encode__native_decode", other, native)))
+    for name, vector, decoder_vector in arm_inputs:
+        arms[name], raw = score_arm(pipeline, base, key, vector, spec, budget, decoder_vector)
         witnesses.update({f"{name}_{field}": data for field, data in raw.items()})
         print(f"{name}: derivative audit passed={arms[name]['pass']}", flush=True)
     raw_path = args.out_dir / "derivatives.npz"
     np.savez_compressed(raw_path, **witnesses)
     primary = torch.from_numpy(witnesses["native_qwen8_fd"][1]).flatten(1)
     cosine = {}
-    for name in conditions:
+    for name in arms:
         if name == "native_qwen8":
             continue
         other = torch.from_numpy(witnesses[f"{name}_fd"][1]).flatten(1)
@@ -187,7 +201,7 @@ def main():
                "theta_parameter_count": sum(p.numel() for p in model.parameters()), "compatibility": compatibility,
                "lape_receipt_sha256": sha256_file(lape_path), "bridge_receipt_sha256": bridge_receipt_sha,
                "derivatives_sha256": sha256_file(raw_path),
-               "arms": arms, "native_direction_cosines_at_middle_epsilon": cosine,
+               "arms": arms, "native_direction_cosines_at_middle_epsilon": cosine, "crossed_exploratory": args.crossed,
                "elapsed_seconds": time.monotonic() - started, "torch": str(torch.__version__),
                "sampled_peak_rss_bytes": budget.peak_rss, "minimum_sampled_available_memory_bytes": budget.min_available}
     (args.out_dir / "anchor.json").write_text(json.dumps(receipt, indent=2, allow_nan=False) + "\n", encoding="utf-8", newline="\n")

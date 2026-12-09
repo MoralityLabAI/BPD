@@ -26,3 +26,11 @@ python -m research.bpd_foundations.nan_theta01.theta_anchor --theta $Theta --the
 The encoder uses the exact upstream prompt, left padding, an attended terminal token, last-token pooling, and FP32 L2 normalization of the first 512 features. It compares unit vectors with the published store and checks one batch-versus-solo embedding. Stop before decoding if any published cosine is below 0.995 or the batch-versus-solo cosine is below 0.999. A reference failure is a numerical finding and should retain the raw vectors.
 
 The CPU test uses only the first 32 tokens of the first K-projection window, with the full immutable `(1024, 3072)` key and shape for LAPE. It compares native 8B, bundled, translated 0.6B and a fixed wrong-key conditioning vector. It measures the residual anchor before and after conversion, three finite-difference steps, projected reverse-mode derivatives, and realized FP32 and BF16 weight displacement. These are local decoder checks at a fixed latent dose. The larger benchmark calls for fit-only selection, matched realized dose, task loss, native recurrence intervention, repair and corruption, and independent development roots.
+
+### Exploratory split of encoder and decoder conditioning
+
+The initial anchor runs showed different sampled weight directions despite near-identical native and published input embeddings. A follow-up fixes either the encoding signal or the decoding signal at native 8B and substitutes bundled LAPE or translated 0.6B at the other stage. Use the same committed key, window, two directions, epsilon grid and tolerances. Compare each crossed arm's direction cosine against the native/native arm. Each arm has its own decoder residual anchor. This diagnostic was chosen after seeing the initial results and preserves the initial receipts separately.
+
+```powershell
+python -m research.bpd_foundations.nan_theta01.theta_anchor --theta $Theta --theta-source $ThetaSource --nanbeige $Nanbeige --lape-run $LapeRun --bridge-run $BridgeRun --crossed --out-dir (Join-Path $Runs 'theta-crossed')
+```
