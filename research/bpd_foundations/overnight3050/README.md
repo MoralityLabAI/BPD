@@ -16,8 +16,9 @@ The subsequent provisioned-checkpoint work is recorded in
 `QWEN_INDEX_RESULTS.md`, `QWEN_DIRECT_LAPE_PLAN.md`,
 `THETA_REAL_SMOKE_RESULTS.md`, and `THETA_DIRECT_GEOMETRY_RESULTS.md`.
 The real Qwen index and pretrained Theta diagnostic are distinct from the
-earlier synthetic engineering tests. The family-disjoint translation gate
-and any causal Theta claim remain pending.
+earlier synthetic engineering tests. `LAPE_FAMILY_RESULTS.md` records the
+subsequently passed family-heldout alignment criterion. The Theta component
+and any causal claim require their own checks.
 
 `ENGINEERING_PATH_RESULTS.md` records synthetic tests of the new LAPE cache,
 architecture-provenance checks and source-linked retrieval-index path. Their
