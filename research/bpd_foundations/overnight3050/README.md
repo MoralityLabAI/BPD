@@ -38,6 +38,8 @@ previously sampled conditioning subspaces.
 their parameter-block energy and the two one-block gradient cohorts.
 `FIT_BLOCK_SCALING_RESULTS.md` records the subsequent fit-only engineered
 subspace diagnostic and matched random controls.
+`LENS_BLOCK_ONLY_BASELINES_RESULTS.md` reports restricted rank-16 baselines,
+including the strong low-dimensional random R-block control.
 
 `ENGINEERING_PATH_RESULTS.md` records synthetic tests of the new LAPE cache,
 architecture-provenance checks and source-linked retrieval-index path. Their
