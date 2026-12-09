@@ -53,6 +53,8 @@ sensitivity check and the failed original-cohort derivative audit.
 audited fresh cohort's local gradient norms and tanh inputs.
 `Z_GRADIENT_DECOMPOSITION_RESULTS.md` compares actual scaled gradients with
 a fixed frozen-upstream algebraic reference.
+`R_UPSTREAM_GRADIENT_RESULTS.md` directly audits the corresponding
+per-example preactivation gradients on the fresh one-block roots.
 
 `ENGINEERING_PATH_RESULTS.md` records synthetic tests of the new LAPE cache,
 architecture-provenance checks and source-linked retrieval-index path. Their
