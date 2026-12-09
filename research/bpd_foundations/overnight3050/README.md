@@ -40,6 +40,7 @@ their parameter-block energy and the two one-block gradient cohorts.
 subspace diagnostic and matched random controls.
 `LENS_BLOCK_ONLY_BASELINES_RESULTS.md` reports restricted rank-16 baselines,
 including the strong low-dimensional random R-block control.
+`R_BLOCK_RANK_SPECTRUM_RESULTS.md` gives the fixed nested-rank diagnostic.
 
 `ENGINEERING_PATH_RESULTS.md` records synthetic tests of the new LAPE cache,
 architecture-provenance checks and source-linked retrieval-index path. Their
