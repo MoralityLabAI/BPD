@@ -36,9 +36,10 @@ def main():
                         'absolute_error_h_0.01':abs(fd['0.01']-projection),'fidelity_matches':fidelity==item['held_prefix_classifier_accuracy']})
         print(json.dumps({'root_audited':seed,'count':len(results),'of':len(expected)}),flush=True)
     maximum=max(x['absolute_error_h_0.01'] for x in results)
-    if maximum>.001 or not all(x['fidelity_matches'] for x in results):raise ValueError('directional audit failed')
-    out={'passed':True,'scope':'teacher reconstruction and first-chunk single-direction check per root; no model intervention',
+    passed=maximum<=.001 and all(x['fidelity_matches'] for x in results)
+    out={'passed':passed,'scope':'teacher reconstruction and first-chunk single-direction check per root; no model intervention',
          'n_roots':len(expected),'max_absolute_error_h_0.01':maximum,'results':results,
          'export_sha256':sha(a.export/'export.json'),'gradients_sha256':sha(a.export/'gradients.npz'),'source_sha256':sha(Path(__file__))}
     a.out.write_text(json.dumps(out,indent=2)+'\n',encoding='utf8')
+    if not passed:raise ValueError('directional audit failed; complete witness retained')
 if __name__=='__main__':main()
