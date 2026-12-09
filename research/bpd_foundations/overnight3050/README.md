@@ -36,6 +36,8 @@ perturbations against the original stored targets.
 previously sampled conditioning subspaces.
 `LENS_BLOCK_ALLOCATION_RESULTS.md` reports a descriptive comparison between
 their parameter-block energy and the two one-block gradient cohorts.
+`FIT_BLOCK_SCALING_RESULTS.md` records the subsequent fit-only engineered
+subspace diagnostic and matched random controls.
 
 `ENGINEERING_PATH_RESULTS.md` records synthetic tests of the new LAPE cache,
 architecture-provenance checks and source-linked retrieval-index path. Their
