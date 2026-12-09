@@ -10,7 +10,14 @@ receipt. The summaries are not labels or independent observations.
 The later fixed-rank CPU gradient baselines and random-architecture
 CPU/CUDA Theta engineering smoke are documented in
 `CONTINUATION_RESULTS.md`, with the prospective plans and raw numerical
-witnesses alongside them. No pretrained Theta checkpoint was used.
+witnesses alongside them. Those earlier results did not use pretrained Theta.
+
+The subsequent provisioned-checkpoint work is recorded in
+`QWEN_INDEX_RESULTS.md`, `QWEN_DIRECT_LAPE_PLAN.md`,
+`THETA_REAL_SMOKE_RESULTS.md`, and `THETA_DIRECT_GEOMETRY_RESULTS.md`.
+The real Qwen index and pretrained Theta diagnostic are distinct from the
+earlier synthetic engineering tests. The family-disjoint translation gate
+and any causal Theta claim remain pending.
 
 `ENGINEERING_PATH_RESULTS.md` records synthetic tests of the new LAPE cache,
 architecture-provenance checks and source-linked retrieval-index path. Their
@@ -32,8 +39,9 @@ matched-sham reconstruction.
 `FDN07_PREFLIGHT_REPLAY_RESULTS.md` binds those reconstructed root effects
 and controls to a strict replay of the historical pinned EvalMath preflight.
 
-`PROVISION_RESTART_RESULTS.md` records the user-authorized local provisioning,
-the verified Qwen inputs and runtime import, and the later 82 C thermal stop.
+`PROVISION_RESTART_RESULTS.md` records the earlier provisioning attempt and
+82 C stop. `THERMAL_87_AMENDMENT.md` records the subsequent user-authorized
+87 C limit, subject to any lower hardware threshold.
 
 The 24-root CPU export and the independent first-chunk directional checks
 are in `receipts/cpu_export/`. These are native lens gradients prepared
