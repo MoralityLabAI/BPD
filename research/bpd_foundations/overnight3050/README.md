@@ -49,6 +49,8 @@ scales that motivated a fixed computational counterfactual.
 with the fixed PCA, Theta and random subspaces.
 `LENS_Z_SCALE_COUNTERFACTUAL_RESULTS.md` records a fixed forward/gradient
 sensitivity check and the failed original-cohort derivative audit.
+`Z_SCALE_MECHANISM_RESULTS.md` gives a post-result decomposition of the
+audited fresh cohort's local gradient norms and tanh inputs.
 
 `ENGINEERING_PATH_RESULTS.md` records synthetic tests of the new LAPE cache,
 architecture-provenance checks and source-linked retrieval-index path. Their
