@@ -26,6 +26,8 @@ The post-result PCA sensitivity check and research priorities are in
 `HANDOFF_20261209.md` records the final input, test and statistical checks.
 `LAPE_ADDITIONAL_FAMILIES_RESULTS.md` records the subsequent two-family
 development extension of the already frozen translator.
+`ONE_BLOCK_FRESH_RESULTS.md` reports a later fresh-root observation; the
+attempted deeper-TRM gradients remain unscored after failed numerical checks.
 
 `ENGINEERING_PATH_RESULTS.md` records synthetic tests of the new LAPE cache,
 architecture-provenance checks and source-linked retrieval-index path. Their
