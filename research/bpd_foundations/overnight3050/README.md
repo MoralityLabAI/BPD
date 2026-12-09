@@ -41,6 +41,8 @@ subspace diagnostic and matched random controls.
 `LENS_BLOCK_ONLY_BASELINES_RESULTS.md` reports restricted rank-16 baselines,
 including the strong low-dimensional random R-block control.
 `R_BLOCK_RANK_SPECTRUM_RESULTS.md` gives the fixed nested-rank diagnostic.
+`R_INPUT_COLUMN_RESULTS.md` identifies a simple coordinate control for the
+observed rank-4 R-block concentration.
 
 `ENGINEERING_PATH_RESULTS.md` records synthetic tests of the new LAPE cache,
 architecture-provenance checks and source-linked retrieval-index path. Their
