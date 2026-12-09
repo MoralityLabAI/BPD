@@ -11,7 +11,7 @@ WORDS = [(i,) for i in range(4)] + list(itertools.product(range(4), repeat=2))
 REV2 = [i for i,w in enumerate(WORDS) if len(w)==2 and max(w)<2]
 REV = [i for i,w in enumerate(WORDS) if max(w)<2]
 RESET = [i for i,w in enumerate(WORDS) if max(w)>=2]
-TRAINED = ('direct','scaled8','compensated8','target4','state16','pca16','random16')
+TRAINED = ('direct','scaled8','compensated8','lr8_equivalent','target4','state16','pca16','random16')
 ARMS = ('clean',*TRAINED,'wrong_scaled8','scalar','sham0','sham1','sham2','sham3')
 TARGET = [512+5*i+4 for i in range(4)]
 STATE = [512+5*i+j for i in range(4) for j in range(4)]
@@ -70,6 +70,8 @@ def audit(path):
             np.testing.assert_allclose(delta,q@(q.T@delta),atol=1e-6)
             np.testing.assert_allclose(z['direct_weights'],z['compensated8_weights'],rtol=2e-5,atol=2e-6)
             assert np.array_equal(hits['direct'],hits['compensated8'])
+            np.testing.assert_allclose(z['scaled8_weights'],z['lr8_equivalent_weights'],rtol=2e-5,atol=2e-6)
+            assert np.array_equal(hits['scaled8'],hits['lr8_equivalent'])
             e=float(hits['scaled8'].mean()-hits['direct'].mean()); effects.append(e); assert e==r['primary']
             assert r['paired_gain']==int((hits['scaled8']&~hits['direct']).sum()) and r['paired_loss']==int((~hits['scaled8']&hits['direct']).sum())
             assert r['shams']==[float(hits['sham0'].mean()-hits['sham1'].mean()),float(hits['sham2'].mean()-hits['sham3'].mean())]
