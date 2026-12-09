@@ -2,10 +2,12 @@
 import argparse,json,os,subprocess,sys,time
 from pathlib import Path
 import psutil
+from research.bpd_foundations.overnight3050.thermal_limits import query_limit
 
 p=argparse.ArgumentParser()
 p.add_argument('--log-dir',type=Path,required=True);p.add_argument('--watch',type=Path,required=True)
 p.add_argument('--deadline',type=float,required=True);p.add_argument('--vramorama',type=Path,required=True)
+p.add_argument('--temperature-limit',type=int,default=82)
 p.add_argument('command',nargs=argparse.REMAINDER)
 a=p.parse_args();cmd=a.command[1:] if a.command and a.command[0]=='--' else a.command
 if not cmd or a.deadline<=time.time() or a.deadline>time.time()+300:p.error('command and deadline within five minutes required')
@@ -26,8 +28,9 @@ def sample(proc=None):
              for x in ([base] if base.is_file() else base.rglob('*')) if x.is_file())
     return dict(epoch=time.time(),temp_c=temp,gpu_used_mib=used,gpu_free_mib=free,available_bytes=available,rss_bytes=rss,output_bytes=size)
 a.log_dir.mkdir(parents=True,exist_ok=False)
+limit,hardware_limits=query_limit(a.temperature_limit)
 verify();initial=sample()
-if initial['temp_c']>=82 or initial['available_bytes']<2*1024**3 or initial['gpu_free_mib']<3072:
+if initial['temp_c']>=limit or initial['available_bytes']<2*1024**3 or initial['gpu_free_mib']<3072:
     (a.log_dir/'supervisor.json').write_text(json.dumps({'status':'not_started','initial':initial})+'\n')
     raise SystemExit('resource gate failed before starting CUDA child')
 start=time.monotonic();reason=None;max_temp=initial['temp_c'];peak_rss=0;peak_gpu=initial['gpu_used_mib'];min_ram=initial['available_bytes'];last_lease=0
@@ -39,7 +42,7 @@ with (a.log_dir/'stdout.log').open('w',encoding='utf8') as log, (a.log_dir/'tele
             peak_gpu=max(peak_gpu,data['gpu_used_mib']);min_ram=min(min_ram,data['available_bytes'])
             telemetry.write(json.dumps(data)+'\n');telemetry.flush()
             if data['epoch']-last_lease>15:verify();last_lease=data['epoch']
-            reason=('temperature' if data['temp_c']>=82 else 'host memory' if data['available_bytes']<2*1024**3 else
+            reason=('temperature' if data['temp_c']>=limit else 'host memory' if data['available_bytes']<2*1024**3 else
                     'RSS cap' if data['rss_bytes']>4*1024**3 else 'VRAM cap' if data['gpu_used_mib']>3072 else
                     'output cap' if data['output_bytes']>2*1024**3 else 'deadline' if data['epoch']>=a.deadline else None)
             if reason:
@@ -56,6 +59,7 @@ with (a.log_dir/'stdout.log').open('w',encoding='utf8') as log, (a.log_dir/'tele
     except subprocess.TimeoutExpired:
         child.kill();code=child.wait()
 receipt=dict(command=cmd,lease_id=lease,initial=initial,deadline=a.deadline,exit_code=code,stop_reason=reason,
+             requested_temperature_limit_c=a.temperature_limit,effective_temperature_limit_c=limit,hardware_limits_c=hardware_limits,
              wall_seconds=time.monotonic()-start,maximum_sampled_temp_c=max_temp,peak_sampled_rss_bytes=peak_rss,
              peak_sampled_gpu_mib=peak_gpu,minimum_sampled_available_bytes=min_ram)
 (a.log_dir/'supervisor.json').write_text(json.dumps(receipt,indent=2)+'\n')
