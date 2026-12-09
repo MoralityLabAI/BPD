@@ -1,5 +1,24 @@
 # LENS-CAT local run report
 
+## December 9 completion
+
+Inkling finished at 6:23 p.m. Singapore time on December 9, 2026. All seven saved traces reached native EOS and passed the oracle. The final Boolean affine inverse trace matched all 2,742 saved tokens on replay, then added 1,728 tokens through EOS. Its 4,470-token trace passed the oracle.
+
+| Gym | Reached EOS | Oracle passes | Generated tokens retained |
+|---|---:|---:|---:|
+| Permutation | 3 | 3 | 1,420 |
+| Boolean affine | 2 | 2 | 5,722 |
+| Relay Audit | 2 | 2 | 1,271 |
+| **Total** | **7** | **7** | **8,413** |
+
+The completed journal contains 25,239 finite BF16 tensors with all three visit captures aligned to every generated token. The final continuation used a 5 GiB PyTorch allocator limit and peaked at 4.28 GiB of sampled reservations. Local verification checked the token prefixes, visit coverage, finite values and oracle answers. The receipt records the pinned execution bundles and SHA-256 hashes of the retained local artifacts. [Final execution receipt](native_stage0_evidence/rtx5080-trace-continuation-20261209T073259Z.json)
+
+To reproduce the continuation, use the pinned runner and local model inputs in the receipt. Supply the frozen plan, capture registration, and a copy of the activation journal at the 2,742-token pause. Register the saved inverse case with `phase2.native_trace_collection register-resume --continue-case CASE_ID --min-free-vram-gib 6 --max-cuda-reserved-mib 5120`. Run `phase2.native_trace_collection run` with that registration under `phase2.trn08_supervisor --timeout 1200 --reserve-vram-mib 768`. Use a fresh attempt directory for the supervisor and worker receipts.
+
+The six-case native competence rerun, frozen lens, gradient utility, retention and weight updates remain pending.
+
+## December 8 pause
+
 The native Inkling run was paused at 11:23 a.m. Taipei time on December 8, 2026, at the user's request. Six of seven saved Inkling traces reached EOS and passed the oracle. The remaining Boolean affine inverse trace has 2,069 tokens saved and is unscored. The supervisor has exited and the journal can resume from the last committed token.
 
 ## Inkling-2-Mini on the RTX 5080
@@ -23,7 +42,7 @@ The December 8 supervisor ran for about 2 hours 20 minutes. The largest sampled 
 
 The same two Boolean affine prompts were also run from scratch on Dory 1.0 4B BF16 with two loops and per-loop KV caches. The forward trace passed in 6,624 tokens and the inverse passed in 14,479. Across both traces, 63,309 activation tensors were verified. Dory's visits 17, 29, and 41 capture its first-traversal pre-MLP residual inputs at decoder layers 8, 14, and 20. Inkling's captures are 2,304-wide and Dory's are 2,560-wide, with separate journals and model identities. [Dory checkpoint](https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16/tree/ee517dd388a9b348890ae1e00dacc5eb4d0c750d)
 
-My live verification read held a SQLite lock during the first Dory inverse attempt. The journal preserved 146 tokens, and I enabled WAL before resuming. The local weights had been removed in a cleanup. I restored the same checkpoint, verified its SHA-256 and replayed all 146 saved tokens before continuing to EOS.
+A concurrent verification read held a SQLite lock during the first Dory inverse attempt. The journal preserved 146 tokens. After enabling WAL and restoring the same SHA-256-verified checkpoint, the worker replayed all 146 saved tokens before continuing to EOS.
 
 ## Lens training status
 
@@ -50,6 +69,7 @@ Paths below are relative to the chat workspace. The checkpoint itself is at `D:/
 | Earlier native competence attempt | `work/lens-cat-native/runs/semantic-competence-20261206T145803Z/worker/competence.json` |
 
 Inkling shard SHA-256 `65e60f51aa1284d4fb022584908c315270334d991828bb774af60584523539d1`.
-Inkling trace export SHA-256 `fe57a00b6116a4769b2f48428ca9917e921994af891594746a5b56447b186a79`.
+December 8 Inkling trace export SHA-256 `fe57a00b6116a4769b2f48428ca9917e921994af891594746a5b56447b186a79`.
+Completed Inkling trace export SHA-256 `d8692c7b38a58dc4505bfbcdbcc18543f8cf16897a8c0e6e756c5a092e91f9b0`.
 Dory trace export SHA-256 `3fe52a594f2b95ebd070b884c2e4cb719bd8d2ebb13b9bf4d153323aad18f1a9`.
 Original code bundles [BPD `e1df5497`](https://github.com/MoralityLabAI/BPD/archive/e1df5497cb27b09ead8ecc4b7f67660b50a02716.zip) and [LoopedTransformers `4b9c9fb2`](https://github.com/MoralityLabAI/LoopedTransformers/archive/4b9c9fb2d794bab095363721c57690a23fab3d10.zip).
