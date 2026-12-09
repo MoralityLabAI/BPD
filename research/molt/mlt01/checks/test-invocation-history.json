@@ -1,0 +1,16 @@
+{
+  "attempts": [
+    {
+      "command": "python -m unittest discover -s research/molt/mlt01 -p test_*.py -v",
+      "exit_code": 1,
+      "cause": "test_architecture relative import under discovery"
+    },
+    {
+      "command": "python -m unittest research.molt.mlt01.test_architecture research.molt.mlt01.test_tasks -v",
+      "exit_code": 1,
+      "cause": "test_tasks absolute import under package invocation",
+      "log": "unit-tests-initial.log"
+    }
+  ],
+  "repair": "Test modules now support package and directory discovery."
+}

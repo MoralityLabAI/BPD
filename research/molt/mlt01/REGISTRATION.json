@@ -1,0 +1,315 @@
+{
+  "architectures": [
+    "residual",
+    "molt_r",
+    "molt_kv",
+    "umolt"
+  ],
+  "artifacts": [
+    "registration and protocol source commit",
+    "task split and pair roster manifest",
+    "environment and commands",
+    "upstream and local source hashes",
+    "final local synthetic checkpoints",
+    "full logits NPZ for every evaluated condition",
+    "model-root scores and geometry certificates",
+    "strict EvalMath input/output and exit status",
+    "replay receipt and SHA256 manifest"
+  ],
+  "branch": "research/mlt01-causal-memory-transport",
+  "date": "2026-12-09",
+  "experiment_id": "BPD-MLT-01",
+  "gates": {
+    "baseline_fidelity": "Each model requires at least 90% exact all20 signatures separately on clean recipient and clean donor prefixes (at least 58 of 64 for each). Retain failed seeds in all scheduled-seed summaries and preflight; flag causal interpretation as fidelity-limited.",
+    "confirmation": "no confirmation roster, release manifest, or confirmation run authorized",
+    "failure_retention": "retain every scheduled seed, arm, failed check, and completed receipt; no result-based exclusions",
+    "structural_replay": "freeze tolerances and pass identity/whole-history replay checks before partial-graft interpretation"
+  },
+  "interventions": {
+    "diagnostics": [
+      "last-position K only",
+      "last-position V only",
+      "U-MoLT encoder cache only",
+      "U-MoLT decoder cache only",
+      "same-state last-position joint KV, from recipient roster cyclic shift by two; optional engineering diagnostic frozen before training, reported as executed or skipped"
+    ],
+    "geometry_audits": [
+      "actual displacement per cache component",
+      "recipient radius",
+      "donor endpoint radius",
+      "sham endpoint radius",
+      "unedited-entry equality",
+      "sphere-intersection degeneracy"
+    ],
+    "numeric_tolerances": "frozen in adapter tests and source manifest before development scoring",
+    "primary": "joint K and V graft at last prefix boundary position in all applicable cache components",
+    "sham_geometry": "per pair and edited cache component, match donor displacement and donor endpoint radius around recipient; preserve all unedited entries",
+    "shams": 4,
+    "structural_controls": [
+      "recipient identity replay",
+      "whole prefix-history donor cache graft with donor clean continuation reference"
+    ]
+  },
+  "limits": [
+    "whole-history transfer is a structural replay control",
+    "model parameter counts and cache sizes differ across architectures",
+    "cross-architecture physical intervention doses differ",
+    "fixed training loop schedule does not test hybrid decoding throughput",
+    "development data are exposed to this pilot",
+    "no inference of a localized universal state from donor-following alone",
+    "5\u201310M models and additional task families remain future configurations",
+    "architecture rates are descriptive; no architecture-ranking claim is registered"
+  ],
+  "model": {
+    "detach_loop_feedback": false,
+    "equal_per_loop_loss": true,
+    "hidden_size": 32,
+    "intermediate_size": 64,
+    "num_decoder_layers_umolt": 1,
+    "num_encoder_layers_umolt": 1,
+    "num_heads": 4,
+    "num_kv_heads": 2,
+    "num_layers_plain": 2,
+    "num_loops": 2,
+    "vocab_size": 8
+  },
+  "preflight": {
+    "confirm_units_authorized": 0,
+    "confirm_units_planned": 64,
+    "expected_scope": "REDESIGN_OR_PILOT_ONLY; three seed roots cannot establish the requested 95/95 sham envelope",
+    "external_sham_floor": null,
+    "heldout_sealed": false,
+    "independent_unit": "training seed/model root within each architecture",
+    "pilot_from_development_only": true,
+    "sham_confidence": "0.95",
+    "sham_effects": "four sham-minus-recipient-clean exact donor-signature effects and two paired sham-sham effects, aggregated within model seed",
+    "sham_quantile": "0.95",
+    "source_metadata": "EVALMATH_SOURCE.json",
+    "strict": true,
+    "units_independent": true
+  },
+  "primary": {
+    "aggregation": "paired exact-signature fraction within each model, then retain one effect per training seed for each architecture",
+    "alpha": "0.05",
+    "contrast": "last-boundary joint KV graft minus mean of four matched joint-KV shams",
+    "direction": "positive",
+    "measurement_resolution": "1/256",
+    "outcome": "all 20 continuation argmax predictions equal the donor-state oracle signature on the same edited prefix",
+    "planned_comparisons": 4,
+    "scientific_min_effect": "0.10",
+    "target_effect": "0.25"
+  },
+  "protocol_path": "research/molt/mlt01/PROTOCOL.md",
+  "repository": "MoralityLabAI/BPD",
+  "schema": "BPD/MLT01-registration/v1",
+  "scope": "new development pilot; fixed loop schedule; CPU FP32",
+  "secondary_reporting": [
+    "clean recipient all20 signature",
+    "clean donor all20 signature",
+    "all six reversible continuations",
+    "all fourteen reset-containing continuations",
+    "per-word full-vocabulary accuracy",
+    "wrong-bit outputs",
+    "non-bit outputs",
+    "equivalent-word disagreement",
+    "reset recovered and corrupted relative to clean recipient",
+    "gain and loss in recipient-truth accuracy",
+    "all model-fit failures",
+    "parameter count and cache scalar/byte count by architecture"
+  ],
+  "task": {
+    "algebra": "unary functions on one bit",
+    "boundary_token": "READ",
+    "continuation_lengths": [
+      1,
+      2
+    ],
+    "continuations": [
+      [
+        "I"
+      ],
+      [
+        "X"
+      ],
+      [
+        "Z"
+      ],
+      [
+        "O"
+      ],
+      [
+        "I",
+        "I"
+      ],
+      [
+        "I",
+        "X"
+      ],
+      [
+        "I",
+        "Z"
+      ],
+      [
+        "I",
+        "O"
+      ],
+      [
+        "X",
+        "I"
+      ],
+      [
+        "X",
+        "X"
+      ],
+      [
+        "X",
+        "Z"
+      ],
+      [
+        "X",
+        "O"
+      ],
+      [
+        "Z",
+        "I"
+      ],
+      [
+        "Z",
+        "X"
+      ],
+      [
+        "Z",
+        "Z"
+      ],
+      [
+        "Z",
+        "O"
+      ],
+      [
+        "O",
+        "I"
+      ],
+      [
+        "O",
+        "X"
+      ],
+      [
+        "O",
+        "Z"
+      ],
+      [
+        "O",
+        "O"
+      ]
+    ],
+    "dataset_semantic_sha256": "cfeaa918e46c0cc16db1f111d80a2fd09c8ac46edef67c94c81e1c67aed43819",
+    "development_pairs_per_model": 64,
+    "development_split": "int.from_bytes(SHA256(UTF8('MLT01/v1/' + five-letter I/X/Z/O word)), 'big') modulo 5 == 0",
+    "development_words": 197,
+    "distinct_prefix_tuples_in_development_roster": 128,
+    "functions": {
+      "I": [
+        0,
+        1
+      ],
+      "O": [
+        1,
+        1
+      ],
+      "X": [
+        1,
+        0
+      ],
+      "Z": [
+        0,
+        0
+      ]
+    },
+    "model_conditions_share_task_recipe": true,
+    "padding": {
+      "input": "READ",
+      "loss": "ignore -1 targets",
+      "target": -1
+    },
+    "pairing": "unique recipient/donor prefixes of equal length with opposing oracle boundary bits; balanced target bits; deterministic roster emitted before training; selection uses no continuation logits",
+    "prefix_operations": 5,
+    "roster_file": "TASK_ROSTER.json",
+    "shared_fixed_roster_across_models": true,
+    "split_encoding_contract": "UTF8('MLT01/v1/' + five-letter I/X/Z/O word); SHA-256 interpreted as an unsigned big-endian integer",
+    "train_example": "BOS, initial bit, five prefix operations, READ, continuation, READ",
+    "train_split": "int.from_bytes(SHA256(UTF8('MLT01/v1/' + five-letter I/X/Z/O word)), 'big') modulo 5 != 0",
+    "training_sequence_lengths": [
+      10,
+      11
+    ],
+    "training_sequences": 33080,
+    "training_supervised_positions": [
+      9,
+      10
+    ],
+    "training_words": 827,
+    "vocabulary": {
+      "BIT_0": 1,
+      "BIT_1": 2,
+      "BOS": 0,
+      "I": 3,
+      "O": 6,
+      "READ": 7,
+      "X": 4,
+      "Z": 5
+    }
+  },
+  "tests": {
+    "loop_counts": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "required": [
+      "causal future-token masking",
+      "strict-prefix memory visibility",
+      "identity replay parity",
+      "whole-history donor replay parity",
+      "K-only and V-only mutation isolation",
+      "sham displacement and endpoint-radius matching",
+      "full-vocabulary argmax and unary signature scoring"
+    ],
+    "training_loop_counts": [
+      2
+    ]
+  },
+  "training": {
+    "optimizer_betas": [0.9, 0.95],
+    "optimizer_epsilon": 1e-8,
+    "gradient_clip_norm": 1.0,
+    "batch_size": 64,
+    "checkpoint_selection": "final fixed-step checkpoint",
+    "cpu_threads_per_run": 1,
+    "dense_state_supervision": "all non-BOS input positions; full 8-way vocabulary logits",
+    "dtype": "float32",
+    "early_stopping": false,
+    "learning_rate": 0.003,
+    "loss": "mean supervised-position cross entropy, equally weighted across both loops",
+    "optimizer": "AdamW",
+    "seeds": [
+      11,
+      23,
+      37
+    ],
+    "steps": 512,
+    "weight_decay": 0.01
+  },
+  "unit": {
+    "architecture_generalization": "independently initialized and trained model seed; paired across architectures",
+    "continuation_outcomes_per_condition_per_model": 1280,
+    "n_independent_seed_roots": 3,
+    "n_models": 12,
+    "prefix_pairs_per_model": 64,
+    "repeated_measures": "64 paired prefixes, their 20 continuations, cache components, interventions, and loop steps within each model"
+  },
+  "upstream": {
+    "commit": "16eac5a8af0ebdc72d1b1a3e38ff8fa6ddea5ac5",
+    "repository": "hustvl/MoLT"
+  }
+}
