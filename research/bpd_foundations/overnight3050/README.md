@@ -45,6 +45,8 @@ including the strong low-dimensional random R-block control.
 observed rank-4 R-block concentration.
 `LENS_INPUT_SCALE_RESULTS.md` reports the pre-intervention latent-input
 scales that motivated a fixed computational counterfactual.
+`TARGET_COLUMN_SUBSPACE_RESULTS.md` compares the target-coordinate control
+with the fixed PCA, Theta and random subspaces.
 
 `ENGINEERING_PATH_RESULTS.md` records synthetic tests of the new LAPE cache,
 architecture-provenance checks and source-linked retrieval-index path. Their
