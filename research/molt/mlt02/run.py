@@ -182,7 +182,6 @@ def root(job):
     started=time.perf_counter()
     result=dict(arm=arm,stage=stage,seed=seed,budget=budget,budgets={})
     try:
-        configure_cpu()
         model=make_model(arm,seed,hidden=32,layers=2,loops=2)
         result["parameters"]=sum(p.numel() for p in model.parameters())
         xs,ys=map(torch.from_numpy,training_arrays(r))
@@ -232,10 +231,11 @@ def planner_spec(arm,name,rows):
 
 def plan(spec,folder,label):
     write_json(folder/f"{label}_input.json",spec)
-    # Exact source copied from EvalMath in MLT01; CLI strict exit equivalent.
-    output=preflight(spec)
-    write_json(folder/f"{label}_output.json",output)
-    write_json(folder/f"{label}_exit.json",{"strict":True,"exit_code":0 if output["decision"]=="READY_FOR_CONFIRMATION" else 2})
+    proc=subprocess.run([sys.executable,str(OLD/"evalmath_preflight.py"),"--pilot",str(folder/f"{label}_input.json"),"--out",str(folder/f"{label}_output.json"),"--strict"],capture_output=True,text=True)
+    write_json(folder/f"{label}_exit.json",dict(strict=True,exit_code=proc.returncode,stdout=proc.stdout,stderr=proc.stderr))
+    if proc.returncode not in (0,2): raise RuntimeError("EvalMath preflight execution failed")
+    output=json.loads((folder/f"{label}_output.json").read_text())
+    assert output==preflight(spec)
     return output
 
 def manifest(folder):
@@ -265,7 +265,7 @@ def main():
         python=platform.python_version(),torch=torch.__version__,numpy=np.__version__,platform=platform.platform(),
         cpu_count=os.cpu_count(),source_sha256={str(p.relative_to(HERE.parent)):sha(p) for p in sources},
         prior_decision=prior["decision"],confirmation_authorized=0))
-    with ProcessPoolExecutor(max_workers=args.workers,mp_context=get_context("spawn")) as pool:
+    with ProcessPoolExecutor(max_workers=args.workers,mp_context=get_context("spawn"),initializer=configure_cpu) as pool:
         cal=list(pool.map(root,[(arm,"calibration",s,max(BUDGETS),str(out),r) for s in CAL]))
         budget=choose_budget(cal)
         write_json(out/"CALIBRATION.json",dict(rows=cal,selected_budget=budget,admitted=budget is not None))
