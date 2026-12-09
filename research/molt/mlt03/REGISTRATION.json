@@ -1,0 +1,81 @@
+{
+  "schema": "BPD/MLT03-registration/v1",
+  "parent": "c3f24cf6e21651361cb34f66a312c1f2baa1998b",
+  "scope": "development pilot only; no sealed confirmation",
+  "architectures": [
+    "residual",
+    "molt_r",
+    "molt_kv",
+    "umolt"
+  ],
+  "seeds": [
+    311,
+    313,
+    317
+  ],
+  "model": {
+    "hidden": 32,
+    "layers": 2,
+    "loops": 2
+  },
+  "training": {
+    "steps": 3072,
+    "batch": 64,
+    "lr": 0.003,
+    "betas": [
+      0.9,
+      0.95
+    ],
+    "weight_decay": 0.01,
+    "clip": 1,
+    "checkpoints": [
+      512,
+      1024,
+      2048,
+      3072
+    ],
+    "dtype": "FP32",
+    "selection": "fixed common budget; calibration readouts diagnostic, never choose checkpoints"
+  },
+  "task": {
+    "head_operations": 5,
+    "suffix_operations": 3,
+    "suffix_alphabet": "IX",
+    "dev_pairs": 64,
+    "cal_pairs": 32,
+    "head_split": "per state, SHA256 MLT03/head/word rank among reset-containing heads; first160 development, next80 calibration; remaining heads including no-reset training",
+    "quartet": "all four distinct head words, initial bit and three reversible suffix tokens identical; two heads per boundary state; alternate same-state and opposite-state donors independent within quartet, no head reused across quartets",
+    "balance": "eight tails x eight groups (dev), four groups (cal), balance initial and recipient bit within each tail",
+    "continuations": 20
+  },
+  "evaluation": {
+    "dtype": "FP64 forward with public logits cast retained",
+    "cuts": [
+      1,
+      2,
+      4
+    ],
+    "controls": [
+      "4 spherical shams matched to opposite donor per selected component and pair",
+      "raw same-state donor, identical suffix",
+      "dose/radius matched projection of same-state endpoint direction, fallback random only if degenerate",
+      "alternate opposite-state donor, same suffix",
+      "identity and full donor replay"
+    ],
+    "primary": "suffix4 donor exact all20 minus dose/radius-matched coherent-direction same-state control",
+    "secondary": "suffix1/2 and suffix4 vs mean four spherical shams, raw same-state/alternate opposite descriptive",
+    "planned_comparisons": 24,
+    "scientific_min_effect": "0.10",
+    "target_effect": "0.25",
+    "measurement_resolution": "1/256",
+    "sham_quantile": "0.95",
+    "sham_confidence": "0.95",
+    "confirm_units_planned": 64,
+    "confirm_units_authorized": 0,
+    "clean_gate": 58,
+    "parity_tolerance": 0.00002,
+    "geometry_tolerance": 0.000002
+  },
+  "failure_policy": "all roots retained; missing evidence prevents complete inference; report clean fidelity and structural status; no seed replacement",
+  "preflight": "prior MLT02 suffix4 effects are selection-exposed planning proxy only; run strict pinned planner before new fits and for all 24 measured contrasts"
+}
