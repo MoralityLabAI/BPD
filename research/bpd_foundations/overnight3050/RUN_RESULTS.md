@@ -1,5 +1,9 @@
 # Local run: partial engineering and thermal stop
 
+This is a historical snapshot. Later provisioned-checkpoint results are
+listed in [README.md](README.md); status statements below describe this
+earlier run and are not the current Qwen or Theta status.
+
 For later CPU gradient baselines and a tiny random-model Theta CUDA smoke,
 see [CONTINUATION_RESULTS.md](CONTINUATION_RESULTS.md). Those checks do not
 change the pretrained Theta or Dory behavioral status described below.

@@ -1,5 +1,8 @@
 # Source-linked Qwen retrieval index
 
+The availability statement at the end describes the earlier engineering
+run. The later genuine Qwen index is documented in `QWEN_INDEX_RESULTS.md`.
+
 `semantic_index.py` builds a local Qwen3-Embedding-0.6B index from the
 shareable `ATLAS.jsonl` rows. It embeds the ID, objective, physical
 constraints, geometry descriptions, model provenance, optimizer and control

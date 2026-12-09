@@ -1,5 +1,8 @@
 # LAPE bridge controls and native tensor caches
 
+The availability statements at the end describe the earlier engineering
+run; see [README.md](README.md) for later provisioned-checkpoint results.
+
 The bridge now saves the fit-only ridge map, the shuffled-correspondence ridge
 map and the family-weighted fit-target mean alongside its alignment report.
 `cache_lape.py` converts the collector's custom small-Qwen vectors into

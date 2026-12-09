@@ -1,5 +1,8 @@
 # Qwen LAPE collection prerequisites
 
+Availability statements below describe the earlier engineering run; see
+[README.md](README.md) for later provisioned-checkpoint results.
+
 The original collector's CUDA path accepted any nonempty lease string. It
 now requires an inherited ID matched to the live VRAMorama ledger, and it
 checks the pinned tokenizer's attended terminal token at the last position. The Qwen model

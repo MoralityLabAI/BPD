@@ -1,5 +1,9 @@
 # CPU gradient baselines and synthetic Theta device smoke
 
+This is a historical snapshot. Later real-checkpoint results are listed in
+[README.md](README.md); the availability statements below refer to this
+earlier continuation only.
+
 These continuation checks add no pretrained Theta or behavioral result.
 The Qwen and Theta checkpoints and genuine LAPE store remain unlocated in
 the searched local stores. The earlier Dory capture remains stopped at 82 C.

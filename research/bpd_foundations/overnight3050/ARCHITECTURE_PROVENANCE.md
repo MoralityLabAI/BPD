@@ -1,5 +1,9 @@
 # Architecture-family provenance contract
 
+The availability statement at the end describes the earlier engineering
+run. The later frozen family evidence is in
+`receipts/family_translation_input/`.
+
 The paired split must not rely on arbitrary key prefixes. Before collection,
 place a provenance JSON file and its local, shareable source evidence in one
 directory. Each metadata family needs one unique canonical architecture ID,
