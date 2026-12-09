@@ -47,6 +47,8 @@ observed rank-4 R-block concentration.
 scales that motivated a fixed computational counterfactual.
 `TARGET_COLUMN_SUBSPACE_RESULTS.md` compares the target-coordinate control
 with the fixed PCA, Theta and random subspaces.
+`LENS_Z_SCALE_COUNTERFACTUAL_RESULTS.md` records a fixed forward/gradient
+sensitivity check and the failed original-cohort derivative audit.
 
 `ENGINEERING_PATH_RESULTS.md` records synthetic tests of the new LAPE cache,
 architecture-provenance checks and source-linked retrieval-index path. Their

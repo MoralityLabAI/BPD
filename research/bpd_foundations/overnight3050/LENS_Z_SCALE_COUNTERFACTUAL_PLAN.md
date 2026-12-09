@@ -8,7 +8,8 @@ with exactly one fixed counterfactual (`z` multiplier 8 applied to the
 output of E before the existing R input). Eight reverses the explicit `/8`
 factor in the lens input; it was selected after observing the scale mismatch.
 The target input, all weights, teacher models, objective, 128 prefixes and
-16 chunks per root stay fixed. No optimizer or model is trained in this
+16 chunks per root stay fixed. Teacher reconstruction repeats their
+already-registered training; no lens or repair model is optimized in this
 comparison. The forward function changes under multiplier 8, including its
 nonlinearity, so this is a computational gradient sensitivity, not an
 isolated proof of mechanism or a matched-dose behavioral intervention.
