@@ -21,6 +21,9 @@ subsequently passed family-heldout alignment criterion.
 `THETA_TRANSLATED_RESULTS.md` records the numerical shortfall and the
 incomplete cross-device control checks; no causal claim follows. The
 post-result discrimination check is in `LAPE_EXPLORATORY_RESULTS.md`.
+The post-result PCA sensitivity check and research priorities are in
+`PCA_ROOT_STABILITY_RESULTS.md` and `RESEARCH_ROADMAP.md`.
+`HANDOFF_20261209.md` records the final input, test and statistical checks.
 
 `ENGINEERING_PATH_RESULTS.md` records synthetic tests of the new LAPE cache,
 architecture-provenance checks and source-linked retrieval-index path. Their
