@@ -32,6 +32,9 @@ matched-sham reconstruction.
 `FDN07_PREFLIGHT_REPLAY_RESULTS.md` binds those reconstructed root effects
 and controls to a strict replay of the historical pinned EvalMath preflight.
 
+`PROVISION_RESTART_RESULTS.md` records the user-authorized local provisioning,
+the verified Qwen inputs and runtime import, and the later 82 C thermal stop.
+
 The 24-root CPU export and the independent first-chunk directional checks
 are in `receipts/cpu_export/`. These are native lens gradients prepared
 for observational geometry; no Theta model was loaded and the gradient
