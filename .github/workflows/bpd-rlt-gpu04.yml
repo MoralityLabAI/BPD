@@ -29,3 +29,12 @@ jobs:
       - run: python -B -m unittest research.bpd_foundations.rlt_gpu04.test_experiment -v
       - run: python -B -m research.bpd_foundations.rlt_gpu04.gym --device cpu --smoke --out runs/gpu04-cpu-smoke
       - run: python -B -m research.bpd_foundations.rlt_gpu04.audit runs/gpu04-cpu-smoke
+      - run: python -B -m research.bpd_foundations.rlt_gpu04.gym --device cpu --smoke --out runs/gpu04-cpu-replay
+      - run: python -B -m research.bpd_foundations.rlt_gpu04.replay runs/gpu04-cpu-smoke runs/gpu04-cpu-replay
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gpu04-cpu-engineering-receipts
+          path: |
+            runs/gpu04-cpu-smoke/receipt.json
+            runs/gpu04-cpu-replay/receipt.json
+          if-no-files-found: error

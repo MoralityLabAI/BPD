@@ -203,6 +203,7 @@ def run(seed,device,smoke=False):
     # No held outcomes accessed until this selection is frozen.
     values={}
     with torch.no_grad():
+        raw["train_z"]=lens(l,target)[0].cpu().numpy()
         train_alpha=allocations(l,target)
         for name,a in train_alpha.items():
             p=rollout(m,h,l,tokens,target,direction,a)
@@ -217,6 +218,7 @@ def run(seed,device,smoke=False):
     g=torch.Generator().manual_seed(seed+50000)
     def noise(shape): return torch.randn(shape,generator=g).to(device)
     with torch.no_grad():
+        raw["held_z"]=lens(l,target)[0].cpu().numpy()
         a=allocations(l,target)
         ix=shuffle_indices(target)
         raw["shuffle_index"]=ix.cpu().numpy()

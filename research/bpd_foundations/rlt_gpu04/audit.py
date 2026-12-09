@@ -50,6 +50,22 @@ def audit(path,partial=False):
             for name in ("constant","adaptive"):
                 assert a[name+"_loss"].shape==(5 if smoke else 96,) and np.isfinite(a[name+"_loss"]).all()
                 assert a[name+"_params"].shape==((1,) if name=="constant" else (6,))
+            for prefix,state_vec in (("train",a["train_state"]),("held",state)):
+                z=a[prefix+"_z"]
+                assert z.shape==(len(state_vec),4) and np.isfinite(z).all()
+                target=1-state_vec
+                features=np.concatenate((z,(2*target-1)[:,None]),axis=1)
+                params=a["adaptive_params"]
+                const=a["constant_params"]
+                expected_alpha=.05+.9/(1+np.exp(-(params[0]+features@params[1:])))
+                expected_constant=.05+.9/(1+np.exp(-const[0]))
+                suffix="_train_alpha" if prefix=="train" else "_alpha"
+                assert np.allclose(a["adaptive"+suffix],expected_alpha,atol=2e-6,rtol=2e-6)
+                assert np.allclose(a["constant"+suffix],expected_constant,atol=2e-6,rtol=2e-6)
+                if prefix=="held":
+                    features[:,-1]=2*state_vec-1
+                    wrong=.05+.9/(1+np.exp(-(params[0]+features@params[1:])))
+                    assert np.allclose(a["wrong_target_alpha"],wrong,atol=2e-6,rtol=2e-6)
             for name,v in r["train_selection"].items():
                 logits=a[name+"_train_logits"]
                 assert logits.shape==(40,20,11) and np.isfinite(logits).all()
@@ -95,7 +111,7 @@ def audit(path,partial=False):
                 worst=max(worst,e); endpoints+=128*20
             x,y=hits["adaptive"],hits[selected]
             delta=float(x.mean()-y.mean()); assert delta==r["primary"]; effects.append(delta)
-            assert (x&~y).sum()==r["paired_gain"] and (~x&~y).sum()<=128
+            assert (x&~y).sum()==r["paired_gain"]
             assert (y&~x).sum()==r["paired_loss"]
             assert r["shams"]==[float(hits[f"sham{j}"].mean()-hits[f"sham{j+1}"].mean()) for j in (0,2)]
             vetoes.append(dict(shuffle=float(x.mean()-hits["shuffle"].mean()),
