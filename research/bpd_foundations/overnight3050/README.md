@@ -30,6 +30,8 @@ development extension of the already frozen translator.
 attempted deeper-TRM gradients remain unscored after failed numerical checks.
 `LAPE_INDEX_INVARIANCE_RESULTS.md` records a post-result diagnostic of the
 already exposed six-family metadata and its layer-number grouping.
+`LAPE_PROMPT_PERTURBATION_RESULTS.md` reports fixed wrapper and numeric-name
+perturbations against the original stored targets.
 
 `ENGINEERING_PATH_RESULTS.md` records synthetic tests of the new LAPE cache,
 architecture-provenance checks and source-linked retrieval-index path. Their
