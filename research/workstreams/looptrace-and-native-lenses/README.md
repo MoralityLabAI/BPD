@@ -2,6 +2,18 @@
 
 [Back to the BPD workstream index](../README.md). This is a point-in-time routing map, not a CI result or promotion decision.
 
+## MLT-01: MoLT cache transport
+
+[MLT-01 bundle](../../molt/mlt01/README.md) records twelve CPU development fits
+across residual looping, MoLT-R, MoLT-KV, and U-MoLT. Its three seed roots per
+architecture yield `REDESIGN_OR_PILOT_ONLY`. All scheduled fits and the failed
+MoLT-KV FP32 parity gate are preserved. The
+[registration](https://github.com/MoralityLabAI/BPD/tree/c3d14d1774cbe02ccfc0d1c30a616befc117436f/research/molt/mlt01)
+pins the protocol and task roster; [results](../../molt/mlt01/RESULTS.md) link the
+checkpoint, full-logit, numerical-audit, and replay receipts.
+
+## Prior workstream snapshot
+
 | PR | Work | Snapshot head / base | Routing note |
 |---|---|---|---|
 | [#274](https://github.com/MoralityLabAI/BPD/pull/274) | LT-08 Terra instrument validation and checkpoint blocker | [`e31bee07`](https://github.com/MoralityLabAI/BPD/tree/e31bee07feac62d7c5829e80b20dfc53993272ba) → `research/lt08-native-transport` | Draft. Needs exact-head and evidence review before promotion. |
