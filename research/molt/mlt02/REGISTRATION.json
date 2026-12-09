@@ -1,0 +1,90 @@
+{
+  "schema": "BPD/MLT02-registration/v1",
+  "date": "2026-12-09",
+  "parent": "39d23ce29a90908e0cb39e8036f34e7061e915bb",
+  "scope": "development only; zero authorized confirmation roots",
+  "architectures": [
+    "residual",
+    "molt_r",
+    "molt_kv",
+    "umolt"
+  ],
+  "calibration_seeds": [
+    101,
+    103,
+    107
+  ],
+  "development_seeds": [
+    211,
+    223,
+    227
+  ],
+  "budgets": [
+    512,
+    1024,
+    1536
+  ],
+  "model": {
+    "hidden": 32,
+    "layers": 2,
+    "loops": 2
+  },
+  "training": {
+    "batch_size": 64,
+    "lr": 0.003,
+    "betas": [
+      0.9,
+      0.95
+    ],
+    "weight_decay": 0.01,
+    "clip": 1,
+    "dtype": "FP32"
+  },
+  "calibration": {
+    "words": 96,
+    "pairs": 64,
+    "split": "SHA256 MLT02/cal/word rank from MLT01 training words; exclude from new training",
+    "gate": "each of three roots must score >=58/64 clean exact all20 signatures in each direction at same budget",
+    "selection": "earliest common passing budget for each arm; if none, block that arm before new development interventions"
+  },
+  "development": {
+    "pairs": 64,
+    "split": "exclude all words scored in MLT01 from its development partition; sort by SHA256 of MLT02/dev/state/bit/word; balance 32 recipient bits each; disjoint words across partitions",
+    "gate": "retain all three fresh roots even if clean fidelity fails"
+  },
+  "evaluation": {
+    "dtype": "FP64 forward; upstream output cast retained",
+    "fp32_clean_comparison": true,
+    "cuts": [
+      1,
+      2,
+      4
+    ],
+    "umolt_extra": [
+      [
+        "encoder",
+        4
+      ],
+      [
+        "decoder",
+        4
+      ]
+    ],
+    "shams": 4,
+    "geometry_tolerance": 0.000002,
+    "cache_parity_tolerance": 0.00002,
+    "scope": "cut-specific within-arm effects; compare physical scalars and dose; no equal-dose claim between cuts or arms",
+    "primary": "joint suffix4 KV minus mean four suffix4 matched shams, all20 donor signatures",
+    "diagnostic": "suffix1, suffix2, encoder-only and decoder-only suffix4; same-state swaps per cut",
+    "planned_comparisons": 14,
+    "scientific_min_effect": "0.10",
+    "target_effect": "0.25",
+    "measurement_resolution": "1/256",
+    "sham_quantile": "0.95",
+    "sham_confidence": "0.95",
+    "confirm_units_planned": 64,
+    "confirm_units_authorized": 0
+  },
+  "failure_policy": "retain all scheduled outcomes, exceptions and gate failures; no replacement roots; no confirmation; prior strict replay failure stays in MLT01",
+  "preflight": "use pinned MLT01 planner and prior one-position development effects before new fits, as planning proxy only; repeat using MLT02 effects per executed contrast"
+}
