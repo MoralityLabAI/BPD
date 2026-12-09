@@ -32,6 +32,8 @@ attempted deeper-TRM gradients remain unscored after failed numerical checks.
 already exposed six-family metadata and its layer-number grouping.
 `LAPE_PROMPT_PERTURBATION_RESULTS.md` reports fixed wrapper and numeric-name
 perturbations against the original stored targets.
+`THETA_SUBSPACE_OVERLAP_RESULTS.md` reports a fixed-base comparison of the
+previously sampled conditioning subspaces.
 
 `ENGINEERING_PATH_RESULTS.md` records synthetic tests of the new LAPE cache,
 architecture-provenance checks and source-linked retrieval-index path. Their
