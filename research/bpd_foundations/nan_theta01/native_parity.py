@@ -114,7 +114,7 @@ def materialize_rotary_frequency(model, device):
         rotary.inv_freq = inv_freq.to(device=device)
 
 
-def stream_modules(model, stack, budget, *, device, dtype, root, tensors):
+def stream_module_weights(groups, stack, budget, *, device, dtype, root, tensors):
     """Temporarily materialize each native module, preserving parameter identity."""
     # Bounded reads avoid materializing an entire multi-GiB mapping on Windows.
     shards = {} if tensors is None else {name: stack.enter_context((root / name).open("rb"))
@@ -153,12 +153,16 @@ def stream_modules(model, stack, budget, *, device, dtype, root, tensors):
         stack.callback(module.register_forward_pre_hook(materialize).remove)
         stack.callback(module.register_forward_hook(lambda *_: restore(), always_call=True).remove)
 
-    attach("model.embed_tokens", model.model.embed_tokens)
-    for i, layer in enumerate(model.model.layers):
-        attach(f"model.layers.{i}", layer)
-    attach("model.norm", model.model.norm)
-    attach("lm_head", model.lm_head)
+    for name, module in groups:
+        attach(name, module)
     return read_bytes
+
+
+def stream_modules(model, stack, budget, *, device, dtype, root, tensors):
+    groups = [("model.embed_tokens", model.model.embed_tokens)]
+    groups.extend((f"model.layers.{i}", layer) for i, layer in enumerate(model.model.layers))
+    groups.extend((("model.norm", model.model.norm), ("lm_head", model.lm_head)))
+    return stream_module_weights(groups, stack, budget, device=device, dtype=dtype, root=root, tensors=tensors)
 
 
 def metrics(a, b):

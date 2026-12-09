@@ -75,7 +75,12 @@ def main():
     parser.add_argument("--fixture", action="store_true")
     parser.add_argument("--collatz-smoke", type=Path)
     parser.add_argument("--comparator", action="store_true")
+    parser.add_argument("--lape-nanbeige", type=Path)
+    parser.add_argument("--lape-theta", type=Path)
     args = parser.parse_args()
+    lape = args.lape_nanbeige is not None or args.lape_theta is not None
+    if lape and (not args.lape_nanbeige or not args.lape_theta or args.fixture or args.collatz_smoke or args.comparator):
+        parser.error("Provide both LAPE inputs and use a separate run from Nanbeige parity or Collatz")
     args.out_dir.mkdir(parents=False, exist_ok=False)
     receipt = {"registered_temperature_limit_c": THERMAL_STOP_C, "gpu_cap_mib": GPU_CAP_MIB,
                "start_free_mib": GPU_START_FREE_MIB, "started": False, "child_exit": None}
@@ -94,15 +99,20 @@ def main():
         if reason is None and (initial["free_mib"] < GPU_START_FREE_MIB or initial["utilization_pct"] > 5):
             reason = "GPU admission capacity or utilization"
         if reason is None:
-            command = [sys.executable, "-m", "research.bpd_foundations.nan_theta01.native_parity", "--cuda-worker",
-                       "--snapshot", str(args.snapshot.resolve()), "--out", str((args.out_dir / "parity.json").resolve())]
-            if args.fixture:
-                command.append("--fixture")
-            if args.collatz_smoke:
-                command.extend(("--collatz-smoke", str(args.collatz_smoke.resolve())))
-            if args.comparator:
-                command.append("--comparator")
-            env = {**os.environ, "CUDA_VISIBLE_DEVICES": gpu, "NAN_THETA01_GUARDED_GPU": "1", "HF_HUB_OFFLINE": "1"}
+            if lape:
+                command = [sys.executable, "-m", "research.bpd_foundations.nan_theta01.native_lape",
+                           "--nanbeige", str(args.lape_nanbeige.resolve()), "--theta", str(args.lape_theta.resolve())]
+            else:
+                command = [sys.executable, "-m", "research.bpd_foundations.nan_theta01.native_parity", "--cuda-worker"]
+                if args.fixture:
+                    command.append("--fixture")
+                if args.collatz_smoke:
+                    command.extend(("--collatz-smoke", str(args.collatz_smoke.resolve())))
+                if args.comparator:
+                    command.append("--comparator")
+            command.extend(("--snapshot", str(args.snapshot.resolve()), "--out", str((args.out_dir / "parity.json").resolve())))
+            env = {**os.environ, "CUDA_VISIBLE_DEVICES": gpu, "NAN_THETA01_GUARDED_GPU": "1", "HF_HUB_OFFLINE": "1",
+                   "TRANSFORMERS_OFFLINE": "1"}
             with (args.out_dir / "worker.log").open("x", encoding="utf-8") as log, \
                     (args.out_dir / "telemetry.jsonl").open("x", encoding="utf-8") as telemetry:
                 child = subprocess.Popen(command, env=env, stdout=log, stderr=subprocess.STDOUT)
