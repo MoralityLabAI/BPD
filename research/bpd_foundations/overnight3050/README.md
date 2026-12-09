@@ -28,6 +28,8 @@ The post-result PCA sensitivity check and research priorities are in
 development extension of the already frozen translator.
 `ONE_BLOCK_FRESH_RESULTS.md` reports a later fresh-root observation; the
 attempted deeper-TRM gradients remain unscored after failed numerical checks.
+`LAPE_INDEX_INVARIANCE_RESULTS.md` records a post-result diagnostic of the
+already exposed six-family metadata and its layer-number grouping.
 
 `ENGINEERING_PATH_RESULTS.md` records synthetic tests of the new LAPE cache,
 architecture-provenance checks and source-linked retrieval-index path. Their
