@@ -182,3 +182,42 @@ Next: generate a train-only certificate acceptance receipt with free
 Inkling and paired oracle controls; calibrate difficulty only on train
 roots. Before broad neural training, establish a competitive solver
 baseline and measure whether the neural proposal can reduce wall time.
+
+---
+
+## CAPSPIKE-02B Continuation Summary (2026-12-11)
+
+All prospective items above have been implemented, executed at `$0.000000`
+paid API spend (`0` new persistent Tinker checkpoints), and recorded in
+[`REPORT.md`](./REPORT.md) with 6 scrubbed JSON receipts under
+[`receipts/`](./receipts/):
+
+- **Unchanged CAPSPIKE-02A baseline:** `witness.py`, `test_witness.py`,
+  and `timings.csv` remain unmodified (`capspike02-v1` manifest SHA-256
+  `30028aa1b49eec20b443fbfa0969e5abdd740cf78309170ec2df0a158010b592`).
+- **New modules:** `search_cert.py` (search-decision/elimination/propagation
+  certificate language & zero-solver verifier), `solver_large.py` &
+  `bench_large.py` (`n=48..128` bounded ISD/DPLL & neural proposal search),
+  `harvest_certificates.py` (free Tinker `$0.00` certificate harvester),
+  `distill_controls.py` (root-matched & actual-token-matched
+  `SmolLM2-135M-Instruct` distillation controls), `bpd_lora.py`
+  (equal-trainable-parameter BPD-guided selective LoRA at ranks `4,8,16,32`),
+  `bench_pocketgoblin.py` (end-to-end PocketGoblin latency, resident
+  VRAM/RSS, and SQLite FTS5 ledger), and `test_capspike02b.py`.
+- **Receipts (`receipts/`):**
+  - `teacher_certificate_harvest.json` & `teacher_certificate_followup.json`
+  - `controlled_distillation_smollm2_135m.json`
+  - `large_dim_48_128_benchmark.json`
+  - `bpd_selective_lora_smollm2_135m.json`
+  - `pocketgoblin_e2e_latency_memory.json`
+- **Local CPU test & compile verification:**
+
+```bash
+python -m unittest -v test_witness test_capspike02b
+python -m py_compile witness.py test_witness.py search_cert.py solver_large.py harvest_certificates.py bench_large.py distill_controls.py bpd_lora.py bench_pocketgoblin.py test_capspike02b.py
+```
+
+See [`REPORT.md`](./REPORT.md) for full paired positive and negative
+results, statistical uncertainty, resident memory/latency breakdowns, and
+explicit scope gates (`confirmation_authorized=false`; no protected BPD
+cohort accessed).
