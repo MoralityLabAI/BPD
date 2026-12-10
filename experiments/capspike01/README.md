@@ -1,165 +1,59 @@
-# CAPSPIKE-01: free teacher spike, local harvest, student handoff
+# CAPSPIKE-01: Free Inkling Capability Amplification, Local Compression, PocketGoblin Execution, and Distillation
 
-2026-12-09. Evidence tier: exact finite engineering fixture and source tests.
-Base: BPD main 714d78b95b40a59bfc57f635125a95d5cf854d60.
-No native BPD mechanism, teacher capability gain or student training measured.
+**Status:** End-to-end Phases 1–5 complete (`$0.00` paid API spend; `22/22` CPU tests passing).  
+**Full experimental report & paired tables:** [`REPORT.md`](REPORT.md)  
+**Scrubbed JSON receipts:** [`receipts/`](receipts/)  
+**Pinned starting commit:** `3b93991f2021347c7b9c0b75f69c52df79c63698` (base: BPD `main` `714d78b95b40a59bfc57f635125a95d5cf854d60`).  
+**Protected BPD cohorts:** Neither read nor referenced.
 
-## Objective and scope
+## Summary of Completed Outcomes
 
-Post-train the free Inkling 2 Mini rank-32 adapter on an executable
-recurrence-repair proxy. Export its PEFT weights, establish local delivery
-on the matching base revision, and evaluate the incremental capability
-retained at each quantization. PocketGoblin runs the local teacher and
-delivers a compact, verifier-checked chat corpus for small students.
-This directory supplies an interchange contract and context-budget helper;
-it does not modify the PocketGoblin application or implement its inference
-backend. Existing BPD protected cohorts were not read or used.
+- **Phase 1 (Free Inkling RL, `$0.00`):** Repaired Tinker SDK structured thinking-part parsing, sampled-token alignment, retry/resume, and storage/billing guards (`run.py`). Preserved the `v1` negative smoke result (`0/32` completions), introduced curriculum `v2` + four unconfounded transfer axes (`curriculum.py`), and scaled to `3,840` training trajectories (`30/30` updates). Paired API accuracy rose from **`11.5% -> 75.0%` (`+63.5 pp` dev, `n=96`)**, **`0.0% -> 16.7%` (`+16.7 pp` hard transfer, `n=96`)**, and **`+45.8` to `+66.7 pp`** across all four unconfounded transfer splits ([`phase1_v2_3840_summary.json`](receipts/phase1_v2_3840_summary.json)).
+- **Phase 2 (Local RTX 5080 Export & Precision Ladder):** Exported PEFT (`217` rank-32 pairs, `0` unmatched) and native 3D-MoE F16 GGUF LoRAs (`local_export.py`), compiled native WSL2 CUDA `sm_120a` `llama.cpp b12686`, and benchmarked `high_q8_q4`, `q4_0` (direct & merged), `q2_0` (direct & merged), `tq1_0`, and `q1_0` (`bench_phase2.py`). Merging before `Q4_0` quantization (`inkling2-merged-q4_0.gguf`, `14.22 GiB`) achieved **`97.1%` API capability retention** (`12.5% -> 81.2%`, `n=48`), **`49.8 tok/s` decode** (`6.61×` faster than direct runtime 3D-MoE LoRA), **`+16.7 pp` unseen research-gym lift**, **`1.14–1.26 ms`** dual-specialist hot-swap, and **`59.5 MiB / 1K tok`** KV-cache growth across `512..32K` ([`phase2_local_compression_summary.json`](receipts/phase2_local_compression_summary.json)).
+- **Phase 3 (PocketGoblin Execution Harness):** Implemented exact token preflight (`LlamaServerClient` + zero-spend `TinkerFreeClient`), adaptive `512..32K` context packing, train-only SQLite + FTS5 evidence retrieval, multi-adapter routing, verifier-backed iterative repair, and `ContextBudgetPolicy` calibration (`pocketgoblin_harness.py`). Live local `merged-q4_0` harvest achieved **`24/27 (88.9%)`** (`+14.8 pp` over first-try via repair); the `$0.00` 5-budget sweep peaked at **`8,192` tokens (`56.2%`, `+44.7 pp` over raw base)** ([`phase3_pocketgoblin_summary.json`](receipts/phase3_pocketgoblin_summary.json)).
+- **Phase 4 (Multi-Scale Local Distillation & Routing):** Distilled across `SmolLM2-135M`, `Qwen3-0.6B`, `Aleph-1.6B-DG` (DataGoblin), and `Dory-3.8B` (2-loop recurrent) in `4-bit NF4` and `~1.58-bit Ternary + FP32 LoRA` (`distill.py`), comparing `sft`, `vw_sft`, and `on_policy` correction. All four scales rose from `0.0%` baseline to **`12.5%–17.7%` dev** (beating untuned 20B+ Inkling `11.5%`), with **`+4.2 pp` transfer** on recurrent `Dory-3.8B`, **`+4.2 pp`** on `SmolLM2-135M` trained strictly on `24` live local PocketGoblin traces, `~1.58-bit` ternary beating 4-bit NF4 at `596M` & `1.67B`, and verifier-gated routing reaching **`76.0%–78.1%`** while saving up to **`13.9%`** compute ([`phase4_distillation_summary.json`](receipts/phase4_distillation_summary.json)).
+- **Phase 5 (Research Gyms & Second Free RL Spike):** Built six computational research gyms (`research_gyms.py`), passed `EvalMath preflight.py --strict` (`READY_FOR_CONFIRMATION`, exit 0), and ran a `1,440`-trajectory free RL specialist (`train_phase5_rl.py`, `$0.00`), lifting dev **`+18.1 pp`** (`bpd_state_repair` `100%`), transfer **`+9.7 pp`**, and prospectively sealed `fresh_confirm` **`+4.2 pp`** (`bpd_state_repair` `87.5%`), plus verified PyTorch NVRTC kernel fusion (`8.02×` softcap SwiGLU, [`kernel_fusion_bench.json`](receipts/kernel_fusion_bench.json), [`phase5_research_gyms_summary.json`](receipts/phase5_research_gyms_summary.json)).
 
-The finite task starts with base/donor vectors and an affine modular
-recurrence. The answer is the unique minimum-cardinality coordinate
-replacement mask that exactly matches a three-step observable trace.
-The oracle exhausts every mask. Train and dev use dimensions 4/5 and
-moduli 5/7; transfer uses dimension 6, modulus 11 and a different prompt
-representation. These three changes are confounded in the transfer lane;
-future ablations should isolate them. The proxy is a structural ceiling,
-not a native learned-state intervention.
+## CPU Replay & Tests
 
-## Registered source-level design
+From `experiments/capspike01/`:
 
-- Unit: one independently generated synthetic task root; 960 train, 96 dev,
-  96 transfer. Rollout replicates are not independent roots. These public
-  dev/transfer generators are development-only, not sealed confirmation.
-- Primary exploratory contrast: tuned API minus base API exact-success rate
-  on the same dev roots, one sample per root per arm. Secondary: transfer
-  gain and local tuned-minus-base differences by precision. Rank-32
-  adapter is a model treatment, not a physically calibrated causal dose.
-- Proposed practical floor: +10 percentage points API dev gain, positive
-  transfer gain, and at least 0.8 local gain retention on a fixed precision.
-  These are provisional development admission criteria, not statistical gates.
-- Fixed temperature .7, effort .3, max output 2048, LR 5e-5; compare all
-  planned arms with identical tasks and generation budgets. Same-precision
-  untuned local baseline is required. Use independent fit seeds and a fresh
-  prospectively sealed task family before confirmation; do not select a
-  winner and reuse the same dev roots as a test.
-- EvalMath mechanistic-resolution skill read. No model root effects or
-  matched sham data exist yet, so no preflight input, sham tolerance
-  bound, statistical power estimate or causal claim. Preflight must run
-  on actual independent development effects and sham variation before
-  any mechanistic benchmark or GPU sweep. Verdict: SOURCE_ONLY;
-  confirmation_authorized=false.
+```bash
+python -m unittest -v test_gym test_bridge test_run test_pipeline
+python -m py_compile *.py
+```
 
-## CPU replay
+Latest verification: **`22/22` tests passed**, `0` compilation errors.
 
-From this directory using Python 3.13.5 (standard library only):
+## Directory Layout
 
-    python -m unittest -v test_gym test_bridge
-    python -m py_compile gym.py run.py bridge.py test_gym.py test_bridge.py
+- `gym.py`, `curriculum.py` — Exact finite recurrence-repair task (`v1`), calibrated `v2` curriculum, and four unconfounded transfer splits.
+- `run.py`, `bridge.py` — Zero-paid-spend Tinker free-tier RL trainer, retry/resume, checkpoint manifest hashing, and paired API-vs-local retention scoring.
+- `local_export.py`, `bench_phase2.py` — PEFT inspection, native 3D-MoE F16 GGUF LoRA conversion, streaming merge-before-quantize (`high_q8_q4`, `q4_0`, `q2_0`, `tq1_0`, `q1_0`), and RTX 5080 precision/KV/hot-swap benchmark runner.
+- `pocketgoblin_harness.py` — Local `llama-server` and zero-spend Tinker API clients, train-only SQLite + FTS5 experience ledger (kept outside Git), adaptive `512..32K` context packer, `AdapterRegistry`, iterative repair, and `ContextBudgetPolicy`.
+- `distill.py` — Local 4-bit NF4 QLoRA and ~1.58-bit Ternary + FP32 LoRA distillation (`sft`, `vw_sft`, `on_policy`) and verifier/confidence-gated escalation routing.
+- `research_gyms.py`, `train_phase5_rl.py` — Six executable computational research gyms, `EvalMath preflight.py --strict` integration, and Phase 5 free RL specialist trainer.
+- `test_gym.py`, `test_bridge.py`, `test_run.py`, `test_pipeline.py` — 22-test CPU verification suite.
+- `REPORT.md`, `receipts/*.json` — Complete paired experimental report and scrubbed JSON receipts.
 
-Local results: test_gym 7/7 passed (14.920 s); test_bridge 4/4 passed
-(0.063 s). 1152 roots regenerated exactly; 1152 distinct task SHA-256
-values. 31744 candidate masks checked (23200 train, 2400 dev, 6144
-transfer). Exact known-trace fixture, malformed/truncated answer rejection,
-paid-model rejection, training-only corpus admission, aligned RL vectors,
-context budget, duplicate/missing/foreign root rejection, file-hash fixture
-and descriptive retention all passed. Syntax compilation passed. The
-manifest fixture tests byte identity only, not safetensors validity.
-No hosted CI run is claimed.
+## Source SHA-256
 
-Source SHA-256:
-
-    242ce1fce3ead8f040c079fee635e52fb98e64bc026c65144016099f7f6858ad  gym.py
-    367b86b7c47427e9aabf59711177da47c2fdad85065191a7a694866d9ac0b320  run.py
-    331782acae153c35e5a466841cf1358f1a1d0fa75b1903ab6b6661ebb65223f7  test_gym.py
-    0444e74b54a126a436d6f4b67aadbc7b1045ab858c04d49398f42a7549eda290  bridge.py
-    877b32caa359535ae4575d4ff600469162804994223187b8c743045d1d398e65  test_bridge.py
-
-## Stage 1: free Tinker smoke
-
-Use a local environment with Tinker SDK 0.42.0 and Cookbook 0.7.2
-(documented versions, live compatibility untested here).
-Set TINKER_API_KEY privately. Verify the organization is on the free
-checkpoint-storage plan with enough remaining bytes and checkpoint count.
-The script never chooses a paid model, never attempts fallback, and requires
-manual storage confirmation. This guard cannot verify account billing.
-Do not run if free eligibility or storage is uncertain. No API requests
-were made here (SDK and credential absent).
-
-    python run.py train --out private-smoke --execute-free --free-storage-checked
-
-The smoke requests 32 training rollouts plus 32 evaluation rollouts.
-Inspect parse completion, token alignment, mixed reward groups and actual
-optimizer updates. If all groups are constant, retain the negative result
-and redesign difficulty. No external export is attempted when updates=0.
-Only after the live smoke and independent development review, run up to
-30 rounds with --batch 32 --samples 4 --eval-roots 96, at most 3840
-training and 384 evaluation rollouts. Store private receipts outside Git.
-Checkpoints include optimizer state every five rounds and at the end
-with seven-day TTL. Automated resume and rate-limit retry are not yet
-implemented; stop on a failure, inspect last saved state and provider
-billing before resuming. Never silently restart a paid run.
-
-## Stage 2: export and local delivery
-
-The successful run writes private export.json containing a
-tinker:// external_weights path. Download using the documented
-Tinker CLI (keep the path and any signed URLs private):
-
-    tinker checkpoint download <external_weights_path> --output local-adapter/
-    python run.py manifest --directory local-adapter > adapter-manifest.json
-
-Check adapter configuration, target names, dimensions, shared loop weights,
-base model exact revision and dtype. Save hashes of the base, tokenizer,
-adapter, runner, merge/conversion code and resulting quantized files.
-Establish high-precision adapter delivery before testing local IQ1/IQ2/IQ4.
-If the selected backend cannot attach the LoRA, merge into the matching
-high-precision base and quantize the merged result; compare against the
-same quantization of the unmodified base. No checkpoint conversion or
-download was performed here. Quantized weight size alone does not establish
-VRAM feasibility. Log actual peak memory, prefill/decode speed, context
-length, stop reason and model/adapter identity on the RTX 5080.
-
-## Stage 3: PocketGoblin bridge
-
-    python bridge.py tasks --split dev --count 8 > dev.jsonl
-    python bridge.py tasks --split transfer --count 8 > transfer.jsonl
-
-Run each prompt through base and specialized local models at matched
-effort/context and sampling settings. Each output JSONL row must contain
-root, task_sha256, answer (final assistant text), completed (boolean);
-also record input/output tokens, wall time, runtime/quantization/model
-identity in a sidecar manifest. Include failure rows. Do not copy oracle
-solutions into model output files. The checked scorer rejects missing,
-duplicate, foreign or altered task roots, regrades all API and local answers
-and emits paired rows and descriptive gains.
-
-    python bridge.py compare --api private-smoke/eval.jsonl --base local-base.jsonl --tuned local-tuned.jsonl --split dev --count 8
-
-Retention = (tuned_local - base_local)/(tuned_api - base_api).
-Undefined if API gain <= 0. A positive ratio is descriptive and needs
-paired uncertainty and replication. The source pack_context helper keeps
-required blocks, adds optional blocks only if the complete rendered token
-count fits, and escalates if required evidence alone exceeds the budget.
-A real PocketGoblin integration must pass its actual tokenizer/render
-functions, account for output/KV budgets and log evidence IDs. It is
-currently a deterministic packing helper, not a learned retriever.
-
-## Stage 4: train-only student data
-
-    python bridge.py tasks --split train --count 960 > train-local.jsonl
-    python bridge.py harvest --input local-train-outputs.jsonl --count 960 --teacher inky-iq2-adapter --manifest-sha <sha256-of-teacher-manifest> > student-sft.jsonl
-
-The harvest admits only correct completed train roots and emits a
-canonical final-answer chat example per successful root. It does not
-distill raw hidden reasoning, unverified explanations or repair sequences.
-Keep failed attempts in local receipts for future repair training.
-The API run also emits verified_sft.jsonl, which can contain repeated
-successful samples; deduplicate by root before fitting a student.
-Proposed student progression: 3B, 450M, 100M using locally supported
-low-bit training and trainable higher-precision adapters. A 1-bit base
-does not imply a 1-bit optimizer or adapter. Compare each student to its
-own untuned baseline and the exact solver ceiling. No student trainer,
-student fit, native BPD gym integration, or actual PocketGoblin application
-changes are included in this source-only stage.
+```text
+ed2c5b99783fb1901c5b9b293f3ee6ee748844a86086d3d7cde2ac01775a7106  bench_phase2.py
+6403bcd603b054046c17904ea8042532917ab009ca005b2f39d3e69027d16247  bridge.py
+22c490f755f2db9778c631d675a0ba694ccfc6ce9231cb5b58af5be84ed9ed8c  curriculum.py
+7c8dfdc645deb9776772dc498250e15bea19f411e725fd99d29f8b59ddadb007  distill.py
+2c79782a234b8f9c6720ecd59fb0306060fe364465eb6e6c86d917f342f1f894  gym.py
+a7256d59670637fc0f33c185f69c187666ac3860e9f2719f34df69f3ae5af176  local_export.py
+cd9fd8b4a222fea2790ac9eb87c3ef51a39e670a4f595f3ccb3182f098db4810  pocketgoblin_harness.py
+8e0f7a5e5d349b644713b6a1b1094be84777521fef1acfbd3da78a7650f4d32b  research_gyms.py
+4f9df3751d84723a0631331b301e9acff6059af28c23ec0b538eb11df5d5e259  run.py
+cf193d8e14f284b5009e6cfddad732fc26109f76d372d54682fecc6302190e42  test_bridge.py
+7045235073f8897e13846bc904f118848bda569a9471d56e8854c242927517df  test_gym.py
+451a18e5ee58be5f099ecd593a00c14d20aae9cb8203fd42bb4b78a7bd47df58  test_pipeline.py
+d8d92fc66268c2784f325c808d7a43daeb8ebcfed4d7353aa59bc79f6aa0e5ab  test_run.py
+d7a99007454d933b6b2fc5559476c8480999d8701bc92c298b3d38907586b02d  train_phase5_rl.py
+```
 
 ## References
 
@@ -168,7 +62,3 @@ changes are included in this source-only stage.
 - https://tinker-docs.thinkingmachines.ai/tinker/howto/checkpoints/
 - https://tinker-docs.thinkingmachines.ai/cookbook/inkling/thinking-effort/
 - https://github.com/MoralityLabAI/EvalMath/tree/main/skills/evalmath-mechinterp-power
-
-Next decision: obtain a real free-only smoke receipt with mixed rewards and
-at least one successful optimizer step. Audit parser, storage, sampled-token
-alignment and export before any full run or local quantization comparison.

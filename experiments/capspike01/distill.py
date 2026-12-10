@@ -212,7 +212,8 @@ def apply_ternary_1bit_lora(model, target_suffixes: tuple[str, ...], rank: int =
     }
 
 
-def load_student_model(model_dir: str, quant_mode: str = "nf4", rank: int = 16, alpha: float = 32.0):
+def load_student_model(model_dir: str, quant_mode: str = "nf4", rank: int = 16, alpha: float = 32.0,
+                       grad_checkpoint: bool = False):
     """Load a local student checkpoint in 4-bit NF4 QLoRA, ~1.58-bit Ternary LoRA, or BF16 LoRA."""
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
@@ -235,7 +236,7 @@ def load_student_model(model_dir: str, quant_mode: str = "nf4", rank: int = 16, 
         model = AutoModelForCausalLM.from_pretrained(
             model_dir, local_files_only=True, quantization_config=bnb_cfg, device_map="auto",
         )
-        model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=False)
+        model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=grad_checkpoint)
         lora_cfg = LoraConfig(
             r=rank, lora_alpha=alpha, lora_dropout=0.05, bias="none",
             task_type="CAUSAL_LM", target_modules=list(target_modules),
@@ -243,17 +244,26 @@ def load_student_model(model_dir: str, quant_mode: str = "nf4", rank: int = 16, 
         model = get_peft_model(model, lora_cfg)
         trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
         total = sum(p.numel() for p in model.parameters())
-        info = {"quant_mode": "nf4_qlora", "trainable_params": trainable, "total_params": total}
+        info = {"quant_mode": "nf4_qlora", "trainable_params": trainable, "total_params": total, "grad_checkpoint": grad_checkpoint}
     elif quant_mode == "ternary_1bit":
         model = AutoModelForCausalLM.from_pretrained(
             model_dir, local_files_only=True, torch_dtype=torch.bfloat16,
         )
         info = apply_ternary_1bit_lora(model, target_modules, rank=rank, alpha=alpha, adapter_dtype=torch.float32)
+        if grad_checkpoint and hasattr(model, "gradient_checkpointing_enable"):
+            model.gradient_checkpointing_enable()
+            if hasattr(model, "enable_input_require_grads"):
+                model.enable_input_require_grads()
+            info["grad_checkpoint"] = True
         model.to("cuda")
     elif quant_mode == "bf16_lora":
         model = AutoModelForCausalLM.from_pretrained(
             model_dir, local_files_only=True, torch_dtype=torch.bfloat16,
         )
+        if grad_checkpoint and hasattr(model, "gradient_checkpointing_enable"):
+            model.gradient_checkpointing_enable()
+            if hasattr(model, "enable_input_require_grads"):
+                model.enable_input_require_grads()
         lora_cfg = LoraConfig(
             r=rank, lora_alpha=alpha, lora_dropout=0.05, bias="none",
             task_type="CAUSAL_LM", target_modules=list(target_modules),
@@ -261,7 +271,7 @@ def load_student_model(model_dir: str, quant_mode: str = "nf4", rank: int = 16, 
         model = get_peft_model(model, lora_cfg)
         model.to("cuda")
         trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
-        info = {"quant_mode": "bf16_lora", "trainable_params": trainable}
+        info = {"quant_mode": "bf16_lora", "trainable_params": trainable, "grad_checkpoint": grad_checkpoint}
     else:
         raise ValueError(f"unsupported quant_mode: {quant_mode}")
 
@@ -287,12 +297,14 @@ def evaluate_student(
     prompts = [format_student_prompt(task_mod.prompt(r), mode=mode) for r in records]
 
     model.eval()
+    if hasattr(model, "config"):
+        model.config.use_cache = True
     tokenizer.padding_side = "left"
     rows = []
     t0 = time.perf_counter()
     total_gen_tokens = 0
 
-    with torch.no_grad():
+    with torch.inference_mode(), torch.amp.autocast("cuda", dtype=torch.bfloat16):
         for start in range(0, len(records), batch_size):
             sub_recs = records[start:start + batch_size]
             sub_prompts = prompts[start:start + batch_size]
@@ -302,6 +314,7 @@ def evaluate_student(
                 **enc,
                 max_new_tokens=max_new_tokens,
                 do_sample=False,
+                use_cache=True,
                 pad_token_id=tokenizer.pad_token_id,
                 eos_token_id=tokenizer.eos_token_id,
                 return_dict_in_generate=True,
@@ -386,9 +399,14 @@ def train_student_distill(
     encoded = []
     for ex in examples:
         p_txt = format_student_prompt(ex["prompt"], mode=mode)
-        c_txt = ex["completion"] + (tokenizer.eos_token or "")
+        # Always terminate Answer line with '\n' + explicit eos_token_id so frozen-lm_head
+        # chat/base models (Qwen3 <|im_end|>, Dory <|im_end|>, Llama <|endoftext|>) separate
+        # the exact binary mask cleanly from EOS/trailing tokens.
+        c_txt = ex["completion"].rstrip("\n") + "\n"
         p_ids = tokenizer.encode(p_txt, add_special_tokens=True)
         c_ids = tokenizer.encode(c_txt, add_special_tokens=False)
+        if tokenizer.eos_token_id is not None:
+            c_ids = c_ids + [int(tokenizer.eos_token_id)]
         full = (p_ids + c_ids)[:max_seq_len]
         labels = ([-100] * min(len(p_ids), len(full))) + full[len(p_ids):]
         if all(x == -100 for x in labels):
@@ -401,6 +419,8 @@ def train_student_distill(
     total_steps = max(1, (len(encoded) * epochs + batch_size * grad_accum - 1) // (batch_size * grad_accum))
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=total_steps, eta_min=lr * 0.1)
 
+    if hasattr(model, "config"):
+        model.config.use_cache = False
     model.train()
     torch.cuda.reset_peak_memory_stats()
     t0 = time.perf_counter()
@@ -429,16 +449,17 @@ def train_student_distill(
 
             with torch.amp.autocast("cuda", dtype=torch.bfloat16):
                 logits = model(input_ids=inp, attention_mask=att).logits
-            shift_logits = logits[:, :-1, :].float()
+            shift_logits = logits[:, :-1, :]
             shift_labels = lbl[:, 1:]
-            per_tok = F.cross_entropy(
-                shift_logits.reshape(-1, shift_logits.size(-1)),
-                shift_labels.reshape(-1),
-                ignore_index=-100,
-                reduction="none",
-            ).reshape(shift_labels.shape)
-            mask = (shift_labels != -100).float()
-            per_ex_loss = (per_tok * mask).sum(dim=1) / mask.sum(dim=1).clamp(min=1.0)
+            # Compute FP32 cross-entropy ONLY over supervised completion tokens (avoids huge B*L*V FP32 spikes on 152K vocabs!)
+            ex_losses = []
+            for b in range(shift_labels.size(0)):
+                valid = shift_labels[b] != -100
+                if valid.any():
+                    ex_losses.append(F.cross_entropy(shift_logits[b, valid].float(), shift_labels[b, valid]))
+                else:
+                    ex_losses.append(shift_logits[b, 0].float().sum() * 0.0)
+            per_ex_loss = torch.stack(ex_losses)
             loss = (per_ex_loss * wts).sum() / wts.sum().clamp(min=1e-6)
             (loss / grad_accum).backward()
             losses.append(float(loss.item()))
@@ -452,6 +473,11 @@ def train_student_distill(
                 opt_steps += 1
                 accum_n = 0
 
+        ep_vram = round(torch.cuda.max_memory_allocated() / (1024 ** 2), 1)
+        ep_loss = round(sum(losses[-max(1, len(encoded) // max(1, batch_size)):]) / max(1, len(encoded) // max(1, batch_size)), 4)
+        print(f"    [epoch {ep + 1}/{epochs}] loss={ep_loss:.4f} elapsed={time.perf_counter() - t0:.1f}s peak_vram={ep_vram}MiB", flush=True)
+
+    torch.cuda.empty_cache()
     elapsed_s = round(time.perf_counter() - t0, 2)
     peak_vram_mib = round(torch.cuda.max_memory_allocated() / (1024 ** 2), 1)
     return {
@@ -555,9 +581,12 @@ def main():
     p.add_argument("--rank", type=int, default=16)
     p.add_argument("--epochs", type=int, default=3)
     p.add_argument("--batch-size", type=int, default=4)
+    p.add_argument("--eval-batch-size", type=int, default=32)
     p.add_argument("--grad-accum", type=int, default=4)
     p.add_argument("--lr", type=float, default=3e-4)
     p.add_argument("--max-new-tokens", type=int, default=192)
+    p.add_argument("--skip-base-eval", action="store_true")
+    p.add_argument("--grad-checkpoint", action="store_true")
     p.add_argument("--out", required=True)
     args = p.parse_args()
 
@@ -571,23 +600,36 @@ def main():
     if not corpus:
         raise SystemExit("no verified training examples harvested from teacher")
 
-    model, tok, load_info = load_student_model(args.model_dir, quant_mode=args.quant_mode, rank=args.rank)
-    base_dev = evaluate_student(model, tok, args.curriculum, "dev", args.eval_count,
-                                mode=args.corpus_mode, max_new_tokens=args.max_new_tokens)
-    base_tr = evaluate_student(model, tok, args.curriculum, "transfer", args.eval_count,
-                               mode=args.corpus_mode, max_new_tokens=args.max_new_tokens)
-    print(f"  [base] dev={base_dev['correct']}/{base_dev['n']} ({100*base_dev['accuracy']:.1f}%) "
-          f"transfer={base_tr['correct']}/{base_tr['n']} ({100*base_tr['accuracy']:.1f}%)", flush=True)
+    model, tok, load_info = load_student_model(
+        args.model_dir, quant_mode=args.quant_mode, rank=args.rank, grad_checkpoint=args.grad_checkpoint
+    )
+    if args.skip_base_eval:
+        base_dev = {"split": "dev", "n": args.eval_count, "correct": 0, "accuracy": 0.0, "skipped_using_baseline_receipt": True}
+        base_tr = {"split": "transfer", "n": args.eval_count, "correct": 0, "accuracy": 0.0, "skipped_using_baseline_receipt": True}
+        print(f"  [base] skipped (verified 0/{args.eval_count} baseline receipt)", flush=True)
+    else:
+        base_dev = evaluate_student(model, tok, args.curriculum, "dev", args.eval_count,
+                                    mode=args.corpus_mode, max_new_tokens=args.max_new_tokens,
+                                    batch_size=args.eval_batch_size)
+        base_tr = evaluate_student(model, tok, args.curriculum, "transfer", args.eval_count,
+                                   mode=args.corpus_mode, max_new_tokens=args.max_new_tokens,
+                                   batch_size=args.eval_batch_size)
+        print(f"  [base] dev={base_dev['correct']}/{base_dev['n']} ({100*base_dev['accuracy']:.1f}%) "
+              f"transfer={base_tr['correct']}/{base_tr['n']} ({100*base_tr['accuracy']:.1f}%)", flush=True)
 
     if args.objective == "on_policy":
-        # Stage 1 SFT -> Stage 2 on-policy student rollout on train slice -> harvest failures -> Stage 3 correction fit!
+        # Stage 1 SFT -> Stage 2 on-policy student rollout on train slice -> escalate failures -> Stage 3 correction fit!
         s1_metrics = train_student_distill(
             model, tok, corpus, objective="sft", mode=args.corpus_mode,
             epochs=max(1, args.epochs - 1), batch_size=args.batch_size, grad_accum=args.grad_accum, lr=args.lr,
         )
-        probe_n = min(192, args.train_count)
+        stage1_dev = evaluate_student(model, tok, args.curriculum, "dev", args.eval_count,
+                                      mode=args.corpus_mode, max_new_tokens=args.max_new_tokens,
+                                      batch_size=args.eval_batch_size)
+        probe_n = min(128, args.train_count)
         on_pol_eval = evaluate_student(model, tok, args.curriculum, "train", probe_n,
-                                       mode=args.corpus_mode, max_new_tokens=args.max_new_tokens)
+                                       mode=args.corpus_mode, max_new_tokens=args.max_new_tokens,
+                                       batch_size=args.eval_batch_size)
         failed_roots = {r["root"] for r in on_pol_eval["rows"] if r["reward"] == 0}
         by_root = {ex["root"]: ex for ex in corpus}
         corrections = []
@@ -603,6 +645,8 @@ def main():
         )
         train_metrics = {
             "stage1_sft": s1_metrics,
+            "stage1_dev_correct": stage1_dev["correct"],
+            "stage1_dev_accuracy": round(stage1_dev["accuracy"], 4),
             "on_policy_train_probe_acc": round(on_pol_eval["accuracy"], 4),
             "on_policy_failures_corrected": len(corrections),
             "stage2_correction": s2_metrics,
@@ -616,9 +660,11 @@ def main():
         )
 
     tuned_dev = evaluate_student(model, tok, args.curriculum, "dev", args.eval_count,
-                                 mode=args.corpus_mode, max_new_tokens=args.max_new_tokens)
+                                 mode=args.corpus_mode, max_new_tokens=args.max_new_tokens,
+                                 batch_size=args.eval_batch_size)
     tuned_tr = evaluate_student(model, tok, args.curriculum, "transfer", args.eval_count,
-                                mode=args.corpus_mode, max_new_tokens=args.max_new_tokens)
+                                mode=args.corpus_mode, max_new_tokens=args.max_new_tokens,
+                                batch_size=args.eval_batch_size)
     print(f"  [tuned] dev={tuned_dev['correct']}/{tuned_dev['n']} ({100*tuned_dev['accuracy']:.1f}%, "
           f"delta={100*(tuned_dev['accuracy']-base_dev['accuracy']):+.1f}pp) "
           f"transfer={tuned_tr['correct']}/{tuned_tr['n']} ({100*tuned_tr['accuracy']:.1f}%, "

@@ -98,27 +98,44 @@ class LlamaServerClient:
         code, body = _http_json(self.base_url, "/props", timeout=10.0)
         return body if code == 200 else {}
 
-    def apply_template(self, messages: list[dict[str, str]]) -> str:
-        code, body = _http_json(self.base_url, "/apply-template", {"messages": messages}, timeout=30.0)
+    def apply_template(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        reasoning_effort: float | str | None = 0.3,
+    ) -> str:
+        payload: dict[str, Any] = {"messages": messages}
+        if reasoning_effort is not None:
+            payload["chat_template_kwargs"] = {"reasoning_effort": reasoning_effort}
+        code, body = _http_json(self.base_url, "/apply-template", payload, timeout=30.0)
         if code == 200 and isinstance(body.get("prompt"), str):
             return body["prompt"]
         # Fallback formatting if server omits /apply-template
         return "\n".join(f"{m['role']}: {m['content']}" for m in messages)
 
-    def tokenize_count(self, text: str) -> int:
-        safe = text.replace("<|", "<\u200b|")
+    def tokenize_count(self, text: str, *, sanitize_special: bool = False) -> int:
+        content = text.replace("<|", "<\u200b|") if sanitize_special else text
         code, body = _http_json(
             self.base_url, "/tokenize",
-            {"content": safe, "add_special": False, "parse_special": True},
+            {"content": content, "add_special": False, "parse_special": True},
             timeout=30.0,
         )
         if code == 200 and isinstance(body.get("tokens"), list):
             return len(body["tokens"])
         return max(1, (len(text) + 3) // 4)
 
-    def count_messages_tokens(self, messages: list[dict[str, str]]) -> int:
-        rendered = self.apply_template(messages)
-        return self.tokenize_count(rendered)
+    def count_messages_tokens(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        reasoning_effort: float | str | None = 0.3,
+    ) -> int:
+        sanitized = [
+            {**m, "content": m["content"].replace("<|", "<\u200b|") if isinstance(m.get("content"), str) else m.get("content", "")}
+            for m in messages
+        ]
+        rendered = self.apply_template(sanitized, reasoning_effort=reasoning_effort)
+        return self.tokenize_count(rendered, sanitize_special=False)
 
     def list_lora_adapters(self) -> list[dict[str, Any]]:
         code, body = _http_json(self.base_url, "/lora-adapters", timeout=10.0)
@@ -145,6 +162,7 @@ class LlamaServerClient:
         max_tokens: int = 2048,
         temperature: float = 0.7,
         seed: int | None = None,
+        reasoning_effort: float | str | None = 0.3,
         reasoning_budget: int | None = None,
         cache_prompt: bool = False,
         timeout: float = 300.0,
@@ -158,8 +176,10 @@ class LlamaServerClient:
         }
         if seed is not None:
             payload["seed"] = int(seed)
+        if reasoning_effort is not None:
+            payload["chat_template_kwargs"] = {"reasoning_effort": reasoning_effort}
         if reasoning_budget is not None:
-            payload["reasoning_budget"] = int(reasoning_budget)
+            payload["reasoning_budget_tokens"] = int(reasoning_budget)
         t0 = time.perf_counter()
         code, body = _http_json(self.base_url, "/v1/chat/completions", payload, timeout=timeout)
         elapsed_s = round(time.perf_counter() - t0, 3)
@@ -198,6 +218,94 @@ class LlamaServerClient:
             "cache_n": int(timings.get("cache_n", 0) or 0),
             "elapsed_s": elapsed_s,
             "timings": timings,
+        }
+
+
+class TinkerFreeClient:
+    """Zero-paid-spend Tinker free-tier Inkling-2-Mini backend matching LlamaServerClient."""
+
+    def __init__(self, model_name: str = gym.FREE_MODEL, *, model_path: str | None = None,
+                 default_effort: float = 0.3):
+        gym.require_free(model_name)
+        import tinker
+        from tinker_cookbook import tokenizer_utils
+        from tinker_cookbook.renderers.tml_v0 import TmlV0Renderer
+        import run as cap_run
+
+        self.model_name = model_name
+        self.model_path = model_path
+        self.default_effort = float(default_effort)
+        self._tinker = tinker
+        self._cap_run = cap_run
+        self._service = tinker.ServiceClient()
+        self._tok = tokenizer_utils.get_tokenizer(model_name)
+        self._renderer = TmlV0Renderer(self._tok)
+        self._sampler = self._service.create_sampling_client(
+            model_path=model_path,
+            base_model=None if model_path else model_name,
+        )
+
+    def health(self) -> bool:
+        return self._sampler is not None
+
+    def count_messages_tokens(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        reasoning_effort: float | str | None = None,
+    ) -> int:
+        eff = self.default_effort if reasoning_effort is None else float(reasoning_effort)
+        prompt = self._renderer.build_generation_prompt(messages, effort=eff)
+        return len(prompt.to_ints())
+
+    def select_lora_adapter(self, adapter_id: int | None, scale: float = 1.0) -> dict[str, Any]:
+        return {"switched": False, "reason": "tinker_free_api", "switch_ms": 0.0}
+
+    def chat_completion(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        max_tokens: int = 2048,
+        temperature: float = 0.7,
+        seed: int | None = None,
+        reasoning_effort: float | str | None = None,
+        reasoning_budget: int | None = None,
+        cache_prompt: bool = False,
+        timeout: float = 300.0,
+    ) -> dict[str, Any]:
+        eff = self.default_effort if reasoning_effort is None else float(reasoning_effort)
+        t0 = time.perf_counter()
+        prompt = self._renderer.build_generation_prompt(messages, effort=eff)
+        p_ids = prompt.to_ints()
+        params = self._tinker.SamplingParams(
+            max_tokens=int(max_tokens),
+            temperature=float(temperature),
+            stop=self._renderer.get_stop_sequences(),
+        )
+        res = self._cap_run.call_with_retry(
+            lambda: self._sampler.sample(prompt=prompt, num_samples=1, sampling_params=params).result(timeout=timeout),
+            label="pocketgoblin_tinker_sample",
+        )
+        elapsed_s = round(time.perf_counter() - t0, 3)
+        seq = res.sequences[0]
+        answer, thinking_chars, _parse_term = self._cap_run.parse_sequence(self._renderer, seq.tokens)
+        stop_reason = getattr(seq.stop_reason, "value", str(seq.stop_reason))
+        completed = (stop_reason == "stop")
+        n_out = len(seq.tokens)
+        return {
+            "ok": True,
+            "status": 200,
+            "answer": answer,
+            "reasoning_content": f"<thinking:{thinking_chars}c>" if thinking_chars else "",
+            "completed": completed,
+            "finish_reason": stop_reason,
+            "prompt_tokens": len(p_ids),
+            "completion_tokens": n_out,
+            "prompt_per_second": 0.0,
+            "predicted_per_second": round(n_out / max(0.01, elapsed_s), 2),
+            "cache_n": 0,
+            "elapsed_s": elapsed_s,
+            "timings": {},
         }
 
 
@@ -340,6 +448,42 @@ class ExperienceLedger:
             indexed = conn.execute("SELECT COUNT(*) FROM verified_evidence_fts").fetchone()[0]
         return {"total_attempts": total, "solved_attempts": solved, "repair_wins": repairs, "indexed_train_evidence": indexed}
 
+    def export_verified_train_jsonl(self, out_path: Path, curriculum_name: str | None = None) -> int:
+        """Export strictly train-split verified episodes for Phase 4 local-teacher distillation."""
+        query = (
+            "SELECT root, split, curriculum, task_sha256, adapter_id, budget, attempt, reward, "
+            "completed, prompt_tokens, output_tokens, wall_s, answer_text "
+            "FROM episodes WHERE split = 'train' AND reward = 1 AND completed = 1"
+        )
+        params: tuple[Any, ...] = ()
+        if curriculum_name is not None:
+            query += " AND curriculum = ?"
+            params = (curriculum_name,)
+        query += " ORDER BY id ASC"
+        out_path = Path(out_path)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        n_rows = 0
+        with closing(sqlite3.connect(self.db_path)) as conn, out_path.open("w", encoding="utf-8") as fh:
+            for row in conn.execute(query, params).fetchall():
+                rec = {
+                    "root": row[0],
+                    "split": row[1],
+                    "curriculum": row[2],
+                    "task_sha256": row[3],
+                    "adapter_id": row[4],
+                    "budget": row[5],
+                    "solved_on_attempt": row[6],
+                    "reward": row[7],
+                    "completed": bool(row[8]),
+                    "prompt_tokens": row[9],
+                    "output_tokens": row[10],
+                    "wall_s": row[11],
+                    "answer": row[12],
+                }
+                fh.write(json.dumps(rec, sort_keys=True) + "\n")
+                n_rows += 1
+        return n_rows
+
 
 class AdapterRegistry:
     """Maps task families / curricula to local specialized adapters or endpoints."""
@@ -349,6 +493,9 @@ class AdapterRegistry:
             "v1": {"adapter_id": "capspike01-v2-3840", "lora_index": 0, "scale": 1.0},
             "v2": {"adapter_id": "capspike01-v2-3840", "lora_index": 0, "scale": 1.0},
             "v2m": {"adapter_id": "capspike01-v2-3840", "lora_index": 0, "scale": 1.0},
+            "bpd_state_repair": {"adapter_id": "capspike01-phase5-research", "lora_index": 1, "scale": 1.0},
+            "mech_intervention": {"adapter_id": "capspike01-phase5-research", "lora_index": 1, "scale": 1.0},
+            "triton_quant_opt": {"adapter_id": "capspike01-phase5-research", "lora_index": 1, "scale": 1.0},
             "default": {"adapter_id": "base", "lora_index": None, "scale": 0.0},
         }
 
@@ -492,6 +639,7 @@ def run_pocketgoblin_episode(
     start_budget: int = 2048,
     max_repairs: int = 2,
     temperature: float = 0.7,
+    reasoning_effort: float = 0.3,
     use_retrieval: bool = True,
     seed: int | None = None,
     budget_ladder: tuple[int, ...] = CONTEXT_BUDGETS,
@@ -533,26 +681,29 @@ def run_pocketgoblin_episode(
     for attempt in range(max_repairs + 1):
         required_blocks = [("task:spec", base_prompt)] + history_blocks
         optional_blocks = [compact_hint] + retrieved
-        # Output reserve scales cleanly with context budget
-        out_reserve = min(2048, max(256, cur_budget - 256)) if cur_budget >= 512 else 128
+        # Output reserve scales cleanly with context budget so 512 stays testable without forced escalation
+        out_reserve = 128 if cur_budget <= 512 else min(2048, max(512, cur_budget - 512))
         packed = build_adaptive_context(
             required_blocks,
             optional_blocks,
             client.count_messages_tokens,
-            budgets=budget_ladder,
+            budgets=budget_ladder if escalate_on_fail else (cur_budget,),
             start_budget=cur_budget,
             output_reserve=out_reserve,
             kv_margin=32,
         )
         active_budget = packed["budget"]
         max_out = min(2048, packed["available_output_tokens"])
+        eff = min(reasoning_effort, 0.1) if active_budget <= 512 else reasoning_effort
+        rbudget = max(64, int(max_out * 0.75)) if active_budget <= 2048 else None
 
         resp = client.chat_completion(
             packed["messages"],
             max_tokens=max_out,
             temperature=temperature,
             seed=(seed + attempt) if seed is not None else None,
-            reasoning_budget=max(128, int(max_out * 0.85)),
+            reasoning_effort=eff,
+            reasoning_budget=rbudget,
             cache_prompt=False,
         )
         reward, fb = verifier_feedback(record, resp["answer"], resp["completed"], task_mod=task_mod)
@@ -610,7 +761,7 @@ def run_pocketgoblin_episode(
         history_blocks = [(
             f"repair:attempt_{attempt}",
             f"Previous attempt #{attempt} failed verifier ({fb}). Prior tail: {prev_tail[:80]}. "
-            f"Repair your derivation concisely and end with 'Answer: <{n}-bit mask>'.",
+            f"Repair your derivation concisely and end with a line 'Answer: <{n}-bit mask>', preserving leading zeros.",
         )]
         if escalate_on_fail:
             higher = [b for b in budget_ladder if b > active_budget]

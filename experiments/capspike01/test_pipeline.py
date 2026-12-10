@@ -87,6 +87,19 @@ class TestCurriculumAndPocketGoblin(unittest.TestCase):
             self.assertEqual(ep_dev["reward"], 1)
             self.assertEqual(ledger.stats()["indexed_train_evidence"], 1)
 
+            # Export verified train traces for Phase 4 must exclude dev roots!
+            export_path = Path(td) / "verified_train.jsonl"
+            n_exp = ledger.export_verified_train_jsonl(export_path, curriculum_name="v2")
+            self.assertEqual(n_exp, 1)
+            exported_rows = [json.loads(ln) for ln in export_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+            self.assertEqual(exported_rows[0]["split"], "train")
+            self.assertEqual(exported_rows[0]["root"], rec["root"])
+
+            # Adapter registry routes Phase 1 and Phase 5 task families to distinct LoRA adapters
+            self.assertEqual(reg.select("v2")["lora_index"], 0)
+            self.assertEqual(reg.select("bpd_state_repair")["lora_index"], 1)
+            self.assertEqual(reg.select("triton_quant_opt")["adapter_id"], "capspike01-phase5-research")
+
     def test_context_budget_policy_calibration(self):
         pol = pg.ContextBudgetPolicy()
         c = curriculum.get_curriculum("v2")
