@@ -1,0 +1,75 @@
+name: HB01 synthetic harness replay
+on:
+  pull_request:
+    paths:
+      - 'research/harness_bpd/hb01/**'
+      - '.github/workflows/hb01-harness-replay.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/checkout@v4
+        with:
+          repository: MoralityLabAI/EvalMath
+          ref: 814bc8f4bdac895f13c2811a204ba711503b8516
+          path: evalmath-hb01
+      - name: Replay and compare checked-in summary and pilot
+        working-directory: research/harness_bpd/hb01
+        run: |
+          set -euo pipefail
+          node gym.cjs --selftest
+          node gym.cjs --summary > summary.json
+          node gym.cjs --pilot > pilot.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          read = lambda name: json.loads(Path(name).read_text())
+          receipt = read("receipt.json")
+          assert read("summary.json") == receipt["summary"]
+          assert read("pilot.json") == receipt["pilot"]
+          PY
+          node gym.cjs --rows | sha256sum > rows.sha256
+          node gym.cjs --rows | sha256sum > replay.sha256
+          diff rows.sha256 replay.sha256
+          sha256sum gym.cjs receipt.json README.md > manifest.sha256
+      - name: Pinned EvalMath strict planning gate
+        working-directory: research/harness_bpd/hb01
+        run: |
+          set -euo pipefail
+          planner=../../../evalmath-hb01/skills/evalmath-mechinterp-power/scripts/preflight.py
+          test "$(git -C ../../../evalmath-hb01 hash-object "$PWD/$planner")" = bc45006d675378ab963aae42dd3270939e25e150
+          set +e
+          python "$planner" --pilot pilot.json --strict --report --out preflight.json
+          status=$?
+          set -e
+          printf '%s\n' "$status" > preflight.exit
+          test "$status" -eq 2
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("preflight.json").read_text())
+          assert report["confirmation_authorized"] is False
+          assert "heldout_unsealed" in report["reasons"]
+          print(report)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hb01-replay
+          path: |
+            research/harness_bpd/hb01/*.sha256
+            research/harness_bpd/hb01/summary.json
+            research/harness_bpd/hb01/pilot.json
+            research/harness_bpd/hb01/preflight.json
+            research/harness_bpd/hb01/preflight.exit
