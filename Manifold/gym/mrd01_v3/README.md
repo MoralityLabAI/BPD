@@ -1,0 +1,10 @@
+# MRD-01 v3: two-sided causal diagnostic
+
+Development only, with the same SHA-pinned FP32 frozen Sudoku TRM and 50-hole uniquely solvable puzzles as v2. The v2 audit records the unsuccessful attenuation hypothesis and sham floor. This tranche attempts to characterize nuisance effects and representation quality, without changing the model or introducing an external action or reward.
+
+- 96 fit base roots, 96 development base roots, two global digit-1/2 relabelings per root. Pair relatives stay in the same split and count as one independent unit. Reconstruct and exclude 288 v2 mask invariants; fresh v3 mask invariants are mutually distinct. Independent population sampling remains unaudited.
+- Centered readout threshold and fixed ridge fit on the within-root difference, using only fit data. Pair ordering accuracy is the predeclared readout diagnostic, with a minimum 70% at each visit. Record single-variant and native digit-head readouts too.
+- Each development variant receives baseline, zero, and positive/negative 5% relative-L2 pulses for each of support, orthogonal sham and unrelated direction, at each of two H-cycle visits. Retain exact zero parity and delivery checks from v2. No dose selection on development.
+- For a direction d and clean margin m0, odd = (m(+d)-m(-d))/2 and even = (m(+d)+m(-d))/2-m0. Odd contrasts remove even-order perturbation effects but can still contain directional nuisance effects. Same-root pair averaging precedes statistical analysis.
+- Primary effect: early minus late odd support-minus-sham logit margin. Minimum meaningful magnitude 0.5 logits, target 1.0 logit. Retain raw root effects and descriptive bootstrap intervals; transform by tanh(effect/10) only for EvalMath, using corresponding odd sham effects. No claim of a successful causal intervention from engineering CI alone.
+- 6 GiB hard container cap, 25 s per arm, CPU only. Retain partial results on failure. Confirmation ungenerated and unscored; independent review required. If the readout gate fails or the calibrated sham floor exceeds the target, stop this direction-based series rather than increase the confirmation cohort.
