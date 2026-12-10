@@ -20,6 +20,13 @@ def joint(p,y,rev2,reset2):
     return int((p.argmax(-1)==y)[:,rev2].all(1).sum()),float(((ce[:,rev2].max(1)+ce[:,reset2].mean(1))/2).mean())
 
 
+def advancement(smoke, partial, effects, means):
+    """Return the registered advancement gate as a JSON-compatible bool."""
+    return bool(not smoke and not partial and np.mean(effects)>=.10
+                and min(means["shuffle"],means["wrong"],means["sham"])>0
+                and means["full2"]>=0 and means["corruption"]<=.05)
+
+
 def audit(path,partial=False):
     if partial:
         rows=[json.loads(f.read_text()) for f in sorted(path.glob("root-*.json"))]
@@ -124,9 +131,7 @@ def audit(path,partial=False):
     interval=np.quantile(x[rng.integers(0,len(x),(10000,len(x)))].mean(1),[.025,.975]).tolist()
     return dict(scope=rec["scope"],roots=len(seeds),endpoints=endpoints,max_path_geometry_error=worst,
                 primary_mean=float(x.mean()),root_bootstrap95=interval,root_effects=effects,
-                veto_means=means,advancement=(not smoke and not partial and x.mean()>=.10
-                and min(means["shuffle"],means["wrong"],means["sham"])>0 and means["full2"]>=0
-                and means["corruption"]<=.05),confirmation_authorized=False,
+                veto_means=means,advancement=advancement(smoke,partial,x,means),confirmation_authorized=False,
                 limitation="H/head certificates from runner; independent score and chord audit")
 
 if __name__=="__main__":

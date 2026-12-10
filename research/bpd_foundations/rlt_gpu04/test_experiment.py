@@ -1,4 +1,7 @@
 import unittest
+import json
+import numpy as np
+from .audit import advancement
 import torch
 from research.bpd_foundations.rlt_gpu01.gym import teacher, rollout as parent_rollout
 from .experiment import Allocator, CANDIDATES, GRID, rollout, select_fixed, shuffle_indices, steer
@@ -7,6 +10,15 @@ from .experiment import Allocator, CANDIDATES, GRID, rollout, select_fixed, shuf
 class AllocationTest(unittest.TestCase):
     def setUp(self):
         torch.set_num_threads(1)
+
+    def test_advancement_is_json_serializable(self):
+        means=dict(shuffle=.01,wrong=.01,sham=.01,full2=0.,corruption=.01)
+        for effects,expected in [([.01]*12,False),([.11]*12,True)]:
+            result=advancement(False,False,np.array(effects),means)
+            self.assertIs(result,expected)
+            self.assertEqual(json.loads(json.dumps({"advancement":result}))["advancement"],expected)
+        self.assertIs(advancement(True,False,np.array([.11]),means),False)
+        self.assertIs(advancement(False,True,np.array([.11]),means),False)
 
     def test_chord_and_endpoints(self):
         torch.manual_seed(9)
