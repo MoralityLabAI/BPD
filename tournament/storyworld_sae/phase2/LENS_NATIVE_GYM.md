@@ -64,6 +64,10 @@ These are caps for an initial development pilot, not confirmation power.
 Count every variant and forward. If the local checkpoint is incompetent
 on the grammar, reduce difficulty on engineering roots or report the gate
 failure before opening the registered eval cohort.
+Register the engineering decoding budget before execution. The native
+runner defaults to effort 0.2 and 2,048 tokens, matching the free hosted
+engineering protocol in BPD #259. A budget stop leaves its oracle outcome
+unresolved. Score correct and incorrect answers from completed generations.
 
 The semantic tick is a verifier step, not a physical loop visit. Create
 matched public prefix/direct-query prompts with an exact transition P
