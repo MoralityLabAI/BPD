@@ -48,5 +48,12 @@ def audit(name):
     # Exact pinned audit assertions; convert the NumPy boolean only for JSON output.
     expr='import json,sys; from pathlib import Path; from research.bpd_foundations.rlt_gpu04.audit import audit; r=audit(Path(sys.argv[1])); r["advancement"]=bool(r["advancement"]); print(json.dumps(r,indent=2))'
     stage(name+'-audit',['-c',expr,str(out/name)])
-gym('cuda-smoke','--smoke'); audit('cuda-smoke')
-gym('cross-host-replay','--smoke-receipt',out/'cuda-smoke'/'receipt.json'); audit('cross-host-replay')
+if len(sys.argv)>2:
+    previous=Path(sys.argv[2]).resolve()
+    smoke=previous.parent/'cuda-smoke'/'receipt.json'
+    print(f'hash-verified resume from {previous}; reusing prior CUDA smoke {smoke}',flush=True)
+    gym('cross-host-replay','--smoke-receipt',smoke,'--resume-from',previous)
+else:
+    gym('cuda-smoke','--smoke'); audit('cuda-smoke')
+    gym('cross-host-replay','--smoke-receipt',out/'cuda-smoke'/'receipt.json')
+audit('cross-host-replay')
