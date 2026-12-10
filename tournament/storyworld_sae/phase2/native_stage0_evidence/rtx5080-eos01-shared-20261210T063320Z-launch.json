@@ -1,0 +1,94 @@
+{
+  "schema": "lens-cat/native-competence-eos-execution-checkpoint/v1",
+  "experiment": "LENS-CAT-EOS-01",
+  "status": "running_unqualified",
+  "snapshot_utc": "2026-12-10T06:46:48.295095+00:00",
+  "source": {
+    "bpd_commit": "16e948ad55450cafaaa2420a7b5cb08669d3a714",
+    "bpd_bundle_uri": "https://github.com/MoralityLabAI/BPD/archive/16e948ad55450cafaaa2420a7b5cb08669d3a714.zip",
+    "looped_transformers_commit": "4b9c9fb2d794bab095363721c57690a23fab3d10",
+    "looped_transformers_bundle_uri": "https://github.com/MoralityLabAI/LoopedTransformers/archive/4b9c9fb2d794bab095363721c57690a23fab3d10.zip",
+    "protocol": "https://github.com/MoralityLabAI/BPD/blob/16e948ad55450cafaaa2420a7b5cb08669d3a714/tournament/storyworld_sae/phase2/LENS_NATIVE_EOS_AMENDMENT.md"
+  },
+  "qualification": {
+    "registered_cases": 6,
+    "registered_independent_roots": 3,
+    "started_cases": 1,
+    "committed_completion_tokens": 12,
+    "native_eos_cases": 0,
+    "oracle_passes": 0,
+    "oracle_misses": 0,
+    "unresolved_cases": 6,
+    "qualified": false
+  },
+  "registration": {
+    "amendment_sha256": "f1c5c7584868ff166b33fc4d39767e2ed9cd201a63ec50e43129dcba5b325ddb",
+    "contract": {
+      "active_decoders": 1,
+      "completion_token_limit": null,
+      "engineering_cases_sha256": "e708710148343b2fbf5089fcfffcabe17be99574cb6466782690a95cb4023cbb",
+      "engineering_effort": 0.2,
+      "max_cuda_reserved_mib": 5120,
+      "min_free_vram_gib": 6,
+      "parent_registration_sha256": "d2c1bc2d6b476966b6a17201383824cf267c6f59032c9e5880026efd9ec999f5",
+      "qualification": "All six frozen cases reach native EOS and pass the exact oracle.",
+      "schema": "lens-cat/native-competence-eos-amendment/v1",
+      "scope": "Prospective engineering amendment; no reuse of capped output; no other cohort.",
+      "source_sha256": {
+        "lens_native_semantics.py": "a33304064bfd5b50a1067a69e3c38395d87cb8b40b0789cfc6f34358c41d4998",
+        "native_backward.py": "e84600428d63ab19d85b556966eba2b9f269c936283707fd450a72da707a2792",
+        "native_competence_eos.py": "6a82f05faecfafe013dbfc7db1e163b25f03309719ed7c6a5d9207cd6dccac6f",
+        "native_semantic_gate.py": "c5477e3967147e0c0ccc0ba3afdade0b7bf084d62fddffe165544a6aeb82b2ee",
+        "native_stage0.py": "a9e63130e8db07845785e51f170604543f9f65fb392763e160e0a3341bdca67e",
+        "native_trace_activations.py": "ad53f007a5def2e9482d343c90aedbe72a5bd8345cb53c1824e44b7942caa5d2",
+        "native_trace_collection.py": "e16d1d43e27f8c131cad8570d859d049d804b52ad515bfc3620fb13607623cb0",
+        "trn08_direct_weights.py": "3220503aac039fb0ad95136239660c973b3f19147a25f41d6cca86117226404e"
+      }
+    },
+    "previous_unused_default_amendment_sha256": "83a4d847bb8c20a30e4d7372ec4926e6360ab8f1a958607cdad1cc91e684fbfa",
+    "decision": "The default amendment never launched under the earlier host-RAM limit. The documented shared-GPU amendment was registered before any EOS-01 decoding. Neither prior capped output nor exposed traces were imported."
+  },
+  "runtime": {
+    "gpu": "NVIDIA GeForce RTX 5080 Laptop GPU",
+    "torch": "2.11.0+cu128",
+    "transformers": "5.24.0",
+    "model_id": "thinkingmachines/Inkling-2-Mini",
+    "checkpoint_sha256": "65e60f51aa1284d4fb022584908c315270334d991828bb774af60584523539d1",
+    "dense_sha256": "efa85457c3e14148cfa6c6442017b36d6cd588745857dcf3c89a59a4cb9523b5",
+    "dense_config_sha256": "a7a349601f0984c4abf999c480ef775d8567d21f5f84b4e8a3e035b44f288dc2",
+    "tokenizer_sha256": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6",
+    "template_git_blob": "cae99e08917fe3d9ff21551a7c9a835981c69032",
+    "eos_token_id": 200006,
+    "packed_model_loaded": true
+  },
+  "supervision": {
+    "startup_ram_available_bytes": 10568073216,
+    "startup_vram_free_mib": 9376,
+    "host_reserve_gib": 3,
+    "gpu_reserve_mib": 768,
+    "progress_timeout_seconds": 1200,
+    "attempt_started_utc": "2026-12-10T06:33:20.2118087+00:00",
+    "deadline_utc": "2026-12-11T06:33:20.2118087+00:00",
+    "supervisor_seconds_near_snapshot": 768.61,
+    "host_ram_available_bytes_near_snapshot": 4889485312,
+    "gpu_free_mib_near_snapshot": 5159,
+    "prior_host_ram_blocker_gib": 1.139
+  },
+  "reproduction": {
+    "cwd": "tournament/storyworld_sae",
+    "register": "python -m phase2.native_competence_eos register --plan PLAN --out AMENDMENT.json --min-free-vram-gib 6 --max-cuda-reserved-mib 5120",
+    "run": "python -m phase2.trn08_supervisor --out ATTEMPT/supervisor.jsonl --heartbeat ATTEMPT/heartbeat.json --timeout 1200 --reserve-vram-mib 768 -- python -m phase2.native_competence_eos run --plan PLAN --amendment AMENDMENT.json --out JOURNAL_DIR --monitor-dir ATTEMPT --lt PINNED_LT --shard SHARD --snapshot DENSE_SNAPSHOT --metadata OFFICIAL_METADATA --until FUTURE_ISO_TIMESTAMP",
+    "resume": "Keep the same plan, amendment, native inputs and journal. Use a fresh attempt directory and future wall-clock deadline. The runner verifies every committed token of the interrupted case before appending.",
+    "api_calls": 0,
+    "local_cpu_test_command": "python -m unittest phase2.test_native_competence_eos phase2.test_native_semantic_gate phase2.test_native_trace_collection -v",
+    "local_cpu_tests_passed": 17
+  },
+  "next_gates": {
+    "discovery_opened": false,
+    "retention_opened": false,
+    "lens_fit_started": false,
+    "gradient_utility_started": false,
+    "evalmath_preflight_run": false,
+    "causal_claims": 0
+  }
+}
