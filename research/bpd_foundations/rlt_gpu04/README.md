@@ -1,5 +1,7 @@
 # GPU04 execution
 
+See the [Dory RTX 5080 results](results/DORY_RTX5080_20261210/RESULTS.md), [raw archive manifest](results/DORY_RTX5080_20261210/ARCHIVE_MANIFEST.json) and [reproduction instructions](REPRODUCE_DORY.md).
+
 Read AGENTS.md, PROTOCOL.md and the pinned EvalMath mechanistic-resolution skill. GPU03 stays separate. Run from a full BPD checkout.
 
 ```powershell
