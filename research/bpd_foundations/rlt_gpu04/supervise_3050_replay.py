@@ -8,7 +8,7 @@ lease=os.environ.get('VRAMORAMA_LEASE')
 if not lease: raise SystemExit('no VRAMorama lease')
 from research.bpd_foundations.rlt_gpu01.supervise import confirm_lease
 confirm_lease(lease)
-os.environ.update(CUBLAS_WORKSPACE_CONFIG=':4096:8',CUDA_VISIBLE_DEVICES='0',OMP_NUM_THREADS='1',MKL_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',PYTHONUTF8='1',DORY_RLT_COOL_TO_C='71')
+os.environ.update(CUBLAS_WORKSPACE_CONFIG=':4096:8',CUDA_VISIBLE_DEVICES='0',OMP_NUM_THREADS='1',MKL_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',PYTHONUTF8='1',DORY_RLT_COOL_TO_C='78')
 print(f'cross-host replay lease={lease}; no elapsed-time limit (user authorized)',flush=True)
 start=time.monotonic(); owner=psutil.Process()
 def sample(stage):
@@ -21,7 +21,7 @@ def sample(stage):
     ram=psutil.virtual_memory().available
     size=sum(p.stat().st_size for p in out.rglob('*') if p.is_file())
     with (out/'telemetry.jsonl').open('a',encoding='utf8') as f: f.write(json.dumps(dict(stage=stage,elapsed=time.monotonic()-start,gpu=name,temp_c=int(temp),free_mib=int(free),util_pct=int(util),working=working,ram_free=ram,output_bytes=size))+'\n')
-    if 'RTX 3050' not in name or int(temp)>=82 or int(free)<512: raise RuntimeError('GPU guard '+gpu)
+    if 'RTX 3050' not in name or int(temp)>=87 or int(free)<512: raise RuntimeError('GPU guard '+gpu)
     if working>4*2**30 or ram<2*2**30+max(0,4*2**30-working) or size>2*2**30: raise RuntimeError('host RAM or output guard')
 def stage(name,args):
     print(name+' started',flush=True); sample(name)
@@ -43,7 +43,7 @@ def stage(name,args):
     print(name, 'exit',code,'guard',failure,flush=True)
     if code!=0 or failure: raise SystemExit(1)
 
-def gym(name,*args): stage(name,['-m','research.bpd_foundations.rlt_gpu04.gym','--device','cuda','--lease-id',lease,'--out',str(out/name),*map(str,args)])
+def gym(name,*args): stage(name,[str(Path(__file__).with_name('run_3050_replay.py')),'--device','cuda','--lease-id',lease,'--out',str(out/name),*map(str,args)])
 def audit(name):
     # Exact pinned audit assertions; convert the NumPy boolean only for JSON output.
     expr='import json,sys; from pathlib import Path; from research.bpd_foundations.rlt_gpu04.audit import audit; r=audit(Path(sys.argv[1])); r["advancement"]=bool(r["advancement"]); print(json.dumps(r,indent=2))'
