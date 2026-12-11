@@ -14,6 +14,14 @@ from mechinterp.bpd.adapters.looped_chase import (
     load_looped_chase_checkpoint,
     sample_pointer_chase_batch,
 )
+from mechinterp.bpd.adapters.pockettl0n_selector import (
+    PocketTl0nRecurrentSelector,
+    PocketTl0nSelectorBPDAdapter,
+    PocketTl0nSelectorBatch,
+    build_mini_pockettl0n_selector,
+    default_pockettl0n_c_per_module,
+    load_ptl04b_mechinterp_fixture,
+)
 from mechinterp.bpd.adapters.trm import (
     SudokuHorizonMetrics,
     TRMBPDAdapter,
@@ -31,13 +39,18 @@ __all__ = [
     "HuginnBPDAdapter",
     "LoopedChaseBPDAdapter",
     "LoopedChaseBatch",
+    "PocketTl0nRecurrentSelector",
+    "PocketTl0nSelectorBPDAdapter",
+    "PocketTl0nSelectorBatch",
     "SettlingCoreLooper",
     "SudokuHorizonMetrics",
     "TRMBPDAdapter",
     "TRMBatch",
+    "build_mini_pockettl0n_selector",
     "build_mini_trm",
     "compute_head_projector_f64",
     "default_looped_chase_c_per_module",
+    "default_pockettl0n_c_per_module",
     "default_trm_c_per_module",
     "discover_huginn_core_linears",
     "encode_sudoku_pairs",
@@ -45,5 +58,6 @@ __all__ = [
     "evaluate_sudoku_horizon",
     "load_looped_chase_checkpoint",
     "load_pretrained_trm",
+    "load_ptl04b_mechinterp_fixture",
     "sample_pointer_chase_batch",
 ]
