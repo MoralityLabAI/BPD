@@ -1,5 +1,7 @@
 # BPD research workstreams
 
+Current complete inventory: [11 December 2026, all 326 PRs](20261211_inventory/README.md), with [source-labelled studies](20261211_inventory/NAMED_STUDIES.md), [paper crosswalk](../../papers/recent_experiments/README.md), and reproducible metadata checks. The table below preserves the earlier triage snapshot.
+
 Inventory of the 90 open PRs at the start of the 2026-12-07 triage, with the merges completed during that pass. Branch heads are pinned as observed. A draft/open label describes GitHub state at the snapshot, not scientific readiness. This index does not certify the unreviewed PRs.
 
 - [Method versions and historical experiment index](../../VERSION_INDEX.md)
