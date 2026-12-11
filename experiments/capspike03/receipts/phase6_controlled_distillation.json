@@ -1,0 +1,1291 @@
+{
+  "schema": "capspike03-phase6-controlled-distillation/v1",
+  "generated_at_utc": "2026-12-11T05:41:12Z",
+  "eval_worlds": 28,
+  "eval_queries": 112,
+  "confirmation_authorized": false,
+  "canonical_collapse_audit": {
+    "admitted_worlds": 103,
+    "full_pool_worlds": 112,
+    "exact_canonical_json_matches": 0,
+    "exact_canonical_json_rate": 0.0,
+    "op_signature_matches": 17,
+    "op_signature_match_rate": 0.165
+  },
+  "unavailable_students": {
+    "Basil": "no_local_checkpoint_present_on_host",
+    "Aleph-1B-DataGoblin-HF-PEFT": "native_safetensors_only_evaluated_in_phase1_not_hf_peft_wrapped"
+  },
+  "students": {
+    "SmolLM2-135M-Instruct": {
+      "T_teacher": {
+        "seeds": [
+          101,
+          202,
+          303
+        ],
+        "solve_rate_mean": 0.3959,
+        "solve_rate_std": 0.0051,
+        "valid_rate_mean": 0.9405,
+        "grammar_op_acc_mean": 0.3334,
+        "null_abstention_f1_mean": 0.0,
+        "memory_storage": {
+          "trainable_params": 4884480,
+          "total_params": 139399488,
+          "adapter_fp32_bytes": 19537920,
+          "optimizer_fp32_bytes": 39075840,
+          "adapter_disk_bytes": 19599830,
+          "train_peak_vram_mib": 903.09,
+          "overall_peak_vram_mib": 1103.11,
+          "process_rss_mib": 2063.39
+        },
+        "per_seed": [
+          {
+            "model_name": "SmolLM2-135M-Instruct",
+            "seed": 101,
+            "quant_4bit": false,
+            "lora_rank": 16,
+            "train_worlds": 103,
+            "train_completion_tokens_per_epoch": 7488,
+            "epochs": 3,
+            "opt_steps": 39,
+            "start_loss": 1.2702,
+            "end_loss": 0.1543,
+            "train_s": 87.19,
+            "eval_s": 26.34,
+            "grammar_op_accuracy": 0.3929,
+            "null_abstention_f1": 0.0,
+            "null_tp_fp_fn": [
+              0,
+              0,
+              4
+            ],
+            "memory_storage": {
+              "trainable_params": 4884480,
+              "total_params": 139399488,
+              "adapter_fp32_bytes": 19537920,
+              "optimizer_fp32_bytes": 39075840,
+              "adapter_disk_bytes": 19599830,
+              "train_peak_vram_mib": 903.09,
+              "overall_peak_vram_mib": 1103.11,
+              "process_rss_mib": 2063.39
+            },
+            "eval_summary": {
+              "worlds": 28,
+              "queries": 112,
+              "solved": 45,
+              "direct_top_k": 2,
+              "solve_rate": 0.4018,
+              "world_boot_ci95": [
+                0.2589,
+                0.5446
+              ],
+              "mean_auroc": 0.6814,
+              "valid_program_rate": 0.9643,
+              "categories": {
+                "valid_raw_json": 27,
+                "schema_or_budget_error": 1
+              },
+              "median_terms": 1.0,
+              "median_discovery_ms": 878.754,
+              "median_exec_ms": 7.332,
+              "amortized_ms_per_query_at_4": 227.02,
+              "amortized_ms_per_query_at_100": 16.119,
+              "mean_output_tokens": 38.2,
+              "mean_tool_calls": 0.0,
+              "by_family": {
+                "conditional_gate": {
+                  "solved": 4,
+                  "queries": 16,
+                  "rate": 0.25
+                },
+                "distractor_shift": {
+                  "solved": 8,
+                  "queries": 16,
+                  "rate": 0.5
+                },
+                "higher_order_quad": {
+                  "solved": 6,
+                  "queries": 16,
+                  "rate": 0.375
+                },
+                "null_v2": {
+                  "solved": 4,
+                  "queries": 16,
+                  "rate": 0.25
+                },
+                "row_layout_shift": {
+                  "solved": 4,
+                  "queries": 16,
+                  "rate": 0.25
+                },
+                "sparse_multi_mech": {
+                  "solved": 9,
+                  "queries": 16,
+                  "rate": 0.5625
+                },
+                "unknown_lin_mod": {
+                  "solved": 10,
+                  "queries": 16,
+                  "rate": 0.625
+                }
+              }
+            }
+          },
+          {
+            "model_name": "SmolLM2-135M-Instruct",
+            "seed": 202,
+            "quant_4bit": false,
+            "lora_rank": 16,
+            "train_worlds": 103,
+            "train_completion_tokens_per_epoch": 7488,
+            "epochs": 3,
+            "opt_steps": 39,
+            "start_loss": 1.2742,
+            "end_loss": 0.1557,
+            "train_s": 42.49,
+            "eval_s": 10.98,
+            "grammar_op_accuracy": 0.3929,
+            "null_abstention_f1": 0.0,
+            "null_tp_fp_fn": [
+              0,
+              0,
+              4
+            ],
+            "memory_storage": {
+              "trainable_params": 4884480,
+              "total_params": 139399488,
+              "adapter_fp32_bytes": 19537920,
+              "optimizer_fp32_bytes": 39075840,
+              "adapter_disk_bytes": 0,
+              "train_peak_vram_mib": 918.29,
+              "overall_peak_vram_mib": 1102.09,
+              "process_rss_mib": 2082.79
+            },
+            "eval_summary": {
+              "worlds": 28,
+              "queries": 112,
+              "solved": 44,
+              "direct_top_k": 1,
+              "solve_rate": 0.3929,
+              "world_boot_ci95": [
+                0.25,
+                0.5357
+              ],
+              "mean_auroc": 0.669,
+              "valid_program_rate": 0.9286,
+              "categories": {
+                "valid_raw_json": 26,
+                "schema_or_budget_error": 2
+              },
+              "median_terms": 2.0,
+              "median_discovery_ms": 373.64,
+              "median_exec_ms": 1.484,
+              "amortized_ms_per_query_at_4": 94.894,
+              "amortized_ms_per_query_at_100": 5.22,
+              "mean_output_tokens": 85.8,
+              "mean_tool_calls": 0.0,
+              "by_family": {
+                "conditional_gate": {
+                  "solved": 5,
+                  "queries": 16,
+                  "rate": 0.3125
+                },
+                "distractor_shift": {
+                  "solved": 9,
+                  "queries": 16,
+                  "rate": 0.5625
+                },
+                "higher_order_quad": {
+                  "solved": 5,
+                  "queries": 16,
+                  "rate": 0.3125
+                },
+                "null_v2": {
+                  "solved": 2,
+                  "queries": 16,
+                  "rate": 0.125
+                },
+                "row_layout_shift": {
+                  "solved": 4,
+                  "queries": 16,
+                  "rate": 0.25
+                },
+                "sparse_multi_mech": {
+                  "solved": 9,
+                  "queries": 16,
+                  "rate": 0.5625
+                },
+                "unknown_lin_mod": {
+                  "solved": 10,
+                  "queries": 16,
+                  "rate": 0.625
+                }
+              }
+            }
+          },
+          {
+            "model_name": "SmolLM2-135M-Instruct",
+            "seed": 303,
+            "quant_4bit": false,
+            "lora_rank": 16,
+            "train_worlds": 103,
+            "train_completion_tokens_per_epoch": 7488,
+            "epochs": 3,
+            "opt_steps": 39,
+            "start_loss": 1.2201,
+            "end_loss": 0.1386,
+            "train_s": 43.32,
+            "eval_s": 20.82,
+            "grammar_op_accuracy": 0.2143,
+            "null_abstention_f1": 0.0,
+            "null_tp_fp_fn": [
+              0,
+              0,
+              4
+            ],
+            "memory_storage": {
+              "trainable_params": 4884480,
+              "total_params": 139399488,
+              "adapter_fp32_bytes": 19537920,
+              "optimizer_fp32_bytes": 39075840,
+              "adapter_disk_bytes": 0,
+              "train_peak_vram_mib": 909.66,
+              "overall_peak_vram_mib": 1112.65,
+              "process_rss_mib": 2089.19
+            },
+            "eval_summary": {
+              "worlds": 28,
+              "queries": 112,
+              "solved": 44,
+              "direct_top_k": 1,
+              "solve_rate": 0.3929,
+              "world_boot_ci95": [
+                0.2589,
+                0.5357
+              ],
+              "mean_auroc": 0.6567,
+              "valid_program_rate": 0.9286,
+              "categories": {
+                "valid_raw_json": 26,
+                "schema_or_budget_error": 2
+              },
+              "median_terms": 1.0,
+              "median_discovery_ms": 693.262,
+              "median_exec_ms": 1.944,
+              "amortized_ms_per_query_at_4": 175.259,
+              "amortized_ms_per_query_at_100": 8.876,
+              "mean_output_tokens": 42.6,
+              "mean_tool_calls": 0.0,
+              "by_family": {
+                "conditional_gate": {
+                  "solved": 3,
+                  "queries": 16,
+                  "rate": 0.1875
+                },
+                "distractor_shift": {
+                  "solved": 8,
+                  "queries": 16,
+                  "rate": 0.5
+                },
+                "higher_order_quad": {
+                  "solved": 5,
+                  "queries": 16,
+                  "rate": 0.3125
+                },
+                "null_v2": {
+                  "solved": 5,
+                  "queries": 16,
+                  "rate": 0.3125
+                },
+                "row_layout_shift": {
+                  "solved": 4,
+                  "queries": 16,
+                  "rate": 0.25
+                },
+                "sparse_multi_mech": {
+                  "solved": 9,
+                  "queries": 16,
+                  "rate": 0.5625
+                },
+                "unknown_lin_mod": {
+                  "solved": 10,
+                  "queries": 16,
+                  "rate": 0.625
+                }
+              }
+            }
+          }
+        ]
+      },
+      "T_analytical_matched": {
+        "seeds": [
+          101,
+          202,
+          303
+        ],
+        "solve_rate_mean": 0.2411,
+        "solve_rate_std": 0.0,
+        "valid_rate_mean": 0.0,
+        "grammar_op_acc_mean": 0.0,
+        "null_abstention_f1_mean": 0.0,
+        "memory_storage": {
+          "trainable_params": 4884480,
+          "total_params": 139399488,
+          "adapter_fp32_bytes": 19537920,
+          "optimizer_fp32_bytes": 39075840,
+          "adapter_disk_bytes": 19599830,
+          "train_peak_vram_mib": 2258.76,
+          "overall_peak_vram_mib": 2258.76,
+          "process_rss_mib": 2096.89
+        },
+        "per_seed": [
+          {
+            "model_name": "SmolLM2-135M-Instruct",
+            "seed": 101,
+            "quant_4bit": false,
+            "lora_rank": 16,
+            "train_worlds": 31,
+            "train_completion_tokens_per_epoch": 7425,
+            "epochs": 3,
+            "opt_steps": 12,
+            "start_loss": 0.9772,
+            "end_loss": 0.5424,
+            "train_s": 183.47,
+            "eval_s": 23.87,
+            "grammar_op_accuracy": 0.0,
+            "null_abstention_f1": 0.0,
+            "null_tp_fp_fn": [
+              0,
+              0,
+              4
+            ],
+            "memory_storage": {
+              "trainable_params": 4884480,
+              "total_params": 139399488,
+              "adapter_fp32_bytes": 19537920,
+              "optimizer_fp32_bytes": 39075840,
+              "adapter_disk_bytes": 19599830,
+              "train_peak_vram_mib": 2258.76,
+              "overall_peak_vram_mib": 2258.76,
+              "process_rss_mib": 2096.89
+            },
+            "eval_summary": {
+              "worlds": 28,
+              "queries": 112,
+              "solved": 27,
+              "direct_top_k": 0,
+              "solve_rate": 0.2411,
+              "world_boot_ci95": [
+                0.1339,
+                0.3482
+              ],
+              "mean_auroc": 0.5,
+              "valid_program_rate": 0.0,
+              "categories": {
+                "truncated": 28
+              },
+              "median_terms": 0.0,
+              "median_discovery_ms": 826.02,
+              "median_exec_ms": 5.341,
+              "amortized_ms_per_query_at_4": 211.846,
+              "amortized_ms_per_query_at_100": 13.601,
+              "mean_output_tokens": 160.0,
+              "mean_tool_calls": 0.0,
+              "by_family": {
+                "conditional_gate": {
+                  "solved": 2,
+                  "queries": 16,
+                  "rate": 0.125
+                },
+                "distractor_shift": {
+                  "solved": 3,
+                  "queries": 16,
+                  "rate": 0.1875
+                },
+                "higher_order_quad": {
+                  "solved": 5,
+                  "queries": 16,
+                  "rate": 0.3125
+                },
+                "null_v2": {
+                  "solved": 5,
+                  "queries": 16,
+                  "rate": 0.3125
+                },
+                "row_layout_shift": {
+                  "solved": 5,
+                  "queries": 16,
+                  "rate": 0.3125
+                },
+                "sparse_multi_mech": {
+                  "solved": 3,
+                  "queries": 16,
+                  "rate": 0.1875
+                },
+                "unknown_lin_mod": {
+                  "solved": 4,
+                  "queries": 16,
+                  "rate": 0.25
+                }
+              }
+            }
+          },
+          {
+            "model_name": "SmolLM2-135M-Instruct",
+            "seed": 202,
+            "quant_4bit": false,
+            "lora_rank": 16,
+            "train_worlds": 33,
+            "train_completion_tokens_per_epoch": 7421,
+            "epochs": 3,
+            "opt_steps": 15,
+            "start_loss": 1.0193,
+            "end_loss": 0.5289,
+            "train_s": 24.2,
+            "eval_s": 24.22,
+            "grammar_op_accuracy": 0.0,
+            "null_abstention_f1": 0.0,
+            "null_tp_fp_fn": [
+              0,
+              0,
+              4
+            ],
+            "memory_storage": {
+              "trainable_params": 4884480,
+              "total_params": 139399488,
+              "adapter_fp32_bytes": 19537920,
+              "optimizer_fp32_bytes": 39075840,
+              "adapter_disk_bytes": 0,
+              "train_peak_vram_mib": 2268.56,
+              "overall_peak_vram_mib": 2268.56,
+              "process_rss_mib": 2080.66
+            },
+            "eval_summary": {
+              "worlds": 28,
+              "queries": 112,
+              "solved": 27,
+              "direct_top_k": 0,
+              "solve_rate": 0.2411,
+              "world_boot_ci95": [
+                0.1339,
+                0.3482
+              ],
+              "mean_auroc": 0.5,
+              "valid_program_rate": 0.0,
+              "categories": {
+                "truncated": 28
+              },
+              "median_terms": 0.0,
+              "median_discovery_ms": 838.899,
+              "median_exec_ms": 5.166,
+              "amortized_ms_per_query_at_4": 214.89,
+              "amortized_ms_per_query_at_100": 13.555,
+              "mean_output_tokens": 160.0,
+              "mean_tool_calls": 0.0,
+              "by_family": {
+                "conditional_gate": {
+                  "solved": 2,
+                  "queries": 16,
+                  "rate": 0.125
+                },
+                "distractor_shift": {
+                  "solved": 3,
+                  "queries": 16,
+                  "rate": 0.1875
+                },
+                "higher_order_quad": {
+                  "solved": 5,
+                  "queries": 16,
+                  "rate": 0.3125
+                },
+                "null_v2": {
+                  "solved": 5,
+                  "queries": 16,
+                  "rate": 0.3125
+                },
+                "row_layout_shift": {
+                  "solved": 5,
+                  "queries": 16,
+                  "rate": 0.3125
+                },
+                "sparse_multi_mech": {
+                  "solved": 3,
+                  "queries": 16,
+                  "rate": 0.1875
+                },
+                "unknown_lin_mod": {
+                  "solved": 4,
+                  "queries": 16,
+                  "rate": 0.25
+                }
+              }
+            }
+          },
+          {
+            "model_name": "SmolLM2-135M-Instruct",
+            "seed": 303,
+            "quant_4bit": false,
+            "lora_rank": 16,
+            "train_worlds": 35,
+            "train_completion_tokens_per_epoch": 7472,
+            "epochs": 3,
+            "opt_steps": 15,
+            "start_loss": 0.976,
+            "end_loss": 0.5221,
+            "train_s": 18.12,
+            "eval_s": 18.11,
+            "grammar_op_accuracy": 0.0,
+            "null_abstention_f1": 0.0,
+            "null_tp_fp_fn": [
+              0,
+              0,
+              4
+            ],
+            "memory_storage": {
+              "trainable_params": 4884480,
+              "total_params": 139399488,
+              "adapter_fp32_bytes": 19537920,
+              "optimizer_fp32_bytes": 39075840,
+              "adapter_disk_bytes": 0,
+              "train_peak_vram_mib": 1776.21,
+              "overall_peak_vram_mib": 1776.21,
+              "process_rss_mib": 2082.42
+            },
+            "eval_summary": {
+              "worlds": 28,
+              "queries": 112,
+              "solved": 27,
+              "direct_top_k": 0,
+              "solve_rate": 0.2411,
+              "world_boot_ci95": [
+                0.1339,
+                0.3482
+              ],
+              "mean_auroc": 0.5,
+              "valid_program_rate": 0.0,
+              "categories": {
+                "truncated": 28
+              },
+              "median_terms": 0.0,
+              "median_discovery_ms": 622.435,
+              "median_exec_ms": 5.476,
+              "amortized_ms_per_query_at_4": 161.085,
+              "amortized_ms_per_query_at_100": 11.7,
+              "mean_output_tokens": 160.0,
+              "mean_tool_calls": 0.0,
+              "by_family": {
+                "conditional_gate": {
+                  "solved": 2,
+                  "queries": 16,
+                  "rate": 0.125
+                },
+                "distractor_shift": {
+                  "solved": 3,
+                  "queries": 16,
+                  "rate": 0.1875
+                },
+                "higher_order_quad": {
+                  "solved": 5,
+                  "queries": 16,
+                  "rate": 0.3125
+                },
+                "null_v2": {
+                  "solved": 5,
+                  "queries": 16,
+                  "rate": 0.3125
+                },
+                "row_layout_shift": {
+                  "solved": 5,
+                  "queries": 16,
+                  "rate": 0.3125
+                },
+                "sparse_multi_mech": {
+                  "solved": 3,
+                  "queries": 16,
+                  "rate": 0.1875
+                },
+                "unknown_lin_mod": {
+                  "solved": 4,
+                  "queries": 16,
+                  "rate": 0.25
+                }
+              }
+            }
+          }
+        ]
+      },
+      "T_analytical_full": {
+        "seeds": [
+          101,
+          202,
+          303
+        ],
+        "solve_rate_mean": 0.2887,
+        "solve_rate_std": 0.0545,
+        "valid_rate_mean": 0.2619,
+        "grammar_op_acc_mean": 0.1071,
+        "null_abstention_f1_mean": 0.0,
+        "memory_storage": {
+          "trainable_params": 4884480,
+          "total_params": 139399488,
+          "adapter_fp32_bytes": 19537920,
+          "optimizer_fp32_bytes": 39075840,
+          "adapter_disk_bytes": 19599830,
+          "train_peak_vram_mib": 2328.1,
+          "overall_peak_vram_mib": 2328.1,
+          "process_rss_mib": 2107.52
+        },
+        "per_seed": [
+          {
+            "model_name": "SmolLM2-135M-Instruct",
+            "seed": 101,
+            "quant_4bit": false,
+            "lora_rank": 16,
+            "train_worlds": 112,
+            "train_completion_tokens_per_epoch": 26667,
+            "epochs": 3,
+            "opt_steps": 42,
+            "start_loss": 0.9383,
+            "end_loss": 0.4185,
+            "train_s": 381.92,
+            "eval_s": 16.13,
+            "grammar_op_accuracy": 0.0357,
+            "null_abstention_f1": 0.0,
+            "null_tp_fp_fn": [
+              0,
+              0,
+              4
+            ],
+            "memory_storage": {
+              "trainable_params": 4884480,
+              "total_params": 139399488,
+              "adapter_fp32_bytes": 19537920,
+              "optimizer_fp32_bytes": 39075840,
+              "adapter_disk_bytes": 19599830,
+              "train_peak_vram_mib": 2328.1,
+              "overall_peak_vram_mib": 2328.1,
+              "process_rss_mib": 2107.52
+            },
+            "eval_summary": {
+              "worlds": 28,
+              "queries": 112,
+              "solved": 31,
+              "direct_top_k": 0,
+              "solve_rate": 0.2768,
+              "world_boot_ci95": [
+                0.1518,
+                0.4107
+              ],
+              "mean_auroc": 0.5217,
+              "valid_program_rate": 0.0714,
+              "categories": {
+                "valid_raw_json": 2,
+                "truncated": 25,
+                "schema_or_budget_error": 1
+              },
+              "median_terms": 0.0,
+              "median_discovery_ms": 554.701,
+              "median_exec_ms": 4.377,
+              "amortized_ms_per_query_at_4": 143.052,
+              "amortized_ms_per_query_at_100": 9.924,
+              "mean_output_tokens": 157.3,
+              "mean_tool_calls": 0.0,
+              "by_family": {
+                "conditional_gate": {
+                  "solved": 2,
+                  "queries": 16,
+                  "rate": 0.125
+                },
+                "distractor_shift": {
+                  "solved": 5,
+                  "queries": 16,
+                  "rate": 0.3125
+                },
+                "higher_order_quad": {
+                  "solved": 5,
+                  "queries": 16,
+                  "rate": 0.3125
+                },
+                "null_v2": {
+                  "solved": 5,
+                  "queries": 16,
+                  "rate": 0.3125
+                },
+                "row_layout_shift": {
+                  "solved": 5,
+                  "queries": 16,
+                  "rate": 0.3125
+                },
+                "sparse_multi_mech": {
+                  "solved": 3,
+                  "queries": 16,
+                  "rate": 0.1875
+                },
+                "unknown_lin_mod": {
+                  "solved": 6,
+                  "queries": 16,
+                  "rate": 0.375
+                }
+              }
+            }
+          },
+          {
+            "model_name": "SmolLM2-135M-Instruct",
+            "seed": 202,
+            "quant_4bit": false,
+            "lora_rank": 16,
+            "train_worlds": 112,
+            "train_completion_tokens_per_epoch": 26667,
+            "epochs": 3,
+            "opt_steps": 42,
+            "start_loss": 0.9882,
+            "end_loss": 0.4086,
+            "train_s": 56.45,
+            "eval_s": 12.92,
+            "grammar_op_accuracy": 0.2857,
+            "null_abstention_f1": 0.0,
+            "null_tp_fp_fn": [
+              0,
+              0,
+              4
+            ],
+            "memory_storage": {
+              "trainable_params": 4884480,
+              "total_params": 139399488,
+              "adapter_fp32_bytes": 19537920,
+              "optimizer_fp32_bytes": 39075840,
+              "adapter_disk_bytes": 0,
+              "train_peak_vram_mib": 2330.28,
+              "overall_peak_vram_mib": 2330.28,
+              "process_rss_mib": 2090.55
+            },
+            "eval_summary": {
+              "worlds": 28,
+              "queries": 112,
+              "solved": 39,
+              "direct_top_k": 1,
+              "solve_rate": 0.3482,
+              "world_boot_ci95": [
+                0.2054,
+                0.5
+              ],
+              "mean_auroc": 0.6369,
+              "valid_program_rate": 0.7143,
+              "categories": {
+                "valid_raw_json": 20,
+                "schema_or_budget_error": 6,
+                "truncated": 2
+              },
+              "median_terms": 3.0,
+              "median_discovery_ms": 442.227,
+              "median_exec_ms": 4.365,
+              "amortized_ms_per_query_at_4": 114.922,
+              "amortized_ms_per_query_at_100": 8.788,
+              "mean_output_tokens": 136.0,
+              "mean_tool_calls": 0.0,
+              "by_family": {
+                "conditional_gate": {
+                  "solved": 3,
+                  "queries": 16,
+                  "rate": 0.1875
+                },
+                "distractor_shift": {
+                  "solved": 6,
+                  "queries": 16,
+                  "rate": 0.375
+                },
+                "higher_order_quad": {
+                  "solved": 5,
+                  "queries": 16,
+                  "rate": 0.3125
+                },
+                "null_v2": {
+                  "solved": 4,
+                  "queries": 16,
+                  "rate": 0.25
+                },
+                "row_layout_shift": {
+                  "solved": 4,
+                  "queries": 16,
+                  "rate": 0.25
+                },
+                "sparse_multi_mech": {
+                  "solved": 9,
+                  "queries": 16,
+                  "rate": 0.5625
+                },
+                "unknown_lin_mod": {
+                  "solved": 8,
+                  "queries": 16,
+                  "rate": 0.5
+                }
+              }
+            }
+          },
+          {
+            "model_name": "SmolLM2-135M-Instruct",
+            "seed": 303,
+            "quant_4bit": false,
+            "lora_rank": 16,
+            "train_worlds": 112,
+            "train_completion_tokens_per_epoch": 26667,
+            "epochs": 3,
+            "opt_steps": 42,
+            "start_loss": 1.027,
+            "end_loss": 0.4186,
+            "train_s": 51.9,
+            "eval_s": 15.03,
+            "grammar_op_accuracy": 0.0,
+            "null_abstention_f1": 0.0,
+            "null_tp_fp_fn": [
+              0,
+              0,
+              4
+            ],
+            "memory_storage": {
+              "trainable_params": 4884480,
+              "total_params": 139399488,
+              "adapter_fp32_bytes": 19537920,
+              "optimizer_fp32_bytes": 39075840,
+              "adapter_disk_bytes": 0,
+              "train_peak_vram_mib": 2305.69,
+              "overall_peak_vram_mib": 2305.69,
+              "process_rss_mib": 2092.01
+            },
+            "eval_summary": {
+              "worlds": 28,
+              "queries": 112,
+              "solved": 27,
+              "direct_top_k": 0,
+              "solve_rate": 0.2411,
+              "world_boot_ci95": [
+                0.1339,
+                0.3482
+              ],
+              "mean_auroc": 0.5,
+              "valid_program_rate": 0.0,
+              "categories": {
+                "truncated": 28
+              },
+              "median_terms": 0.0,
+              "median_discovery_ms": 512.796,
+              "median_exec_ms": 4.839,
+              "amortized_ms_per_query_at_4": 133.038,
+              "amortized_ms_per_query_at_100": 9.967,
+              "mean_output_tokens": 160.0,
+              "mean_tool_calls": 0.0,
+              "by_family": {
+                "conditional_gate": {
+                  "solved": 2,
+                  "queries": 16,
+                  "rate": 0.125
+                },
+                "distractor_shift": {
+                  "solved": 3,
+                  "queries": 16,
+                  "rate": 0.1875
+                },
+                "higher_order_quad": {
+                  "solved": 5,
+                  "queries": 16,
+                  "rate": 0.3125
+                },
+                "null_v2": {
+                  "solved": 5,
+                  "queries": 16,
+                  "rate": 0.3125
+                },
+                "row_layout_shift": {
+                  "solved": 5,
+                  "queries": 16,
+                  "rate": 0.3125
+                },
+                "sparse_multi_mech": {
+                  "solved": 3,
+                  "queries": 16,
+                  "rate": 0.1875
+                },
+                "unknown_lin_mod": {
+                  "solved": 4,
+                  "queries": 16,
+                  "rate": 0.25
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "Qwen3-0.6B-NF4": {
+      "T_teacher": {
+        "model_name": "Qwen3-0.6B-NF4",
+        "seed": 101,
+        "quant_4bit": true,
+        "lora_rank": 16,
+        "train_worlds": 103,
+        "train_completion_tokens_per_epoch": 6106,
+        "epochs": 2,
+        "opt_steps": 26,
+        "start_loss": 4.4075,
+        "end_loss": 0.3377,
+        "train_s": 674.23,
+        "eval_s": 83.7,
+        "grammar_op_accuracy": 0.0,
+        "null_abstention_f1": 0.0,
+        "null_tp_fp_fn": [
+          0,
+          0,
+          4
+        ],
+        "memory_storage": {
+          "trainable_params": 10092544,
+          "total_params": 385668096,
+          "adapter_fp32_bytes": 40370176,
+          "optimizer_fp32_bytes": 80740352,
+          "adapter_disk_bytes": 40428755,
+          "train_peak_vram_mib": 2020.75,
+          "overall_peak_vram_mib": 3412.55,
+          "process_rss_mib": 2265.91
+        },
+        "eval_summary": {
+          "worlds": 28,
+          "queries": 112,
+          "solved": 27,
+          "direct_top_k": 0,
+          "solve_rate": 0.2411,
+          "world_boot_ci95": [
+            0.1339,
+            0.3482
+          ],
+          "mean_auroc": 0.5,
+          "valid_program_rate": 0.0,
+          "categories": {
+            "truncated": 28
+          },
+          "median_terms": 0.0,
+          "median_discovery_ms": 2609.793,
+          "median_exec_ms": 3.618,
+          "amortized_ms_per_query_at_4": 656.066,
+          "amortized_ms_per_query_at_100": 29.716,
+          "mean_output_tokens": 160.0,
+          "mean_tool_calls": 0.0,
+          "by_family": {
+            "conditional_gate": {
+              "solved": 2,
+              "queries": 16,
+              "rate": 0.125
+            },
+            "distractor_shift": {
+              "solved": 3,
+              "queries": 16,
+              "rate": 0.1875
+            },
+            "higher_order_quad": {
+              "solved": 5,
+              "queries": 16,
+              "rate": 0.3125
+            },
+            "null_v2": {
+              "solved": 5,
+              "queries": 16,
+              "rate": 0.3125
+            },
+            "row_layout_shift": {
+              "solved": 5,
+              "queries": 16,
+              "rate": 0.3125
+            },
+            "sparse_multi_mech": {
+              "solved": 3,
+              "queries": 16,
+              "rate": 0.1875
+            },
+            "unknown_lin_mod": {
+              "solved": 4,
+              "queries": 16,
+              "rate": 0.25
+            }
+          }
+        }
+      },
+      "T_analytical_matched": {
+        "model_name": "Qwen3-0.6B-NF4",
+        "seed": 101,
+        "quant_4bit": true,
+        "lora_rank": 16,
+        "train_worlds": 32,
+        "train_completion_tokens_per_epoch": 6095,
+        "epochs": 2,
+        "opt_steps": 8,
+        "start_loss": 3.6704,
+        "end_loss": 0.609,
+        "train_s": 29.73,
+        "eval_s": 99.78,
+        "grammar_op_accuracy": 0.0,
+        "null_abstention_f1": 0.0,
+        "null_tp_fp_fn": [
+          0,
+          0,
+          4
+        ],
+        "memory_storage": {
+          "trainable_params": 10092544,
+          "total_params": 385668096,
+          "adapter_fp32_bytes": 40370176,
+          "optimizer_fp32_bytes": 80740352,
+          "adapter_disk_bytes": 40428755,
+          "train_peak_vram_mib": 3036.41,
+          "overall_peak_vram_mib": 3636.33,
+          "process_rss_mib": 2292.92
+        },
+        "eval_summary": {
+          "worlds": 28,
+          "queries": 112,
+          "solved": 27,
+          "direct_top_k": 0,
+          "solve_rate": 0.2411,
+          "world_boot_ci95": [
+            0.1339,
+            0.3482
+          ],
+          "mean_auroc": 0.5,
+          "valid_program_rate": 0.0,
+          "categories": {
+            "truncated": 28
+          },
+          "median_terms": 0.0,
+          "median_discovery_ms": 3539.76,
+          "median_exec_ms": 4.932,
+          "amortized_ms_per_query_at_4": 889.872,
+          "amortized_ms_per_query_at_100": 40.329,
+          "mean_output_tokens": 160.0,
+          "mean_tool_calls": 0.0,
+          "by_family": {
+            "conditional_gate": {
+              "solved": 2,
+              "queries": 16,
+              "rate": 0.125
+            },
+            "distractor_shift": {
+              "solved": 3,
+              "queries": 16,
+              "rate": 0.1875
+            },
+            "higher_order_quad": {
+              "solved": 5,
+              "queries": 16,
+              "rate": 0.3125
+            },
+            "null_v2": {
+              "solved": 5,
+              "queries": 16,
+              "rate": 0.3125
+            },
+            "row_layout_shift": {
+              "solved": 5,
+              "queries": 16,
+              "rate": 0.3125
+            },
+            "sparse_multi_mech": {
+              "solved": 3,
+              "queries": 16,
+              "rate": 0.1875
+            },
+            "unknown_lin_mod": {
+              "solved": 4,
+              "queries": 16,
+              "rate": 0.25
+            }
+          }
+        }
+      }
+    },
+    "Dory-3.98B-Recurrent-NF4": {
+      "T_teacher": {
+        "model_name": "Dory-3.98B-Recurrent-NF4",
+        "seed": 101,
+        "quant_4bit": true,
+        "lora_rank": 8,
+        "train_worlds": 103,
+        "train_completion_tokens_per_epoch": 6974,
+        "epochs": 1,
+        "opt_steps": 13,
+        "start_loss": 0.703,
+        "end_loss": 0.1207,
+        "train_s": 915.73,
+        "eval_s": 347.62,
+        "grammar_op_accuracy": 0.1071,
+        "null_abstention_f1": 0.0,
+        "null_tp_fp_fn": [
+          0,
+          0,
+          4
+        ],
+        "memory_storage": {
+          "trainable_params": 16220160,
+          "total_params": 2339942400,
+          "adapter_fp32_bytes": 64880640,
+          "optimizer_fp32_bytes": 129761280,
+          "adapter_disk_bytes": 64963409,
+          "train_peak_vram_mib": 7448.73,
+          "overall_peak_vram_mib": 10250.67,
+          "process_rss_mib": 2238.18
+        },
+        "eval_summary": {
+          "worlds": 28,
+          "queries": 112,
+          "solved": 34,
+          "direct_top_k": 2,
+          "solve_rate": 0.3036,
+          "world_boot_ci95": [
+            0.1786,
+            0.4375
+          ],
+          "mean_auroc": 0.5689,
+          "valid_program_rate": 0.1786,
+          "categories": {
+            "json_parse_error": 21,
+            "valid_brace_slice": 5,
+            "truncated": 2
+          },
+          "median_terms": 0.0,
+          "median_discovery_ms": 12191.689,
+          "median_exec_ms": 5.589,
+          "amortized_ms_per_query_at_4": 3053.512,
+          "amortized_ms_per_query_at_100": 127.506,
+          "mean_output_tokens": 157.8,
+          "mean_tool_calls": 0.0,
+          "by_family": {
+            "conditional_gate": {
+              "solved": 2,
+              "queries": 16,
+              "rate": 0.125
+            },
+            "distractor_shift": {
+              "solved": 3,
+              "queries": 16,
+              "rate": 0.1875
+            },
+            "higher_order_quad": {
+              "solved": 8,
+              "queries": 16,
+              "rate": 0.5
+            },
+            "null_v2": {
+              "solved": 5,
+              "queries": 16,
+              "rate": 0.3125
+            },
+            "row_layout_shift": {
+              "solved": 7,
+              "queries": 16,
+              "rate": 0.4375
+            },
+            "sparse_multi_mech": {
+              "solved": 5,
+              "queries": 16,
+              "rate": 0.3125
+            },
+            "unknown_lin_mod": {
+              "solved": 4,
+              "queries": 16,
+              "rate": 0.25
+            }
+          }
+        }
+      },
+      "T_analytical_matched": {
+        "model_name": "Dory-3.98B-Recurrent-NF4",
+        "seed": 101,
+        "quant_4bit": true,
+        "lora_rank": 8,
+        "train_worlds": 32,
+        "train_completion_tokens_per_epoch": 6943,
+        "epochs": 1,
+        "opt_steps": 4,
+        "start_loss": 0.9783,
+        "end_loss": 0.6052,
+        "train_s": 1110.33,
+        "eval_s": 472.46,
+        "grammar_op_accuracy": 0.0,
+        "null_abstention_f1": 0.0,
+        "null_tp_fp_fn": [
+          0,
+          0,
+          4
+        ],
+        "memory_storage": {
+          "trainable_params": 16220160,
+          "total_params": 2339942400,
+          "adapter_fp32_bytes": 64880640,
+          "optimizer_fp32_bytes": 129761280,
+          "adapter_disk_bytes": 64963409,
+          "train_peak_vram_mib": 9925.71,
+          "overall_peak_vram_mib": 12173.19,
+          "process_rss_mib": 1588.8
+        },
+        "eval_summary": {
+          "worlds": 28,
+          "queries": 112,
+          "solved": 27,
+          "direct_top_k": 0,
+          "solve_rate": 0.2411,
+          "world_boot_ci95": [
+            0.1339,
+            0.3482
+          ],
+          "mean_auroc": 0.5,
+          "valid_program_rate": 0.0,
+          "categories": {
+            "truncated": 28
+          },
+          "median_terms": 0.0,
+          "median_discovery_ms": 16490.899,
+          "median_exec_ms": 5.628,
+          "amortized_ms_per_query_at_4": 4128.353,
+          "amortized_ms_per_query_at_100": 170.537,
+          "mean_output_tokens": 160.0,
+          "mean_tool_calls": 0.0,
+          "by_family": {
+            "conditional_gate": {
+              "solved": 2,
+              "queries": 16,
+              "rate": 0.125
+            },
+            "distractor_shift": {
+              "solved": 3,
+              "queries": 16,
+              "rate": 0.1875
+            },
+            "higher_order_quad": {
+              "solved": 5,
+              "queries": 16,
+              "rate": 0.3125
+            },
+            "null_v2": {
+              "solved": 5,
+              "queries": 16,
+              "rate": 0.3125
+            },
+            "row_layout_shift": {
+              "solved": 5,
+              "queries": 16,
+              "rate": 0.3125
+            },
+            "sparse_multi_mech": {
+              "solved": 3,
+              "queries": 16,
+              "rate": 0.1875
+            },
+            "unknown_lin_mod": {
+              "solved": 4,
+              "queries": 16,
+              "rate": 0.25
+            }
+          }
+        }
+      }
+    }
+  }
+}
