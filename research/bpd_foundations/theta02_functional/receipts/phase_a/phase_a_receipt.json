@@ -1,0 +1,251 @@
+{
+  "schema": "BPD-THETA-02/phase-a-engineering/v1",
+  "device": "cuda",
+  "torch_version": "2.10.0+cu128",
+  "smoke_replay": {
+    "checks": [
+      "anchor",
+      "trajectory_parity",
+      "latent_derivative",
+      "weight_dose",
+      "masked_update",
+      "frozen_base",
+      "paired_counts",
+      "split_guard"
+    ],
+    "device": "cpu",
+    "evidence": "engineering_fixture_only",
+    "scientific_units": 0,
+    "status": "PASS",
+    "theta_loaded": false,
+    "torch": "2.10.0+cu128"
+  },
+  "theta_import": {
+    "theta_file": "C:\\Users\\patri\\Documents\\Codex\\2026-12-08\\g\\work\\theta-upstream\\src\\theta\\__init__.py",
+    "compatibility": "ThetaConfig.has_no_defaults_at_init=True; serialization compatibility only"
+  },
+  "theta_checkpoint": {
+    "checkpoint_dir": "C:\\Users\\patri\\Documents\\Codex\\2026-12-08\\g\\work\\provisioning-20261209\\inputs\\theta",
+    "manifest_sha256": "de0709c8d0862523e86a32a65225e43c8e8bee667b694488978d694a5f20f84c",
+    "files": {
+      "preprocessing/lape_index.json": {
+        "sha256": "b654ac413a57ae8324119bc1677ed066efb83c6dc8bc9f43325d25a91784d535",
+        "bytes": 117610114
+      },
+      "preprocessing/lape_config.json": {
+        "sha256": "4329e20491cbc5316718cf5aefb74ee56d650403607564e90349a0e015e15170",
+        "bytes": 440
+      },
+      "README.md": {
+        "sha256": "daaae2655e5d4eb5dcc13159d1c32fbe1b65fbf73b5b0a110b3bf809dd77654d",
+        "bytes": 5848
+      },
+      "model/config.json": {
+        "sha256": "3414d57c9febcd84e1485aa9ef6be6df58cd1f34dc2bc3bf9462e55c7a5ca39d",
+        "bytes": 41
+      },
+      "model/model.safetensors": {
+        "sha256": "b0cf54a408762e83673edb3308c3c2f752a840911eecf8090d5d78cdd1c12bbc",
+        "bytes": 864820232
+      },
+      "preprocessing/lape.safetensors": {
+        "sha256": "cec11468762c75ee42fb50ecc1a275e3705b546671613ec472113d44dc173178",
+        "bytes": 1628102752
+      }
+    },
+    "total_bytes": 2610539427
+  },
+  "theta_parameters": {
+    "total": 216198784,
+    "encoder_with_sampler": 104780160,
+    "decoder_with_cond": 111418624,
+    "load_seconds": 0.157
+  },
+  "vramorama_lease_id": "7a6e92d7",
+  "vram_budget": {
+    "free_bytes_before": 3466277684,
+    "total_bytes": 4294443008,
+    "memory_fraction_cap": 0.8001,
+    "cap_gib": 3.2
+  },
+  "synthetic_core_audit": {
+    "n_tensors": 8,
+    "total_params": 45184,
+    "n_theta_tokens": 642,
+    "latent_numel": 82176,
+    "padding_fraction": 0.725078,
+    "encode_cpu_seconds": 1.156,
+    "deterministic_encode_exact": true,
+    "deterministic_decode_exact": true,
+    "detokenizer_vs_upstream_max_abs": 0.0,
+    "exact_anchored_init_bit_identical": true,
+    "full_head_parity_max_abs": 0.0,
+    "state_trajectory_parity_max_abs": 0.0,
+    "frozen_decoder_grad_none": true,
+    "frozen_base_grad_none": true
+  },
+  "lape_audit": {
+    "auto": {
+      "mode": "auto",
+      "n_keys": 8,
+      "published_exact_hits": 0,
+      "translated_hits": 8,
+      "bridge_sha256": "455535911cadef6f62bda3e8eba0ddd27b9bb7ffa26e7812c8534d8ddf466a67"
+    },
+    "raw_recon_rel_frob_auto_unpadded": 0.116689,
+    "raw_recon_rel_frob_auto_padded2048": 0.232309,
+    "raw_recon_rel_frob_wrong_metadata": 0.157576,
+    "raw_recon_rel_frob_shuffled_key": 0.129312,
+    "decode_rel_diff_auto_vs_wrong": 0.100365,
+    "decode_rel_diff_auto_vs_shuffled": 0.051203
+  },
+  "gradient_audit": {
+    "eps_coarse": 0.02,
+    "eps_fine": 0.01,
+    "analytic_projections": [
+      0.0007447,
+      0.0007004,
+      0.00020419,
+      -0.00029638
+    ],
+    "fd_coarse_projections": [
+      0.00074506,
+      0.00070333,
+      0.0001967,
+      -0.00030398
+    ],
+    "fd_fine_projections": [
+      0.0007391,
+      0.00072718,
+      0.00020266,
+      -0.00027418
+    ],
+    "fd_vs_vjp_relative_error": 0.032536,
+    "half_step_relative_error": 0.03581,
+    "gate_threshold": 0.05
+  },
+  "matched_dose_audit": {
+    "direction_0": {
+      "target_rel_frob": 0.01,
+      "realized_rel_frob": 0.01000015571065673,
+      "realized_abs_frob": 0.18481439352035522,
+      "w0_frob": 18.481151580810547,
+      "latent_step_t": 3.7828125,
+      "rel_dose_error": 1.5571065672832038e-05
+    },
+    "direction_1": {
+      "target_rel_frob": 0.01,
+      "realized_rel_frob": 0.010000622552362642,
+      "realized_abs_frob": 0.18482302129268646,
+      "w0_frob": 18.481151580810547,
+      "latent_step_t": 3.8421874999999996,
+      "rel_dose_error": 6.225523626421569e-05
+    },
+    "realized_rel_frob_gap": 4.6684170591261565e-07
+  },
+  "precision_parity": {
+    "cpu_cuda_fp32_max_abs": 1.7881393432617188e-06,
+    "cpu_cuda_fp32_rel_l2": 9.444512674893207e-07,
+    "cpu_cuda_fp32_passed": true,
+    "cuda_bf16_vs_fp32_max_abs": 0.012285232543945312,
+    "cuda_bf16_vs_fp32_rel_l2": 0.009503365228634337,
+    "cuda_fp16_vs_fp32_max_abs": 0.0014357566833496094,
+    "cuda_fp16_vs_fp32_rel_l2": 0.0014559356091013553,
+    "bf16_finite": true,
+    "fp16_finite": true
+  },
+  "benchmarks": {
+    "encoder_cpu_offload": {
+      "n_tokens": 642,
+      "encode_seconds": 1.032,
+      "decode_forward_seconds": 0.068,
+      "decode_forward_backward_seconds": 0.195,
+      "peak_allocated_mib": 1019.15,
+      "peak_reserved_mib": 1110.0
+    },
+    "full_model_gpu": {
+      "n_tokens": 642,
+      "encode_seconds": 0.063,
+      "decode_forward_seconds": 0.1667,
+      "decode_forward_backward_seconds": 0.211,
+      "peak_allocated_mib": 1417.95,
+      "peak_reserved_mib": 1528.0
+    },
+    "token_scaling_offload_fp32": [
+      {
+        "n_tokens": 64,
+        "params": 16384,
+        "forward_ms": 70.5,
+        "fwd_bwd_ms": 141.0,
+        "peak_allocated_mib": 550.92
+      },
+      {
+        "n_tokens": 256,
+        "params": 65536,
+        "forward_ms": 23.0,
+        "fwd_bwd_ms": 110.0,
+        "peak_allocated_mib": 689.64
+      },
+      {
+        "n_tokens": 512,
+        "params": 131072,
+        "forward_ms": 47.0,
+        "fwd_bwd_ms": 172.0,
+        "peak_allocated_mib": 899.29
+      },
+      {
+        "n_tokens": 1024,
+        "params": 262144,
+        "forward_ms": 227.0,
+        "fwd_bwd_ms": 203.0,
+        "peak_allocated_mib": 1435.6
+      }
+    ]
+  },
+  "trm_7m_compatibility": {
+    "gaoxin_sha256": "932b5e0df4e90021c21a064d4e716154086c46fda7afa676ea294484a30e38c3",
+    "yagiz_present": true,
+    "yagiz_sha256": "d67723394a7fe439f1fa498b58196399ee89cd82a794c7da9ce0a8cc3df7fa39",
+    "components": {
+      "prelude": {
+        "n_tensors": 4,
+        "n_params": 7168,
+        "n_theta_tokens": 28,
+        "n_windows_2048": 1,
+        "padding_fraction": 0.0,
+        "latent_floats": 3584,
+        "raw_latent_compression_ratio": 2.0
+      },
+      "core": {
+        "n_tensors": 8,
+        "n_params": 6815744,
+        "n_theta_tokens": 26624,
+        "n_windows_2048": 13,
+        "padding_fraction": 0.0,
+        "latent_floats": 3407872,
+        "raw_latent_compression_ratio": 2.0
+      },
+      "coda": {
+        "n_tensors": 3,
+        "n_params": 6658,
+        "n_theta_tokens": 27,
+        "n_windows_2048": 1,
+        "padding_fraction": 0.036748,
+        "latent_floats": 3456,
+        "raw_latent_compression_ratio": 1.9265
+      }
+    }
+  },
+  "telemetry_summary": {
+    "n_samples": 69,
+    "max_temp_c": 83.0,
+    "max_vram_used_mib": 1633.0,
+    "peak_rss_bytes": 0,
+    "cooldown_events": 26,
+    "soft_temp_c": 76.0,
+    "cool_target_c": 71.0,
+    "hard_temp_c": 84.5,
+    "max_vram_mib_cap": 3379.0
+  },
+  "engineering_pass": true
+}
