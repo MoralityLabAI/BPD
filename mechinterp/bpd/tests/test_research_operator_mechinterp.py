@@ -9,6 +9,7 @@ import torch
 from mechinterp.bpd.research_operator_mechinterp import (
     SEQ_LEN,
     LoopedResearchOperatorStudent,
+    _run_phase5b_seed_patching,
     _train_single_strategy,
     estimate_student_flops,
     generate_research_operator_dataset,
@@ -56,3 +57,16 @@ def test_trajectory_protection_and_six_arm_patching_contract(tmp_path: Path) -> 
         "off_manifold_random_control",
         "within_manifold_wrong_direction",
     }
+
+
+def test_phase5b_dose_and_subspace_sweep_contract() -> None:
+    res = _run_phase5b_seed_patching((101, 32, 4, 4, 11, 19))
+    assert res["seed"] == 101
+    assert set(res["sweep"]) == {"raw_donor", "task_a_orthogonal_projected"}
+    for variant in ("raw_donor", "task_a_orthogonal_projected"):
+        for key in ("scale_0.15", "scale_0.25", "scale_0.35"):
+            entry = res["sweep"][variant][key]
+            assert "strict_gate_verified" in entry
+            assert "donor_causal_patch" in entry["arms"]
+            assert "orthogonal_random_control" in entry["arms"]
+            assert "matched_irrelevant_state" in entry["arms"]

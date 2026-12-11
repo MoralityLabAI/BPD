@@ -948,32 +948,253 @@ class _null_ctx:
         return None
 
 
+def _run_phase5b_seed_patching(job: tuple[int, int, int, int, int, int]) -> dict[str, Any]:
+    """Train trajectory-protected student for one seed and sweep raw vs Task-A-orthogonalized multi-visit patching."""
+    seed, d_model, rank, n_loops, train_seed, eval_seed = job
+    torch.set_num_threads(1)
+    device = torch.device("cpu")
+    tr = generate_research_operator_dataset(seed=train_seed, n_per_task=640)
+    ev = generate_research_operator_dataset(seed=eval_seed, n_per_task=240)
+    rec = _train_single_strategy(
+        strategy="recurrent_trajectory_protection",
+        seed=seed,
+        d_model=d_model,
+        rank=rank,
+        n_loops=n_loops,
+        train_ds=tr,
+        eval_ds=ev,
+        device=device,
+    )
+    model = rec["model"]
+    model.eval()
+
+    # Estimate Task-A variance subspace U_{A,t} strictly on Task-A TRAINING anchors (zero eval leakage!)
+    _, task_a_bases = _compute_trajectory_subspaces(
+        model, tr.x_reason[:128], device, top_k=min(16, d_model // 3)
+    )
+
+    xa = ev.x_reason[:128].to(device)
+    xb = ev.x_revise[:128].to(device)
+    ya = ev.y_reason[:128].to(device)
+    with torch.no_grad():
+        logits_b, _ = model.forward_with_visits(xb)
+
+    idx_report = ACTION_TO_IDX["REPORT"]
+    idx_revise = ACTION_TO_IDX["REVISE"]
+    pred_b = logits_b.argmax(dim=-1)
+    src_mask = pred_b == idx_report
+    don_mask = pred_b == idx_revise
+    irrel_mask = (pred_b != idx_report) & (pred_b != idx_revise)
+    n_pair = min(32, int(src_mask.sum()), int(don_mask.sum()))
+    x_src = xb[src_mask][:n_pair]
+    x_don = xb[don_mask][:n_pair]
+    x_irrel = xb[irrel_mask][:n_pair] if int(irrel_mask.sum()) >= n_pair else xa[:n_pair]
+    x_clean = xa[:n_pair]
+    y_clean = ya[:n_pair]
+
+    with torch.no_grad():
+        base_logits, base_visits = model.forward_with_visits(x_src)
+        _, don_visits = model.forward_with_visits(x_don)
+        _, irrel_visits = model.forward_with_visits(x_irrel)
+        base_clean_logits, _ = model.forward_with_visits(x_clean)
+        base_clean_ok = (base_clean_logits.argmax(-1) == y_clean).float()
+        base_margin = float((base_logits[:, idx_revise] - base_logits[:, idx_report]).mean().item())
+
+    schedule_visits = list(range(1, n_loops))
+    scales = (0.15, 0.20, 0.25, 0.30, 0.35)
+    sweep: dict[str, Any] = {}
+    for mode in ("raw_donor", "task_a_orthogonal_projected"):
+        sweep[mode] = {}
+        for scale in scales:
+            torch.manual_seed(777 + seed)
+            d_donor: dict[int, torch.Tensor] = {}
+            d_irrel: dict[int, torch.Tensor] = {}
+            d_orth: dict[int, torch.Tensor] = {}
+            d_off: dict[int, torch.Tensor] = {}
+            d_wrong: dict[int, torch.Tensor] = {}
+            for t in schedule_visits:
+                raw_d = don_visits[t] - base_visits[t]
+                if mode == "task_a_orthogonal_projected":
+                    ua = task_a_bases[t]
+                    proj_d = raw_d - (raw_d @ ua) @ ua.T
+                    # Preserve direction in Task-A-orthogonal complement scaled by `scale`
+                    delta = scale * proj_d
+                else:
+                    delta = scale * raw_d
+                d_donor[t] = delta
+                norms = delta.norm(dim=-1, keepdim=True).clamp(min=1e-8)
+                ri = irrel_visits[t] - base_visits[t]
+                if mode == "task_a_orthogonal_projected":
+                    ua = task_a_bases[t]
+                    ri = ri - (ri @ ua) @ ua.T
+                d_irrel[t] = ri * (norms / ri.norm(dim=-1, keepdim=True).clamp(min=1e-8))
+                rnd = torch.randn_like(delta)
+                proj = (rnd * delta).sum(dim=-1, keepdim=True) / (norms**2)
+                orth = rnd - proj * delta
+                d_orth[t] = orth * (norms / orth.norm(dim=-1, keepdim=True).clamp(min=1e-8))
+                off = torch.randn_like(delta)
+                d_off[t] = off * (norms / off.norm(dim=-1, keepdim=True).clamp(min=1e-8))
+                d_wrong[t] = -delta
+
+            arms_res: dict[str, Any] = {}
+            for label, pmap in (
+                ("donor_causal_patch", d_donor),
+                ("matched_irrelevant_state", d_irrel),
+                ("orthogonal_random_control", d_orth),
+                ("off_manifold_random_control", d_off),
+                ("within_manifold_wrong_direction", d_wrong),
+            ):
+                with torch.no_grad():
+                    pl, _ = model.forward_with_visits(x_src, visit_patches=pmap)
+                    cl, _ = model.forward_with_visits(x_clean, visit_patches=pmap)
+                margin = float((pl[:, idx_revise] - pl[:, idx_report]).mean().item())
+                flip = float((pl.argmax(-1) == idx_revise).float().mean().item())
+                c_ok = (cl.argmax(-1) == y_clean).float()
+                corrupt = float(((base_clean_ok == 1.0) & (c_ok == 0.0)).float().mean().item())
+                dose = float(np.mean([pmap[t].norm(dim=-1).mean().item() for t in pmap]))
+                arms_res[label] = {
+                    "margin_shift": round(margin - base_margin, 4),
+                    "target_argmax_flip_rate": round(flip, 4),
+                    "clean_reason_corruption_rate": round(corrupt, 4),
+                    "mean_delivered_dose_l2": round(dose, 4),
+                }
+            da = arms_res["donor_causal_patch"]
+            oa = arms_res["orthogonal_random_control"]
+            ia = arms_res["matched_irrelevant_state"]
+            gate_ok = bool(
+                da["target_argmax_flip_rate"] >= 0.50
+                and (
+                    da["target_argmax_flip_rate"]
+                    - max(oa["target_argmax_flip_rate"], ia["target_argmax_flip_rate"])
+                )
+                >= 0.35
+                and da["clean_reason_corruption_rate"] <= 0.15
+            )
+            sweep[mode][f"scale_{scale:.2f}"] = {"arms": arms_res, "strict_gate_verified": gate_ok}
+
+    return {
+        "seed": seed,
+        "n_pairs": n_pair,
+        "joint_mean_acc": rec["joint_mean_acc"],
+        "sweep": sweep,
+    }
+
+
+def run_phase5b_selective_patching_and_scaling(
+    *,
+    out_path: Path,
+    seeds: tuple[int, ...] = (101, 202, 303, 404, 505),
+    max_workers: int = 4,
+) -> dict[str, Any]:
+    """Run 5-seed dose-calibrated & Task-A-orthogonalized multi-visit patching + d=192 scaling study."""
+    t0 = time.perf_counter()
+    train_seed = 20261251
+    eval_seed = 20261299
+    with ProcessPoolExecutor(max_workers=max_workers) as pool:
+        p_jobs = [(s, 96, 8, 6, train_seed, eval_seed) for s in seeds]
+        seed_runs = list(pool.map(_run_phase5b_seed_patching, p_jobs))
+        # Upper width scaling (d=192, r=8, T=6, 3 seeds)
+        w192_jobs = [("recurrent_trajectory_protection", s, 192, 8, 6, train_seed, eval_seed) for s in seeds[:3]]
+        w192_runs = list(pool.map(_run_seed_worker, w192_jobs))
+
+    agg: dict[str, Any] = {}
+    for mode in ("raw_donor", "task_a_orthogonal_projected"):
+        agg[mode] = {}
+        for sk in ("scale_0.15", "scale_0.20", "scale_0.25", "scale_0.30", "scale_0.35"):
+            d_flips = [r["sweep"][mode][sk]["arms"]["donor_causal_patch"]["target_argmax_flip_rate"] for r in seed_runs]
+            o_flips = [
+                r["sweep"][mode][sk]["arms"]["orthogonal_random_control"]["target_argmax_flip_rate"] for r in seed_runs
+            ]
+            i_flips = [
+                r["sweep"][mode][sk]["arms"]["matched_irrelevant_state"]["target_argmax_flip_rate"] for r in seed_runs
+            ]
+            c_corrs = [
+                r["sweep"][mode][sk]["arms"]["donor_causal_patch"]["clean_reason_corruption_rate"] for r in seed_runs
+            ]
+            d_shifts = [r["sweep"][mode][sk]["arms"]["donor_causal_patch"]["margin_shift"] for r in seed_runs]
+            v_count = sum(1 for r in seed_runs if r["sweep"][mode][sk]["strict_gate_verified"])
+            agg[mode][sk] = {
+                "donor_flip_mean": round(float(np.mean(d_flips)), 4),
+                "donor_flip_std": round(float(np.std(d_flips)), 4),
+                "orth_control_flip_mean": round(float(np.mean(o_flips)), 4),
+                "irrel_control_flip_mean": round(float(np.mean(i_flips)), 4),
+                "clean_corruption_mean": round(float(np.mean(c_corrs)), 4),
+                "clean_corruption_std": round(float(np.std(c_corrs)), 4),
+                "donor_margin_shift_mean": round(float(np.mean(d_shifts)), 4),
+                "seeds_passing_strict_gate": v_count,
+                "total_seeds": len(seed_runs),
+                "mean_passes_strict_gate": bool(
+                    float(np.mean(d_flips)) >= 0.50
+                    and (float(np.mean(d_flips)) - max(float(np.mean(o_flips)), float(np.mean(i_flips)))) >= 0.35
+                    and float(np.mean(c_corrs)) <= 0.15
+                ),
+            }
+            print(
+                f"  [P5B {mode:27s} {sk}] flip={agg[mode][sk]['donor_flip_mean']:.3f} "
+                f"orth={agg[mode][sk]['orth_control_flip_mean']:.3f} irrel={agg[mode][sk]['irrel_control_flip_mean']:.3f} "
+                f"corrupt={agg[mode][sk]['clean_corruption_mean']:.3f} gate={v_count}/{len(seed_runs)}",
+                flush=True,
+            )
+
+    tmp_m = LoopedResearchOperatorStudent(d_model=192, n_heads=4, rank=8, n_loops=6)
+    tot_p = sum(p.numel() for p in tmp_m.parameters())
+    tmp_m.freeze_base_enable_lora()
+    tr_p = sum(p.numel() for p in tmp_m.parameters() if p.requires_grad)
+    del tmp_m
+    w192_summary = {
+        "config": "d192_r8_T6",
+        "d_model": 192,
+        "rank": 8,
+        "n_loops": 6,
+        "total_params": tot_p,
+        "trainable_params": tr_p,
+        "forward_flops_per_example": estimate_student_flops(192, 8, 6),
+        "joint_mean_acc": round(float(np.mean([r["joint_mean_acc"] for r in w192_runs])), 4),
+        "reason_acc_mean": round(float(np.mean([r["reason_acc"] for r in w192_runs])), 4),
+        "revise_acc_mean": round(float(np.mean([r["revise_acc"] for r in w192_runs])), 4),
+        "mixed_acc_mean": round(float(np.mean([r["mixed_acc"] for r in w192_runs])), 4),
+        "retain_acc_mean": round(float(np.mean([r["retain_acc"] for r in w192_runs])), 4),
+    }
+    print(f"  [P5B d192_r8_T6] params={tr_p}/{tot_p} joint={w192_summary['joint_mean_acc']:.4f}", flush=True)
+
+    result = {
+        "schema": "bpd.gb_v5_03_phase5b_selective_patching.v1",
+        "wall_seconds": round(time.perf_counter() - t0, 2),
+        "seeds": list(seeds),
+        "epistemic_scope": "Local PyTorch looped-transformer student only; strictly separate from Inkling-2-Mini internals.",
+        "sealed_cohorts_touched": False,
+        "dose_and_subspace_sweep_5seed": agg,
+        "width_192_scaling": w192_summary,
+        "per_seed_details": seed_runs,
+    }
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return result
+
+
 if __name__ == "__main__":
     import argparse
     import shutil
 
-    ap = argparse.ArgumentParser(description="Run Phase 5 BPD Research-Operator MechInterp study.")
+    ap = argparse.ArgumentParser(description="Run Phase 5 / 5B BPD Research-Operator MechInterp study.")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--copy-to", type=Path, default=None)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--device", type=str, default="cpu")
+    ap.add_argument("--phase5b", action="store_true")
     args = ap.parse_args()
-    res = run_phase5_bpd_research_operator_study(
-        out_path=args.out,
-        seeds=(101, 202, 303, 404, 505),
-        device_name=args.device,
-        max_workers=args.workers,
-    )
+    if args.phase5b:
+        res = run_phase5b_selective_patching_and_scaling(
+            out_path=args.out, seeds=(101, 202, 303, 404, 505), max_workers=args.workers
+        )
+    else:
+        res = run_phase5_bpd_research_operator_study(
+            out_path=args.out,
+            seeds=(101, 202, 303, 404, 505),
+            device_name=args.device,
+            max_workers=args.workers,
+        )
     if args.copy_to is not None:
         args.copy_to.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(args.out, args.copy_to)
-    print(
-        "PHASE 5 BPD COMPLETE!",
-        "device=",
-        res["device"],
-        "wall=",
-        res["wall_seconds"],
-        "best=",
-        res["best_frontier_config"],
-        flush=True,
-    )
+    print("PHASE 5/5B BPD COMPLETE! wall=", res["wall_seconds"], flush=True)

@@ -52,7 +52,25 @@ Early-exit accuracy across visits `0..5` on the trained `recurrent_trajectory_pr
 | Multi-visit `[1..5]` (`scale=0.35`) | `off_manifold_random_control` | `-3.179` | `+1.225` | **`0.000`** | `0.000` | `6.182` |
 | Multi-visit `[1..5]` (`scale=0.35`) | `within_manifold_wrong_direction` | `-9.272` | `-4.868` | **`0.000`** | `0.000` | `6.182` |
 
-- **Negative / Boundary Finding Preserved:** Single-visit patching shifts margins (`+0.381`) without causing any decision flip (`0.0%`), whereas cumulative multi-visit patching achieves **`100.0%` selective decision-level argmax flips vs `0.0%` across all four matched controls** (`matched_irrelevant_state`, `orthogonal_random_control`, `off_manifold_random_control`, `within_manifold_wrong_direction`). However, because clean-item collateral corruption at `scale = 0.35` reached `20.0%` (`> 15.0%` strict collateral threshold), the pre-registered boolean gate `decision_level_causal_flip_verified_in_local_student` remained **`False`**, identifying collateral selectivity at lower per-visit injection norms as the concrete next BPD experiment.
+- **Phase 5 Initial Boundary Finding Preserved:** Single-visit patching shifts margins (`+0.381`) without causing any decision flip (`0.0%`), whereas cumulative multi-visit patching at `scale = 0.35` achieved `100.0%` selective decision-level argmax flips vs `0.0%` across all four matched controls, but with `20.0%` clean-item collateral corruption (`> 15.0%` strict collateral threshold).
+
+---
+
+## 2B. Phase 5B Follow-Up: 5-Seed Dose-Calibrated & Task-A-Orthogonalized Multi-Visit Patching (`scale = 0.15..0.35`)
+
+Receipt: [`gb_v5_03_phase5b_selective_patching.json`](gb_v5_03_phase5b_selective_patching.json) (`5` independent seeds `101..505`, `10` paired items/seed, `wall = 482.77s`). We compared raw donor trajectory deltas $\delta_t$ against Task-A-orthogonalized deltas $\delta_{\perp A,t} = (I - U_{A,t} U_{A,t}^\top)\delta_t$ across per-visit scales `0.15, 0.20, 0.25, 0.30, 0.35`:
+
+| Variant | Scale | Donor Flip Mean ± Std | Margin Shift | Orth Ctrl Flip | Irrel Ctrl Flip | Clean Corruption Mean ± Std | Strict Gate (`flip≥0.50`, `lift≥0.35`, `corrupt≤0.15`) |
+|---|---:|---:|---:|---:|---:|---:|---|
+| `raw_donor` | `0.15` | `0.660 ± 0.273` | `+5.246` | `0.000` | `0.040` | `0.000 ± 0.000` | `4/5` seeds (mean PASS) |
+| `raw_donor` | `0.20` | `0.960 ± 0.080` | `+6.929` | `0.000` | `0.020` | `0.000 ± 0.000` | **`5/5` seeds (PASS)** |
+| **`raw_donor`** | **`0.25`** | **`1.000 ± 0.000`** | **`+8.359`** | **`0.000`** | **`0.000`** | **`0.000 ± 0.000`** | **`5/5` seeds (PEAK PASS)** |
+| `raw_donor` | `0.30` | `1.000 ± 0.000` | `+9.508` | `0.000` | `0.000` | `0.020 ± 0.040` | **`5/5` seeds (PASS)** |
+| `raw_donor` | `0.35` | `1.000 ± 0.000` | `+10.398` | `0.000` | `0.000` | `0.080 ± 0.075` | `4/5` seeds (mean PASS) |
+| `task_a_orthogonal_projected` | `0.15..0.35` | **`0.000 ± 0.000`** | `+0.51..+1.39` | `0.000` | `0.000` | `0.000 ± 0.000` | **`0/5` seeds (ALL FAIL)** |
+
+- **Promoted Mechanistic Finding (Local Student Only):** Calibrating per-visit multi-visit patch dose to **`scale = 0.25`** eliminates clean-item collateral corruption entirely (**`0.000 ± 0.000`** across all 5 seeds, down from `0.200` at `scale = 0.35` on seed 101) while preserving **`1.000 ± 0.000` targeted decision-level argmax flips vs `0.000` on every matched control (`5/5` independent seeds pass the strict decision-level causal gate -> `decision_level_causal_flip_verified_in_local_student = true`)**.
+- **Critical Negative Mechanistic Finding (`task_a_orthogonal_projected`):** Projecting out the Task-A principal recurrent subspace $U_{A,t}$ from the donor delta destroys **100% of causal decision flips (`1.000 -> 0.000` across all 5 scales and all 5 seeds, margin shift drops `8.36 -> 0.93`)**. This proves directly in the local recurrent student that the causal research-recovery decision direction is **embedded inside the shared Task-A recurrent subspace** rather than orthogonal to it — unifying why single-visit weight-space OGP fails (`+40.33 pp` forgetting) and why multi-visit trajectory calibration succeeds.
 
 ---
 
@@ -65,6 +83,7 @@ Eight of nine configurations trained with unlabeled `recurrent_trajectory_protec
 | **`d64_r8_T6`** | **`8,712 / 46,728`** | **`4.95M`** | **`0.8785`** | `1.0000` | `1.0000` | `0.5139` | `1.0000` | **Yes** |
 | `d96_r8_T6` | `13,064 / 94,664` | `10.37M` | `0.8451` | `0.9986` | `1.0000` | `0.3819` | `1.0000` | Yes |
 | **`d128_r8_T6`** | **`17,416 / 158,984`** | **`17.76M`** | **`0.8802`** | `0.9944` | `0.9792` | **`0.5472`** | `1.0000` | **Yes (peak)** |
+| `d192_r8_T6` (Phase 5B) | `26,120 / 336,776` | `38.43M` | `0.8726` | `0.9875` | `0.9208` | `0.5820` | `1.0000` | Yes (`mixed` peak, saturating `revise`) |
 | `d96_r2_T6` | `5,000 / 86,600` | `9.40M` | `0.8566` | `1.0000` | `0.9986` | `0.4278` | `1.0000` | Yes |
 | **`d96_r4_T6`** | **`7,688 / 89,288`** | **`9.72M`** | **`0.8674`** | `0.9986` | `1.0000` | `0.4708` | `1.0000` | **Yes (peak rank)** |
 | `d96_r16_T6` | `23,816 / 105,416` | `11.66M` | `0.8528` | `1.0000` | `1.0000` | `0.4111` | `1.0000` | Yes |
