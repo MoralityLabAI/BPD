@@ -1,0 +1,164 @@
+{
+  "schema": "capspike03-phase4-bpd-mechinterp/v1",
+  "generated_at_utc": "2026-12-11T03:06:25Z",
+  "model": "Dory-3.98B (nGPT unit-sphere recurrent looped transformer, 4-bit NF4)",
+  "n_recurrent_loops": 2,
+  "n_recurrent_layers": 20,
+  "forward_parity_native_max_abs_diff": 0.056897,
+  "forward_parity_cont_max_abs_diff": 0.0,
+  "independent_unit": "capspike03-v2 fresh development world",
+  "n_units": 60,
+  "n_cases_queries": 240,
+  "n_bpd_calibration_worlds": 14,
+  "bpd_rank": 16,
+  "dose_alpha": 0.35,
+  "peak_vram_mib": 3991.69,
+  "confirmation_authorized": false,
+  "observational_loop_identifiability": {
+    "evidence_class": "suggestive_observational",
+    "probe_5fold_accuracy": {
+      "h_in": 0.35,
+      "h_loop0": 0.3167,
+      "h_loop1": 0.35,
+      "h_out": 0.3,
+      "chance_baseline": 0.4333
+    },
+    "recurrent_write_norms": {
+      "loop0_attn_mean": 0.7746,
+      "loop0_mlp_mean": 1.2311,
+      "loop1_attn_mean": 0.7747,
+      "loop1_mlp_mean": 1.1672
+    }
+  },
+  "causal_interventions_unit_sphere": {
+    "evidence_class": "native_development_causal_pilot",
+    "physical_dose_certification": {
+      "mean_geodesic_angle_rad": 0.018727,
+      "mean_target_chord": 0.018729,
+      "mean_sham_chord": 0.018726,
+      "max_chord_discrepancy_across_60_worlds": 1.76e-05,
+      "max_radius_error_across_60_worlds": 1e-07
+    },
+    "op_prob_delta": {
+      "targeted_bpd_component": {
+        "mean": -0.00321,
+        "median": 0.0,
+        "std": 0.01471
+      },
+      "dose_matched_random_sham_max_abs": {
+        "mean": 0.00708,
+        "median": 0.00114,
+        "std": 0.01429
+      },
+      "dose_matched_grad_control": {
+        "mean": 0.00313,
+        "median": 2e-05,
+        "std": 0.01511
+      },
+      "analytical_feature_ablation": {
+        "mean": 0.03101,
+        "median": 0.00209,
+        "std": 0.28475
+      }
+    },
+    "downstream_verified_solve_delta": {
+      "clean_solve_rate": 0.5792,
+      "targeted_bpd_component": {
+        "mean": -0.025,
+        "median": 0.0,
+        "std": 0.11914
+      },
+      "dose_matched_random_sham_max_abs": {
+        "mean": 0.025,
+        "median": 0.0,
+        "std": 0.11914
+      },
+      "dose_matched_grad_control": {
+        "mean": -0.0125,
+        "median": 0.0,
+        "std": 0.07168
+      },
+      "analytical_feature_ablation": {
+        "mean": -0.20417,
+        "median": 0.0,
+        "std": 0.39459
+      }
+    }
+  },
+  "evalmath_preflight_op_prob": {
+    "exit_code": 2,
+    "strict_passed": false,
+    "report": {
+      "approx_resolvable_effect": 0.08434226944816035,
+      "approx_worlds_for_80pct_power": 7,
+      "compute_allocation_evidence_ref": null,
+      "compute_allocation_reason": "audit_split_and_root_provenance",
+      "compute_allocation_verdict": null,
+      "confirmation_authorized": false,
+      "experiment_id": "capspike03-phase4-dory-bpd-op-prob",
+      "independent_unit": "capspike03-v2-world",
+      "limits": "Normal-based power is planning only. A zero-effect zero-variance pilot cannot support extrapolating a hypothetical positive effect. Root and sham independence, symmetry, readout sealing, and the scientific effect floor require independent audits. Repeated outcomes within a root are never additional worlds.",
+      "mean_pilot_effect": -0.0032092333333333333,
+      "mechanistic_variation_floor": 0.08,
+      "minimum_exact_sign_test_roots": 7,
+      "next_action": "Verify development-only origin and independent root groups before choosing compute.",
+      "observed_worst_sham": 0.072451,
+      "order_statistic_rank": 60,
+      "pilot_observation": "NO_POSITIVE_PILOT_SIGNAL",
+      "pilot_world_sigma": 0.014711699410260294,
+      "pilot_worlds": 60,
+      "planned_comparisons": 4,
+      "planned_confirmation_worlds": 128,
+      "reasons": [
+        "development_pilot_unverified",
+        "heldout_unsealed",
+        "independence_unverified",
+        "pilot_effect_not_above_mechanistic_variation_floor"
+      ],
+      "schema": "EvalMath/mechinterp-power-report/v2",
+      "statistical_gate": "BLOCKED",
+      "target_effect": 0.1,
+      "upper_sham_quantile": 0.072451,
+      "verdict": "AUDIT_PROVENANCE"
+    }
+  },
+  "evalmath_preflight_downstream_solve": {
+    "exit_code": 2,
+    "strict_passed": false,
+    "report": {
+      "approx_resolvable_effect": 0.7851657859430242,
+      "approx_worlds_for_80pct_power": null,
+      "compute_allocation_evidence_ref": null,
+      "compute_allocation_reason": "audit_split_and_root_provenance",
+      "compute_allocation_verdict": null,
+      "confirmation_authorized": false,
+      "experiment_id": "capspike03-phase4-dory-bpd-downstream-solve",
+      "independent_unit": "capspike03-v2-world",
+      "limits": "Normal-based power is planning only. A zero-effect zero-variance pilot cannot support extrapolating a hypothetical positive effect. Root and sham independence, symmetry, readout sealing, and the scientific effect floor require independent audits. Repeated outcomes within a root are never additional worlds.",
+      "mean_pilot_effect": -0.025,
+      "mechanistic_variation_floor": 0.75,
+      "minimum_exact_sign_test_roots": 7,
+      "next_action": "Verify development-only origin and independent root groups before choosing compute.",
+      "observed_worst_sham": 0.75,
+      "order_statistic_rank": 60,
+      "pilot_observation": "NO_POSITIVE_PILOT_SIGNAL",
+      "pilot_world_sigma": 0.11914241584858555,
+      "pilot_worlds": 60,
+      "planned_comparisons": 4,
+      "planned_confirmation_worlds": 128,
+      "reasons": [
+        "development_pilot_unverified",
+        "heldout_unsealed",
+        "independence_unverified",
+        "target_below_mechanistic_variation_floor",
+        "pilot_effect_not_above_mechanistic_variation_floor",
+        "confirmation_underpowered"
+      ],
+      "schema": "EvalMath/mechinterp-power-report/v2",
+      "statistical_gate": "BLOCKED",
+      "target_effect": 0.1,
+      "upper_sham_quantile": 0.75,
+      "verdict": "AUDIT_PROVENANCE"
+    }
+  }
+}

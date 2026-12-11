@@ -169,3 +169,18 @@ EvalMath preflight before a causal or confirmatory claim.
 Do not equate a short program with its entire compute footprint. Count
 the feature extraction, solver, verifier, discovery, context and registry
 costs, as well as learned parameters.
+
+---
+
+## CAPSPIKE-03 Phases 1–7 Addendum
+
+Full 7-phase developmental execution, paired receipts, and negative-result documentation are published in [REPORT.md](REPORT.md):
+
+- **Phase 1 (`phase1_baseline.py`):** `18` matched arms across `capspike03-v1` (`6` analytical controls, `6` local GPU models including `SmolLM2-135M`, `Qwen3-0.6B`, `Dory-3.98B` NF4, and native `Aleph-1B-DataGoblin`, plus `6` free-tier Inkling-2-Mini runs at `$0.00`). Receipt: [phase1_model_discovery_baseline.json](receipts/phase1_model_discovery_baseline.json).
+- **Phase 2 (`gym_v2.py`):** `capspike03-v2` hard compositional gym (`7` unseen structural families, `capspike03-dsl-v2`, fresh evaluator salts, opaque episode IDs, `confirmation_authorized = false`). Receipt: [phase2_v2_analytical_benchmark.json](receipts/phase2_v2_analytical_benchmark.json).
+- **Phase 3 (`phase3_rl_discovery.py`):** Free-tier rank-32 LoRA GRPO RL (`$0.00`, `+23.2 pp` over untuned Inkling on held-out `capspike03-v2`, `+12.5 pp` over `v2_greedy_compositional` on `row_layout_shift` and `sparse_multi_mech`, zero `capspike03-v1` regression) and public HF PEFT backup (`AlephFunk/inkling-2-mini-capspike03-rl-lora`, commit `d43ce525c4b8fbc1f32a059606523adf1715851e`). Receipts: [phase3_free_inkling_rl.json](receipts/phase3_free_inkling_rl.json), [hf_capspike03_rl_adapter_manifest.json](receipts/hf_capspike03_rl_adapter_manifest.json).
+- **Phase 4 (`phase4_bpd_mechinterp.py`):** Native `Dory-3.98B` 2-loop BPD unit-sphere geodesic analysis across `60` independent fresh worlds (`max_chord_discrepancy = 1.76e-5`, `max_radius_error = 1e-7`) + verbatim `EvalMath` `--strict --report` (`AUDIT_PROVENANCE` / `BLOCKED` / `NO_POSITIVE_PILOT_SIGNAL`). Receipt: [phase4_bpd_mechinterp_dory.json](receipts/phase4_bpd_mechinterp_dory.json).
+- **Phase 5 (`phase5_pocketgoblin_skills.py`):** Persistent SQLite + FTS5 PocketGoblin skill compiler with zero-solve quarantine (`53.2%` solve vs `52.9%` classical and `51.8%` per-world analytical, `2.05x` faster stream wall time, break-even `N* = 5` vs per-world analytical). Receipt: [phase5_pocketgoblin_skill_compiler.json](receipts/phase5_pocketgoblin_skill_compiler.json).
+- **Phase 6 (`phase6_distill_discovery.py`):** Controlled student distillation (`SmolLM2-135M` 3 seeds, `Qwen3-0.6B` NF4, `Dory-3.98B` NF4) with `0.0%` canonical collapse (`SmolLM2-135M T_teacher` reaches `39.6% ± 0.5%`, `94.1%` valid JSON, beating `T_analytical_matched` `24.1%` and `T_analytical_full` `28.9%`; `Dory-3.98B-NF4 T_teacher` reaches `30.4%` vs `24.1%` in 1 epoch). Receipt: [phase6_controlled_distillation.json](receipts/phase6_controlled_distillation.json).
+- **Phase 7 (`phase7_compactification.py`):** Unified compactification frontier and BPD-guided symbolic extraction (`19.5x` candidate reduction, `+15.2 pp` over the 14.3K-param 2-loop recurrent net it was extracted from). Receipt: [phase7_compactification_frontier.json](receipts/phase7_compactification_frontier.json).
+- **Tests (`test_capspike03.py`):** `12/12` local CPU unit tests (`test_gym` 5/5 + `test_capspike03` 7/7) and `16/16` CAPSPIKE-02 regression tests passing; `gym.py`, `test_gym.py`, and `paired_summary.psv` preserved unmodified.
