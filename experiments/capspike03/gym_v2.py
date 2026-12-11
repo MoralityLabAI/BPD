@@ -310,7 +310,12 @@ def make_world_v2(
     *,
     salt: str = PUBLIC_FIXTURE_SALT,
     confirmation_authorized: bool = False,
+    query_start: int = 0,
 ) -> dict[str, Any]:
+    if type(query_start) is not int or not 0 <= query_start <= 508:
+        raise ValueError("query_start outside bounded development stream")
+    if split == "confirmation" and query_start != 0:
+        raise PermissionError("No confirmation stream extension")
     if split == "confirmation":
         if not confirmation_authorized:
             raise PermissionError("Confirmation worlds remain sealed (confirmation_authorized=false)")
@@ -476,7 +481,7 @@ def make_world_v2(
         "split": split,
         "support": [_sample_task("support", j, support_n) for j in range(6)],
         "calibration": [_sample_task("calibration", j, support_n) for j in range(2)],
-        "query": [_sample_task("query", j, query_n) for j in range(4)],
+        "query": [_sample_task("query", j, query_n) for j in range(query_start, query_start + 4)],
     }
 
 
