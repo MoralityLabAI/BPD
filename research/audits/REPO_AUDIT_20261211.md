@@ -46,6 +46,7 @@ Two problems also need prompt action:
 | `python -m tournament self-test` | PASS (32 tests). However, the receipt `source_hashes` are keyed by OS-native `\` paths over CRLF bytes, so the receipt differs by host. |
 | Syntax compile of all 811 tracked `.py` | 0 errors |
 | Secrets scan (hf_/ghp_/sk-/AKIA/api_key/token) | None found. Workflows use only `GITHUB_TOKEN`. |
+| GitHub Dependabot (reported on push) | **42 alerts on the default branch: 2 critical, 11 high, 18 moderate, 11 low.** These were not triaged in this audit. They most likely come from the per-experiment `requirements*.txt` pins. |
 
 ## Priority findings
 
