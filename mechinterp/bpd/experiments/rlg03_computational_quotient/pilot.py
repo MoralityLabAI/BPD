@@ -1,5 +1,5 @@
 """RLG03: synthetic learned-quotient transition supervision and causal state edits."""
-import hashlib,json,math,platform,sys
+import hashlib,json,platform,sys
 from pathlib import Path
 import numpy as np
 import torch as t
