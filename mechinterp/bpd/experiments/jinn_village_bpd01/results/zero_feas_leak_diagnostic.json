@@ -1,0 +1,18 @@
+{
+  "diagnostic_id": "jinn_village_bpd01_zero_feasibility_leak_u_out_check",
+  "model": "k4_seed17",
+  "dev_worlds": 32,
+  "eligible_stale_cases": 102,
+  "finding": "Even after removing feasibility-mask zeroing from the analytic preference delta, rank-1 u_out steering recovers 19/102 (18.63%) vs wrong-world dose-matched shuffled u_out sham 16/102 (15.69%, +2.94pp, below 8pp mechanistic minimum) and orthogonal random sham 0/102 (0.00%). Confirms EvalMath BLOCKED verdict: baseline ranking noise on Dual-LDT-06 8.8K GRU dominates stale-theta regret.",
+  "mean_regret_b16": {
+    "stale_baseline": 31.593,
+    "target_r1_unmasked": 29.896,
+    "shuffled_u_out_dose_matched": 29.606,
+    "orthogonal_random_sham": 31.593
+  },
+  "recovery_counts": {
+    "target_r1_unmasked": [19, 102],
+    "shuffled_u_out_dose_matched": [16, 102],
+    "orthogonal_random_sham": [0, 102]
+  }
+}

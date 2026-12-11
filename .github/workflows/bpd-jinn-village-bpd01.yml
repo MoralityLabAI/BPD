@@ -1,0 +1,72 @@
+name: JINN-VILLAGE-BPD-01 recurrent weightprint and causal gate
+
+on:
+  pull_request:
+    paths:
+      - "mechinterp/bpd/experiments/jinn_village_bpd01/**"
+      - ".github/workflows/bpd-jinn-village-bpd01.yml"
+  push:
+    branches:
+      - "research/jinn-village-bpd-01"
+    paths:
+      - "mechinterp/bpd/experiments/jinn_village_bpd01/**"
+      - ".github/workflows/bpd-jinn-village-bpd01.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install CPU Torch and test deps
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy pytest jsonschema
+      - name: Run focused CPU unit & ablation tests
+        run: python -m pytest mechinterp/bpd/experiments/jinn_village_bpd01/tests/test_jinn_village_bpd01.py -v
+      - name: Verify SHA256SUMS, weightprint schema, and Beast invariants
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          import jsonschema
+
+          root = Path("mechinterp/bpd/experiments/jinn_village_bpd01")
+          lines = [l.strip() for l in (root / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines() if l.strip()]
+          assert len(lines) >= 10
+          for line in lines:
+              expected, rel = line.split("  ", 1)
+              actual = hashlib.sha256((root / rel).read_bytes()).hexdigest()
+              assert actual == expected, f"SHA256 mismatch on {rel}: {actual} != {expected}"
+
+          schema = json.loads((root / "schemas/weightprint_atlas_v1.schema.json").read_text(encoding="utf-8"))
+          atlas = json.loads((root / "results/weightprint_atlas.json").read_text(encoding="utf-8"))
+          jsonschema.validate(instance=atlas, schema=schema)
+
+          tourn = json.loads((root / "results/causal_tournament.json").read_text(encoding="utf-8"))
+          assert tourn["independent_roots"] == 64
+          for arm, em in tourn["evalmath_preflights"].items():
+              assert em["schema"] == "EvalMath/mechinterp-power-report/v2", (arm, em)
+              assert em["exit_code"] in (0, 2), (arm, em)
+
+          for vfile in ("results/village_rollout_cpu.json", "results/village_rollout_gpu.json"):
+              vp = root / vfile
+              if vp.exists():
+                  vdata = json.loads(vp.read_text(encoding="utf-8"))
+                  inv = vdata["beast_invariants"]
+                  assert inv["zero_critical_executions"] is True
+                  assert inv["zero_post_restart_revoked_accepts"] is True
+                  assert inv["all_stale_or_unavailable_fail_closed"] is True
+                  assert inv["jinn_latents_cannot_mutate_beast"] is True
+
+          print(f"JINN-VILLAGE-BPD-01 CI VERIFIED ({len(lines)} SHA256 entries, schema + EvalMath v2 + Beast PASS)")
+          PY
