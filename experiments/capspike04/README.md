@@ -120,3 +120,11 @@ calibration, independent world IDs, held-out probe selection, actual
 component delivery, full-head parity, and EvalMath --strict --report.
 Report negative and failed runs, exact source/environment/checkpoint
 hashes, all paired rows, and local/hosted/GPU test status separately.
+
+## Execution Addendum (Phases 0–7 Completed)
+
+Full implementation, scrubbed paired receipts, and verification results are documented in `REPORT.md` and `receipts/`:
+
+- **Scripts added:** `capspike04_dataset.py`, `phase1_teacher_compression.py`, `phase2_structured_coda.py`, `phase3_datagoblin_integration.py`, `phase4_free_inkling_coda.py`, `phase5_bpd_recurrent_coda.py`, `phase6_fresh_stream_pocketgoblin.py`, `phase7_frontier.py`, `test_capspike04.py` (`coda.py`, `test_coda.py`, and `integration.py` preserved unmodified).
+- **Receipts (`receipts/`):** `phase0_integration_smoke.json`, `phase1_teacher_compression.json`, `phase2_structured_coda.json`, `phase3_datagoblin_integration.json`, `phase4_free_inkling_coda.json`, `phase5_bpd_recurrent_coda.json`, `phase6_fresh_stream_pocketgoblin.json`, `phase7_compactification_frontier.json`.
+- **Headline outcomes:** `1,065`-param `RecurrentTiedCoda` (`67.3% ± 0.5%` at `L=4`, `69.6% ± 1.8%` at `L=1`, `100%` valid, `0` output tokens, `0 MiB` VRAM); `Aleph-1B-DataGoblin-Native + Coda` (`68.8%` mean / `72.3%` best, `2,126 / 2,258 MiB` VRAM, `0` output tokens); `SmolLM2-135M (D1)` (`52.4% ± 0.5%` AR vs `67.3%` with structured coda); free Inkling compact-ID RL (`58.0%`, `100%` valid, `$0.000000` spend); fresh-stream PocketGoblin `1.90x` wall-time savings at `Q=512` (`overlap_hashes = 0`, `N*_wall = 190.5`); verbatim `EvalMath --strict` preserved as `BLOCKED` (`confirmation_authorized = false`).
