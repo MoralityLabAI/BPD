@@ -154,5 +154,4 @@ def main():
             b=l['bands']; print(l['loop'], 'low4 energy/acc',round(b['low']['energy'],4),round(b['low']['projection_accuracy'],4),'high/random recover',round(b['high']['donor_success'],4),round(b['random0']['donor_success'],4),'contrast',round(l['primary_contrast'],4))
     print('elapsed',result['elapsed_seconds'])
 
-
 if __name__=='__main__':main()
