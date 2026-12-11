@@ -1,0 +1,3533 @@
+{
+  "schema": "capspike04-phase1-teacher-compression/v1",
+  "created_utc": "2026-12-11T14:00:46Z",
+  "confirmation_authorized": false,
+  "host_gpu": "NVIDIA GeForce RTX 5080 Laptop GPU",
+  "vram_budget_mib": 4096.0,
+  "student_model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "lora_rank": 16,
+  "elapsed_s": 18430.6,
+  "codec_compression_audit": {
+    "matched_train_worlds": 47,
+    "total_train_worlds": 112,
+    "d1_d2_exact_match_on_matched_train": "1/47",
+    "train_mean_completion_tokens": {
+      "A": 288.9,
+      "B": 128.8,
+      "C": 40.8,
+      "D1": 18.6,
+      "D2": 11.9
+    },
+    "train_total_completion_tokens": {
+      "A": 13578,
+      "B": 6052,
+      "C": 1919,
+      "D1": 872,
+      "D2": 557
+    },
+    "eval_before_after_compression": {
+      "full_catalog_before": {
+        "label": "full_catalog_before",
+        "valid_worlds": 28,
+        "total_worlds": 28,
+        "solved": 61,
+        "queries": 112,
+        "solve_rate": 0.5446,
+        "mean_auroc": 0.8192,
+        "mean_bytes": 436.4
+      },
+      "full_catalog_after_table_strict": {
+        "label": "full_catalog_after_table_strict",
+        "valid_worlds": 5,
+        "total_worlds": 28,
+        "solved": 12,
+        "queries": 112,
+        "solve_rate": 0.1071,
+        "mean_auroc": 0.575,
+        "mean_bytes": 177.2
+      },
+      "arm_A_table_ridge_full_json": {
+        "label": "arm_A",
+        "valid_worlds": 28,
+        "total_worlds": 28,
+        "solved": 68,
+        "queries": 112,
+        "solve_rate": 0.6071,
+        "mean_auroc": 0.8465,
+        "mean_bytes": 631.8
+      },
+      "arm_B_compact_analytical_json": {
+        "label": "arm_B",
+        "valid_worlds": 28,
+        "total_worlds": 28,
+        "solved": 59,
+        "queries": 112,
+        "solve_rate": 0.5268,
+        "mean_auroc": 0.8233,
+        "mean_bytes": 299.7
+      },
+      "arm_D1_compiled_from_ids": {
+        "label": "arm_D1",
+        "valid_worlds": 28,
+        "total_worlds": 28,
+        "solved": 59,
+        "queries": 112,
+        "solve_rate": 0.5268,
+        "mean_auroc": 0.8233,
+        "mean_bytes": 299.7
+      },
+      "arm_C_inkling_json_before": {
+        "label": "arm_C_before",
+        "valid_worlds": 11,
+        "total_worlds": 28,
+        "solved": 22,
+        "queries": 112,
+        "solve_rate": 0.1964,
+        "mean_auroc": 0.5951,
+        "mean_bytes": 82.5
+      },
+      "arm_C_inkling_compressed_to_ids_strict": {
+        "label": "arm_C_after_strict",
+        "valid_worlds": 11,
+        "total_worlds": 28,
+        "solved": 22,
+        "queries": 112,
+        "solve_rate": 0.1964,
+        "mean_auroc": 0.5951,
+        "mean_bytes": 80.4
+      },
+      "arm_D2_inkling_direct_ids": {
+        "label": "arm_D2_direct",
+        "valid_worlds": 22,
+        "total_worlds": 28,
+        "solved": 53,
+        "queries": 112,
+        "solve_rate": 0.4732,
+        "mean_auroc": 0.7298,
+        "mean_bytes": 157.0
+      }
+    },
+    "representability_rates_eval": {
+      "full_catalog_in_table": 0.1786,
+      "arm_B_in_table": 1.0,
+      "arm_C_valid_in_table": 1.0,
+      "arm_C_all_in_table": 0.3929
+    }
+  },
+  "world_matched_summary_3seeds": {
+    "A": {
+      "seeds": [
+        101,
+        202,
+        303
+      ],
+      "mean_model_only_solve_rate": 0.0893,
+      "std_model_only_solve_rate": 0.0357,
+      "mean_fallback_solve_rate": 0.4613,
+      "std_fallback_solve_rate": 0.0372,
+      "mean_valid_rate": 0.3333,
+      "mean_auroc": 0.5234,
+      "mean_null_abstain_f1": 0.0,
+      "mean_output_tokens": 131.7,
+      "max_peak_allocated_mib": 737.43,
+      "max_peak_reserved_mib": 1488.0
+    },
+    "B": {
+      "seeds": [
+        101,
+        202,
+        303
+      ],
+      "mean_model_only_solve_rate": 0.25,
+      "std_model_only_solve_rate": 0.0236,
+      "mean_fallback_solve_rate": 0.4435,
+      "std_fallback_solve_rate": 0.0608,
+      "mean_valid_rate": 0.5833,
+      "mean_auroc": 0.5849,
+      "mean_null_abstain_f1": 0.0,
+      "mean_output_tokens": 104.1,
+      "max_peak_allocated_mib": 692.34,
+      "max_peak_reserved_mib": 1444.0
+    },
+    "C": {
+      "seeds": [
+        101,
+        202,
+        303
+      ],
+      "mean_model_only_solve_rate": 0.3185,
+      "std_model_only_solve_rate": 0.0372,
+      "mean_fallback_solve_rate": 0.3185,
+      "std_fallback_solve_rate": 0.0372,
+      "mean_valid_rate": 1.0,
+      "mean_auroc": 0.6367,
+      "mean_null_abstain_f1": 0.0,
+      "mean_output_tokens": 40.1,
+      "max_peak_allocated_mib": 639.35,
+      "max_peak_reserved_mib": 888.0
+    },
+    "D1": {
+      "seeds": [
+        101,
+        202,
+        303
+      ],
+      "mean_model_only_solve_rate": 0.5238,
+      "std_model_only_solve_rate": 0.0051,
+      "mean_fallback_solve_rate": 0.5238,
+      "std_fallback_solve_rate": 0.0051,
+      "mean_valid_rate": 1.0,
+      "mean_auroc": 0.7414,
+      "mean_null_abstain_f1": 0.0,
+      "mean_output_tokens": 18.4,
+      "max_peak_allocated_mib": 650.61,
+      "max_peak_reserved_mib": 894.0
+    },
+    "D2": {
+      "seeds": [
+        101,
+        202,
+        303
+      ],
+      "mean_model_only_solve_rate": 0.4167,
+      "std_model_only_solve_rate": 0.0955,
+      "mean_fallback_solve_rate": 0.4167,
+      "std_fallback_solve_rate": 0.0955,
+      "mean_valid_rate": 1.0,
+      "mean_auroc": 0.6969,
+      "mean_null_abstain_f1": 0.0,
+      "mean_output_tokens": 9.5,
+      "max_peak_allocated_mib": 650.66,
+      "max_peak_reserved_mib": 894.0
+    }
+  },
+  "world_matched_per_seed": {
+    "A": [
+      {
+        "arm": "world_matched_A",
+        "mode": "json",
+        "seed": 101,
+        "train_examples_seen": 188,
+        "completion_tokens_seen": 54500,
+        "optimizer_steps": 47,
+        "mean_train_loss": 0.5427,
+        "train_s": 757.8,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 736.21,
+        "peak_reserved_mib": 1200.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 1253.63,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 47,
+            "direct_top_k": 0,
+            "solve_rate": 0.4196,
+            "world_boot_ci95": [
+              0.2589,
+              0.5893
+            ],
+            "mean_auroc": 0.5246,
+            "valid_program_rate": 0.4286,
+            "categories": {
+              "valid_raw_json": 12,
+              "truncated": 13,
+              "schema_or_budget_error": 3
+            },
+            "median_terms": 0.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 6.201,
+            "amortized_ms_per_query_at_4": 6.201,
+            "amortized_ms_per_query_at_100": 6.201,
+            "mean_output_tokens": 130.4,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "distractor_shift": {
+                "solved": 5,
+                "queries": 16,
+                "rate": 0.3125
+              },
+              "higher_order_quad": {
+                "solved": 9,
+                "queries": 16,
+                "rate": 0.5625
+              },
+              "null_v2": {
+                "solved": 6,
+                "queries": 16,
+                "rate": 0.375
+              },
+              "row_layout_shift": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "sparse_multi_mech": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "unknown_lin_mod": {
+                "solved": 9,
+                "queries": 16,
+                "rate": 0.5625
+              }
+            },
+            "model_only_solved": 14,
+            "model_only_solve_rate": 0.125,
+            "fallback_inclusive_solved": 47,
+            "fallback_inclusive_solve_rate": 0.4196,
+            "truncation_rate": 0.4643,
+            "syntax_or_compile_error_rate": 0.1071,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 1687.2
+          },
+          "unconstrained_320": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 44,
+            "direct_top_k": 0,
+            "solve_rate": 0.3929,
+            "world_boot_ci95": [
+              0.2411,
+              0.5536
+            ],
+            "mean_auroc": 0.5282,
+            "valid_program_rate": 0.5357,
+            "categories": {
+              "valid_raw_json": 15,
+              "schema_or_budget_error": 9,
+              "truncated": 4
+            },
+            "median_terms": 2.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 7.917,
+            "amortized_ms_per_query_at_4": 7.917,
+            "amortized_ms_per_query_at_100": 7.917,
+            "mean_output_tokens": 166.5,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "distractor_shift": {
+                "solved": 5,
+                "queries": 16,
+                "rate": 0.3125
+              },
+              "higher_order_quad": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "null_v2": {
+                "solved": 6,
+                "queries": 16,
+                "rate": 0.375
+              },
+              "row_layout_shift": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "sparse_multi_mech": {
+                "solved": 6,
+                "queries": 16,
+                "rate": 0.375
+              },
+              "unknown_lin_mod": {
+                "solved": 9,
+                "queries": 16,
+                "rate": 0.5625
+              }
+            },
+            "model_only_solved": 19,
+            "model_only_solve_rate": 0.1696,
+            "fallback_inclusive_solved": 44,
+            "fallback_inclusive_solve_rate": 0.3929,
+            "truncation_rate": 0.1429,
+            "syntax_or_compile_error_rate": 0.3214,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 2552.0
+          },
+          "constrained_grammar": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 44,
+            "direct_top_k": 0,
+            "solve_rate": 0.3929,
+            "world_boot_ci95": [
+              0.2411,
+              0.5536
+            ],
+            "mean_auroc": 0.5271,
+            "valid_program_rate": 0.5,
+            "categories": {
+              "valid_raw_json": 14,
+              "schema_or_budget_error": 9,
+              "truncated": 5
+            },
+            "median_terms": 1.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 9.481,
+            "amortized_ms_per_query_at_4": 9.481,
+            "amortized_ms_per_query_at_100": 9.481,
+            "mean_output_tokens": 157.1,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "distractor_shift": {
+                "solved": 5,
+                "queries": 16,
+                "rate": 0.3125
+              },
+              "higher_order_quad": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "null_v2": {
+                "solved": 6,
+                "queries": 16,
+                "rate": 0.375
+              },
+              "row_layout_shift": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "sparse_multi_mech": {
+                "solved": 6,
+                "queries": 16,
+                "rate": 0.375
+              },
+              "unknown_lin_mod": {
+                "solved": 9,
+                "queries": 16,
+                "rate": 0.5625
+              }
+            },
+            "model_only_solved": 19,
+            "model_only_solve_rate": 0.1696,
+            "fallback_inclusive_solved": 44,
+            "fallback_inclusive_solve_rate": 0.3929,
+            "truncation_rate": 0.1786,
+            "syntax_or_compile_error_rate": 0.3214,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 5899.9
+          }
+        }
+      },
+      {
+        "arm": "world_matched_A",
+        "mode": "json",
+        "seed": 202,
+        "train_examples_seen": 188,
+        "completion_tokens_seen": 54500,
+        "optimizer_steps": 47,
+        "mean_train_loss": 0.5341,
+        "train_s": 558.0,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 736.39,
+        "peak_reserved_mib": 1262.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 989.69,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 53,
+            "direct_top_k": 1,
+            "solve_rate": 0.4732,
+            "world_boot_ci95": [
+              0.2946,
+              0.6429
+            ],
+            "mean_auroc": 0.5383,
+            "valid_program_rate": 0.25,
+            "categories": {
+              "schema_or_budget_error": 4,
+              "truncated": 17,
+              "valid_raw_json": 7
+            },
+            "median_terms": 0.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 5.224,
+            "amortized_ms_per_query_at_4": 5.224,
+            "amortized_ms_per_query_at_100": 5.224,
+            "mean_output_tokens": 132.5,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "distractor_shift": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "higher_order_quad": {
+                "solved": 9,
+                "queries": 16,
+                "rate": 0.5625
+              },
+              "null_v2": {
+                "solved": 2,
+                "queries": 16,
+                "rate": 0.125
+              },
+              "row_layout_shift": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "sparse_multi_mech": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "unknown_lin_mod": {
+                "solved": 14,
+                "queries": 16,
+                "rate": 0.875
+              }
+            },
+            "model_only_solved": 10,
+            "model_only_solve_rate": 0.0893,
+            "fallback_inclusive_solved": 53,
+            "fallback_inclusive_solve_rate": 0.4732,
+            "truncation_rate": 0.6071,
+            "syntax_or_compile_error_rate": 0.1429,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 1622.3
+          }
+        }
+      },
+      {
+        "arm": "world_matched_A",
+        "mode": "json",
+        "seed": 303,
+        "train_examples_seen": 188,
+        "completion_tokens_seen": 54500,
+        "optimizer_steps": 47,
+        "mean_train_loss": 0.5372,
+        "train_s": 861.6,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 737.43,
+        "peak_reserved_mib": 1488.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 689.26,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 55,
+            "direct_top_k": 0,
+            "solve_rate": 0.4911,
+            "world_boot_ci95": [
+              0.3304,
+              0.6518
+            ],
+            "mean_auroc": 0.5074,
+            "valid_program_rate": 0.3214,
+            "categories": {
+              "schema_or_budget_error": 5,
+              "truncated": 14,
+              "valid_raw_json": 9
+            },
+            "median_terms": 0.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 5.488,
+            "amortized_ms_per_query_at_4": 5.488,
+            "amortized_ms_per_query_at_100": 5.488,
+            "mean_output_tokens": 132.1,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 10,
+                "queries": 16,
+                "rate": 0.625
+              },
+              "distractor_shift": {
+                "solved": 5,
+                "queries": 16,
+                "rate": 0.3125
+              },
+              "higher_order_quad": {
+                "solved": 9,
+                "queries": 16,
+                "rate": 0.5625
+              },
+              "null_v2": {
+                "solved": 6,
+                "queries": 16,
+                "rate": 0.375
+              },
+              "row_layout_shift": {
+                "solved": 9,
+                "queries": 16,
+                "rate": 0.5625
+              },
+              "sparse_multi_mech": {
+                "solved": 6,
+                "queries": 16,
+                "rate": 0.375
+              },
+              "unknown_lin_mod": {
+                "solved": 10,
+                "queries": 16,
+                "rate": 0.625
+              }
+            },
+            "model_only_solved": 6,
+            "model_only_solve_rate": 0.0536,
+            "fallback_inclusive_solved": 55,
+            "fallback_inclusive_solve_rate": 0.4911,
+            "truncation_rate": 0.5,
+            "syntax_or_compile_error_rate": 0.1786,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 1576.0
+          }
+        }
+      }
+    ],
+    "B": [
+      {
+        "arm": "world_matched_B",
+        "mode": "json",
+        "seed": 101,
+        "train_examples_seen": 188,
+        "completion_tokens_seen": 24396,
+        "optimizer_steps": 47,
+        "mean_train_loss": 0.3245,
+        "train_s": 394.0,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 690.77,
+        "peak_reserved_mib": 1444.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 482.58,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 42,
+            "direct_top_k": 2,
+            "solve_rate": 0.375,
+            "world_boot_ci95": [
+              0.2143,
+              0.5268
+            ],
+            "mean_auroc": 0.5713,
+            "valid_program_rate": 0.6071,
+            "categories": {
+              "valid_raw_json": 17,
+              "schema_or_budget_error": 10,
+              "truncated": 1
+            },
+            "median_terms": 2.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 6.631,
+            "amortized_ms_per_query_at_4": 6.631,
+            "amortized_ms_per_query_at_100": 6.631,
+            "mean_output_tokens": 99.9,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "distractor_shift": {
+                "solved": 5,
+                "queries": 16,
+                "rate": 0.3125
+              },
+              "higher_order_quad": {
+                "solved": 9,
+                "queries": 16,
+                "rate": 0.5625
+              },
+              "null_v2": {
+                "solved": 0,
+                "queries": 16,
+                "rate": 0.0
+              },
+              "row_layout_shift": {
+                "solved": 2,
+                "queries": 16,
+                "rate": 0.125
+              },
+              "sparse_multi_mech": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "unknown_lin_mod": {
+                "solved": 12,
+                "queries": 16,
+                "rate": 0.75
+              }
+            },
+            "model_only_solved": 26,
+            "model_only_solve_rate": 0.2321,
+            "fallback_inclusive_solved": 42,
+            "fallback_inclusive_solve_rate": 0.375,
+            "truncation_rate": 0.0357,
+            "syntax_or_compile_error_rate": 0.3571,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 1901.1
+          },
+          "unconstrained_320": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 36,
+            "direct_top_k": 2,
+            "solve_rate": 0.3214,
+            "world_boot_ci95": [
+              0.1696,
+              0.4732
+            ],
+            "mean_auroc": 0.5739,
+            "valid_program_rate": 0.6429,
+            "categories": {
+              "valid_raw_json": 18,
+              "schema_or_budget_error": 10
+            },
+            "median_terms": 2.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 8.819,
+            "amortized_ms_per_query_at_4": 8.819,
+            "amortized_ms_per_query_at_100": 8.819,
+            "mean_output_tokens": 101.1,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 6,
+                "queries": 16,
+                "rate": 0.375
+              },
+              "distractor_shift": {
+                "solved": 5,
+                "queries": 16,
+                "rate": 0.3125
+              },
+              "higher_order_quad": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "null_v2": {
+                "solved": 0,
+                "queries": 16,
+                "rate": 0.0
+              },
+              "row_layout_shift": {
+                "solved": 2,
+                "queries": 16,
+                "rate": 0.125
+              },
+              "sparse_multi_mech": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "unknown_lin_mod": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              }
+            },
+            "model_only_solved": 28,
+            "model_only_solve_rate": 0.25,
+            "fallback_inclusive_solved": 36,
+            "fallback_inclusive_solve_rate": 0.3214,
+            "truncation_rate": 0.0,
+            "syntax_or_compile_error_rate": 0.3571,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 12583.1
+          },
+          "constrained_grammar": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 38,
+            "direct_top_k": 2,
+            "solve_rate": 0.3393,
+            "world_boot_ci95": [
+              0.1875,
+              0.4911
+            ],
+            "mean_auroc": 0.5739,
+            "valid_program_rate": 0.6429,
+            "categories": {
+              "valid_raw_json": 18,
+              "schema_or_budget_error": 10
+            },
+            "median_terms": 2.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 9.817,
+            "amortized_ms_per_query_at_4": 9.817,
+            "amortized_ms_per_query_at_100": 9.817,
+            "mean_output_tokens": 101.1,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 6,
+                "queries": 16,
+                "rate": 0.375
+              },
+              "distractor_shift": {
+                "solved": 5,
+                "queries": 16,
+                "rate": 0.3125
+              },
+              "higher_order_quad": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "null_v2": {
+                "solved": 0,
+                "queries": 16,
+                "rate": 0.0
+              },
+              "row_layout_shift": {
+                "solved": 2,
+                "queries": 16,
+                "rate": 0.125
+              },
+              "sparse_multi_mech": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "unknown_lin_mod": {
+                "solved": 10,
+                "queries": 16,
+                "rate": 0.625
+              }
+            },
+            "model_only_solved": 28,
+            "model_only_solve_rate": 0.25,
+            "fallback_inclusive_solved": 38,
+            "fallback_inclusive_solve_rate": 0.3393,
+            "truncation_rate": 0.0,
+            "syntax_or_compile_error_rate": 0.3571,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 12124.3
+          }
+        }
+      },
+      {
+        "arm": "world_matched_B",
+        "mode": "json",
+        "seed": 202,
+        "train_examples_seen": 188,
+        "completion_tokens_seen": 24396,
+        "optimizer_steps": 47,
+        "mean_train_loss": 0.328,
+        "train_s": 1521.1,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 691.37,
+        "peak_reserved_mib": 1398.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 501.94,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 52,
+            "direct_top_k": 2,
+            "solve_rate": 0.4643,
+            "world_boot_ci95": [
+              0.2946,
+              0.6339
+            ],
+            "mean_auroc": 0.5981,
+            "valid_program_rate": 0.5714,
+            "categories": {
+              "valid_raw_json": 16,
+              "schema_or_budget_error": 12
+            },
+            "median_terms": 3.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 7.552,
+            "amortized_ms_per_query_at_4": 7.552,
+            "amortized_ms_per_query_at_100": 7.552,
+            "mean_output_tokens": 104.0,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 6,
+                "queries": 16,
+                "rate": 0.375
+              },
+              "distractor_shift": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "higher_order_quad": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "null_v2": {
+                "solved": 5,
+                "queries": 16,
+                "rate": 0.3125
+              },
+              "row_layout_shift": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "sparse_multi_mech": {
+                "solved": 9,
+                "queries": 16,
+                "rate": 0.5625
+              },
+              "unknown_lin_mod": {
+                "solved": 10,
+                "queries": 16,
+                "rate": 0.625
+              }
+            },
+            "model_only_solved": 27,
+            "model_only_solve_rate": 0.2411,
+            "fallback_inclusive_solved": 52,
+            "fallback_inclusive_solve_rate": 0.4643,
+            "truncation_rate": 0.0,
+            "syntax_or_compile_error_rate": 0.4286,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 2222.7
+          }
+        }
+      },
+      {
+        "arm": "world_matched_B",
+        "mode": "json",
+        "seed": 303,
+        "train_examples_seen": 188,
+        "completion_tokens_seen": 24396,
+        "optimizer_steps": 47,
+        "mean_train_loss": 0.3186,
+        "train_s": 1196.8,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 692.34,
+        "peak_reserved_mib": 1050.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 546.33,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 55,
+            "direct_top_k": 2,
+            "solve_rate": 0.4911,
+            "world_boot_ci95": [
+              0.3304,
+              0.6518
+            ],
+            "mean_auroc": 0.5852,
+            "valid_program_rate": 0.5714,
+            "categories": {
+              "valid_raw_json": 16,
+              "schema_or_budget_error": 11,
+              "truncated": 1
+            },
+            "median_terms": 3.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 8.976,
+            "amortized_ms_per_query_at_4": 8.976,
+            "amortized_ms_per_query_at_100": 8.976,
+            "mean_output_tokens": 108.4,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "distractor_shift": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "higher_order_quad": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "null_v2": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "row_layout_shift": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "sparse_multi_mech": {
+                "solved": 9,
+                "queries": 16,
+                "rate": 0.5625
+              },
+              "unknown_lin_mod": {
+                "solved": 12,
+                "queries": 16,
+                "rate": 0.75
+              }
+            },
+            "model_only_solved": 31,
+            "model_only_solve_rate": 0.2768,
+            "fallback_inclusive_solved": 55,
+            "fallback_inclusive_solve_rate": 0.4911,
+            "truncation_rate": 0.0357,
+            "syntax_or_compile_error_rate": 0.3929,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 2447.7
+          }
+        }
+      }
+    ],
+    "C": [
+      {
+        "arm": "world_matched_C",
+        "mode": "json",
+        "seed": 101,
+        "train_examples_seen": 188,
+        "completion_tokens_seen": 7864,
+        "optimizer_steps": 47,
+        "mean_train_loss": 0.2158,
+        "train_s": 147.8,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 639.35,
+        "peak_reserved_mib": 888.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 546.33,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 37,
+            "direct_top_k": 0,
+            "solve_rate": 0.3304,
+            "world_boot_ci95": [
+              0.1964,
+              0.4732
+            ],
+            "mean_auroc": 0.6427,
+            "valid_program_rate": 1.0,
+            "categories": {
+              "valid_raw_json": 28
+            },
+            "median_terms": 1.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 3.651,
+            "amortized_ms_per_query_at_4": 3.651,
+            "amortized_ms_per_query_at_100": 3.651,
+            "mean_output_tokens": 40.1,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "distractor_shift": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "higher_order_quad": {
+                "solved": 3,
+                "queries": 16,
+                "rate": 0.1875
+              },
+              "null_v2": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "row_layout_shift": {
+                "solved": 5,
+                "queries": 16,
+                "rate": 0.3125
+              },
+              "sparse_multi_mech": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "unknown_lin_mod": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              }
+            },
+            "model_only_solved": 37,
+            "model_only_solve_rate": 0.3304,
+            "fallback_inclusive_solved": 37,
+            "fallback_inclusive_solve_rate": 0.3304,
+            "truncation_rate": 0.0,
+            "syntax_or_compile_error_rate": 0.0,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 371.3
+          },
+          "unconstrained_320": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 37,
+            "direct_top_k": 0,
+            "solve_rate": 0.3304,
+            "world_boot_ci95": [
+              0.1964,
+              0.4732
+            ],
+            "mean_auroc": 0.6427,
+            "valid_program_rate": 1.0,
+            "categories": {
+              "valid_raw_json": 28
+            },
+            "median_terms": 1.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 4.704,
+            "amortized_ms_per_query_at_4": 4.704,
+            "amortized_ms_per_query_at_100": 4.704,
+            "mean_output_tokens": 40.1,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "distractor_shift": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "higher_order_quad": {
+                "solved": 3,
+                "queries": 16,
+                "rate": 0.1875
+              },
+              "null_v2": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "row_layout_shift": {
+                "solved": 5,
+                "queries": 16,
+                "rate": 0.3125
+              },
+              "sparse_multi_mech": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "unknown_lin_mod": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              }
+            },
+            "model_only_solved": 37,
+            "model_only_solve_rate": 0.3304,
+            "fallback_inclusive_solved": 37,
+            "fallback_inclusive_solve_rate": 0.3304,
+            "truncation_rate": 0.0,
+            "syntax_or_compile_error_rate": 0.0,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 457.8
+          },
+          "constrained_grammar": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 37,
+            "direct_top_k": 0,
+            "solve_rate": 0.3304,
+            "world_boot_ci95": [
+              0.1964,
+              0.4732
+            ],
+            "mean_auroc": 0.6427,
+            "valid_program_rate": 1.0,
+            "categories": {
+              "valid_raw_json": 28
+            },
+            "median_terms": 1.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 4.744,
+            "amortized_ms_per_query_at_4": 4.744,
+            "amortized_ms_per_query_at_100": 4.744,
+            "mean_output_tokens": 40.1,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "distractor_shift": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "higher_order_quad": {
+                "solved": 3,
+                "queries": 16,
+                "rate": 0.1875
+              },
+              "null_v2": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "row_layout_shift": {
+                "solved": 5,
+                "queries": 16,
+                "rate": 0.3125
+              },
+              "sparse_multi_mech": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "unknown_lin_mod": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              }
+            },
+            "model_only_solved": 37,
+            "model_only_solve_rate": 0.3304,
+            "fallback_inclusive_solved": 37,
+            "fallback_inclusive_solve_rate": 0.3304,
+            "truncation_rate": 0.0,
+            "syntax_or_compile_error_rate": 0.0,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 423.9
+          }
+        }
+      },
+      {
+        "arm": "world_matched_C",
+        "mode": "json",
+        "seed": 202,
+        "train_examples_seen": 188,
+        "completion_tokens_seen": 7864,
+        "optimizer_steps": 47,
+        "mean_train_loss": 0.217,
+        "train_s": 560.5,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 636.83,
+        "peak_reserved_mib": 888.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 512.05,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 39,
+            "direct_top_k": 0,
+            "solve_rate": 0.3482,
+            "world_boot_ci95": [
+              0.2143,
+              0.4911
+            ],
+            "mean_auroc": 0.6582,
+            "valid_program_rate": 1.0,
+            "categories": {
+              "valid_raw_json": 28
+            },
+            "median_terms": 1.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 3.659,
+            "amortized_ms_per_query_at_4": 3.659,
+            "amortized_ms_per_query_at_100": 3.659,
+            "mean_output_tokens": 40.5,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "distractor_shift": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "higher_order_quad": {
+                "solved": 3,
+                "queries": 16,
+                "rate": 0.1875
+              },
+              "null_v2": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "row_layout_shift": {
+                "solved": 3,
+                "queries": 16,
+                "rate": 0.1875
+              },
+              "sparse_multi_mech": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "unknown_lin_mod": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              }
+            },
+            "model_only_solved": 39,
+            "model_only_solve_rate": 0.3482,
+            "fallback_inclusive_solved": 39,
+            "fallback_inclusive_solve_rate": 0.3482,
+            "truncation_rate": 0.0,
+            "syntax_or_compile_error_rate": 0.0,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 435.0
+          }
+        }
+      },
+      {
+        "arm": "world_matched_C",
+        "mode": "json",
+        "seed": 303,
+        "train_examples_seen": 188,
+        "completion_tokens_seen": 7864,
+        "optimizer_steps": 47,
+        "mean_train_loss": 0.2243,
+        "train_s": 172.2,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 636.25,
+        "peak_reserved_mib": 852.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 513.83,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 31,
+            "direct_top_k": 1,
+            "solve_rate": 0.2768,
+            "world_boot_ci95": [
+              0.1518,
+              0.4107
+            ],
+            "mean_auroc": 0.6093,
+            "valid_program_rate": 1.0,
+            "categories": {
+              "valid_raw_json": 28
+            },
+            "median_terms": 1.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 4.422,
+            "amortized_ms_per_query_at_4": 4.422,
+            "amortized_ms_per_query_at_100": 4.422,
+            "mean_output_tokens": 39.6,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 5,
+                "queries": 16,
+                "rate": 0.3125
+              },
+              "distractor_shift": {
+                "solved": 2,
+                "queries": 16,
+                "rate": 0.125
+              },
+              "higher_order_quad": {
+                "solved": 3,
+                "queries": 16,
+                "rate": 0.1875
+              },
+              "null_v2": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "row_layout_shift": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "sparse_multi_mech": {
+                "solved": 3,
+                "queries": 16,
+                "rate": 0.1875
+              },
+              "unknown_lin_mod": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              }
+            },
+            "model_only_solved": 31,
+            "model_only_solve_rate": 0.2768,
+            "fallback_inclusive_solved": 31,
+            "fallback_inclusive_solve_rate": 0.2768,
+            "truncation_rate": 0.0,
+            "syntax_or_compile_error_rate": 0.0,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 440.0
+          }
+        }
+      }
+    ],
+    "D1": [
+      {
+        "arm": "world_matched_D1",
+        "mode": "ids",
+        "seed": 101,
+        "train_examples_seen": 188,
+        "completion_tokens_seen": 3676,
+        "optimizer_steps": 47,
+        "mean_train_loss": 1.0851,
+        "train_s": 817.8,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 650.61,
+        "peak_reserved_mib": 894.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 517.84,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 58,
+            "direct_top_k": 5,
+            "solve_rate": 0.5179,
+            "world_boot_ci95": [
+              0.3571,
+              0.6696
+            ],
+            "mean_auroc": 0.7418,
+            "valid_program_rate": 1.0,
+            "categories": {
+              "valid_raw_ids": 28
+            },
+            "median_terms": 3.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 10.319,
+            "amortized_ms_per_query_at_4": 10.319,
+            "amortized_ms_per_query_at_100": 10.319,
+            "mean_output_tokens": 17.7,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "distractor_shift": {
+                "solved": 14,
+                "queries": 16,
+                "rate": 0.875
+              },
+              "higher_order_quad": {
+                "solved": 5,
+                "queries": 16,
+                "rate": 0.3125
+              },
+              "null_v2": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "row_layout_shift": {
+                "solved": 6,
+                "queries": 16,
+                "rate": 0.375
+              },
+              "sparse_multi_mech": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "unknown_lin_mod": {
+                "solved": 13,
+                "queries": 16,
+                "rate": 0.8125
+              }
+            },
+            "model_only_solved": 58,
+            "model_only_solve_rate": 0.5179,
+            "fallback_inclusive_solved": 58,
+            "fallback_inclusive_solve_rate": 0.5179,
+            "truncation_rate": 0.0,
+            "syntax_or_compile_error_rate": 0.0,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 1567.7
+          },
+          "unconstrained_320": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 58,
+            "direct_top_k": 5,
+            "solve_rate": 0.5179,
+            "world_boot_ci95": [
+              0.3571,
+              0.6696
+            ],
+            "mean_auroc": 0.7418,
+            "valid_program_rate": 1.0,
+            "categories": {
+              "valid_raw_ids": 28
+            },
+            "median_terms": 3.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 8.341,
+            "amortized_ms_per_query_at_4": 8.341,
+            "amortized_ms_per_query_at_100": 8.341,
+            "mean_output_tokens": 17.7,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "distractor_shift": {
+                "solved": 14,
+                "queries": 16,
+                "rate": 0.875
+              },
+              "higher_order_quad": {
+                "solved": 5,
+                "queries": 16,
+                "rate": 0.3125
+              },
+              "null_v2": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "row_layout_shift": {
+                "solved": 6,
+                "queries": 16,
+                "rate": 0.375
+              },
+              "sparse_multi_mech": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "unknown_lin_mod": {
+                "solved": 13,
+                "queries": 16,
+                "rate": 0.8125
+              }
+            },
+            "model_only_solved": 58,
+            "model_only_solve_rate": 0.5179,
+            "fallback_inclusive_solved": 58,
+            "fallback_inclusive_solve_rate": 0.5179,
+            "truncation_rate": 0.0,
+            "syntax_or_compile_error_rate": 0.0,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 1419.0
+          },
+          "constrained_grammar": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 58,
+            "direct_top_k": 5,
+            "solve_rate": 0.5179,
+            "world_boot_ci95": [
+              0.3571,
+              0.6696
+            ],
+            "mean_auroc": 0.7418,
+            "valid_program_rate": 1.0,
+            "categories": {
+              "valid_raw_ids": 28
+            },
+            "median_terms": 3.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 10.28,
+            "amortized_ms_per_query_at_4": 10.28,
+            "amortized_ms_per_query_at_100": 10.28,
+            "mean_output_tokens": 17.7,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "distractor_shift": {
+                "solved": 14,
+                "queries": 16,
+                "rate": 0.875
+              },
+              "higher_order_quad": {
+                "solved": 5,
+                "queries": 16,
+                "rate": 0.3125
+              },
+              "null_v2": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "row_layout_shift": {
+                "solved": 6,
+                "queries": 16,
+                "rate": 0.375
+              },
+              "sparse_multi_mech": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "unknown_lin_mod": {
+                "solved": 13,
+                "queries": 16,
+                "rate": 0.8125
+              }
+            },
+            "model_only_solved": 58,
+            "model_only_solve_rate": 0.5179,
+            "fallback_inclusive_solved": 58,
+            "fallback_inclusive_solve_rate": 0.5179,
+            "truncation_rate": 0.0,
+            "syntax_or_compile_error_rate": 0.0,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 1594.3
+          }
+        }
+      },
+      {
+        "arm": "world_matched_D1",
+        "mode": "ids",
+        "seed": 202,
+        "train_examples_seen": 188,
+        "completion_tokens_seen": 3676,
+        "optimizer_steps": 47,
+        "mean_train_loss": 1.0677,
+        "train_s": 805.8,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 649.33,
+        "peak_reserved_mib": 894.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 516.42,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 59,
+            "direct_top_k": 5,
+            "solve_rate": 0.5268,
+            "world_boot_ci95": [
+              0.3661,
+              0.6786
+            ],
+            "mean_auroc": 0.7417,
+            "valid_program_rate": 1.0,
+            "categories": {
+              "valid_raw_ids": 28
+            },
+            "median_terms": 3.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 2.162,
+            "amortized_ms_per_query_at_4": 2.162,
+            "amortized_ms_per_query_at_100": 2.162,
+            "mean_output_tokens": 18.6,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 9,
+                "queries": 16,
+                "rate": 0.5625
+              },
+              "distractor_shift": {
+                "solved": 14,
+                "queries": 16,
+                "rate": 0.875
+              },
+              "higher_order_quad": {
+                "solved": 5,
+                "queries": 16,
+                "rate": 0.3125
+              },
+              "null_v2": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "row_layout_shift": {
+                "solved": 6,
+                "queries": 16,
+                "rate": 0.375
+              },
+              "sparse_multi_mech": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "unknown_lin_mod": {
+                "solved": 13,
+                "queries": 16,
+                "rate": 0.8125
+              }
+            },
+            "model_only_solved": 59,
+            "model_only_solve_rate": 0.5268,
+            "fallback_inclusive_solved": 59,
+            "fallback_inclusive_solve_rate": 0.5268,
+            "truncation_rate": 0.0,
+            "syntax_or_compile_error_rate": 0.0,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 457.0
+          }
+        }
+      },
+      {
+        "arm": "world_matched_D1",
+        "mode": "ids",
+        "seed": 303,
+        "train_examples_seen": 188,
+        "completion_tokens_seen": 3676,
+        "optimizer_steps": 47,
+        "mean_train_loss": 1.0644,
+        "train_s": 625.2,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 649.39,
+        "peak_reserved_mib": 776.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 515.54,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 59,
+            "direct_top_k": 5,
+            "solve_rate": 0.5268,
+            "world_boot_ci95": [
+              0.3661,
+              0.6786
+            ],
+            "mean_auroc": 0.7407,
+            "valid_program_rate": 1.0,
+            "categories": {
+              "valid_raw_ids": 28
+            },
+            "median_terms": 3.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 1.844,
+            "amortized_ms_per_query_at_4": 1.844,
+            "amortized_ms_per_query_at_100": 1.844,
+            "mean_output_tokens": 18.8,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 9,
+                "queries": 16,
+                "rate": 0.5625
+              },
+              "distractor_shift": {
+                "solved": 14,
+                "queries": 16,
+                "rate": 0.875
+              },
+              "higher_order_quad": {
+                "solved": 5,
+                "queries": 16,
+                "rate": 0.3125
+              },
+              "null_v2": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "row_layout_shift": {
+                "solved": 6,
+                "queries": 16,
+                "rate": 0.375
+              },
+              "sparse_multi_mech": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "unknown_lin_mod": {
+                "solved": 13,
+                "queries": 16,
+                "rate": 0.8125
+              }
+            },
+            "model_only_solved": 59,
+            "model_only_solve_rate": 0.5268,
+            "fallback_inclusive_solved": 59,
+            "fallback_inclusive_solve_rate": 0.5268,
+            "truncation_rate": 0.0,
+            "syntax_or_compile_error_rate": 0.0,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 322.4
+          }
+        }
+      }
+    ],
+    "D2": [
+      {
+        "arm": "world_matched_D2",
+        "mode": "ids",
+        "seed": 101,
+        "train_examples_seen": 188,
+        "completion_tokens_seen": 2416,
+        "optimizer_steps": 47,
+        "mean_train_loss": 0.8023,
+        "train_s": 124.6,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 650.66,
+        "peak_reserved_mib": 894.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 514.98,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 40,
+            "direct_top_k": 0,
+            "solve_rate": 0.3571,
+            "world_boot_ci95": [
+              0.2143,
+              0.5
+            ],
+            "mean_auroc": 0.6777,
+            "valid_program_rate": 1.0,
+            "categories": {
+              "valid_raw_ids": 28
+            },
+            "median_terms": 1.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 4.332,
+            "amortized_ms_per_query_at_4": 4.332,
+            "amortized_ms_per_query_at_100": 4.332,
+            "mean_output_tokens": 7.0,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "distractor_shift": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "higher_order_quad": {
+                "solved": 3,
+                "queries": 16,
+                "rate": 0.1875
+              },
+              "null_v2": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "row_layout_shift": {
+                "solved": 3,
+                "queries": 16,
+                "rate": 0.1875
+              },
+              "sparse_multi_mech": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "unknown_lin_mod": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              }
+            },
+            "model_only_solved": 40,
+            "model_only_solve_rate": 0.3571,
+            "fallback_inclusive_solved": 40,
+            "fallback_inclusive_solve_rate": 0.3571,
+            "truncation_rate": 0.0,
+            "syntax_or_compile_error_rate": 0.0,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 66.2
+          },
+          "unconstrained_320": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 40,
+            "direct_top_k": 0,
+            "solve_rate": 0.3571,
+            "world_boot_ci95": [
+              0.2143,
+              0.5
+            ],
+            "mean_auroc": 0.6777,
+            "valid_program_rate": 1.0,
+            "categories": {
+              "valid_raw_ids": 28
+            },
+            "median_terms": 1.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 2.967,
+            "amortized_ms_per_query_at_4": 2.967,
+            "amortized_ms_per_query_at_100": 2.967,
+            "mean_output_tokens": 7.0,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "distractor_shift": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "higher_order_quad": {
+                "solved": 3,
+                "queries": 16,
+                "rate": 0.1875
+              },
+              "null_v2": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "row_layout_shift": {
+                "solved": 3,
+                "queries": 16,
+                "rate": 0.1875
+              },
+              "sparse_multi_mech": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "unknown_lin_mod": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              }
+            },
+            "model_only_solved": 40,
+            "model_only_solve_rate": 0.3571,
+            "fallback_inclusive_solved": 40,
+            "fallback_inclusive_solve_rate": 0.3571,
+            "truncation_rate": 0.0,
+            "syntax_or_compile_error_rate": 0.0,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 62.3
+          },
+          "constrained_grammar": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 40,
+            "direct_top_k": 0,
+            "solve_rate": 0.3571,
+            "world_boot_ci95": [
+              0.2143,
+              0.5
+            ],
+            "mean_auroc": 0.6777,
+            "valid_program_rate": 1.0,
+            "categories": {
+              "valid_raw_ids": 28
+            },
+            "median_terms": 1.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 33.747,
+            "amortized_ms_per_query_at_4": 33.747,
+            "amortized_ms_per_query_at_100": 33.747,
+            "mean_output_tokens": 7.0,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "distractor_shift": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "higher_order_quad": {
+                "solved": 3,
+                "queries": 16,
+                "rate": 0.1875
+              },
+              "null_v2": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "row_layout_shift": {
+                "solved": 3,
+                "queries": 16,
+                "rate": 0.1875
+              },
+              "sparse_multi_mech": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "unknown_lin_mod": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              }
+            },
+            "model_only_solved": 40,
+            "model_only_solve_rate": 0.3571,
+            "fallback_inclusive_solved": 40,
+            "fallback_inclusive_solve_rate": 0.3571,
+            "truncation_rate": 0.0,
+            "syntax_or_compile_error_rate": 0.0,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 454.6
+          }
+        }
+      },
+      {
+        "arm": "world_matched_D2",
+        "mode": "ids",
+        "seed": 202,
+        "train_examples_seen": 188,
+        "completion_tokens_seen": 2416,
+        "optimizer_steps": 47,
+        "mean_train_loss": 0.7887,
+        "train_s": 273.2,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 647.47,
+        "peak_reserved_mib": 894.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 516.41,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 41,
+            "direct_top_k": 1,
+            "solve_rate": 0.3661,
+            "world_boot_ci95": [
+              0.2232,
+              0.5179
+            ],
+            "mean_auroc": 0.6836,
+            "valid_program_rate": 1.0,
+            "categories": {
+              "valid_raw_ids": 28
+            },
+            "median_terms": 1.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 5.607,
+            "amortized_ms_per_query_at_4": 5.607,
+            "amortized_ms_per_query_at_100": 5.607,
+            "mean_output_tokens": 8.1,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "distractor_shift": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "higher_order_quad": {
+                "solved": 3,
+                "queries": 16,
+                "rate": 0.1875
+              },
+              "null_v2": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "row_layout_shift": {
+                "solved": 3,
+                "queries": 16,
+                "rate": 0.1875
+              },
+              "sparse_multi_mech": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "unknown_lin_mod": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              }
+            },
+            "model_only_solved": 41,
+            "model_only_solve_rate": 0.3661,
+            "fallback_inclusive_solved": 41,
+            "fallback_inclusive_solve_rate": 0.3661,
+            "truncation_rate": 0.0,
+            "syntax_or_compile_error_rate": 0.0,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 211.7
+          }
+        }
+      },
+      {
+        "arm": "world_matched_D2",
+        "mode": "ids",
+        "seed": 303,
+        "train_examples_seen": 188,
+        "completion_tokens_seen": 2416,
+        "optimizer_steps": 47,
+        "mean_train_loss": 0.7807,
+        "train_s": 837.4,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 648.38,
+        "peak_reserved_mib": 894.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 512.59,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 59,
+            "direct_top_k": 4,
+            "solve_rate": 0.5268,
+            "world_boot_ci95": [
+              0.3661,
+              0.6875
+            ],
+            "mean_auroc": 0.7295,
+            "valid_program_rate": 1.0,
+            "categories": {
+              "valid_raw_ids": 28
+            },
+            "median_terms": 3.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 3.857,
+            "amortized_ms_per_query_at_4": 3.857,
+            "amortized_ms_per_query_at_100": 3.857,
+            "mean_output_tokens": 13.4,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "distractor_shift": {
+                "solved": 15,
+                "queries": 16,
+                "rate": 0.9375
+              },
+              "higher_order_quad": {
+                "solved": 5,
+                "queries": 16,
+                "rate": 0.3125
+              },
+              "null_v2": {
+                "solved": 5,
+                "queries": 16,
+                "rate": 0.3125
+              },
+              "row_layout_shift": {
+                "solved": 6,
+                "queries": 16,
+                "rate": 0.375
+              },
+              "sparse_multi_mech": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "unknown_lin_mod": {
+                "solved": 12,
+                "queries": 16,
+                "rate": 0.75
+              }
+            },
+            "model_only_solved": 59,
+            "model_only_solve_rate": 0.5268,
+            "fallback_inclusive_solved": 59,
+            "fallback_inclusive_solve_rate": 0.5268,
+            "truncation_rate": 0.0,
+            "syntax_or_compile_error_rate": 0.0,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 901.7
+          }
+        }
+      }
+    ]
+  },
+  "root_selection_control_D1_full112": {
+    "summary": {
+      "seeds": [
+        101,
+        202,
+        303
+      ],
+      "mean_model_only_solve_rate": 0.4851,
+      "std_model_only_solve_rate": 0.0449,
+      "mean_fallback_solve_rate": 0.4851,
+      "std_fallback_solve_rate": 0.0449,
+      "mean_valid_rate": 1.0,
+      "mean_auroc": 0.7307,
+      "mean_null_abstain_f1": 0.0,
+      "mean_output_tokens": 20.1,
+      "max_peak_allocated_mib": 650.38,
+      "max_peak_reserved_mib": 934.0
+    },
+    "per_seed": [
+      {
+        "arm": "full_pool_D1",
+        "mode": "ids",
+        "seed": 101,
+        "train_examples_seen": 224,
+        "completion_tokens_seen": 4398,
+        "optimizer_steps": 56,
+        "mean_train_loss": 1.1004,
+        "train_s": 1041.7,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 649.98,
+        "peak_reserved_mib": 896.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 513.13,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 55,
+            "direct_top_k": 10,
+            "solve_rate": 0.4911,
+            "world_boot_ci95": [
+              0.3304,
+              0.6518
+            ],
+            "mean_auroc": 0.7396,
+            "valid_program_rate": 1.0,
+            "categories": {
+              "valid_raw_ids": 28
+            },
+            "median_terms": 4.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 2.137,
+            "amortized_ms_per_query_at_4": 2.137,
+            "amortized_ms_per_query_at_100": 2.137,
+            "mean_output_tokens": 20.6,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "distractor_shift": {
+                "solved": 14,
+                "queries": 16,
+                "rate": 0.875
+              },
+              "higher_order_quad": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "null_v2": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "row_layout_shift": {
+                "solved": 5,
+                "queries": 16,
+                "rate": 0.3125
+              },
+              "sparse_multi_mech": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "unknown_lin_mod": {
+                "solved": 13,
+                "queries": 16,
+                "rate": 0.8125
+              }
+            },
+            "model_only_solved": 55,
+            "model_only_solve_rate": 0.4911,
+            "fallback_inclusive_solved": 55,
+            "fallback_inclusive_solve_rate": 0.4911,
+            "truncation_rate": 0.0,
+            "syntax_or_compile_error_rate": 0.0,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 369.6
+          }
+        }
+      },
+      {
+        "arm": "full_pool_D1",
+        "mode": "ids",
+        "seed": 202,
+        "train_examples_seen": 224,
+        "completion_tokens_seen": 4398,
+        "optimizer_steps": 56,
+        "mean_train_loss": 1.1041,
+        "train_s": 992.1,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 648.9,
+        "peak_reserved_mib": 934.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 547.78,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 49,
+            "direct_top_k": 6,
+            "solve_rate": 0.4375,
+            "world_boot_ci95": [
+              0.2857,
+              0.5804
+            ],
+            "mean_auroc": 0.7124,
+            "valid_program_rate": 1.0,
+            "categories": {
+              "valid_raw_ids": 28
+            },
+            "median_terms": 4.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 8.472,
+            "amortized_ms_per_query_at_4": 8.472,
+            "amortized_ms_per_query_at_100": 8.472,
+            "mean_output_tokens": 19.7,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 6,
+                "queries": 16,
+                "rate": 0.375
+              },
+              "distractor_shift": {
+                "solved": 11,
+                "queries": 16,
+                "rate": 0.6875
+              },
+              "higher_order_quad": {
+                "solved": 3,
+                "queries": 16,
+                "rate": 0.1875
+              },
+              "null_v2": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "row_layout_shift": {
+                "solved": 5,
+                "queries": 16,
+                "rate": 0.3125
+              },
+              "sparse_multi_mech": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "unknown_lin_mod": {
+                "solved": 13,
+                "queries": 16,
+                "rate": 0.8125
+              }
+            },
+            "model_only_solved": 49,
+            "model_only_solve_rate": 0.4375,
+            "fallback_inclusive_solved": 49,
+            "fallback_inclusive_solve_rate": 0.4375,
+            "truncation_rate": 0.0,
+            "syntax_or_compile_error_rate": 0.0,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 1412.3
+          }
+        }
+      },
+      {
+        "arm": "full_pool_D1",
+        "mode": "ids",
+        "seed": 303,
+        "train_examples_seen": 224,
+        "completion_tokens_seen": 4398,
+        "optimizer_steps": 56,
+        "mean_train_loss": 1.077,
+        "train_s": 698.3,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 650.38,
+        "peak_reserved_mib": 896.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 512.3,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 59,
+            "direct_top_k": 9,
+            "solve_rate": 0.5268,
+            "world_boot_ci95": [
+              0.3661,
+              0.6875
+            ],
+            "mean_auroc": 0.7401,
+            "valid_program_rate": 1.0,
+            "categories": {
+              "valid_raw_ids": 28
+            },
+            "median_terms": 4.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 2.009,
+            "amortized_ms_per_query_at_4": 2.009,
+            "amortized_ms_per_query_at_100": 2.009,
+            "mean_output_tokens": 20.0,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "distractor_shift": {
+                "solved": 14,
+                "queries": 16,
+                "rate": 0.875
+              },
+              "higher_order_quad": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "null_v2": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "row_layout_shift": {
+                "solved": 6,
+                "queries": 16,
+                "rate": 0.375
+              },
+              "sparse_multi_mech": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "unknown_lin_mod": {
+                "solved": 16,
+                "queries": 16,
+                "rate": 1.0
+              }
+            },
+            "model_only_solved": 59,
+            "model_only_solve_rate": 0.5268,
+            "fallback_inclusive_solved": 59,
+            "fallback_inclusive_solve_rate": 0.5268,
+            "truncation_rate": 0.0,
+            "syntax_or_compile_error_rate": 0.0,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 592.0
+          }
+        }
+      }
+    ]
+  },
+  "decoding_and_budget_controls_seed101": {
+    "A": {
+      "unconstrained_160": {
+        "model_only_solve_rate": 0.125,
+        "fallback_inclusive_solve_rate": 0.4196,
+        "valid_program_rate": 0.4286,
+        "truncation_rate": 0.4643,
+        "syntax_or_compile_error_rate": 0.1071,
+        "mean_output_tokens": 130.4,
+        "mean_auroc": 0.5246
+      },
+      "unconstrained_320": {
+        "model_only_solve_rate": 0.1696,
+        "fallback_inclusive_solve_rate": 0.3929,
+        "valid_program_rate": 0.5357,
+        "truncation_rate": 0.1429,
+        "syntax_or_compile_error_rate": 0.3214,
+        "mean_output_tokens": 166.5,
+        "mean_auroc": 0.5282
+      },
+      "constrained_grammar": {
+        "model_only_solve_rate": 0.1696,
+        "fallback_inclusive_solve_rate": 0.3929,
+        "valid_program_rate": 0.5,
+        "truncation_rate": 0.1786,
+        "syntax_or_compile_error_rate": 0.3214,
+        "mean_output_tokens": 157.1,
+        "mean_auroc": 0.5271
+      }
+    },
+    "B": {
+      "unconstrained_160": {
+        "model_only_solve_rate": 0.2321,
+        "fallback_inclusive_solve_rate": 0.375,
+        "valid_program_rate": 0.6071,
+        "truncation_rate": 0.0357,
+        "syntax_or_compile_error_rate": 0.3571,
+        "mean_output_tokens": 99.9,
+        "mean_auroc": 0.5713
+      },
+      "unconstrained_320": {
+        "model_only_solve_rate": 0.25,
+        "fallback_inclusive_solve_rate": 0.3214,
+        "valid_program_rate": 0.6429,
+        "truncation_rate": 0.0,
+        "syntax_or_compile_error_rate": 0.3571,
+        "mean_output_tokens": 101.1,
+        "mean_auroc": 0.5739
+      },
+      "constrained_grammar": {
+        "model_only_solve_rate": 0.25,
+        "fallback_inclusive_solve_rate": 0.3393,
+        "valid_program_rate": 0.6429,
+        "truncation_rate": 0.0,
+        "syntax_or_compile_error_rate": 0.3571,
+        "mean_output_tokens": 101.1,
+        "mean_auroc": 0.5739
+      }
+    },
+    "C": {
+      "unconstrained_160": {
+        "model_only_solve_rate": 0.3304,
+        "fallback_inclusive_solve_rate": 0.3304,
+        "valid_program_rate": 1.0,
+        "truncation_rate": 0.0,
+        "syntax_or_compile_error_rate": 0.0,
+        "mean_output_tokens": 40.1,
+        "mean_auroc": 0.6427
+      },
+      "unconstrained_320": {
+        "model_only_solve_rate": 0.3304,
+        "fallback_inclusive_solve_rate": 0.3304,
+        "valid_program_rate": 1.0,
+        "truncation_rate": 0.0,
+        "syntax_or_compile_error_rate": 0.0,
+        "mean_output_tokens": 40.1,
+        "mean_auroc": 0.6427
+      },
+      "constrained_grammar": {
+        "model_only_solve_rate": 0.3304,
+        "fallback_inclusive_solve_rate": 0.3304,
+        "valid_program_rate": 1.0,
+        "truncation_rate": 0.0,
+        "syntax_or_compile_error_rate": 0.0,
+        "mean_output_tokens": 40.1,
+        "mean_auroc": 0.6427
+      }
+    },
+    "D1": {
+      "unconstrained_160": {
+        "model_only_solve_rate": 0.5179,
+        "fallback_inclusive_solve_rate": 0.5179,
+        "valid_program_rate": 1.0,
+        "truncation_rate": 0.0,
+        "syntax_or_compile_error_rate": 0.0,
+        "mean_output_tokens": 17.7,
+        "mean_auroc": 0.7418
+      },
+      "unconstrained_320": {
+        "model_only_solve_rate": 0.5179,
+        "fallback_inclusive_solve_rate": 0.5179,
+        "valid_program_rate": 1.0,
+        "truncation_rate": 0.0,
+        "syntax_or_compile_error_rate": 0.0,
+        "mean_output_tokens": 17.7,
+        "mean_auroc": 0.7418
+      },
+      "constrained_grammar": {
+        "model_only_solve_rate": 0.5179,
+        "fallback_inclusive_solve_rate": 0.5179,
+        "valid_program_rate": 1.0,
+        "truncation_rate": 0.0,
+        "syntax_or_compile_error_rate": 0.0,
+        "mean_output_tokens": 17.7,
+        "mean_auroc": 0.7418
+      }
+    },
+    "D2": {
+      "unconstrained_160": {
+        "model_only_solve_rate": 0.3571,
+        "fallback_inclusive_solve_rate": 0.3571,
+        "valid_program_rate": 1.0,
+        "truncation_rate": 0.0,
+        "syntax_or_compile_error_rate": 0.0,
+        "mean_output_tokens": 7.0,
+        "mean_auroc": 0.6777
+      },
+      "unconstrained_320": {
+        "model_only_solve_rate": 0.3571,
+        "fallback_inclusive_solve_rate": 0.3571,
+        "valid_program_rate": 1.0,
+        "truncation_rate": 0.0,
+        "syntax_or_compile_error_rate": 0.0,
+        "mean_output_tokens": 7.0,
+        "mean_auroc": 0.6777
+      },
+      "constrained_grammar": {
+        "model_only_solve_rate": 0.3571,
+        "fallback_inclusive_solve_rate": 0.3571,
+        "valid_program_rate": 1.0,
+        "truncation_rate": 0.0,
+        "syntax_or_compile_error_rate": 0.0,
+        "mean_output_tokens": 7.0,
+        "mean_auroc": 0.6777
+      }
+    }
+  },
+  "completion_token_matched_seed101": {
+    "token_budget": 3200,
+    "arms": {
+      "A": {
+        "arm": "token_matched_A",
+        "mode": "json",
+        "seed": 101,
+        "train_examples_seen": 12,
+        "completion_tokens_seen": 3433,
+        "optimizer_steps": 3,
+        "mean_train_loss": 1.0252,
+        "train_s": 36.0,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 731.07,
+        "peak_reserved_mib": 1026.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 512.18,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 56,
+            "direct_top_k": 0,
+            "solve_rate": 0.5,
+            "world_boot_ci95": [
+              0.3214,
+              0.6786
+            ],
+            "mean_auroc": 0.5,
+            "valid_program_rate": 0.0,
+            "categories": {
+              "truncated": 28
+            },
+            "median_terms": 0.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 97.531,
+            "amortized_ms_per_query_at_4": 97.531,
+            "amortized_ms_per_query_at_100": 97.531,
+            "mean_output_tokens": 160.0,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "distractor_shift": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "higher_order_quad": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "null_v2": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "row_layout_shift": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "sparse_multi_mech": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "unknown_lin_mod": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              }
+            },
+            "model_only_solved": 0,
+            "model_only_solve_rate": 0.0,
+            "fallback_inclusive_solved": 56,
+            "fallback_inclusive_solve_rate": 0.5,
+            "truncation_rate": 1.0,
+            "syntax_or_compile_error_rate": 0.0,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 10239.2
+          }
+        }
+      },
+      "B": {
+        "arm": "token_matched_B",
+        "mode": "json",
+        "seed": 101,
+        "train_examples_seen": 25,
+        "completion_tokens_seen": 3263,
+        "optimizer_steps": 7,
+        "mean_train_loss": 0.7349,
+        "train_s": 169.7,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 684.94,
+        "peak_reserved_mib": 1188.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 513.45,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 56,
+            "direct_top_k": 0,
+            "solve_rate": 0.5,
+            "world_boot_ci95": [
+              0.3214,
+              0.6786
+            ],
+            "mean_auroc": 0.5,
+            "valid_program_rate": 0.0,
+            "categories": {
+              "truncated": 27,
+              "schema_or_budget_error": 1
+            },
+            "median_terms": 0.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 89.612,
+            "amortized_ms_per_query_at_4": 89.612,
+            "amortized_ms_per_query_at_100": 89.612,
+            "mean_output_tokens": 156.6,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "distractor_shift": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "higher_order_quad": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "null_v2": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "row_layout_shift": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "sparse_multi_mech": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "unknown_lin_mod": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              }
+            },
+            "model_only_solved": 0,
+            "model_only_solve_rate": 0.0,
+            "fallback_inclusive_solved": 56,
+            "fallback_inclusive_solve_rate": 0.5,
+            "truncation_rate": 0.9643,
+            "syntax_or_compile_error_rate": 0.0357,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 5607.6
+          }
+        }
+      },
+      "C": {
+        "arm": "token_matched_C",
+        "mode": "json",
+        "seed": 101,
+        "train_examples_seen": 77,
+        "completion_tokens_seen": 3218,
+        "optimizer_steps": 20,
+        "mean_train_loss": 0.4053,
+        "train_s": 108.0,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 637.35,
+        "peak_reserved_mib": 888.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 512.74,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 58,
+            "direct_top_k": 0,
+            "solve_rate": 0.5179,
+            "world_boot_ci95": [
+              0.3393,
+              0.6875
+            ],
+            "mean_auroc": 0.5236,
+            "valid_program_rate": 0.2143,
+            "categories": {
+              "schema_or_budget_error": 22,
+              "valid_raw_json": 6
+            },
+            "median_terms": 0.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 10.924,
+            "amortized_ms_per_query_at_4": 10.924,
+            "amortized_ms_per_query_at_100": 10.924,
+            "mean_output_tokens": 42.1,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "distractor_shift": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "higher_order_quad": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "null_v2": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "row_layout_shift": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "sparse_multi_mech": {
+                "solved": 9,
+                "queries": 16,
+                "rate": 0.5625
+              },
+              "unknown_lin_mod": {
+                "solved": 10,
+                "queries": 16,
+                "rate": 0.625
+              }
+            },
+            "model_only_solved": 7,
+            "model_only_solve_rate": 0.0625,
+            "fallback_inclusive_solved": 58,
+            "fallback_inclusive_solve_rate": 0.5179,
+            "truncation_rate": 0.0,
+            "syntax_or_compile_error_rate": 0.7857,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 578.7
+          }
+        }
+      },
+      "D1": {
+        "arm": "token_matched_D1",
+        "mode": "ids",
+        "seed": 101,
+        "train_examples_seen": 167,
+        "completion_tokens_seen": 3226,
+        "optimizer_steps": 42,
+        "mean_train_loss": 1.1227,
+        "train_s": 692.7,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 650.78,
+        "peak_reserved_mib": 894.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 513.45,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 58,
+            "direct_top_k": 6,
+            "solve_rate": 0.5179,
+            "world_boot_ci95": [
+              0.3571,
+              0.6696
+            ],
+            "mean_auroc": 0.7415,
+            "valid_program_rate": 1.0,
+            "categories": {
+              "valid_raw_ids": 28
+            },
+            "median_terms": 3.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 2.193,
+            "amortized_ms_per_query_at_4": 2.193,
+            "amortized_ms_per_query_at_100": 2.193,
+            "mean_output_tokens": 17.2,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "distractor_shift": {
+                "solved": 14,
+                "queries": 16,
+                "rate": 0.875
+              },
+              "higher_order_quad": {
+                "solved": 5,
+                "queries": 16,
+                "rate": 0.3125
+              },
+              "null_v2": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "row_layout_shift": {
+                "solved": 6,
+                "queries": 16,
+                "rate": 0.375
+              },
+              "sparse_multi_mech": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "unknown_lin_mod": {
+                "solved": 13,
+                "queries": 16,
+                "rate": 0.8125
+              }
+            },
+            "model_only_solved": 58,
+            "model_only_solve_rate": 0.5179,
+            "fallback_inclusive_solved": 58,
+            "fallback_inclusive_solve_rate": 0.5179,
+            "truncation_rate": 0.0,
+            "syntax_or_compile_error_rate": 0.0,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 323.7
+          }
+        }
+      },
+      "D2": {
+        "arm": "token_matched_D2",
+        "mode": "ids",
+        "seed": 101,
+        "train_examples_seen": 248,
+        "completion_tokens_seen": 3203,
+        "optimizer_steps": 62,
+        "mean_train_loss": 0.7157,
+        "train_s": 581.9,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 647.26,
+        "peak_reserved_mib": 894.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 514.39,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 40,
+            "direct_top_k": 0,
+            "solve_rate": 0.3571,
+            "world_boot_ci95": [
+              0.2143,
+              0.5
+            ],
+            "mean_auroc": 0.68,
+            "valid_program_rate": 1.0,
+            "categories": {
+              "valid_raw_ids": 28
+            },
+            "median_terms": 1.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 22.272,
+            "amortized_ms_per_query_at_4": 22.272,
+            "amortized_ms_per_query_at_100": 22.272,
+            "mean_output_tokens": 7.4,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "distractor_shift": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "higher_order_quad": {
+                "solved": 3,
+                "queries": 16,
+                "rate": 0.1875
+              },
+              "null_v2": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "row_layout_shift": {
+                "solved": 3,
+                "queries": 16,
+                "rate": 0.1875
+              },
+              "sparse_multi_mech": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "unknown_lin_mod": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              }
+            },
+            "model_only_solved": 40,
+            "model_only_solve_rate": 0.3571,
+            "fallback_inclusive_solved": 40,
+            "fallback_inclusive_solve_rate": 0.3571,
+            "truncation_rate": 0.0,
+            "syntax_or_compile_error_rate": 0.0,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 797.2
+          }
+        }
+      }
+    }
+  },
+  "optimizer_step_matched_seed101": {
+    "step_budget": 32,
+    "arms": {
+      "A": {
+        "arm": "step_matched_A",
+        "mode": "json",
+        "seed": 101,
+        "train_examples_seen": 128,
+        "completion_tokens_seen": 37581,
+        "optimizer_steps": 32,
+        "mean_train_loss": 0.6215,
+        "train_s": 692.4,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 735.5,
+        "peak_reserved_mib": 1214.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 513.64,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 60,
+            "direct_top_k": 0,
+            "solve_rate": 0.5357,
+            "world_boot_ci95": [
+              0.3661,
+              0.7054
+            ],
+            "mean_auroc": 0.5,
+            "valid_program_rate": 0.0,
+            "categories": {
+              "truncated": 28
+            },
+            "median_terms": 0.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 69.841,
+            "amortized_ms_per_query_at_4": 69.841,
+            "amortized_ms_per_query_at_100": 69.841,
+            "mean_output_tokens": 160.0,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 9,
+                "queries": 16,
+                "rate": 0.5625
+              },
+              "distractor_shift": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "higher_order_quad": {
+                "solved": 9,
+                "queries": 16,
+                "rate": 0.5625
+              },
+              "null_v2": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "row_layout_shift": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "sparse_multi_mech": {
+                "solved": 9,
+                "queries": 16,
+                "rate": 0.5625
+              },
+              "unknown_lin_mod": {
+                "solved": 9,
+                "queries": 16,
+                "rate": 0.5625
+              }
+            },
+            "model_only_solved": 0,
+            "model_only_solve_rate": 0.0,
+            "fallback_inclusive_solved": 60,
+            "fallback_inclusive_solve_rate": 0.5357,
+            "truncation_rate": 1.0,
+            "syntax_or_compile_error_rate": 0.0,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 5804.0
+          }
+        }
+      },
+      "B": {
+        "arm": "step_matched_B",
+        "mode": "json",
+        "seed": 101,
+        "train_examples_seen": 128,
+        "completion_tokens_seen": 16702,
+        "optimizer_steps": 32,
+        "mean_train_loss": 0.3925,
+        "train_s": 276.4,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 690.77,
+        "peak_reserved_mib": 1444.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 512.43,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 62,
+            "direct_top_k": 0,
+            "solve_rate": 0.5536,
+            "world_boot_ci95": [
+              0.3839,
+              0.7143
+            ],
+            "mean_auroc": 0.532,
+            "valid_program_rate": 0.1429,
+            "categories": {
+              "truncated": 15,
+              "schema_or_budget_error": 9,
+              "valid_raw_json": 4
+            },
+            "median_terms": 0.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 30.506,
+            "amortized_ms_per_query_at_4": 30.506,
+            "amortized_ms_per_query_at_100": 30.506,
+            "mean_output_tokens": 138.5,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 10,
+                "queries": 16,
+                "rate": 0.625
+              },
+              "distractor_shift": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "higher_order_quad": {
+                "solved": 9,
+                "queries": 16,
+                "rate": 0.5625
+              },
+              "null_v2": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "row_layout_shift": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "sparse_multi_mech": {
+                "solved": 9,
+                "queries": 16,
+                "rate": 0.5625
+              },
+              "unknown_lin_mod": {
+                "solved": 10,
+                "queries": 16,
+                "rate": 0.625
+              }
+            },
+            "model_only_solved": 8,
+            "model_only_solve_rate": 0.0714,
+            "fallback_inclusive_solved": 62,
+            "fallback_inclusive_solve_rate": 0.5536,
+            "truncation_rate": 0.5357,
+            "syntax_or_compile_error_rate": 0.3214,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 4594.4
+          }
+        }
+      },
+      "C": {
+        "arm": "step_matched_C",
+        "mode": "json",
+        "seed": 101,
+        "train_examples_seen": 128,
+        "completion_tokens_seen": 5340,
+        "optimizer_steps": 32,
+        "mean_train_loss": 0.2872,
+        "train_s": 88.9,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 636.86,
+        "peak_reserved_mib": 888.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 513.7,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 50,
+            "direct_top_k": 1,
+            "solve_rate": 0.4464,
+            "world_boot_ci95": [
+              0.2946,
+              0.5982
+            ],
+            "mean_auroc": 0.6158,
+            "valid_program_rate": 0.75,
+            "categories": {
+              "schema_or_budget_error": 7,
+              "valid_raw_json": 21
+            },
+            "median_terms": 1.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 7.969,
+            "amortized_ms_per_query_at_4": 7.969,
+            "amortized_ms_per_query_at_100": 7.969,
+            "mean_output_tokens": 41.7,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 9,
+                "queries": 16,
+                "rate": 0.5625
+              },
+              "distractor_shift": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "higher_order_quad": {
+                "solved": 9,
+                "queries": 16,
+                "rate": 0.5625
+              },
+              "null_v2": {
+                "solved": 3,
+                "queries": 16,
+                "rate": 0.1875
+              },
+              "row_layout_shift": {
+                "solved": 6,
+                "queries": 16,
+                "rate": 0.375
+              },
+              "sparse_multi_mech": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "unknown_lin_mod": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              }
+            },
+            "model_only_solved": 28,
+            "model_only_solve_rate": 0.25,
+            "fallback_inclusive_solved": 50,
+            "fallback_inclusive_solve_rate": 0.4464,
+            "truncation_rate": 0.0,
+            "syntax_or_compile_error_rate": 0.25,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 478.2
+          }
+        }
+      },
+      "D1": {
+        "arm": "step_matched_D1",
+        "mode": "ids",
+        "seed": 101,
+        "train_examples_seen": 128,
+        "completion_tokens_seen": 2510,
+        "optimizer_steps": 32,
+        "mean_train_loss": 1.2169,
+        "train_s": 336.1,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 649.02,
+        "peak_reserved_mib": 894.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 513.66,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 58,
+            "direct_top_k": 7,
+            "solve_rate": 0.5179,
+            "world_boot_ci95": [
+              0.3661,
+              0.6786
+            ],
+            "mean_auroc": 0.6734,
+            "valid_program_rate": 0.7143,
+            "categories": {
+              "coda_compile_error": 8,
+              "valid_raw_ids": 20
+            },
+            "median_terms": 3.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 15.623,
+            "amortized_ms_per_query_at_4": 15.623,
+            "amortized_ms_per_query_at_100": 15.623,
+            "mean_output_tokens": 23.2,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 10,
+                "queries": 16,
+                "rate": 0.625
+              },
+              "distractor_shift": {
+                "solved": 14,
+                "queries": 16,
+                "rate": 0.875
+              },
+              "higher_order_quad": {
+                "solved": 3,
+                "queries": 16,
+                "rate": 0.1875
+              },
+              "null_v2": {
+                "solved": 4,
+                "queries": 16,
+                "rate": 0.25
+              },
+              "row_layout_shift": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "sparse_multi_mech": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "unknown_lin_mod": {
+                "solved": 13,
+                "queries": 16,
+                "rate": 0.8125
+              }
+            },
+            "model_only_solved": 46,
+            "model_only_solve_rate": 0.4107,
+            "fallback_inclusive_solved": 58,
+            "fallback_inclusive_solve_rate": 0.5179,
+            "truncation_rate": 0.0,
+            "syntax_or_compile_error_rate": 0.2857,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 1772.3
+          }
+        }
+      },
+      "D2": {
+        "arm": "step_matched_D2",
+        "mode": "ids",
+        "seed": 101,
+        "train_examples_seen": 128,
+        "completion_tokens_seen": 1638,
+        "optimizer_steps": 32,
+        "mean_train_loss": 0.9501,
+        "train_s": 486.5,
+        "trainable_params": 4884480,
+        "total_params": 139399488,
+        "adapter_bf16_bytes": 9768960,
+        "peak_allocated_mib": 647.96,
+        "peak_reserved_mib": 894.0,
+        "within_4gb_vram_budget": true,
+        "rss_mib": 513.47,
+        "eval": {
+          "unconstrained_160": {
+            "worlds": 28,
+            "queries": 112,
+            "solved": 44,
+            "direct_top_k": 2,
+            "solve_rate": 0.3929,
+            "world_boot_ci95": [
+              0.2411,
+              0.5446
+            ],
+            "mean_auroc": 0.6969,
+            "valid_program_rate": 1.0,
+            "categories": {
+              "valid_raw_ids": 28
+            },
+            "median_terms": 1.0,
+            "median_discovery_ms": 0.0,
+            "median_exec_ms": 7.185,
+            "amortized_ms_per_query_at_4": 7.185,
+            "amortized_ms_per_query_at_100": 7.185,
+            "mean_output_tokens": 9.5,
+            "mean_tool_calls": 0.0,
+            "by_family": {
+              "conditional_gate": {
+                "solved": 7,
+                "queries": 16,
+                "rate": 0.4375
+              },
+              "distractor_shift": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "higher_order_quad": {
+                "solved": 5,
+                "queries": 16,
+                "rate": 0.3125
+              },
+              "null_v2": {
+                "solved": 5,
+                "queries": 16,
+                "rate": 0.3125
+              },
+              "row_layout_shift": {
+                "solved": 3,
+                "queries": 16,
+                "rate": 0.1875
+              },
+              "sparse_multi_mech": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              },
+              "unknown_lin_mod": {
+                "solved": 8,
+                "queries": 16,
+                "rate": 0.5
+              }
+            },
+            "model_only_solved": 44,
+            "model_only_solve_rate": 0.3929,
+            "fallback_inclusive_solved": 44,
+            "fallback_inclusive_solve_rate": 0.3929,
+            "truncation_rate": 0.0,
+            "syntax_or_compile_error_rate": 0.0,
+            "null_abstain_f1": 0.0,
+            "mean_gen_ms": 349.9
+          }
+        }
+      }
+    }
+  }
+}
