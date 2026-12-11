@@ -1,0 +1,31 @@
+{
+  "experiment_id": "HB03",
+  "schema_version": "hb03-v1",
+  "branch": "research/harness-bpd-03",
+  "execution_mode": "cpu_first_frozen_checkpoints_only",
+  "new_training": false,
+  "protected_confirmation_run": false,
+  "mock_actions_only": true,
+  "pinned_inputs": {
+    "bpd_hb02_commit": "1211494b87dc7b2109dbaf53219ecfb32579232b",
+    "datagoblin_hb02_commit": "df94803d38fafbe855cad182e3cae224ace878b0",
+    "jinn_paper_hb02_commit": "b0274387393bf07727b87d09cfdbe1365ee8bb2f",
+    "evalmath_commit": "814bc8f4bdac895f13c2811a204ba711503b8516"
+  },
+  "partitions": {
+    "hb02_train_basis_fit_only": { "salt": "hb02-fresh-train-v1", "count": 256 },
+    "hb03_dev": { "salt": "hb03-fresh-dev-v1", "count": 64 },
+    "hb03_season": { "salt": "hb03-fresh-season-v1", "count": 48 },
+    "hb03_confirm_exp1b": {
+      "salt": "hb03-sealed-confirm-exp1b-v1",
+      "count": 64,
+      "evalmath_min_required": 39,
+      "sealed": true,
+      "confirmation_released": false
+    }
+  },
+  "hb03_b_sham_replicates_per_world": 8,
+  "hb03_b_ranks": [1, 2, 4, 8],
+  "hb03_c_adaptive_stop_passes": [2, 3, 4, 5],
+  "hb02_verdicts_modified": false
+}

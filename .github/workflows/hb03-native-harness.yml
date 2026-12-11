@@ -1,0 +1,59 @@
+name: HB03 preference transport, attractors and confirmation seal gate
+on:
+  pull_request:
+    paths:
+      - 'research/harness_bpd/hb03/**'
+      - '.github/workflows/hb03-native-harness.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/checkout@v4
+        with:
+          repository: MoralityLabAI/EvalMath
+          ref: 814bc8f4bdac895f13c2811a204ba711503b8516
+          path: evalmath-hb03
+      - name: Install CPU PyTorch and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu torch
+          pip install numpy pytest
+      - name: Run HB03 and HB02 regression tests (CPU)
+        env:
+          PYTHONPATH: .
+        run: |
+          pytest research/harness_bpd/hb03/tests/test_hb03.py research/harness_bpd/hb02/tests/test_hb02.py -v
+      - name: Replay pinned EvalMath strict preflight on checked-in HB03 development pilots
+        run: |
+          set -euo pipefail
+          planner="$PWD/evalmath-hb03/skills/evalmath-mechinterp-power/scripts/preflight.py"
+          test "$(git -C evalmath-hb03 hash-object "$planner")" = bc45006d675378ab963aae42dd3270939e25e150
+          for pilot in research/harness_bpd/hb03/results/evalmath/pilot_*.json; do
+            base=$(basename "$pilot" .json)
+            set +e
+            python "$planner" --pilot "$pilot" --strict --report --out "ci_${base}_preflight.json"
+            status=$?
+            set -e
+            echo "$base -> strict exit $status"
+            test "$status" -eq 2
+            python - "$pilot" "ci_${base}_preflight.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          rep = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
+          assert rep["confirmation_authorized"] is False
+          assert "heldout_unsealed" in rep["reasons"]
+          PY
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hb03-ci-preflight
+          path: ci_*_preflight.json

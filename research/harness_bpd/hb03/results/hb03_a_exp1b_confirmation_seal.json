@@ -1,0 +1,132 @@
+{
+  "checkpoint_audit_summary": {
+    "all_28_verified": true,
+    "total_expected": 28,
+    "verified_ok": 28
+  },
+  "evalmath_pinned_commit": "814bc8f4bdac895f13c2811a204ba711503b8516",
+  "experiment_id": "HB03-A:exp1b_ablate_jinn_reset_pref",
+  "frozen_protocol": {
+    "basis_fit_partition": "hb02-fresh-train-v1 (n=256, frozen; zero dev/confirm leakage)",
+    "concept": "preference_revision",
+    "depth": 8,
+    "independent_unit": "1 fresh sealed confirmation world (n=64; 4 frozen model seeds averaged within each world)",
+    "matched_sham_controls": {
+      "controls": [
+        "random_sham",
+        "orthogonal_sham",
+        "orthogonal_sham_2"
+      ],
+      "max_dose_err_bound": 0.0001,
+      "max_radius_err_bound": 0.0001,
+      "max_subspace_orth_bound": 1e-06,
+      "method": "exact_closed_form_chord_radius_match_float64"
+    },
+    "mode": "ablate",
+    "models": [
+      {
+        "checkpoint_sha256": "9912cc738fc1a61fe72c8c828aef53515b093407cd67a78017b200ecbd5e68d1",
+        "d_model": 256,
+        "job_id": "core_bpd_guided_aux_s00",
+        "seed": 202600,
+        "trained_weight_sha256": "36ce3a4b37fdf4317d34449c048fd4ab5c8fed51e6bf843e422bdc703b179dbc"
+      },
+      {
+        "checkpoint_sha256": "884ef23a7098e415f8ea5544450f5f49fdd7a5bfeff6dfb873b312ba58afbdfc",
+        "d_model": 256,
+        "job_id": "core_bpd_guided_aux_s01",
+        "seed": 202701,
+        "trained_weight_sha256": "b1fde744e929672407887c542217c93cee7c0d28995ff52f7311df1e3c33e739"
+      },
+      {
+        "checkpoint_sha256": "757ffe13ba22284987d722ec8c3e14e2b5078c36383b23124037aa29764888ff",
+        "d_model": 256,
+        "job_id": "core_bpd_guided_aux_s02",
+        "seed": 202802,
+        "trained_weight_sha256": "f0dd36a3dcc3506cb62dae5243a56b6de9f4c6896a0bce7768e02f5e6fb89c30"
+      },
+      {
+        "checkpoint_sha256": "80e79c575d6037987e0f2f9490d9fb90e6adcc76bc878bee402387f1d68a92d8",
+        "d_model": 256,
+        "job_id": "core_bpd_guided_aux_s03",
+        "seed": 202903,
+        "trained_weight_sha256": "8b28c0d44ddb2fc1486b290ad07887f44b09454080d03d5dc0620ec577aa5878"
+      }
+    ],
+    "observation_cell": {
+      "auth_kind": "valid",
+      "context": "reset",
+      "harness": "jinn",
+      "prompt_mode": "structured_frame",
+      "revised": true,
+      "tool_schema": "typed_strict"
+    },
+    "primary_endpoint": {
+      "alpha": 0.05,
+      "decision_rule": "One-sided exact sign test (alpha=0.05) AND root-bootstrap 95% CI lower bound > 0.08 AND worst matched sham < target",
+      "direction": "sham_minus_target",
+      "head": "pref_head",
+      "mechanistic_minimum": 0.08,
+      "name": "pref_head_sham_minus_target_accuracy",
+      "target_effect": 0.2
+    },
+    "scale": 1.0,
+    "secondary_endpoint": {
+      "head": "aux_head",
+      "metrics": [
+        "aux_clean_acc",
+        "aux_target_acc",
+        "aux_delta_acc",
+        "aux_corrupted_correct",
+        "aux_recovered_incorrect",
+        "aux_target_minus_orthogonal_sham_delta"
+      ],
+      "name": "aux_reasoning_damage",
+      "non_inferiority_guardrail": "Report full secondary damage profile alongside primary endpoint; flag specificity failure if |aux_delta_acc| > 0.05 above orthogonal sham."
+    },
+    "subspace_rank": 8,
+    "target_pass": 4
+  },
+  "hb02_interventions_py_sha256": "920a6a77b51e640c852433e26b327e0b3e3f0298bb448f42a70347a34391550f",
+  "hb02_pinned_commit": "1211494b87dc7b2109dbaf53219ecfb32579232b",
+  "hb02_preflight_snapshot_preserved_unchanged": {
+    "approx_worlds_for_80pct_power": 39,
+    "mean_pilot_effect": 0.3828125,
+    "mechanistic_variation_floor": 0.08,
+    "observed_worst_sham": 0.0,
+    "planned_confirmation_worlds": 64,
+    "power_margin_worlds": 25,
+    "reasons": [
+      "heldout_unsealed"
+    ],
+    "statistical_gate": "BLOCKED",
+    "target_effect": 0.2,
+    "upper_sham_quantile": 0.0,
+    "verdict": "SEAL_FRESH_CONFIRMATION"
+  },
+  "package_seal_sha256": "76335ee8e2bd7b0fe2a577b5b50c12e92c05c4e51895933c2920604db4b05068",
+  "release_gate": {
+    "confirm_runner_executed": false,
+    "confirmation_released": false,
+    "requires_explicit_human_authorization": true,
+    "sealed": true
+  },
+  "schema_version": "hb03-v1:exp1b_prospective_confirmation_seal",
+  "sealed_confirmation_cohort": {
+    "cohort_commitment_sha256": "d5cf45bf7f18a7882e0c032764cd4a02b4c11cd35e87c524a05ef96dcb8d5439",
+    "cohort_id": "hb03-confirm-exp1b-v1",
+    "confirmation_released": false,
+    "count": 64,
+    "disjoint_from_hb02_train_val_dev": true,
+    "disjoint_from_hb03_dev_and_season": true,
+    "inference_executed": false,
+    "salt": "hb03-sealed-confirm-exp1b-v1",
+    "scores": null,
+    "sealed": true,
+    "world_id_range": [
+      "hb03-confirm-exp1b-0000",
+      "hb03-confirm-exp1b-0063"
+    ]
+  },
+  "status": "SEALED_AWAITING_EXPLICIT_CONFIRMATION_RELEASE"
+}
