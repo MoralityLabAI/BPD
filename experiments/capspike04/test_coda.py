@@ -54,5 +54,4 @@ class TestCoda(unittest.TestCase):
         def bad(split,index,salt,query_start): return fixture_world(split,index,salt,0)
         with self.assertRaises(ValueError): fresh_stream(bad,'dev',0,'salt')
 
-
 if __name__ == '__main__': unittest.main()
