@@ -1,0 +1,3 @@
+# DQC-LOOP-01
+
+Prepared CPU witness and reusable matrix-free diagnostics for the July dimensional quarantine / FRC bridge to looped neural networks. Read PROTOCOL.md before extending the native lanes. Source: gym.py. Preparation receipt: synthetic_receipt.json. Local CPU Torch 2.10.0, OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 python gym.py --out synthetic_receipt.json and python -m py_compile gym.py both passed. gym.py SHA256 8ec1398c173c79d7498202c81abbf89681ae678594f997863c550c7de3d698e5. No native experiments, EvalMath native pilot, or GPU test has been performed. CPU fixture results are separate from prospective native research.
