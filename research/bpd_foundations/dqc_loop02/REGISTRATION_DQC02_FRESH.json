@@ -1,0 +1,73 @@
+{
+  "schema": "DQC-LOOP-02/prospective-fresh-registration/v1",
+  "experiment_id": "DQC-LOOP-02-fresh-continuous-action-fiber",
+  "status": "PROSPECTIVE_PRE_FRESH_LOCK",
+  "base_commit": "34a5cd2eaeabb0e3ca767274cd329985945f7451",
+  "dqc01_parent_commit": "8aaf693cfa67a5a68c471aec074a92fa3bf93e2a",
+  "theta02_pin": "d5e4f666eda5a9f0ed7466fda692009ba0cf6f50",
+  "evalmath_pin": "814bc8f4bdac895f13c2811a204ba711503b8516",
+  "confirmation_authorized": false,
+  "heldout_sealed": false,
+  "sealed_cohorts_touched": false,
+  "fresh_namespace": "DQC-LOOP-02-fresh",
+  "excluded_namespaces": ["DQC-LOOP-01-new", "DQC-LOOP-02-eval-train"],
+  "independent_unit": "independently trained 8-pass RecurrentCircuitNet model/world root",
+  "n_fit_roots": 12,
+  "n_dev_roots": 12,
+  "base_training": {
+    "architecture": "RecurrentCircuitNet (d_model=48, n_heads=4, mlp_mult=2, readout_mode=all_cells)",
+    "device": "cpu",
+    "host_threads": 2,
+    "steps": 8,
+    "epochs": 95,
+    "splits": "4-way board-disjoint 4x4 Sudoku (168 train 5-blank | 40 inner_fit 8-blank | 32 frc 5-blank | 48 query 8-blank + clean 5-blank)",
+    "baseline_clean5_fidelity_floor": 0.60
+  },
+  "perturbation_and_dose": {
+    "boundary_pass": 2,
+    "horizon_T": 8,
+    "trajectory_preservation_horizons": [8, 10],
+    "disturbance_class": "8-blank uniquely-solvable shift + independent pass-2 rank-8 carry disturbance (0.04 * ||h_2||_2) along unsupervised K_{T-2} right singular vectors",
+    "actuation_rel_dose": 0.01,
+    "actuation_rel_l2_tol": 0.0001
+  },
+  "continuous_actuator_lock": {
+    "primary_candidate": "local64 (token-factored local continuous: local_rank=4 per cell x 16 cells = 64 independent FP32 coefficients, 2048 write bits, simultaneous across all 16 cells)",
+    "matched_controls": ["global64 (64 global FIT VJP coeffs)", "random_local64 (64 random local coeffs)", "random_global64 (64 random global coeffs)"],
+    "offline_search_budget": "18 forward / 16 backward evaluations per case (2 starts x 8 projected-gradient steps on exact 1% sphere; strictly offline lower bound)",
+    "outer_fit_expressivity_gate_pp": 15.0,
+    "controller_class": "FIT-only dual-ridge imitation (continuous.fit_policy, ridge=1.0, strictly zero query labels at decision time, identical capacity across all d=8 arms)"
+  },
+  "observer_arms_and_contrasts": {
+    "observation_dim_d": 8,
+    "quantization_audit_bits_per_coord": [1, 2, 4],
+    "coda_history_accounting": "8 total scalar slots (4 pass-1 + 4 pass-2), charging 1 stored pass buffer and 2 read ports",
+    "primary_contrast": "hybrid (4 PCA + 4 BPD) vs FIT-selected strongest Coda observer in {coda_readout, coda_history}",
+    "planned_comparison_family_holm_m": 5,
+    "planned_family": [
+      "hybrid vs locked_strongest_coda",
+      "hybrid vs pca_carry",
+      "hybrid vs bpd_carry",
+      "hybrid vs random_carry",
+      "hybrid vs shuffled_observation"
+    ],
+    "additional_diagnostic_arms": [
+      "action_sufficient_d8",
+      "obs_regression_d8",
+      "full_carry_learned (768-D, NOT an exact oracle)",
+      "fixed_best_action (d=0)",
+      "random_action_sham (d=0)",
+      "no_op_disturbed (diagnostic baseline)",
+      "offline_searched_lower_bound (non-deployable offline bound)"
+    ],
+    "meaningful_causal_gain_pp": 10.0,
+    "evalmath_target_effect_pp": 15.0,
+    "max_clean_gross_corruption_pp": 5.0
+  },
+  "resource_policy": {
+    "workstation": "Neon RTX 3050 Laptop (CPU-first, 2 host threads)",
+    "max_temp_c": 82.0,
+    "min_free_ram_gib": 2.0,
+    "max_session_hours": 8
+  }
+}
