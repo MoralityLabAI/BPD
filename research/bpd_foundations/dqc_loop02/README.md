@@ -1,0 +1,3 @@
+# DQC-LOOP-02
+
+Action-fiber extension of July confinement-width theory and DQC-LOOP-01. Read THEORY.md and PROTOCOL.md. This preparation includes a finite mathematical test run in a JavaScript V8 isolate, plus a prospective Python replay instrument for the first six exposed saved DQC-01 checkpoints. The native runner has not been executed or compiled in this chat; host checkpoints are unavailable here, and container DNS for github.com failed. The finite JS source used for testing is committed verbatim. Native integration, continuous actuator fitting, fresh cohorts, and EvalMath native preflight remain unrun. No protected cohorts touched. Source hashes and tests must be checked on Neon before native execution. 
