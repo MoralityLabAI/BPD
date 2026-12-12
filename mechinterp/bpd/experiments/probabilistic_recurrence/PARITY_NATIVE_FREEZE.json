@@ -1,0 +1,54 @@
+{
+  "schema": "PF-BPD-01/native-parity-freeze/v2",
+  "scope": "engineering validation, followed only if all gates pass by development-only causal comparisons",
+  "calibration_parent": "68474fae712d76ab1c3e7513c4010aac9e35b236",
+  "checkpoint_sha256": "932b5e0df4e90021c21a064d4e716154086c46fda7afa676ea294484a30e38c3",
+  "runtime": {
+    "torch": "2.15.0+cpu",
+    "dtype": "float32",
+    "threads": 4,
+    "evaluation": true,
+    "backend_derivatives": "native_cpu_flash",
+    "fresh_input": "seeded independent synthetic token arrays",
+    "validation_seeds": [
+      92011,
+      92012,
+      92013
+    ],
+    "engineering_timeout_seconds": 120
+  },
+  "calibration_evidence": "Native forward AD is unavailable. The replacement rule preserves the actual CPU flash forward operator and reconstructs the analytical attention tangent from its log normalizer. The failing seed 81003 was used for diagnosis only and cannot count as fresh validation.",
+  "engineering_gate": {
+    "math_primal_bitwise_equal": true,
+    "zero_edit_bitwise_equal": true,
+    "zero_tangent_norm_max": 0.0,
+    "linearity_relative_l2_max": 1e-05,
+    "default_math_state_max_abs": 0,
+    "default_math_logit_max_abs": 0,
+    "adjoint_norm_scaled_max": 1e-05,
+    "fd_relative_l2_max": 0.02,
+    "fd_required_neighbor_eps": [
+      0.1,
+      0.03
+    ],
+    "require_nondegenerate_jvp_norm_min": 1e-06,
+    "require_no_top_digit_decision_mismatch": true,
+    "require_no_margin_at_or_below_twice_observed_max_logit_error": true
+  },
+  "numerical_effect_floor": {
+    "outcome": "paired exact-board-success proportion per independent root",
+    "maximum_numeric_error_fraction": 0.005,
+    "registered_mechanistic_effect_fraction": 0.05,
+    "ratio_max": 0.1,
+    "justification": "The registered minimum is 0.05 exact-board success. The maximum allowed numerical contribution remains 0.005. Native flash is used for the primal, finite differences, VJP, ordinary continuation and independent replay of each state edit. Require exact per-cell logits, including zero-edit parity, and exact decisions in the two replay computations for each assigned arm. An exact replay makes every observed exact-board numerical discrepancy zero, below the floor. This finite-sample certificate covers checkpoint forward and delivered-edit replay. The separate differentiated-plan checks cover the JVP and VJP. All assigned failures remain in the intention-to-treat analysis and prevent confirmation."
+  },
+  "additional_gates": [
+    "No fresh development root generation until all fresh engineering validation gates pass",
+    "No confirmation generation without selected configuration freeze and separate EvalMath readiness",
+    "Preserve every sealed split",
+    "Charge preprocessing, all derivatives, all continuations, and both native replays to the arm. Only interpreter and checkpoint setup are outside the 25-second deadline.",
+    "Unscored engineering results and backend certification do not establish uncertainty calibration or causal repair"
+  ],
+  "status": "prospectively frozen before fresh validation; no development roots assigned",
+  "supersedes": "e8871393af1e9ccc3b1e86fc4f5dc6e1ae52d866; preserve the failed admission receipts"
+}
