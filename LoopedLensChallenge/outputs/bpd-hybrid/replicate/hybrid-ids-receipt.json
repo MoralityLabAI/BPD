@@ -1,0 +1,97 @@
+{
+  "input_capture_sha256": "f91fd726170e0371e9c5feb9225e156c1e051f41713e78935dbd8b6f8ab0f14e",
+  "output_npz_sha256": "65ae576e6442c3fdebf8a09e29bf33a534b9d6b5d10f71dfc7d5a455942fb04b",
+  "scorer_sha256": "6c04f25f936f37202d9e9c4f5c2d0c970961a4c911fd4e9d63c354415dd98a62",
+  "native_shard_sha256": "65e60f51aa1284d4fb022584908c315270334d991828bb774af60584523539d1",
+  "verified_shard_preflight_sha256": "7a3a128204a57737cbdf7722df467f23e932fc12064131f1f78f1b730a3511cb",
+  "native_tensor_loader_sha256": "cfd122a1eaa06dc9a898e699a75b07742fc03507875c8be263c93d369c3e655c",
+  "layer17_frozen_fit": {
+    "file": "outputs/BPD/mechinterp/bpd/experiments/inkling_loop_lens/lens_ladder/evidence/fit/layer17.safetensors",
+    "sha256": "dac8da128e2713dbd9d498830f5154dc930f768e4d5e0a4563e14938ce5ab59d",
+    "freeze_sha256": "6bdb6489ad35fafa6bc2e5837a722fb3b8e67948afc65346413d074715220096"
+  },
+  "device": "NVIDIA GeForce RTX 5080 Laptop GPU",
+  "torch": "2.11.0+cu128",
+  "wall_seconds": 2.125002199994924,
+  "cuda_peak_allocated_bytes": 1114011136,
+  "roots": 72,
+  "visits": [
+    12,
+    17,
+    24,
+    29,
+    36,
+    41,
+    42,
+    44,
+    46,
+    47
+  ],
+  "blend_visits": [
+    17,
+    29,
+    41
+  ],
+  "preserved_visits_byte_exact": [
+    12,
+    24,
+    36,
+    42,
+    44,
+    46,
+    47
+  ],
+  "vocabulary_size": 200058,
+  "source_coda_storage": "uint16 interpreted bit-for-bit as BF16, then FP32",
+  "reference_ids_at_or_above_unpadded_vocab": 0,
+  "bpd_operand": "individual pre-layer residual; one vector at a time through original FP32 L5 or L6 adjustment and checkpoint BF16 norm/head",
+  "formula": "0.5 * softmax(coda_logits.float()) + 0.5 * softmax(bpd_logits.float()) over all 200058 IDs",
+  "topk": "torch.topk(10) only after full-vocabulary probability mixing",
+  "independence": "fixed L5 or L6 run independently for each root and blend visit; no other captured state or pass used in mixture",
+  "labels_read": [],
+  "finite_vector_counts": {
+    "coda_logit_vectors": 216,
+    "L5_bpd_logit_vectors": 216,
+    "L5_mixture_vectors": 216,
+    "L6_bpd_logit_vectors": 216,
+    "L6_mixture_vectors": 216
+  },
+  "mixture_probability_mass_range": [
+    0.9999997615814209,
+    1.0000003576278687
+  ],
+  "pure_coda_top10_vs_reference_at_blend_visits": {
+    "set_match": 216,
+    "order_match": 216,
+    "total": 216
+  },
+  "pure_coda_top10_vs_reference_by_blend_visit": {
+    "17": {
+      "set_match": 72,
+      "order_match": 72,
+      "total": 72
+    },
+    "29": {
+      "set_match": 72,
+      "order_match": 72,
+      "total": 72
+    },
+    "41": {
+      "set_match": 72,
+      "order_match": 72,
+      "total": 72
+    }
+  },
+  "mixture_top10_membership_changes_vs_reference": {
+    "L5": {
+      "17": 70,
+      "29": 72,
+      "41": 72
+    },
+    "L6": {
+      "17": 72,
+      "29": 72,
+      "41": 72
+    }
+  }
+}
