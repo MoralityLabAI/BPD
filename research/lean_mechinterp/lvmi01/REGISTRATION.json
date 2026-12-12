@@ -1,0 +1,69 @@
+{
+  "schema": "LVMI01/registration/v1",
+  "experiment_id": "LVMI01",
+  "registered_date": "2026-12-09",
+  "base_commit": "714d78b95b40a59bfc57f635125a95d5cf854d60",
+  "branch": "research/lvmi01-proof-steered-factory",
+  "purpose": "Build and exercise a factory that trains against an interventional contract and certifies the exact exported integer transformer, including its counterexamples.",
+  "evidence_classes": ["exact finite domain", "development engineering pilot"],
+  "task": {
+    "input": "Three Boolean variables a, b, nuisance, exhaustively enumerated in lexicographic order.",
+    "output": "a XOR b",
+    "n_clean_cases": 8,
+    "n_interchange_cases": 64,
+    "intervention": "After the first block, replace coordinate zero of the base query token by the same coordinate from the donor; resume the second block.",
+    "interchange_output": "donor.a XOR base.b",
+    "scope": "Every one of the eight inputs and every ordered base/donor pair at exactly two block visits."
+  },
+  "architectures": {
+    "tied": "One learned block visited twice.",
+    "untied": "Two separately learned blocks initialized as copies of the same block.",
+    "attention": "Uniform attention, the Q=K=0 specialization, with a learned OV affine map.",
+    "other_operators": "Residual additions, two-layer ReLU MLP, scalar final head, integer floor division at affine and mean operations.",
+    "n_tokens": 4,
+    "d_model": 4,
+    "d_ff": 8,
+    "scale": 64,
+    "matched": ["initial first block", "initial head", "effective depth", "task domain", "optimizer step count", "loss coefficients where applicable"],
+    "parameter_matching": "Untied models have more parameters. This experiment does not isolate a parameter-count effect."
+  },
+  "treatments": ["task_only", "state_aux", "causal_iit", "shuffled_iit", "cegis_iit"],
+  "calibration_seeds": [0],
+  "development_seeds": [101, 202],
+  "steps": 400,
+  "optimizer": {"name": "AdamW", "learning_rate": "0.02", "weight_decay": "0", "gradient_clip": "5.0", "aux_weight": "0.1", "interchange_weight": "1.0", "dtype": "float64", "threads": 1, "deterministic": true},
+  "cegis": {
+    "feedback_step": 200,
+    "error_weight": 4,
+    "source": "Only counterexamples certified against the exact current exported model by Lean.",
+    "budget": "The total optimizer step budget equals the other treatments; proof CPU time is additional and recorded."
+  },
+  "primary_contrast": "Per-architecture causal_iit minus state_aux on finite-domain interchange accuracy; cegis_iit minus causal_iit is a separate feedback diagnostic.",
+  "planned_comparisons": 4,
+  "scientific_min_effect": "0.10",
+  "target_effect": "0.20",
+  "independent_unit": "A fresh training seed, paired across treatments within one architecture; sharing a seed across architectures is not an extra independent world.",
+  "n_cases_are_not_n_units": true,
+  "physical_dose": "The single-coordinate donor delta; evaluation compares shams with equal absolute delivered delta at another coordinate, records zero deltas, state radius, and exact displacement.",
+  "controls": ["task only", "ordinary intermediate state supervision", "shuffled correspondence with the same intervention loss budget", "equal-dose orthogonal activation sham", "exact task solver as a structural ceiling"],
+  "readout_selection_exposure": "The entire finite task domain is available for training, calibration, certificate feedback, and final checking. Every result is development or exact finite-domain evidence.",
+  "heldout_sealed": false,
+  "confirmation_authorized": false,
+  "preflight": {
+    "skill": "EvalMath/skills/evalmath-mechinterp-power",
+    "source_commit": "6ad6ee1741231cc8f1f410008a2361408d1bc4a9",
+    "order": "Freeze this protocol, run bounded seed-zero development calibration, invoke the strict planner on its measured seed-level effects and equal-dose shams, then run the two development seeds with a pilot-only ceiling.",
+    "before_calibration": "Independent development effects are unavailable. The initial bounded calibration produces those inputs; no invented pilot values are supplied.",
+    "expected_limit": "The small seed count cannot calibrate a nonparametric 95/95 sham quantile. A REDESIGN_OR_PILOT_ONLY decision is retained and cannot be promoted by exhaustive case counts."
+  },
+  "acceptance": {
+    "model": "Exact exported integer model, with all shapes, tied weights, and positive scale checked.",
+    "task": "All eight classifications correct.",
+    "mechanism": "All 64 interchange classifications correct.",
+    "proof": "Compile generated proof from source with pinned Lean 4.19.0 and audit required declarations for standard foundational axioms only.",
+    "failed_candidate": "Keep the exact wrong set and its proof. Certificate failure, timeout, or unsupported semantics leaves the model unaccepted.",
+    "numeric_bridge": "PyTorch float64 quantized forward is compared exhaustively with a Python integer evaluator. This is a measured bridge, separate from the kernel proof of the exported integer model."
+  },
+  "failure_policy": "Keep every root, failed fit, source revision, counterexample, compiler log, and mutation-test result. No replacement seeds after viewing results.",
+  "out_of_scope": ["arbitrary loop depths", "trained softmax attention", "layer normalization", "GELU", "large language models", "formal verification of SGD", "formal verification of the PyTorch runtime", "generalization to unseen task families", "existing sealed BPD cohorts", "remote paid compute"]
+}
