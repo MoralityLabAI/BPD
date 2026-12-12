@@ -1,0 +1,13 @@
+# KCCL-01 development registration
+
+Scope: CPU synthetic linear associative learner. We test whether explicit write geometry can preserve previously acquired facts while learning revised facts and composing independently acquired rules. This is an engineered finite-dimensional witness, with a development-only causal dose-matched diagnostic; no transformer, BPD fit, YaRN integration, or human-memory claim.
+
+64 independently seeded synthetic worlds, 12 known unit-norm dense key addresses (24 dimensions; common coordinate 0.8), four categories, independently sampled rule permutation. Observe each key/category once. Rule episodes teach category/action separately. No entity/action pair is provided. Inference receives the key and two learned matrices, without access to the truth table or episodic retrieval.
+
+Write operator: residual p of x against the span of all other acquired key addresses; v=p/(x·p); W'=W+(onehot(y)-Wx)v^T. Key schema is provided, its values are learned. Revisions overwrite the current key. Naive delta uses v=x. No claim of discovering the geometry from unstructured text.
+
+Primary contrast: first revision after acquisition, fraction of the other 11 keys retained by protected update minus matched sham 0, paired on world. Four random sham directions per world preserve both update Frobenius norm and current-key response; sham magnitudes are differences of shams 1–3 vs sham 0, maximum absolute value per independent world. One registered inferential comparison, alpha .05, minimum meaningful old-recall gain .08, target .20, measurement resolution 1/11, sham quantile .95 with .95 confidence. Plan 64 fresh confirmation roots if justified; none defined or sealed at this stage. No confirmation runs authorized.
+
+Secondary descriptive stream: 10,000 revisions per root, every 100 revisions score all keys and composed actions for protected versus naive delta from their own sequential checkpoints. Naive delta is response-matched, not dose-matched, and is not the primary mechanism control. Exact dictionary has analytical 100% active recall when latest labels retained; no retrieval baseline runtime/byte claims. Log dose, delivery, drift and all root outcomes; no outcome exclusions. Source checks tolerance 1e-8. No pretrained model, no external data, no GPU.
+
+Before confirmation, run EvalMath preflight.py on development root effects; heldout_sealed=false. Separate finite witness, descriptive stream and primary causal planning. Further work requires learned geometry, matched state budgets, natural-language paraphrases, rule revision, and unknown addresses. Long-stream accuracy alone cannot establish open-ended learning or recursive improvement.
