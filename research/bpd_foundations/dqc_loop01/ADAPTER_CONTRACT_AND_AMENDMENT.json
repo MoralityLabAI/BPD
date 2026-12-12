@@ -1,0 +1,74 @@
+{
+  "schema": "DQC-LOOP-01/adapter-contract-and-amendment/v1",
+  "id": "DQC-LOOP-01",
+  "status": "PRE_NATIVE_PROSPECTIVE_LOCK",
+  "base_commit": "a1d8cf5eccba187a753d97284fc9c06c8443360a",
+  "prior_theta02_pin": "d5e4f666eda5a9f0ed7466fda692009ba0cf6f50",
+  "evalmath_pin": "814bc8f4bdac895f13c2811a204ba711503b8516",
+  "confirmation_authorized": false,
+  "heldout_sealed": false,
+  "sealed_cohorts_touched": false,
+  "root_namespace": "DQC-LOOP-01-new",
+  "native_adapters": {
+    "small_recurrent_zoo": {
+      "architecture": "RecurrentCircuitNet (from pinned Theta-02 d5e4f666 models.py)",
+      "d_model": 48,
+      "n_heads": 4,
+      "mlp_mult": 2,
+      "carried_state_specification": "Full recurrent state h_t of shape (B, L, d_model) PLUS constant carried prelude input-injection state x_emb of shape (B, L, d_model), explicitly held fixed across continuation steps; flattened dynamic carry dimension D_carry = L * d_model = 16 * 48 = 768 for 4x4 Sudoku.",
+      "supported_depths_T": [1, 2, 4, 8, 16, 32],
+      "primary_horizon_T": 8,
+      "primary_intervention_boundary_pass": 2,
+      "task": "Uniquely solvable 4x4 Sudoku (5-way board-disjoint splits across all 288 complete boards; clean=5 blanks; exact all-16-cell verifier)",
+      "base_training_recipe": "CPU FP32 deterministic training, 2 host threads, 95 epochs (calibrated on 1 isolated pre-fit probe root reaching 96.1% clean T=8 exact accuracy in 105s with zero GPU heat, after GPU calibration probe task-701 hit 85.0C >= 82.0C hard thermal stop at epoch 30), 1536 unique 5-blank puzzles on 168 root-specific train boards, trained at horizon T=8 so full 8-pass dynamics are native.",
+      "baseline_clean_fidelity_threshold": 0.60,
+      "fit_roots_target": 12,
+      "dev_roots_target": 12
+    },
+    "native_7m_sudoku_trm": {
+      "checkpoints": ["gaoxin492 (sha256:932b5e0d...)", "yagizdevre (sha256:d6772339...)"],
+      "carried_state_specification": "BOTH TRM carried latent states (z_H, z_L) of shape (B, 97, 512) each (total 99,328 carried floats per puzzle), PLUS carried input_embeddings (B, 97, 512) and ACT halting q_halt_logits; evaluated strictly as a fixed-checkpoint conditional lane with fresh collision-audited 9x9 Sudoku puzzles.",
+      "supported_act_horizons": [1, 2, 4, 8, 16]
+    }
+  },
+  "causal_confinement_protocol_run_d": {
+    "primary_dimension_d": 8,
+    "primary_horizon_T": 8,
+    "boundary_pass": 2,
+    "benign_perturbation_class": "Unbiased benign reasoning shift (8-blank uniquely-solvable 4x4 Sudoku on board-disjoint inner_fit/query partitions, vs 5-blank clean training/reference) PLUS an independent pass-2 low-rank carry perturbation (rank=8, disturbance_rel_norm = 0.04 * ||h_2||_2) along the frozen model's own unsupervised Jacobian K_{T-2} right singular vectors (ZERO labels, ZERO Coda-null projection; naturally ~71% Coda-null on probe root; shared root-specific subspace with strictly independent random puzzle signs per split).",
+    "shared_action_library": "FIT-only signed state-actuation library of 16 candidate actions (+v_1..-v_8, +v_8..-v_8) formed from FIT-only VJP/repair-gradient singular vectors on the full carry; IDENTICAL shared write basis across EVERY observation arm.",
+    "controller_model": "IDENTICAL FIT-only ridge utility predictor mapping d-dimensional sensor z_2 -> predicted net verifier recovery score for each of the 16 candidate actions (zero future verifier calls at decision time; identical ridge regularization and fitting budget across all arms).",
+    "actuation_dose": "0.01 * ||h_2||_2 (relative L2 tolerance <= 1e-4; actual delivered post-addition FP32 state displacement audited; fail closed on zero/nonfinite delivery).",
+    "primary_contrast": "bpd_observer (d=8) vs FIT-selected strongest Coda observer in {coda_readout (d=8), coda_history (d=8 total scalar slots)}",
+    "meaningful_gain_threshold": 0.10,
+    "max_clean_gross_corruption": 0.05,
+    "evalmath_target_effect_for_planning": 0.15,
+    "evalmath_heldout_sealed": false
+  },
+  "observability_atlas_run_c": {
+    "observation_dims": [1, 2, 4, 8, 16, 32, 64],
+    "depths_T": [1, 2, 4, 8, 16, 32],
+    "interfaces": ["coda_readout", "coda_history", "bpd_carry", "pca_carry", "random_carry", "full_state_oracle"],
+    "coda_history_accounting": "Total d scalar slots strictly matched (L=2 passes x d/2 projected logits per pass for d>=2; for d=1 uses single-pass logit), charging L-1 stored pass buffers and L read ports explicitly."
+  },
+  "weight_geometry_and_frc_run_e": {
+    "frozen_components": ["prelude", "coda"],
+    "edited_scope": "core.inj_proj.weight (primary layer-localized scope) and full recurrent core diagnostic",
+    "methods": ["layer_local_pca", "tinylora", "random_orthonormal", "anchored_theta_200m_conditional"],
+    "relative_frob_dose": 0.01,
+    "frc_supervised_update_rounds_k": [0, 1, 2, 3, 4],
+    "frontier_notation": "W_V(d, T, k)"
+  },
+  "resource_policy": {
+    "workstation": "Neon RTX 3050 Laptop GPU (4096 MiB)",
+    "cpu_first_threads": 2,
+    "min_free_host_ram_gib": 2.0,
+    "vramorama_lease_mib": 3072,
+    "pytorch_allocator_cap_gib": 2.0,
+    "gpu_soft_temp_c": 75.0,
+    "gpu_resume_temp_c": 70.0,
+    "gpu_hard_stop_c": 82.0,
+    "max_session_hours": 8,
+    "audit_handoff_reserve_hours": 1
+  }
+}
