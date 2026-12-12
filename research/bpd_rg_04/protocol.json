@@ -1,0 +1,61 @@
+{
+  "experiment": "BPD-RG-04",
+  "parent": "f282974ffd859f5319b679a8c66a73bfe680a3b2",
+  "evidence": "fresh synthetic trained pointer-chase development; no native checkpoint or confirmation",
+  "model": {
+    "nodes": 8,
+    "width": 32,
+    "heads": 4,
+    "loops": 2,
+    "position_embeddings": false,
+    "fit_seeds": [
+      7401,
+      7402
+    ],
+    "steps": 1600,
+    "batch": 64,
+    "lr": 0.003,
+    "supervision": "exact hop at each boundary",
+    "device": "CPU FP32 single thread"
+  },
+  "population": {
+    "seed": 2612120401,
+    "roots": 128,
+    "variants": [
+      "canonical source order",
+      "random edge-row permutation; cursor fixed"
+    ],
+    "split": "fresh maps; reject graphs seen in either fit's training or prior dev rows; graph plus start donor generated offline"
+  },
+  "primary": {
+    "fit": 7401,
+    "completed_loop": 1,
+    "horizon": 2,
+    "rank": 4,
+    "dose": 0.35,
+    "contrast": "(tanh((patched_donor_margin-clean_margin)/4)_graph_low - tanh((patched_donor_margin-clean_margin)/4)_rot0)/2 averaged within root",
+    "shams": "rot1-rot0 and rot2-rot0 same bounded score; rotations preserve edge-DC and cursor exactly, fixed rank",
+    "scientific_min_effect": 0.08,
+    "target_effect": 0.25,
+    "measurement_resolution": 0.000001,
+    "alpha": 0.05,
+    "comparisons": 1,
+    "planned_confirmation_roots": 128,
+    "heldout_sealed": false,
+    "delivery": "additive within band, match 35% whole-state Frobenius norm; record radius change; zero direction counts zero score and failed delivery",
+    "fidelity_gate": "primary clean and full donor exact >=80%; full donor replacement at boundary 1 with recipient injection >=50% donor success among clean-eligible cases; gates descriptive hard stops"
+  },
+  "controls": [
+    "DCT low/high",
+    "graph Laplacian low/high canonical eigenbasis transported to prompt order",
+    "three graph-low rotations preserving cursor and edge DC",
+    "transported canonical random rank 4",
+    "positional random rank 4",
+    "zero-dose and full-head resume parity",
+    "full donor swap",
+    "clean recovery/corruption and counterfactual switch separately",
+    "logit order invariance",
+    "cutoff eigengap flags"
+  ],
+  "notes": "Symmetric combinatorial Laplacian of recipient functional graph plus cursor connected to start. Canonical eigensolver can pick a label-dependent slice at cutoff degeneracy; no node-label invariance claim. Offline donor changes an input edge so exact two-hop answer differs; exclude all dev recipient and donor graphs from training overlap via rejection. No labels used to build bands. All nonprimary arms and second fit descriptive. No dose search or training adjustment after readout."
+}
