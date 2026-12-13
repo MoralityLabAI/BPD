@@ -1,0 +1,299 @@
+{
+  "schema": "BASIL-THETA-01/bridge-verification/v1",
+  "basil_revision": "4a6f256d268118832c62fa6e27aa2df9c3d3bd75",
+  "basil_load_seconds": 8.744,
+  "basil_post_load_memory": {
+    "peak_vram_allocated_mib": 1913.83,
+    "peak_vram_reserved_mib": 1926.0,
+    "current_vram_allocated_mib": 1913.83,
+    "current_vram_reserved_mib": 1926.0,
+    "process_rss_mib": 2526.26
+  },
+  "vramorama_lease": {
+    "lease_id": "8b40b5b7",
+    "ledger": {
+      "adapter": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "total_mib": 3962,
+      "used_mib": 4,
+      "reserved_mib": 3072,
+      "headroom_mib": 512,
+      "available_mib": 374,
+      "unleased_mib": 0,
+      "spilled": [],
+      "power": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "draw_w": 9.938,
+        "enforced_limit_w": 45,
+        "default_limit_w": 60,
+        "util_pct": 0,
+        "capped": false,
+        "clock_events": [
+          "gpu_idle"
+        ],
+        "read_at": 1797089602.013
+      },
+      "leases": [
+        {
+          "id": "8b40b5b7",
+          "state": "admitted",
+          "vram_mib": 3072,
+          "owner": "basil-theta01-verify",
+          "session": null,
+          "cmd": "C:\\Users\\patri\\Documents\\Codex\\2026-12-08\\dory-rlt-gpu-01-goal-train\\work\\cuda-env\\Scripts\\python.exe -m research.bpd_foundations.basil_theta01.verify_bridge --out research\\bpd_foundations\\basil_theta01\\results\\phase1_bridge_verification.json",
+          "cwd": "C:\\Users\\patri\\.gemini\\antigravity\\scratch\\BPD-basil-theta01",
+          "runner_pid": 20792,
+          "runner_started": "134415631804224442",
+          "job_pid": 1196,
+          "job_started": "134415631973409416",
+          "created": 1797089580.462,
+          "admitted_at": 1797089597.337,
+          "after": [],
+          "deferred": false,
+          "renewed_at": null,
+          "pending_secs": 600,
+          "tagged": [],
+          "lapse_logged": false,
+          "using_mib": 0,
+          "reservation_lapsed": false,
+          "reservation": "held",
+          "pending_left_secs": null,
+          "legacy_ledger": false
+        }
+      ]
+    }
+  },
+  "vram_budget": {
+    "free_bytes_before": 3466277684,
+    "total_bytes": 4294443008,
+    "memory_fraction_cap": 0.8126,
+    "cap_gib": 3.25
+  },
+  "packed_forward_parity": {
+    "seq_len": 128,
+    "compared_block": 2,
+    "max_abs_vs_upstream": 0.34375,
+    "mean_abs_vs_upstream": 0.03946,
+    "top1_agree_vs_upstream": 1.0,
+    "chk_vs_unchk_max_abs": 0.0,
+    "parity_pass": true
+  },
+  "candidate_theta_audits": {
+    "norm_adaln_1win": {
+      "bridge_summary": {
+        "target_keys": [
+          "backbone.norm.adaLN_modulation.weight"
+        ],
+        "total_target_params": 524288,
+        "n_windows": 2,
+        "total_valid_tokens": 4096,
+        "total_latent_floats": 524288,
+        "padding_fraction": 0.5,
+        "compression_ratio_raw": 1.0,
+        "encode_cpu_s": 2.969,
+        "lape_mode": "auto",
+        "lape_audit": {
+          "mode": "auto",
+          "n_keys": 1,
+          "published_exact_hits": 0,
+          "translated_hits": 1,
+          "bridge_sha256": "455535911cadef6f62bda3e8eba0ddd27b9bb7ffa26e7812c8534d8ddf466a67"
+        },
+        "use_shell": false,
+        "raw_recon_rel_frob": {
+          "backbone.norm.adaLN_modulation.weight": 0.697893
+        }
+      },
+      "anchored_z0_exact_zero": true,
+      "frozen_basil_nontarget_grad_none": true,
+      "frozen_theta_decoder_grad_none": true,
+      "loss0": 3.058228,
+      "basil_bwd_seconds": 0.278,
+      "basil_peak_alloc_mib": 2005.2,
+      "theta_vjp_seconds": 21.423,
+      "theta_peak_alloc_mib": 1979.83,
+      "g_w_norm": 1.047325,
+      "g_z_norm": 0.086393,
+      "jacobian_grad_cosine": 0.11261,
+      "single_step_rel_frob": {
+        "backbone.norm.adaLN_modulation.weight": 0.047138
+      },
+      "single_step_loss_delta": -0.052263,
+      "fd_analytic_projs": [
+        0.086393,
+        -3e-06
+      ],
+      "fd_numerical_projs": [
+        0.088946,
+        3.2e-05
+      ],
+      "fd_grad_dir_rel_err": 0.028703
+    },
+    "loop_write_proj_8win": {
+      "bridge_summary": {
+        "target_keys": [
+          "backbone.loop_write.proj.weight"
+        ],
+        "total_target_params": 4194304,
+        "n_windows": 8,
+        "total_valid_tokens": 16384,
+        "total_latent_floats": 2097152,
+        "padding_fraction": 0.0,
+        "compression_ratio_raw": 2.0,
+        "encode_cpu_s": 4.406,
+        "lape_mode": "auto",
+        "lape_audit": {
+          "mode": "auto",
+          "n_keys": 1,
+          "published_exact_hits": 0,
+          "translated_hits": 1,
+          "bridge_sha256": "455535911cadef6f62bda3e8eba0ddd27b9bb7ffa26e7812c8534d8ddf466a67"
+        },
+        "use_shell": false,
+        "raw_recon_rel_frob": {
+          "backbone.loop_write.proj.weight": 0.669759
+        }
+      },
+      "anchored_z0_exact_zero": true,
+      "frozen_basil_nontarget_grad_none": true,
+      "frozen_theta_decoder_grad_none": true,
+      "loss0": 3.058228,
+      "basil_bwd_seconds": 0.454,
+      "basil_peak_alloc_mib": 2111.04,
+      "theta_vjp_seconds": 102.064,
+      "theta_peak_alloc_mib": 1979.83,
+      "g_w_norm": 9.435402,
+      "g_z_norm": 0.392055,
+      "jacobian_grad_cosine": 0.064327,
+      "single_step_rel_frob": {
+        "backbone.loop_write.proj.weight": 0.028182
+      },
+      "single_step_loss_delta": -0.280914,
+      "fd_analytic_projs": [
+        0.392055,
+        -0.0002
+      ],
+      "fd_numerical_projs": [
+        0.286977,
+        0.00257
+      ],
+      "fd_grad_dir_rel_err": 0.268019
+    },
+    "core_l6_attn_out_8win": {
+      "bridge_summary": {
+        "target_keys": [
+          "backbone.layers.6.attn_out.weight"
+        ],
+        "total_target_params": 4194304,
+        "n_windows": 8,
+        "total_valid_tokens": 16384,
+        "total_latent_floats": 2097152,
+        "padding_fraction": 0.0,
+        "compression_ratio_raw": 2.0,
+        "encode_cpu_s": 4.375,
+        "lape_mode": "auto",
+        "lape_audit": {
+          "mode": "auto",
+          "n_keys": 1,
+          "published_exact_hits": 0,
+          "translated_hits": 1,
+          "bridge_sha256": "455535911cadef6f62bda3e8eba0ddd27b9bb7ffa26e7812c8534d8ddf466a67"
+        },
+        "use_shell": false,
+        "raw_recon_rel_frob": {
+          "backbone.layers.6.attn_out.weight": 0.67317
+        }
+      },
+      "anchored_z0_exact_zero": true,
+      "frozen_basil_nontarget_grad_none": true,
+      "frozen_theta_decoder_grad_none": true,
+      "loss0": 3.058228,
+      "basil_bwd_seconds": 0.396,
+      "basil_peak_alloc_mib": 2100.51,
+      "theta_vjp_seconds": 62.092,
+      "theta_peak_alloc_mib": 1979.83,
+      "g_w_norm": 3.774599,
+      "g_z_norm": 0.320241,
+      "jacobian_grad_cosine": 0.064123,
+      "single_step_rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.029885
+      },
+      "single_step_loss_delta": -0.303504,
+      "fd_analytic_projs": [
+        0.320241,
+        -6.6e-05
+      ],
+      "fd_numerical_projs": [
+        0.266315,
+        0.001665
+      ],
+      "fd_grad_dir_rel_err": 0.168392
+    },
+    "coda_l13_attn_out_8win": {
+      "bridge_summary": {
+        "target_keys": [
+          "backbone.layers.13.attn_out.weight"
+        ],
+        "total_target_params": 4194304,
+        "n_windows": 8,
+        "total_valid_tokens": 16384,
+        "total_latent_floats": 2097152,
+        "padding_fraction": 0.0,
+        "compression_ratio_raw": 2.0,
+        "encode_cpu_s": 4.797,
+        "lape_mode": "auto",
+        "lape_audit": {
+          "mode": "auto",
+          "n_keys": 1,
+          "published_exact_hits": 0,
+          "translated_hits": 1,
+          "bridge_sha256": "455535911cadef6f62bda3e8eba0ddd27b9bb7ffa26e7812c8534d8ddf466a67"
+        },
+        "use_shell": false,
+        "raw_recon_rel_frob": {
+          "backbone.layers.13.attn_out.weight": 0.676633
+        }
+      },
+      "anchored_z0_exact_zero": true,
+      "frozen_basil_nontarget_grad_none": true,
+      "frozen_theta_decoder_grad_none": true,
+      "loss0": 3.058228,
+      "basil_bwd_seconds": 0.19,
+      "basil_peak_alloc_mib": 2038.2,
+      "theta_vjp_seconds": 48.522,
+      "theta_peak_alloc_mib": 1979.83,
+      "g_w_norm": 1.162699,
+      "g_z_norm": 0.097544,
+      "jacobian_grad_cosine": 0.062453,
+      "single_step_rel_frob": {
+        "backbone.layers.13.attn_out.weight": 0.02973
+      },
+      "single_step_loss_delta": -0.189918,
+      "fd_analytic_projs": [
+        0.097544,
+        2.7e-05
+      ],
+      "fd_numerical_projs": [
+        0.095052,
+        -0.001006
+      ],
+      "fd_grad_dir_rel_err": 0.025547
+    }
+  },
+  "telemetry": {
+    "n_samples": 869,
+    "max_temp_c": 78.0,
+    "max_vram_mib": 2261.0,
+    "peak_rss_gb": 6.95,
+    "min_host_avail_ram_gib": 5.169,
+    "cooldown_events": 174,
+    "total_cooldown_s": 1318.08,
+    "policy": {
+      "soft_temp_c": 76.0,
+      "cool_target_c": 72.0,
+      "hard_temp_c": 82.0,
+      "max_vram_mib": 3450.0,
+      "min_free_ram_gib": 2.0
+    }
+  },
+  "status": "PASS"
+}
