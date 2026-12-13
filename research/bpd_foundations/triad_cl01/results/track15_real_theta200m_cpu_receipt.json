@@ -1,0 +1,87 @@
+{
+  "schema": "BPD-TRIAD-CL-01/real-theta200m-cpu-witness/v1",
+  "evidence_tier": "real_frozen_theta200m_fp32_cpu_synthetic_world_development_only",
+  "theta_checkpoint_verified_sha256": "de0709c8d0862523e86a32a65225e43c8e8bee667b694488978d694a5f20f84c",
+  "theta_total_params": 216198784,
+  "n_roots": 8,
+  "elapsed_s": 159.9,
+  "root0_exact_audit": {
+    "theta_total_params": 1024,
+    "theta_latent_numel": 2048,
+    "theta_compression_ratio": 0.5,
+    "theta_padded_windows": false,
+    "zero_anchor_max_abs_err": 0.0,
+    "real_theta_vjp_fd_rel_err": 0.000783
+  },
+  "arm_summary": {
+    "frozen_stage1": {
+      "s1_ret_pct": 95.31,
+      "s2_acc_pct": 26.3,
+      "s3_acc_pct": 27.6,
+      "mean_all_pct": 49.74,
+      "mean_rel_frob": 0.0
+    },
+    "theta200m_naive": {
+      "s1_ret_pct": 88.02,
+      "s2_acc_pct": 45.57,
+      "s3_acc_pct": 64.58,
+      "mean_all_pct": 66.06,
+      "mean_rel_frob": 1.5605
+    },
+    "theta200m_triadic_live_kccl": {
+      "s1_ret_pct": 89.06,
+      "s2_acc_pct": 50.26,
+      "s3_acc_pct": 75.0,
+      "mean_all_pct": 71.44,
+      "mean_rel_frob": 1.4433
+    },
+    "theta200m_stale_gate_eval": {
+      "s1_ret_pct": 89.06,
+      "s2_acc_pct": 30.99,
+      "s3_acc_pct": 51.3,
+      "mean_all_pct": 57.12,
+      "mean_rel_frob": 1.4433
+    },
+    "theta200m_wrong_state_gate": {
+      "s1_ret_pct": 80.47,
+      "s2_acc_pct": 32.55,
+      "s3_acc_pct": 39.84,
+      "mean_all_pct": 50.95,
+      "mean_rel_frob": 1.4433
+    },
+    "theta200m_dose_matched_sham": {
+      "s1_ret_pct": 93.23,
+      "s2_acc_pct": 23.7,
+      "s3_acc_pct": 26.3,
+      "mean_all_pct": 47.74,
+      "mean_rel_frob": 1.499
+    }
+  },
+  "paired_contrasts": {
+    "kccl_live_vs_naive_theta200m": {
+      "mean_delta_pp": 5.38,
+      "s1_ret_delta_pp": 1.04,
+      "roots_positive": 6,
+      "n_roots": 8
+    },
+    "kccl_live_vs_stale_gate": {
+      "mean_delta_pp": 14.32,
+      "s1_ret_delta_pp": 0.0,
+      "roots_positive": 8,
+      "n_roots": 8
+    },
+    "kccl_live_vs_wrong_state": {
+      "mean_delta_pp": 20.49,
+      "s1_ret_delta_pp": 8.59,
+      "roots_positive": 8,
+      "n_roots": 8
+    },
+    "kccl_live_vs_dose_sham": {
+      "mean_delta_pp": 23.7,
+      "s1_ret_delta_pp": -4.17,
+      "roots_positive": 8,
+      "n_roots": 8
+    }
+  },
+  "confirmatory_reserved_touched": false
+}
