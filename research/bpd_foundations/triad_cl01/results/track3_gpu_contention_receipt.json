@@ -1,0 +1,44 @@
+{
+  "schema": "BPD-TRIAD-CL-01/gpu-contention-blocker-receipt/v1",
+  "status": "DEFERRED_CO_RESIDENT_GPU_CONTENTION",
+  "hardware_host": "Neon RTX 3050 Laptop GPU (3,962 MiB usable VRAM, 75.00 W enforced firmware limit)",
+  "required_vramorama_lease_mib": 3072,
+  "hard_thermal_limit_c": 82.0,
+  "chassis_crash_threshold_c": 87.0,
+  "co_resident_workload_detected": {
+    "command": "python.exe [lt-rlens-03-3050] -u -m research_gym.scripts.rlens03_dense_scale...",
+    "owner": "untagged, via explorer.exe 11052",
+    "policy_followed": "Zero interference: never killed, paused, or contended with co-resident workload; zero CUDA calls issued while occupied."
+  },
+  "timestamped_observations_utc_plus_8": [
+    {"time": "2026-12-14T00:53+08:00", "pid": 10084, "vram_used_mib": 492, "gpu_util_pct": 21, "temp_c": 86, "power_w": 18.0},
+    {"time": "2026-12-14T00:57+08:00", "pid": 10084, "vram_used_mib": 493, "gpu_util_pct": 27, "temp_c": 84, "power_w": 17.06},
+    {"time": "2026-12-14T01:06+08:00", "pid": 10084, "vram_used_mib": 493, "gpu_util_pct": 18, "temp_c": 84, "power_w": 13.95},
+    {"time": "2026-12-14T01:10+08:00", "pid": 10084, "vram_used_mib": 527, "gpu_util_pct": 31, "temp_c": 85, "power_w": 19.90},
+    {"time": "2026-12-14T01:14+08:00", "pid": 10084, "vram_used_mib": 527, "gpu_util_pct": 42, "temp_c": 84, "power_w": 16.79},
+    {"time": "2026-12-14T01:24+08:00", "pid": 11168, "vram_used_mib": 999, "gpu_util_pct": 25, "temp_c": 86, "power_w": 21.02},
+    {"time": "2026-12-14T01:39+08:00", "pid": 11168, "vram_used_mib": 1037, "gpu_util_pct": 15, "temp_c": 86, "power_w": 21.60},
+    {"time": "2026-12-14T01:54+08:00", "pid": 11168, "vram_used_mib": 1095, "gpu_util_pct": 4, "temp_c": 87, "power_w": 24.26},
+    {"time": "2026-12-14T02:10+08:00", "pid": 8796, "vram_used_mib": 2253, "gpu_util_pct": 100, "temp_c": 89, "power_w": 29.28},
+    {"time": "2026-12-14T02:30+08:00", "pid": 8796, "vram_used_mib": 2253, "gpu_util_pct": 100, "temp_c": 89, "power_w": 28.00},
+    {"time": "2026-12-14T02:50+08:00", "pid": 6396, "vram_used_mib": 2253, "gpu_util_pct": 100, "temp_c": 88, "power_w": 25.11},
+    {"time": "2026-12-14T03:10+08:00", "pid": 6396, "vram_used_mib": 2305, "gpu_util_pct": 100, "temp_c": 89, "power_w": 28.80},
+    {"time": "2026-12-14T03:26+08:00", "pid": 6396, "vram_used_mib": 2305, "gpu_util_pct": 58, "temp_c": 89, "power_w": 27.68},
+    {"time": "2026-12-14T03:41+08:00", "pid": 6396, "vram_used_mib": 2305, "gpu_util_pct": 99, "temp_c": 89, "power_w": 29.32},
+    {"time": "2026-12-14T04:01+08:00", "pid": 6396, "vram_used_mib": 2529, "gpu_util_pct": 100, "temp_c": 88, "power_w": 26.36},
+    {"time": "2026-12-14T04:31+08:00", "pid": 6396, "vram_used_mib": 2533, "gpu_util_pct": 100, "temp_c": 89, "power_w": 28.95},
+    {"time": "2026-12-14T05:01+08:00", "pid": 17444, "vram_used_mib": 2984, "gpu_util_pct": 0, "temp_c": 79, "power_w": 8.89}
+  ],
+  "engineering_readiness": {
+    "native_modules_compiled": true,
+    "cpu_unit_tests_passed_for_triadic_wrapper_and_kccl": true,
+    "real_frozen_theta200m_cpu_fp32_verified": true,
+    "teacher_dialogue_corpus_ready_outside_git": true,
+    "ready_commands_once_gpu_free_below_75c": [
+      "vramorama run --vram 3072M --guard-power 30 -- python -m research.bpd_foundations.triad_cl01.verify_triadic_bridge",
+      "vramorama run --vram 3072M --guard-power 30 -- python -m research.bpd_foundations.triad_cl01.train_basil_triadic_cl --arm seq_kccl_theta_triadic_teacher --out research/bpd_foundations/triad_cl01/results/track3_train_seq_kccl_theta_triadic_teacher.json",
+      "vramorama run --vram 3072M --guard-power 30 -- python -m research.bpd_foundations.triad_cl01.eval_basil_triadic_cl --label seq_kccl_theta_triadic_teacher --ckpt <triad-cl01-runs>/seq_kccl_theta_triadic_teacher/stage3_bool_ckpt.pt --gate-mode live --out research/bpd_foundations/triad_cl01/results/track3_eval_seq_kccl_theta_triadic_teacher.json"
+    ]
+  },
+  "confirmatory_reserved_touched": false
+}
