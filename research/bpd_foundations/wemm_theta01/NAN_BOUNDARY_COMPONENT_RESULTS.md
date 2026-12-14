@@ -16,6 +16,8 @@ The native chat template produced 26/32 correct forced A/B and exact full-vocabu
 
 At 24% the unrestricted lesion also made one initially wrong case correct, for 24/32 in total. Its three broken A/B answers meet the numerical fit headroom threshold at the smallest observed dose. The original threshold applied to the selected BPD arm, so its registered dose selection remains empty. The direct dose has been frozen under a separate repair protocol. [Frozen direct-lesion repair protocol](NAN_BOUNDARY_REPAIR_PROTOCOL.md)
 
+The frozen direct lesion later broke 10 originally correct answers on 96 separate development prompts. Unrestricted direct feedback repaired all 10. The selected eight-component BPD mask limited both the direct and WeMM–Theta repair arms at the same state dose. [Fresh-prompt repair study](NAN_BOUNDARY_REPAIR_RESULTS.md)
+
 ## Fit gradient and Theta geometry
 
 The eight selected BPD components captured 0.000231% of the unrestricted window gradient's squared norm. Including all 32 analytical components of the same window increased coverage to 0.000282%. Raising the number of chosen components within that decomposition would recover little of this particular native gradient. The test uses the pinned analytical factors of one window. It leaves other BPD component constructions and locations open.

@@ -59,3 +59,7 @@ Registered a transfer of the matched clean-vs-task feedback test to the second v
 ## 2026-12-14 — answer-sensitive native BPD components
 
 Differentiated through Nanbeige's second visit and selected the fit-only V window at rows 864–895. At the 24% state chord, the unrestricted local gradient broke three clean decisions while the selected BPD span broke none. Replayed all 640 writes. The selected components captured roughly 2.31e-6 of squared local gradient. Prepared new Theta subspaces with all 384 native positions preserved and independently reproduced the tiny BPD overlap for native Qwen, aligned WeMM and wrong-key WeMM. Froze the direct lesion and exact preparation hashes before opening a development roster. [Boundary components and Theta geometry](NAN_BOUNDARY_COMPONENT_RESULTS.md)
+
+## 2026-12-14 — native repair after the frozen direct lesion
+
+Used the locked 24% first-boundary lesion, 48 fresh feedback prompts and 96 fresh development prompts. The native differentiable replay passed after separating the edited first visit from frozen second-visit recomputation. The final run completed nine fit arms and opened development after fitting. The unrestricted direct gradient recovered all ten injured choices with zero corruptions at the matched chord. Masked WeMM–Theta gained one retained decision over the masked direct gradient. The registered sham varied on two prompts, and EvalMath's strict gate remained below the effect floor. [Native repair study](NAN_BOUNDARY_REPAIR_RESULTS.md)

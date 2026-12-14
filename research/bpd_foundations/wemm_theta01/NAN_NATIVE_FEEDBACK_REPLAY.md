@@ -39,3 +39,15 @@ $env:PYTHONPATH = "$qwenRuntime;$nanRuntime;$thetaSource/src"
 python -B -m "$module.prepare_nan_component_theta" --calibration $calibration --snapshot $snapshot --theta-checkpoint $theta --theta-source $thetaSource --wemm $wemm --out $componentTheta
 python -B -m "$module.audit_nan_components" $calibration "$componentTheta/audit.json" --theta $componentTheta
 ```
+
+## Repair with the frozen direct lesion
+
+Use the exact calibration and Theta readout bundles recorded in the [repair protocol](NAN_BOUNDARY_REPAIR_PROTOCOL.md). The runner validates both hashes before materializing the native model. It streams only the token embedding for capture, runs in groups of 16, and recomputes second-visit activations during fit backpropagation. It scores the development prompts after all nine proposals finish fitting.
+
+```powershell
+$repair = Join-Path $scratch "nan-native-direct-lesion-repair"
+$env:PYTHONPATH = "$cudaOverlay;$nanRuntime"
+python -B -m "$module.supervise_nan_native_feedback" --repair-boundary --snapshot $snapshot --calibration $calibration --preparation $componentTheta --out $repair
+python -B -m "$module.audit_nan_boundary_repair" $repair $calibration $componentTheta "$repair/audit.json" "$repair/preflight_input.json"
+python -B $evalmath --pilot "$repair/preflight_input.json" --strict --report --out "$repair/preflight.json"
+```

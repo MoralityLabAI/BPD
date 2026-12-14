@@ -104,3 +104,7 @@ The matched final-visit WeMM/Theta run preserved all 72 initially correct A/B de
 ## Answer-sensitive BPD localization at Nanbeige's first loop
 
 The second-visit answer gradient located a 32-row V window where a direct weight lesion broke three of 26 originally correct choices at a 24% boundary chord. The selected eight BPD components broke none through a 48% chord, and the privileged state-gradient control broke ten at 12%. The selected BPD mask captured about 0.00023% of local squared gradient. On the window's 384 exact native Theta tokens, aligned WeMM and wrong-key WeMM had similarly small overlap with that mask. The direct lesion now has a separate, frozen development repair protocol. [Boundary component results](NAN_BOUNDARY_COMPONENT_RESULTS.md)
+
+## Native first-loop repair on fresh Nanbeige prompts
+
+The frozen direct lesion broke ten initially correct answers, all affirmative odd-parity cases, on a fresh 96-prompt development roster. Unrestricted direct feedback repaired all ten with no new errors. WeMM–Theta within the selected BPD mask recovered two and corrupted one, compared with one recovery and one corruption for the same-mask direct gradient. One rotated teacher and wrong-key WeMM each recovered three. The registered primary effect was +1.04 percentage points and strict EvalMath returned `PILOT_EFFECT_BELOW_FLOOR`. On the ten broken cases, mean cosine to the inverse was 0.743 for unrestricted direct repair and 0.186 for unrestricted WeMM–Theta. [Native repair results and replay](NAN_BOUNDARY_REPAIR_RESULTS.md)

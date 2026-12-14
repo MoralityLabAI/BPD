@@ -42,7 +42,11 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--calibrate-boundary", action="store_true")
     mode.add_argument("--calibrate-components", action="store_true")
+    mode.add_argument("--repair-boundary", action="store_true")
+    parser.add_argument("--calibration", type=Path)
     args = parser.parse_args()
+    if args.repair_boundary != (args.calibration is not None):
+        parser.error("--repair-boundary and --calibration must be provided together")
     args.out.mkdir()
     receipt = {"deadline_seconds": DEADLINE_SECONDS, "gpu_cap_mib": GPU_CAP_MIB, "started": False}
     start = time.monotonic()
@@ -62,9 +66,13 @@ def main():
             module = "calibrate_nan_boundary" if args.calibrate_boundary else "run_nan_native_feedback"
             if args.calibrate_components:
                 module = "calibrate_nan_components"
+            if args.repair_boundary:
+                module = "run_nan_boundary_repair"
             command = [sys.executable, "-u", "-B", "-m", f"research.bpd_foundations.wemm_theta01.{module}",
                        "--snapshot", str(args.snapshot.resolve()), "--preparation", str(args.preparation.resolve()),
                        "--out", str((args.out / "worker").resolve())]
+            if args.repair_boundary:
+                command.extend(("--calibration", str(args.calibration.resolve())))
             env = {**os.environ, "CUDA_VISIBLE_DEVICES": gpu, "NAN_NATIVE_GUARDED_GPU": "1",
                    "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"}
             with (args.out / "worker.log").open("x", encoding="utf-8") as log, \

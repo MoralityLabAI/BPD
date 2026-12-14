@@ -76,27 +76,34 @@ def native_inputs(snapshot, records, device, answers=(" A", " B"), *, contextual
 
 
 @torch.no_grad()
-def capture_native(model, snapshot, tensors, budget, ids, mask, device):
+def trace_native(model, ids, mask, *, check_head=True):
     layer = model.model.layers[LAYER]
     visits = []
 
     def collect(_layer, args, kwargs, result):
         visits.append((args[0], kwargs.copy(), result[0]))
 
-    with ExitStack() as stack:
-        read = stream_modules(model, stack, budget, device=device, dtype=torch.bfloat16, root=snapshot, tensors=tensors)
+    if check_head:
         smoke = {"input_ids": ids[:2], "attention_mask": mask[:2], "use_cache": False}
         direct = model(**smoke).logits
         cut = model.model(**smoke).last_hidden_state
         replay = model.lm_head(cut).float()
         if not torch.equal(direct, replay):
             raise ValueError("Native model and explicitly sliced head differ on full BF16 smoke logits")
-        with layer.register_forward_hook(collect, with_kwargs=True):
-            output = model.model(input_ids=ids, attention_mask=mask, use_cache=False).last_hidden_state
-        if len(visits) != 2:
-            raise ValueError("The shared native layer did not run once per visit")
-        native_logits = model.lm_head(output[:, -1:]).float()[:, 0]
-    return visits, output[:, -1:].contiguous(), native_logits, read[0]
+    with layer.register_forward_hook(collect, with_kwargs=True):
+        output = model.model(input_ids=ids, attention_mask=mask, use_cache=False).last_hidden_state
+    if len(visits) != 2:
+        raise ValueError("The shared native layer did not run once per visit")
+    native_logits = model.lm_head(output[:, -1:]).float()[:, 0]
+    return visits, output[:, -1:].contiguous(), native_logits
+
+
+@torch.no_grad()
+def capture_native(model, snapshot, tensors, budget, ids, mask, device):
+    with ExitStack() as stack:
+        read = stream_modules(model, stack, budget, device=device, dtype=torch.bfloat16, root=snapshot, tensors=tensors)
+        visits, last_hidden, native_logits = trace_native(model, ids, mask)
+    return visits, last_hidden, native_logits, read[0]
 
 
 def materialize_weights(model, snapshot, tensors, budget, device, prefixes):
