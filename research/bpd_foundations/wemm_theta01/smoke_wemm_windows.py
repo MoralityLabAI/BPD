@@ -7,6 +7,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import struct
 import subprocess
 import time
@@ -119,9 +120,9 @@ def cosine(first, second):
     return min(1.0, max(-1.0, result))
 
 
-def validate(output, directory):
+def validate(output, directory, texts=TEXTS):
     results = json.loads(output.read_text(encoding="utf-8"))
-    if set(results) != set(TEXTS):
+    if set(results) != set(texts):
         raise ValueError("Runner omitted or added a smoke case")
     vectors = {}
     records = {}
@@ -137,25 +138,30 @@ def validate(output, directory):
             raise ValueError(f"Unexpected vector norm for {name}: {norm}")
         vectors[name] = vector
         records[name] = {"token_count": len(tokens), "final_token": tokens[-1], "norm": norm}
-    if results["dog"]["token_ids"] != results["dog_repeat"]["token_ids"]:
-        raise ValueError("Identical text tokenized differently")
-    drift = 1 - cosine(vectors["dog"], vectors["dog_repeat"])
-    if drift > 1e-5:
-        raise ValueError(f"Repeat drift exceeds smoke tolerance: {drift}")
+    smoke_metrics = {}
+    if texts == TEXTS:
+        if results["dog"]["token_ids"] != results["dog_repeat"]["token_ids"]:
+            raise ValueError("Identical text tokenized differently")
+        drift = 1 - cosine(vectors["dog"], vectors["dog_repeat"])
+        if drift > 1e-5:
+            raise ValueError(f"Repeat drift exceeds smoke tolerance: {drift}")
+        smoke_metrics = {
+            "repeat_cosine_drift": drift,
+            "repeat_bitwise_equal": vectors["dog"] == vectors["dog_repeat"],
+            "related_cosine": cosine(vectors["dog"], vectors["related"]),
+            "unrelated_cosine": cosine(vectors["dog"], vectors["unrelated"]),
+        }
     for name, vector in vectors.items():
         (directory / f"{name}.f32").write_bytes(struct.pack(f"<{DIMENSIONS}f", *vector))
     return {
         "dimensions": DIMENSIONS,
         "dtype": "float32-le",
         "cases": records,
-        "repeat_cosine_drift": drift,
-        "repeat_bitwise_equal": vectors["dog"] == vectors["dog_repeat"],
-        "related_cosine": cosine(vectors["dog"], vectors["related"]),
-        "unrelated_cosine": cosine(vectors["dog"], vectors["unrelated"]),
+        **smoke_metrics,
     }
 
 
-def run(runner, model, cuda_bin, directory, gpu_layers, deadline_seconds, working_set_gib):
+def run(runner, model, cuda_bin, directory, gpu_layers, deadline_seconds, working_set_gib, texts):
     directory.mkdir(parents=True, exist_ok=False)
     request = directory / "request.json"
     response = directory / "response.json"
@@ -170,7 +176,7 @@ def run(runner, model, cuda_bin, directory, gpu_layers, deadline_seconds, workin
         "mrl_dimensions": [],
         "cases": [
             {"name": name, "prompt": f"\n<|im_start|>user\n{text}<|im_end|>\n<embedding>"}
-            for name, text in TEXTS.items()
+            for name, text in texts.items()
         ],
     }), encoding="utf-8")
     args = [
@@ -228,9 +234,9 @@ def run(runner, model, cuda_bin, directory, gpu_layers, deadline_seconds, workin
     try:
         if process.returncode or failure:
             raise RuntimeError(failure or f"Runner exited {process.returncode}. See runner.log.")
-        metrics.update(validate(response, directory))
+        metrics.update(validate(response, directory, texts))
         duration = metrics["wall_seconds_including_startup"]
-        metrics["documents_per_second_including_startup"] = len(TEXTS) / duration
+        metrics["documents_per_second_including_startup"] = len(texts) / duration
         metrics["tokens_per_second_including_startup"] = sum(
             case["token_count"] for case in metrics["cases"].values()
         ) / duration
@@ -249,8 +255,16 @@ if __name__ == "__main__":
     parser.add_argument("--gpu-layers", type=int, required=True)
     parser.add_argument("--deadline-seconds", type=int, default=300)
     parser.add_argument("--working-set-gib", type=int, default=0)
+    parser.add_argument("--cases-json", type=Path, help="JSON object mapping case names to text")
     args = parser.parse_args()
     if args.gpu_layers < 0 or args.deadline_seconds <= 0 or args.working_set_gib < 0:
         parser.error("GPU layers and working set must be nonnegative and deadline positive")
+    texts = TEXTS if args.cases_json is None else json.loads(args.cases_json.read_text(encoding="utf-8"))
+    if not isinstance(texts, dict) or not texts or any(
+        not re.fullmatch(r"[A-Za-z0-9_-]+", key) or not isinstance(value, str) or not value.strip()
+        or "<|" in value or "<embedding>" in value
+        for key, value in texts.items()
+    ):
+        parser.error("cases must map simple names to nonempty text without control tokens")
     run(args.runner, args.model, args.cuda_bin, args.directory, args.gpu_layers,
-        args.deadline_seconds, args.working_set_gib)
+        args.deadline_seconds, args.working_set_gib, texts)

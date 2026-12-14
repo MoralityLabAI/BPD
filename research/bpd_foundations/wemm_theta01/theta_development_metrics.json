@@ -1,0 +1,314 @@
+{
+  "session_date": "2026-12-14",
+  "environment": {
+    "platform": "Windows",
+    "torch": "2.11.0+cu128",
+    "transformers_theta": "5.24.1",
+    "transformers_qwen": "4.57.6",
+    "diffusers_theta": "0.43.0"
+  },
+  "initial_attempts": {
+    "theta_null_v1": "Safetensors loaded and FP32 latents saved. The host memory guard stopped the attempt before a reconstruction receipt.",
+    "qwen_v1": "Original streaming code could not initialize the changed Transformers 5.24.1 rotary constructor. No model outputs were recorded.",
+    "qwen_replacements": [
+      "model-00001-of-00004.safetensors",
+      "model-00003-of-00004.safetensors"
+    ]
+  },
+  "theta_null_and_refinement": {
+    "evidence": "single-root engineering development smoke",
+    "source_revision": "c9470aa79ac184383f16e84f5997c61d884c8668",
+    "independent_fixture_roots": 1,
+    "heldout_input_vectors": 64,
+    "seeds": {
+      "teacher": 3817,
+      "fixture_init": 7311,
+      "training_inputs": 971,
+      "evaluation_inputs": 993
+    },
+    "source_teacher_top1": 0.09375,
+    "lape": "official bundled native Qwen3-Embedding-8B rows for fc.weight and fc.bias",
+    "execution_dtype": "BF16",
+    "saved_latent_dtype": "float32",
+    "latent_shape": [
+      1,
+      2048,
+      128
+    ],
+    "microbatch": 1,
+    "scores": {
+      "T0_native_lape_null_description": {
+        "weight_relative_squared_error": 0.37974876165390015,
+        "functional_relative_squared_error": 0.3962017893791199,
+        "argmax_agreement": 0.515625,
+        "teacher_top1": 0.15625
+      },
+      "T0_after_latent_refinement": {
+        "weight_relative_squared_error": 0.35758447647094727,
+        "functional_relative_squared_error": 0.36758169531822205,
+        "argmax_agreement": 0.53125,
+        "teacher_top1": 0.125
+      }
+    },
+    "refinement_window_token_loss": [
+      [
+        0.37974876165390015,
+        0.39111146330833435,
+        0.3741683065891266,
+        0.35758447647094727
+      ]
+    ],
+    "bridge": null,
+    "peak_torch_allocated_bytes": 4391392256,
+    "peak_host_rss_bytes": 3718742016,
+    "seconds_after_load": 4.875,
+    "artifacts_sha256": {
+      "theta_latents.npy": "97760e9fcdc66a97956eaf4c94d641722d3fc87160c182b9d78ab3e9cc5d8680"
+    }
+  },
+  "qwen": {
+    "revision": "1d8ad4ca9b3dd8059ad90a75d4983776a23d44af",
+    "dtype": "BF16 with FP32 output storage",
+    "texts": {
+      "matched": "A fully connected classification head maps 512 real-valued features to ten class logits. Its weights were optimized with multiclass cross-entropy on labeled feature vectors.",
+      "mismatched": "A two-dimensional convolutional layer detects local image edges using a shared spatial kernel and returns a feature map with the original spatial resolution.",
+      "fit_conv_1": "An image encoder applies two-dimensional convolutions over neighboring pixels. Strided stages progressively reduce spatial resolution while increasing the channel width.",
+      "fit_conv_2": "A U-shaped segmentation network upsamples a compressed feature map and combines it with matching encoder activations to recover pixel boundaries.",
+      "fit_conv_3": "A temporal convolution stack uses dilated causal kernels. Each output depends on earlier samples within a finite receptive field.",
+      "fit_rec_1": "A gated recurrent language model carries a hidden state between tokens. Update and reset gates regulate how new inputs replace retained information.",
+      "fit_rec_2": "An LSTM maintains a cell state. Input, forget, and output gates control writes to that state and the exposed hidden representation.",
+      "fit_rec_3": "An iterative recurrent reasoner reuses the same transition on successive passes. The hidden state passes between passes while the transition weights stay tied.",
+      "fit_attn_1": "A masked decoder-only Transformer predicts successive tokens. Causal attention limits each query to keys in the available prefix.",
+      "fit_attn_2": "A bidirectional Transformer encoder embeds individual tokens in context. Its self-attention can draw on positions on either side.",
+      "fit_attn_3": "A vision Transformer divides the input into image patches, embeds them as tokens, and uses self-attention to exchange information across distant regions.",
+      "fit_graph_1": "A graph convolution updates node representations by aggregating features from adjacent nodes with degree-dependent scaling.",
+      "fit_graph_2": "A graph attention layer learns relative weights for messages from each node's neighbors before summing them into the next state.",
+      "fit_graph_3": "A message-passing network updates edge and node states in alternating steps. A permutation-invariant readout summarizes the resulting graph representation."
+    },
+    "input_tokens": {
+      "matched": 35,
+      "mismatched": 27,
+      "fit_conv_1": 26,
+      "fit_conv_2": 24,
+      "fit_conv_3": 23,
+      "fit_rec_1": 25,
+      "fit_rec_2": 26,
+      "fit_rec_3": 28,
+      "fit_attn_1": 23,
+      "fit_attn_2": 25,
+      "fit_attn_3": 29,
+      "fit_graph_1": 19,
+      "fit_graph_2": 24,
+      "fit_graph_3": 27
+    },
+    "terminal_token": 151643,
+    "checkpoint_bytes_read": 15134590976,
+    "whole_files_rehashed_by_worker": false,
+    "peak_torch_allocated_bytes": 1246462464,
+    "peak_host_rss_bytes": 1518313472,
+    "seconds": 39.062999999994645,
+    "fp32_cache_sha256": "00c529013bf9b71d60c7bc2b1bbc09cb82bf051391bb9543b158987daae9cad4"
+  },
+  "wemm_attempts": {
+    "theta-wemm-bridge-v1": {
+      "gpu_layers": 14,
+      "working_set_cap_bytes": 12884901888,
+      "wall_seconds_including_startup": 157.79699999999139,
+      "exit_code": 1,
+      "failure": "Available host RAM below 1 GiB",
+      "peak_sampled_device_vram_mib": 13852,
+      "minimum_available_system_ram_bytes": 262258688,
+      "peak_runner_working_set_bytes": 12884918272,
+      "samples_below_1gib_available_ram": 6,
+      "completed_cases_reported_by_runner": 1,
+      "fp32_sha256": {}
+    },
+    "theta-wemm-bridge-v2": {
+      "gpu_layers": 14,
+      "working_set_cap_bytes": 8589934592,
+      "wall_seconds_including_startup": 276.25,
+      "exit_code": 0,
+      "failure": null,
+      "peak_sampled_device_vram_mib": 13852,
+      "minimum_available_system_ram_bytes": 3965788160,
+      "peak_runner_working_set_bytes": 8589983744,
+      "dimensions": 2048,
+      "dtype": "float32-le",
+      "cases": {
+        "matched": {
+          "token_count": 41,
+          "final_token": 248077,
+          "norm": 1.0009094635201043
+        },
+        "fit_conv_1": {
+          "token_count": 32,
+          "final_token": 248077,
+          "norm": 0.9994526213181708
+        },
+        "fit_conv_2": {
+          "token_count": 30,
+          "final_token": 248077,
+          "norm": 0.9987777259498248
+        },
+        "fit_conv_3": {
+          "token_count": 29,
+          "final_token": 248077,
+          "norm": 0.9985754264485747
+        },
+        "fit_rec_1": {
+          "token_count": 31,
+          "final_token": 248077,
+          "norm": 1.000855701237459
+        },
+        "fit_rec_2": {
+          "token_count": 32,
+          "final_token": 248077,
+          "norm": 1.000571242802804
+        },
+        "fit_rec_3": {
+          "token_count": 34,
+          "final_token": 248077,
+          "norm": 1.0013764126932694
+        },
+        "fit_attn_1": {
+          "token_count": 29,
+          "final_token": 248077,
+          "norm": 1.001803240086236
+        },
+        "fit_attn_2": {
+          "token_count": 31,
+          "final_token": 248077,
+          "norm": 1.0002259752107596
+        },
+        "fit_attn_3": {
+          "token_count": 35,
+          "final_token": 248077,
+          "norm": 1.001378822883617
+        },
+        "fit_graph_1": {
+          "token_count": 25,
+          "final_token": 248077,
+          "norm": 1.001911946369727
+        },
+        "fit_graph_2": {
+          "token_count": 30,
+          "final_token": 248077,
+          "norm": 1.0000422607871893
+        },
+        "fit_graph_3": {
+          "token_count": 33,
+          "final_token": 248077,
+          "norm": 1.0009009793223391
+        }
+      },
+      "documents_per_second_including_startup": 0.047058823529411764,
+      "tokens_per_second_including_startup": 1.4914027149321267,
+      "samples_below_1gib_available_ram": 0,
+      "completed_cases_reported_by_runner": 13,
+      "fp32_sha256": {
+        "fit_attn_1.f32": "333c3212ab25506ddc790995f406577e7fe8422ee140ecf471327c346ade4e9e",
+        "fit_attn_2.f32": "59fcdb132907dd45ac98233ecc2e5cbb42e82dec793931f6759600d4c303e5a8",
+        "fit_attn_3.f32": "009e30c24a567ee2e750128589651e0c607e7cfa41d508ff1a08beb483df6400",
+        "fit_conv_1.f32": "114e6bbaf77510e9ab081130c5c7cd3a0c913409b77d87da601e5287647fb6db",
+        "fit_conv_2.f32": "5acd386ba148980cefc4afda63c4bb3e810fed0a5cb20d416113cd39d9c8eb62",
+        "fit_conv_3.f32": "66277bd085ca27b1450806291c03b3de431e8274cf6e2b7af60c1821b790ba2f",
+        "fit_graph_1.f32": "7b14c56822c81c0bdd8e5d64ef68b1d20b9ba4b100be1bafeb8102affedda07d",
+        "fit_graph_2.f32": "7b535a672d4616172c432e5298cb2d553c8cf3fadc910bd6e55e8591ccca3cc6",
+        "fit_graph_3.f32": "38ef8970990616a3b61e8b3e99f2eeea7ad034a577b367e91846845b586d6046",
+        "fit_rec_1.f32": "e56f9faf2fe83b643573fdf395c55489acd0b41834c30842a8ffbda21b59fd13",
+        "fit_rec_2.f32": "fcf1ec63d17b7db742a2daf6d51c448c1f12a6d5a6fd6bbb15f7323452d0a675",
+        "fit_rec_3.f32": "6fc086d5f3993c186a256d31f7da91b76051cd8ea3023f5ce995ff4bedeb963b",
+        "matched.f32": "6549efa9d165917b3ad1eaf975c6f5130cf508edf9fe85f2425e18e4593c3fc5"
+      }
+    }
+  },
+  "comparison": {
+    "evidence": "single-root engineering development smoke",
+    "source_revision": "c9470aa79ac184383f16e84f5997c61d884c8668",
+    "independent_fixture_roots": 1,
+    "heldout_input_vectors": 64,
+    "seeds": {
+      "teacher": 3817,
+      "fixture_init": 7311,
+      "training_inputs": 971,
+      "evaluation_inputs": 993
+    },
+    "source_teacher_top1": 0.09375,
+    "lape": "official bundled native Qwen3-Embedding-8B rows for fc.weight and fc.bias",
+    "lape_fp32_sha256": {
+      "fc.weight": "340dd33bf706c573774ad9fde671aca888ea2bd6aaf4e0ce2d4bcdc39288d2da",
+      "fc.bias": "d8c1bef43352515f51b948aba156e5f5ab4e35f630e05fdde05e75ee5c9e6f21"
+    },
+    "execution_dtype": "BF16",
+    "saved_latent_dtype": "float32",
+    "latent_shape": [
+      1,
+      2048,
+      128
+    ],
+    "microbatch": 1,
+    "scores": {
+      "T0_native_lape_null_description": {
+        "weight_relative_squared_error": 0.37974876165390015,
+        "functional_relative_squared_error": 0.3962017893791199,
+        "argmax_agreement": 0.515625,
+        "teacher_top1": 0.15625
+      },
+      "T1_native_lape_qwen_description": {
+        "weight_relative_squared_error": 0.39693695306777954,
+        "functional_relative_squared_error": 0.41862624883651733,
+        "argmax_agreement": 0.5,
+        "teacher_top1": 0.140625
+      },
+      "mismatched_qwen_description_control": {
+        "weight_relative_squared_error": 0.38119256496429443,
+        "functional_relative_squared_error": 0.4049379825592041,
+        "argmax_agreement": 0.5,
+        "teacher_top1": 0.140625
+      },
+      "T2_native_lape_direct_wemm_description": {
+        "weight_relative_squared_error": 0.676516056060791,
+        "functional_relative_squared_error": 0.6436538100242615,
+        "argmax_agreement": 0.515625,
+        "teacher_top1": 0.140625,
+        "relative_functional_error_reduction_vs_T1": -0.5375381066360755
+      },
+      "T3_native_lape_ridge_wemm_description": {
+        "weight_relative_squared_error": 0.3809486925601959,
+        "functional_relative_squared_error": 0.40488502383232117,
+        "argmax_agreement": 0.484375,
+        "teacher_top1": 0.15625,
+        "relative_functional_error_reduction_vs_T1": 0.03282456616704514
+      },
+      "T0_after_latent_refinement": {
+        "weight_relative_squared_error": 0.35772472620010376,
+        "functional_relative_squared_error": 0.36835795640945435,
+        "argmax_agreement": 0.546875,
+        "teacher_top1": 0.109375
+      }
+    },
+    "refinement_window_token_loss": [
+      [
+        0.37974876165390015,
+        0.3909814953804016,
+        0.37434592843055725,
+        0.35772472620010376
+      ]
+    ],
+    "bridge": {
+      "method": "centered ridge",
+      "alpha": 0.1,
+      "fit_rows": 12,
+      "fit_manifest_sha256": "923a4eb7497c8c990836ea4968d2909433eaca426a426b23b3f263f3f04933de",
+      "direct_to_qwen_cosine": 0.04766760393977165,
+      "aligned_to_qwen_cosine": 0.5861109495162964
+    },
+    "peak_torch_allocated_bytes": 4391392256,
+    "peak_host_rss_bytes": 3719786496,
+    "seconds_after_load": 6.703000000008615,
+    "artifacts_sha256": {
+      "aligned_wemm_description.npy": "2ac5731647a2f3b86eed1937d0eca4030bff7d4bfa0f25f07f859e2b387c8299",
+      "theta_latents.npy": "97760e9fcdc66a97956eaf4c94d641722d3fc87160c182b9d78ab3e9cc5d8680"
+    }
+  }
+}

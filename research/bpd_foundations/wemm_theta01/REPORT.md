@@ -1,6 +1,6 @@
 # WEMM-THETA-01: initial qualification
 
-The official WeMM Q8_0 model produced text vectors on the RTX 5080 Laptop GPU through the native Windows CUDA runner. Two uncapped attempts reached the host RAM stop threshold. A run with 14 GPU offload slots and a 12 GiB process working-set cap completed four cases, including bit-identical FP32 vectors for an exact repeat. Whether these vectors improve Theta-1B conditioning remains open.
+The official WeMM Q8_0 model produced text vectors on the RTX 5080 Laptop GPU through the native Windows CUDA runner. A small Theta-1B comparison found 3.28% less relative squared logit error with ridge-aligned WeMM than with the matched native Qwen description. The null description scored better than either. This single-root trial qualifies the path from both encoders through the frozen Theta decoder. It leaves the 5% held-out functional gate unmet.
 
 The authorized starting repository is MoralityLabAI/BPD, base e738b09ec2862f085e8b0ea93ca10c4df8860cba, branch research/wemm-theta-01. Prior work in ../nan_theta01 includes native Qwen LAPE receipts and a Theta-200M investigation; it does not establish a Theta-1B or WeMM baseline. Read that work and AGENTS.md before proceeding. Do not use sealed cohorts.
 
@@ -25,7 +25,7 @@ Pins were resolved from public endpoints on 2026-12-14. The Q8 file and native p
 
 ## Next decision
 
-First measure warm throughput and memory pressure on the capped runtime, then revalidate the local Theta-1B and Qwen checkpoints and establish the native Qwen baseline. Pair the same texts in Qwen and WeMM, freeze family splits, and compare direct and training-only aligned WeMM descriptions at fixed native LAPE. The adapter gate remains 5% relative improvement on a registered held-out functional metric. The repository requires its mechanistic-resolution preflight before interpreting benchmarks. Independent development-unit effects and matched shams are pending.
+First freeze a larger public development corpus with disjoint model families and competent source checkpoints. Include the null description and mismatched description alongside matched Qwen. Compare all registered bridges and controls on that corpus, measure warm WeMM throughput and paging, and use independently paired development effects and matched shams for the repository's mechanistic-resolution preflight. The adapter gate remains 5% relative improvement over native Qwen on a registered held-out functional metric. The one-root engineering smoke does not resolve it.
 
 ## Earlier storage qualification, 2026-12-14
 
@@ -50,3 +50,21 @@ The successful runner offloaded 13 repeating layers and the output slot. It repo
 Each vector had 2,048 finite components, terminal token 248077, and an L2 norm from 0.99997 to 1.00127. Each persisted FP32 vector is 8,192 bytes. The identical dog prompt produced the same SHA-256 twice. In this small sanity check the dog prompt scored cosine 0.823 with a related puppy sentence and 0.407 with an unrelated finance sentence. The four sequential cases totaled 61 input tokens in 182.4 seconds including initialization, or 0.022 documents/s and 0.334 tokens/s on that end-to-end measure. Warm throughput, sustained swap or pagefile traffic, power, PCIe traffic, and across-placement drift remain unmeasured.
 
 [Replay commands](REPLAY_WINDOWS.md) and [machine-readable results](windows_smoke_metrics.json) cover the three attempts. This is an engineering smoke test. The registered Theta comparisons and corpus evaluation remain pending.
+
+## Frozen Theta-1B description comparison, 2026-12-14
+
+On one seeded linear classification head, the verified Theta-1B checkpoint ran in BF16 with a microbatch of one. The four conditions used the same FP32 posterior latent and bundled native Qwen LAPE rows. The reference head achieved 9.38% teacher-label top-1 on 64 held-out synthetic feature vectors, close to chance on this ten-way task. The primary engineering measure is relative squared error against the source head's logits. The independent unit is the single model fixture, not the 64 repeated measurements.
+
+| Description | Relative squared logit error | Relative squared weight error |
+| --- | ---: | ---: |
+| T0 null | 0.39620 | 0.37975 |
+| T1 matched Qwen | 0.41863 | 0.39694 |
+| Mismatched Qwen control | 0.40494 | 0.38119 |
+| T2 direct WeMM | 0.64365 | 0.67652 |
+| T3 ridge-aligned WeMM | 0.40489 | 0.38095 |
+
+The ridge bridge used 12 generic descriptions across four fit families, a fixed ridge coefficient of 0.1, and no classifier-head description in training. The held-out description's cosine with its native Qwen direction rose from 0.04767 to 0.58611. Despite that geometric improvement, T3 reduced relative logit error by only 3.28% against T1, remained worse than T0, and was almost tied with mismatched Qwen. Direct truncation increased the same error by 53.75% versus T1. The better alignment on this one direction does not establish better task behavior. Independent development roots, matched shams, and uncertainty estimates remain unavailable.
+
+Three Adam steps on the frozen decoder's null-description latent reduced relative logit error from 0.39620 to 0.36836 in the comparison run. The separate null-only run reached 0.36758. The native Qwen worker streamed the repaired and verified weights in BF16 and produced 14 descriptions in 39.1 s. WeMM produced 13 validated FP32 vectors in 276.25 s with 14 offload slots and an 8 GiB working-set cap, including cold initialization. Device-wide peak VRAM was 13,852 MiB and peak working set was 8.00 GiB. The comparison process recorded 4.09 GiB peak PyTorch CUDA allocation and 3.46 GiB sampled host RSS. The two GPU models ran sequentially.
+
+[Replay](THETA_REPLAY_WINDOWS.md), [frozen pilot protocol](THETA_PILOT_PROTOCOL.md), and [machine-readable receipts](theta_development_metrics.json) include the failed attempts. This covers T0, T1, a mismatched-description control, T2 and a one-direction ridge T3 smoke. It does not cover the full placement sweep, corpus, alignment method comparison, T4, statistically matched T5/T6 controls, simultaneous residency or adapter training.
