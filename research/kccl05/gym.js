@@ -35,7 +35,7 @@ function run(start=0,end=64) {
  function primalUpdate(state,x,y,sign){let P=state.P,u=P.map(a=>dot(a,x));count(3);let q=1+sign*dot(x,u),s=sign/q;check(q>1e-10,"primal denominator");state.W=headWrite(state.W,x,y,u,q,sign);count(3*D*D);state.P=P.map((a,i)=>a.map((v,j)=>v-s*u[i]*u[j]))}
  function cgUpdate(state,ring,x,y,sign,tol,stats){let [u,q]=pcg(ring,x,state.g,tol,stats,sign);state.W=headWrite(state.W,x,y,u,q,sign)}
  function dualRemove(s){let Q=s.Q,A=s.A,n=Q.length,d=Q[0][0];check(d>0,"dual remove");count(n-1);let u=Q.slice(1).map(a=>a[0]/d);
-  count(2*(n-1)*(n-1));s.Q=Q.slice(1).map((a,i)=>a.slice(1).map((v,j)=>v-u[i]*Q[0][j]));s.A=A.slice(1).map((a,i)=>sub(a,mul(A[0],u[i])))}
+  count(2*(n-1)*(n-1));s.Q=Q.slice(1).map((a,i)=>a.slice(1).map((v,j)=>v-u[i]*Q[0][j+1]));s.A=A.slice(1).map((a,i)=>sub(a,mul(A[0],u[i])))}
  function dualAdd(s,ring,x,y){let k=ring.map(e=>dot(e.x,x)),q=s.Q.map(a=>dot(a,k));count(2);let d=L+dot(x,x)-dot(k,q);check(d>1e-10,"dual schur");count(1);let r=mul(sub(hot(y),Array.from({length:C},(_,i)=>dot(k,s.A.map(a=>a[i])))),1/d);
   count(q.length+1);let u=q.map(v=>v/d);count(2*q.length*q.length);s.Q=s.Q.map((a,i)=>[...a.map((v,j)=>v+q[i]*u[j]),-u[i]]);s.Q.push([...u.map(v=>-v),1/d]);s.A=s.A.map((a,i)=>sub(a,mul(r,q[i])));s.A.push(r)}
  function dualLogits(s,ring,x){let k=ring.map(e=>dot(e.x,x));return Array.from({length:C},(_,i)=>dot(k,s.A.map(a=>a[i])))}
@@ -76,7 +76,7 @@ function run(start=0,end=64) {
     for(let k=0;k<7;k++)measured(costs[names[k]].update,()=>{if(k===0)primalUpdate(states[k],x,y,1);else if(k===1)dualAdd(states[k],ring,x,y);else cgUpdate(states[k],ring,x,y,1,k===6?.05:1e-8,score[k]);if(k>=4)learn(states[k].g,x,true)});
     for(const g of randoms)learn(g,x,false);
     ring.push({x,q,y});
-    function test(a,label,key){let exact=null;for(let k=0;k<names.length;k++){let pred=measured(costs[names[k]].query,()=>predict(k,a));if(k===0)exact=pred;if(k===1||k>=2&&k<=5){let err=norm(sub(pred,exact));if(k===1)maxPrimalDual=Math.max(maxPrimalDual,err);else maxInverseError=Math.max(maxInverseError,err);check(err<(k===1?1e-7:1e-4),"cumulative parity")}score[k][key]+=+(argmax(pred)===label);score[k][key+"_den"]++}}
+    function test(a,label,key){let exact=null;for(let k=0;k<names.length;k++){let pred=measured(costs[names[k]].query,()=>predict(k,a));if(k===0)exact=pred;if(k===1||k>=2&&k<=5){let err=norm(sub(pred,exact));if(k===1)maxPrimalDual=Math.max(maxPrimalDual,err);else maxInverseError=Math.max(maxInverseError,err);check(err<(k===1?1e-7:1e-4),`cumulative parity root=${root} phase=${phase} t=${t} arm=${names[k]} err=${err}`)}score[k][key]+=+(argmax(pred)===label);score[k][key+"_den"]++}}
     for(const a of q)test(a,y,"new");
     if(t%4===3){for(const e of ring.slice(0,-1))for(const a of e.q)test(a,e.y,"old");if(expired)for(const a of expired.q)test(a,expired.y,"expired")}
    }
