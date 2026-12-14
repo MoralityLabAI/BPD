@@ -115,16 +115,18 @@ def fit(target, trace, labels, pipeline, vectors, basis, initial, dose, budget):
     return proposals, masks, gains, receipts, deltas
 
 
-def optimize(pipeline, vectors, basis, initial, dose, budget, masks, arms, feedback):
+def optimize(pipeline, vectors, basis, initial, dose, budget, masks, arms, feedback, *, feedback_overrides=None):
     proposals = {"initial": initial}
     receipts, deltas = {}, {}
+    overrides = feedback_overrides or {}
     for name, (mask, condition) in arms.items():
         components = basis[:, masks[mask]] if mask is not None else None
         weight = initial
         steps, matrices = [], []
+        arm_feedback = overrides.get(name, feedback)
         for round_index in range(gsf.ROUNDS):
             budget.check()
-            gradient, loss = feedback(weight)
+            gradient, loss = arm_feedback(weight)
             theta, singular = None, None
             if condition is not None:
                 theta, _ = theta_basis(pipeline, weight, vectors["qwen"], vectors[condition],
@@ -146,11 +148,11 @@ def optimize(pipeline, vectors, basis, initial, dose, budget, masks, arms, feedb
             })
             matrices.append(actual)
             weight = new
-        _, loss = feedback(weight)
+        _, loss = arm_feedback(weight)
         proposals[name] = weight
         receipts[name] = {"mask": mask, "theta_decoder": condition, "steps": steps, "fit_nll_after": loss}
         deltas[f"{name}_weight_steps"] = torch.stack(matrices).numpy()
-        print(f"{name} finished feedback, fit NLL {loss:.8f}", flush=True)
+        print(f"{name} finished feedback, fit loss {loss:.8f}", flush=True)
     return proposals, receipts, deltas
 
 

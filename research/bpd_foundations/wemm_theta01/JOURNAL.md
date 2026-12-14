@@ -47,3 +47,7 @@ Froze fresh in-domain role-specific prefixes and independently trained GSF-10 se
 ## 2026-12-14 — paired-head localization on eight blinded damage supports
 
 Trained and independently reproduced all eight fresh GSF-10 checkpoints and their prefix and lesion registries. Compared fit-only native clean/damaged output projections with the task-gradient mask and two within-period clean-head rotations. The intact pair raised average inverse-weight coverage by 22.1 percentage points. It did not improve repair under the same WeMM/Theta task-gradient rule. Both masks recovered 16 lesion errors and the intact-pair arm corrupted three additional clean cases. Strict EvalMath returned `NO_POSITIVE_PILOT_SIGNAL`. [Paired-head results](GSF_LOCALIZATION_RESULTS.md)
+
+## 2026-12-14 — clean-head feedback on a fixed BPD mask
+
+Trained and byte-replayed twelve new GSF-10 checkpoints. Kept the paired mask, dose, initial proposal and metadata vectors fixed. Clean KL with WeMM/Theta recovered 39 errors and corrupted 16 decisions compared with 21 and 31 under task NLL. Direct clean KL recovered 47 with 13 corruptions. Verified the paired and rotated teacher tensors, reproduced the FP64 gradient check after coarse FP32 differences missed the check tolerance, and corrected the recorded objective labels. Strict EvalMath returned `CALIBRATE_SHAMS` with exit 2. [Clean-head results](GSF_CLEAN_FEEDBACK_RESULTS.md)

@@ -92,3 +92,7 @@ An equal-dose exact inverse recovered all 17 previously correct decisions broken
 ## Paired-head lesion localization across eight new GSF-10 checkpoints
 
 Ranking by paired clean and damaged fit logits raised the captured squared norm of the known inverse weight from 73.2% to 95.3%, with all four damaged components found on all four leading-spectrum lesions. Under the same WeMM/Theta task-feedback rule, both masks repaired 16 of 33 damaged clean predictions and paired selection corrupted three more surviving decisions. The primary paired-minus-task effect was −0.39 percentage points. The known-support direct control still left 17 cases unrepaired, while the exact same-dose state inverse restored all 33. [Component localizations, controls, and replay](GSF_LOCALIZATION_RESULTS.md)
+
+## Clean-head feedback across twelve new GSF-10 checkpoints
+
+With the component mask and physical dose fixed, clean-head WeMM/Theta recovered 39 of 53 lesion errors, versus 21 with task feedback. It caused 16 corruptions, versus 31. Direct clean-head feedback recovered 47 and caused 13 corruptions. The primary clean-versus-task feedback effect was +2.86 percentage points, and strict EvalMath returned `CALIBRATE_SHAMS` on the unsealed twelve-root development cohort. [Clean-head repair results and replay](GSF_CLEAN_FEEDBACK_RESULTS.md)

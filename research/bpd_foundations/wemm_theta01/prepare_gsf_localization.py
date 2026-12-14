@@ -25,13 +25,13 @@ COUNTS = {"train": 256, "fit": 64, "development": 96}
 EARLIER = ("gsf_feedback_metrics.json", "gsf_component_metrics.json", "gsf_lesion_metrics.json")
 
 
-def prefixed_rows(gym, seed, role, count, seen):
+def prefixed_rows(gym, seed, role, count, seen, namespace=NAMESPACE):
     rows = []
     for index in range(count):
         parity = index % 2
         nonce = 0
         while True:
-            source = hashlib.sha256(f"{NAMESPACE}/{seed}/{role}/{index}/{nonce}".encode()).hexdigest()
+            source = hashlib.sha256(f"{namespace}/{seed}/{role}/{index}/{nonce}".encode()).hexdigest()
             rng = random.Random(int(source, 16))
             prefix = (rng.choice(range(parity, gym.VOCAB, 2)), *(
                 rng.randrange(gym.VOCAB) for _ in range(gym.PREFIX - 1)
@@ -46,10 +46,10 @@ def prefixed_rows(gym, seed, role, count, seen):
     return rows
 
 
-def lesion_roster():
+def lesion_roster(seeds=SEEDS, namespace=NAMESPACE):
     records = {}
-    for i, seed in enumerate(SEEDS):
-        digest = hashlib.sha256(f"{NAMESPACE}/lesion/{seed}".encode()).digest()
+    for i, seed in enumerate(seeds):
+        digest = hashlib.sha256(f"{namespace}/lesion/{seed}".encode()).digest()
         rng = random.Random(int.from_bytes(digest, "big"))
         if i % 2 == 0:
             tier, mask = "leading", rng.sample(range(8), 4)
@@ -59,18 +59,19 @@ def lesion_roster():
     return records
 
 
-def rosters(gym):
+def rosters(gym, seeds=SEEDS, namespace=NAMESPACE, earlier=EARLIER):
     seen = {tuple(gym.world(split, i)["prefix"]) for split in gym.SPLITS for i in range(1024)}
-    for name in EARLIER:
+    for name in earlier:
         receipt = json.loads(Path(__file__).with_name(name).read_text(encoding="utf-8"))
         groups = [receipt["roster"]] if "roster" in receipt else receipt["rosters"].values()
         seen.update(tuple(row["prefix"]) for group in groups for rows in group.values() for row in rows)
     excluded = len(seen)
-    return {str(seed): {role: prefixed_rows(gym, seed, role, count, seen) for role, count in COUNTS.items()}
-            for seed in SEEDS}, excluded
+    return {str(seed): {role: prefixed_rows(gym, seed, role, count, seen, namespace)
+                       for role, count in COUNTS.items()}
+            for seed in seeds}, excluded
 
 
-def main():
+def main(seeds=SEEDS, namespace=NAMESPACE, earlier=EARLIER):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", required=True, type=Path)
     parser.add_argument("--checkpoint", required=True, type=Path)
@@ -82,12 +83,12 @@ def main():
     budget.check()
     start = time.monotonic()
     gym, _ = gsf.target_model(args.source, args.checkpoint)
-    rows, excluded = rosters(gym)
+    rows, excluded = rosters(gym, seeds, namespace, earlier)
     args.out.mkdir()
-    write_json(args.out / "rosters.json", {"namespace": NAMESPACE, "roots": rows, "excluded_prefixes": excluded})
-    write_json(args.out / "lesions.json", lesion_roster())
+    write_json(args.out / "rosters.json", {"namespace": namespace, "roots": rows, "excluded_prefixes": excluded})
+    write_json(args.out / "lesions.json", lesion_roster(seeds, namespace))
     finished = {}
-    for seed in SEEDS:
+    for seed in seeds:
         budget.check()
         model, receipt = gym.fit_target("final_only", seed, rows[str(seed)]["train"], SETTINGS)
         if not math.isfinite(receipt["last_loss"]):

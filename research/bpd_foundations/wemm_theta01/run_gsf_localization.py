@@ -68,14 +68,14 @@ def select_masks(basis, gradients, lesion_components):
     return masks, {name: projection.tolist() for name, projection in projections.items()}
 
 
-def geometry(original, basis, masks, support, raw_deltas):
+def geometry(original, basis, masks, support, raw_deltas, specs=ARMS):
     atoms = basis.double()
     coeff = atoms.T @ original.double().flatten()
     squared = coeff[support].square().sum()
     inverse = 2 * atoms[:, support] @ coeff[support]
     overlaps = {name: sorted(set(mask.tolist()) & set(support)) for name, mask in masks.items()}
     alignment = {}
-    for name in ARMS:
+    for name in specs:
         steps = torch.from_numpy(raw_deltas[f"{name}_weight_steps"]).sum(0).flatten()
         alignment[name] = float(torch.nn.functional.cosine_similarity(steps, inverse, dim=0))
     return {
