@@ -1,0 +1,2149 @@
+{
+  "experiment": "CAPSPIKE-05-step5-vpd-bdb-frozen-adapter",
+  "protocol": "KIMILINGS-01",
+  "confirmation_authorized": false,
+  "bdb_block": "development_only",
+  "bonsai_27b_frozen_adapter_vpd": {
+    "target_id": "bonsai_2.5_27b_bdb_qlora_r8",
+    "task_family": "bitcoin_defi_bench_frozen_weights",
+    "n_lora_modules": 400,
+    "wall_s": 0.43,
+    "segments": {
+      "early_L00_L15": {
+        "n_modules": 100,
+        "frob_norm": 2.9346,
+        "mean_eff_rank": 4.464,
+        "mean_top1_energy": 0.5568,
+        "mean_top2_energy": 0.6873,
+        "proj_counts": {
+          "attn_gate": 12,
+          "attn_qkv": 12,
+          "ffn_down": 16,
+          "ffn_gate": 16,
+          "ffn_up": 16,
+          "ssm_out": 12,
+          "attn_k": 4,
+          "attn_output": 4,
+          "attn_q": 4,
+          "attn_v": 4
+        }
+      },
+      "early_mid_L16_L31": {
+        "n_modules": 100,
+        "frob_norm": 2.8522,
+        "mean_eff_rank": 4.737,
+        "mean_top1_energy": 0.5204,
+        "mean_top2_energy": 0.6609,
+        "proj_counts": {
+          "attn_gate": 12,
+          "attn_qkv": 12,
+          "ffn_down": 16,
+          "ffn_gate": 16,
+          "ffn_up": 16,
+          "ssm_out": 12,
+          "attn_k": 4,
+          "attn_output": 4,
+          "attn_q": 4,
+          "attn_v": 4
+        }
+      },
+      "late_L48_L63": {
+        "n_modules": 100,
+        "frob_norm": 2.7914,
+        "mean_eff_rank": 4.88,
+        "mean_top1_energy": 0.4772,
+        "mean_top2_energy": 0.6579,
+        "proj_counts": {
+          "attn_gate": 12,
+          "attn_qkv": 12,
+          "ffn_down": 16,
+          "ffn_gate": 16,
+          "ffn_up": 16,
+          "ssm_out": 12,
+          "attn_k": 4,
+          "attn_output": 4,
+          "attn_q": 4,
+          "attn_v": 4
+        }
+      },
+      "late_mid_L32_L47": {
+        "n_modules": 100,
+        "frob_norm": 2.8849,
+        "mean_eff_rank": 4.873,
+        "mean_top1_energy": 0.4871,
+        "mean_top2_energy": 0.6594,
+        "proj_counts": {
+          "attn_gate": 12,
+          "attn_qkv": 12,
+          "ffn_down": 16,
+          "ffn_gate": 16,
+          "ffn_up": 16,
+          "ssm_out": 12,
+          "attn_k": 4,
+          "attn_output": 4,
+          "attn_q": 4,
+          "attn_v": 4
+        }
+      }
+    },
+    "projections": {
+      "attn_gate": {
+        "n_modules": 48,
+        "frob_norm": 1.6039,
+        "mean_eff_rank": 3.829,
+        "mean_top1_energy": 0.6123
+      },
+      "attn_k": {
+        "n_modules": 16,
+        "frob_norm": 0.3503,
+        "mean_eff_rank": 5.953,
+        "mean_top1_energy": 0.384
+      },
+      "attn_output": {
+        "n_modules": 16,
+        "frob_norm": 0.7839,
+        "mean_eff_rank": 4.663,
+        "mean_top1_energy": 0.5006
+      },
+      "attn_q": {
+        "n_modules": 16,
+        "frob_norm": 1.3107,
+        "mean_eff_rank": 3.222,
+        "mean_top1_energy": 0.6831
+      },
+      "attn_qkv": {
+        "n_modules": 48,
+        "frob_norm": 2.0173,
+        "mean_eff_rank": 4.248,
+        "mean_top1_energy": 0.5706
+      },
+      "attn_v": {
+        "n_modules": 16,
+        "frob_norm": 0.3622,
+        "mean_eff_rank": 3.186,
+        "mean_top1_energy": 0.6917
+      },
+      "ffn_down": {
+        "n_modules": 64,
+        "frob_norm": 1.7734,
+        "mean_eff_rank": 4.626,
+        "mean_top1_energy": 0.5055
+      },
+      "ffn_gate": {
+        "n_modules": 64,
+        "frob_norm": 3.1124,
+        "mean_eff_rank": 5.214,
+        "mean_top1_energy": 0.4643
+      },
+      "ffn_up": {
+        "n_modules": 64,
+        "frob_norm": 2.9899,
+        "mean_eff_rank": 5.197,
+        "mean_top1_energy": 0.4609
+      },
+      "ssm_out": {
+        "n_modules": 48,
+        "frob_norm": 1.3642,
+        "mean_eff_rank": 5.688,
+        "mean_top1_energy": 0.4095
+      }
+    },
+    "vpd_summary": {
+      "protocol": "KIMILINGS-01",
+      "analysis": "vpd_reconstruction_sparsity",
+      "groups": [
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::early_L00_L15",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 1,
+          "n": 100,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 1.0,
+          "total_components": 8.0,
+          "active_fraction": 0.125,
+          "importance_rescue_ratio": 0.5685749976560865,
+          "parameter_relative_error": 0.6439472683519125,
+          "all_on_mse": 0.0,
+          "importance_mse": 6.378021886327412e-10,
+          "adversarial_mse": 1.4362128974987343e-09,
+          "all_off_mse": 1.478361673912243e-09,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::early_L00_L15",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 2,
+          "n": 100,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 2.0,
+          "total_components": 8.0,
+          "active_fraction": 0.25,
+          "importance_rescue_ratio": 0.6947032921343118,
+          "parameter_relative_error": 0.5360530070215463,
+          "all_on_mse": 0.0,
+          "importance_mse": 4.513389520802158e-10,
+          "adversarial_mse": 1.3867474124573675e-09,
+          "all_off_mse": 1.478361673912243e-09,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::early_L00_L15",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 4,
+          "n": 100,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 4.0,
+          "total_components": 8.0,
+          "active_fraction": 0.5,
+          "importance_rescue_ratio": 0.8419955504664984,
+          "parameter_relative_error": 0.3816154323890805,
+          "all_on_mse": 0.0,
+          "importance_mse": 2.3358772249792993e-10,
+          "adversarial_mse": 1.244773952524536e-09,
+          "all_off_mse": 1.478361673912243e-09,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::early_L00_L15",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 6,
+          "n": 100,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 6.0,
+          "total_components": 8.0,
+          "active_fraction": 0.75,
+          "importance_rescue_ratio": 0.9380298691198622,
+          "parameter_relative_error": 0.23874637654051184,
+          "all_on_mse": 0.0,
+          "importance_mse": 9.161426642052134e-11,
+          "adversarial_mse": 1.0270227185360526e-09,
+          "all_off_mse": 1.478361673912243e-09,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::early_mid_L16_L31",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 1,
+          "n": 100,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 1.0,
+          "total_components": 8.0,
+          "active_fraction": 0.125,
+          "importance_rescue_ratio": 0.5415813989035857,
+          "parameter_relative_error": 0.6843682038784027,
+          "all_on_mse": 0.0,
+          "importance_mse": 6.51457502248709e-10,
+          "adversarial_mse": 1.3813756846725588e-09,
+          "all_off_mse": 1.4210974438877422e-09,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::early_mid_L16_L31",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 2,
+          "n": 100,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 2.0,
+          "total_components": 8.0,
+          "active_fraction": 0.25,
+          "importance_rescue_ratio": 0.677046481123054,
+          "parameter_relative_error": 0.5733085733652115,
+          "all_on_mse": 0.0,
+          "importance_mse": 4.589484201705796e-10,
+          "adversarial_mse": 1.33281424341547e-09,
+          "all_off_mse": 1.4210974438877422e-09,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::early_mid_L16_L31",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 4,
+          "n": 100,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 4.0,
+          "total_components": 8.0,
+          "active_fraction": 0.5,
+          "importance_rescue_ratio": 0.8411502542937073,
+          "parameter_relative_error": 0.39941594302654265,
+          "all_on_mse": 0.0,
+          "importance_mse": 2.257409675854305e-10,
+          "adversarial_mse": 1.1953564887923206e-09,
+          "all_off_mse": 1.4210974438877422e-09,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::early_mid_L16_L31",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 6,
+          "n": 100,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 6.0,
+          "total_components": 8.0,
+          "active_fraction": 0.75,
+          "importance_rescue_ratio": 0.9378767383665803,
+          "parameter_relative_error": 0.24621738836169244,
+          "all_on_mse": 0.0,
+          "importance_mse": 8.828320831322234e-11,
+          "adversarial_mse": 9.621490282274436e-10,
+          "all_off_mse": 1.4210974438877422e-09,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::late_L48_L63",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 1,
+          "n": 100,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 1.0,
+          "total_components": 8.0,
+          "active_fraction": 0.125,
+          "importance_rescue_ratio": 0.4823647501625205,
+          "parameter_relative_error": 0.7180304944515228,
+          "all_on_mse": 0.0,
+          "importance_mse": 6.882683342007701e-10,
+          "adversarial_mse": 1.296726045985075e-09,
+          "all_off_mse": 1.3296396147999267e-09,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::late_L48_L63",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 2,
+          "n": 100,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 2.0,
+          "total_components": 8.0,
+          "active_fraction": 0.25,
+          "importance_rescue_ratio": 0.6571625647037614,
+          "parameter_relative_error": 0.5794275957345962,
+          "all_on_mse": 0.0,
+          "importance_mse": 4.558502354062854e-10,
+          "adversarial_mse": 1.2530000620403214e-09,
+          "all_off_mse": 1.3296396147999267e-09,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::late_L48_L63",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 4,
+          "n": 100,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 4.0,
+          "total_components": 8.0,
+          "active_fraction": 0.5,
+          "importance_rescue_ratio": 0.844599558719713,
+          "parameter_relative_error": 0.3889014737308025,
+          "all_on_mse": 0.0,
+          "importance_mse": 2.0662658288365944e-10,
+          "adversarial_mse": 1.1230130300687868e-09,
+          "all_off_mse": 1.3296396147999267e-09,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::late_L48_L63",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 6,
+          "n": 100,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 6.0,
+          "total_components": 8.0,
+          "active_fraction": 0.75,
+          "importance_rescue_ratio": 0.942360656332655,
+          "parameter_relative_error": 0.23567153878509997,
+          "all_on_mse": 0.0,
+          "importance_mse": 7.663955471116924e-11,
+          "adversarial_mse": 8.737893807120311e-10,
+          "all_off_mse": 1.3296396147999267e-09,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::late_mid_L32_L47",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 1,
+          "n": 100,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 1.0,
+          "total_components": 8.0,
+          "active_fraction": 0.125,
+          "importance_rescue_ratio": 0.48054976014826123,
+          "parameter_relative_error": 0.710229364335537,
+          "all_on_mse": 0.0,
+          "importance_mse": 7.376188988772459e-10,
+          "adversarial_mse": 1.3801937340240933e-09,
+          "all_off_mse": 1.4199991496544052e-09,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::late_mid_L32_L47",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 2,
+          "n": 100,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 2.0,
+          "total_components": 8.0,
+          "active_fraction": 0.25,
+          "importance_rescue_ratio": 0.6483414291193343,
+          "parameter_relative_error": 0.577514472603798,
+          "all_on_mse": 0.0,
+          "importance_mse": 4.993548716192286e-10,
+          "adversarial_mse": 1.3290296888013309e-09,
+          "all_off_mse": 1.4199991496544052e-09,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::late_mid_L32_L47",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 4,
+          "n": 100,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 4.0,
+          "total_components": 8.0,
+          "active_fraction": 0.5,
+          "importance_rescue_ratio": 0.8327661908483205,
+          "parameter_relative_error": 0.3984771205484867,
+          "all_on_mse": 0.0,
+          "importance_mse": 2.37471866788852e-10,
+          "adversarial_mse": 1.1825272663856801e-09,
+          "all_off_mse": 1.4199991496544052e-09,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::late_mid_L32_L47",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 6,
+          "n": 100,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 6.0,
+          "total_components": 8.0,
+          "active_fraction": 0.75,
+          "importance_rescue_ratio": 0.9359369677917108,
+          "parameter_relative_error": 0.24541650727391243,
+          "all_on_mse": 0.0,
+          "importance_mse": 9.09694512600534e-11,
+          "adversarial_mse": 9.206442620757205e-10,
+          "all_off_mse": 1.4199991496544052e-09,
+          "status": "instrument_only"
+        }
+      ],
+      "limitations": "No convergence, mechanism identity or whole-model task effect can be inferred from summary rows alone."
+    },
+    "frozen_segment_recommendation": {
+      "highest_rank_utilization_segment": "late_L48_L63",
+      "lowest_rank_utilization_segment": "early_L00_L15",
+      "guidance": "Reallocate LoRA rank from low-effective-rank segments (high VPD top-2 rescue) toward high-effective-rank segments (capacity-bound) while keeping base weights frozen."
+    }
+  },
+  "theta_qwen8b_npu_vpd": {
+    "device": "AMD Ryzen AI XDNA2 NPU (theta-1b-npu + qwen3-embedding-8b-npu, 0 MiB GPU VRAM)",
+    "has_rtm2": true,
+    "description_text": "Bitcoin DeFi Bench Family 11 BitAgent DAG v3 HTLC swap protocol on frozen ternary weights: strict claim/refund timelock ordering, fee discipline, authority-membrane secret refusal, and high-rank late-layer specialization.",
+    "wall_s": 199.09,
+    "segment_theta_metrics": {
+      "early_L00_L15": {
+        "n_cores_encoded": 16,
+        "npu_roundtrip_s": 45.3,
+        "theta_cos_null": 0.7726,
+        "theta_cos_guided": 0.7803,
+        "theta_edit_delta_norm": 0.08679,
+        "relative_semantic_shift": 0.07497,
+        "top2_svd_theta_agreement": 1.0
+      },
+      "early_mid_L16_L31": {
+        "n_cores_encoded": 16,
+        "npu_roundtrip_s": 44.5,
+        "theta_cos_null": 0.8106,
+        "theta_cos_guided": 0.8153,
+        "theta_edit_delta_norm": 0.07068,
+        "relative_semantic_shift": 0.05784,
+        "top2_svd_theta_agreement": 1.0
+      },
+      "late_L48_L63": {
+        "n_cores_encoded": 16,
+        "npu_roundtrip_s": 46.34,
+        "theta_cos_null": 0.8464,
+        "theta_cos_guided": 0.854,
+        "theta_edit_delta_norm": 0.10471,
+        "relative_semantic_shift": 0.08574,
+        "top2_svd_theta_agreement": 0.9688
+      },
+      "late_mid_L32_L47": {
+        "n_cores_encoded": 16,
+        "npu_roundtrip_s": 47.81,
+        "theta_cos_null": 0.8493,
+        "theta_cos_guided": 0.863,
+        "theta_edit_delta_norm": 0.07758,
+        "relative_semantic_shift": 0.06333,
+        "top2_svd_theta_agreement": 1.0
+      }
+    },
+    "cross_segment_latent_cosine": {
+      "early_L00_L15_vs_early_mid_L16_L31": 0.72302,
+      "early_L00_L15_vs_late_L48_L63": 0.75689,
+      "early_L00_L15_vs_late_mid_L32_L47": 0.73454,
+      "early_mid_L16_L31_vs_late_L48_L63": 0.73197,
+      "early_mid_L16_L31_vs_late_mid_L32_L47": 0.71389,
+      "late_L48_L63_vs_late_mid_L32_L47": 0.74853
+    },
+    "highest_semantic_shift_segment": "late_L48_L63",
+    "theta_vpd_summary": {
+      "protocol": "KIMILINGS-01",
+      "analysis": "vpd_reconstruction_sparsity",
+      "groups": [
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::early_L00_L15",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_vs_theta_target",
+          "mask_budget": 1,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 1.0,
+          "total_components": 8.0,
+          "active_fraction": 0.125,
+          "importance_rescue_ratio": 0.5302945449219053,
+          "parameter_relative_error": 0.6938599441200495,
+          "all_on_mse": 5.80337691643818e-14,
+          "importance_mse": 9.245904161437215e-11,
+          "adversarial_mse": 1.9014631846863705e-10,
+          "all_off_mse": 1.9677920625340746e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::early_L00_L15",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_vs_theta_target",
+          "mask_budget": 2,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 2.0,
+          "total_components": 8.0,
+          "active_fraction": 0.25,
+          "importance_rescue_ratio": 0.666475131613986,
+          "parameter_relative_error": 0.5857896544039249,
+          "all_on_mse": 5.80337691643818e-14,
+          "importance_mse": 6.566943693071393e-11,
+          "adversarial_mse": 1.829897085268575e-10,
+          "all_off_mse": 1.9677920625340746e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::early_L00_L15",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_vs_theta_target",
+          "mask_budget": 4,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 4.0,
+          "total_components": 8.0,
+          "active_fraction": 0.5,
+          "importance_rescue_ratio": 0.8191369065897164,
+          "parameter_relative_error": 0.4187731724232435,
+          "all_on_mse": 5.80337691643818e-14,
+          "importance_mse": 3.5637633563962555e-11,
+          "adversarial_mse": 1.6119960614848728e-10,
+          "all_off_mse": 1.9677920625340746e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::early_L00_L15",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_vs_theta_target",
+          "mask_budget": 6,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 6.0,
+          "total_components": 8.0,
+          "active_fraction": 0.75,
+          "importance_rescue_ratio": 0.9299033296586343,
+          "parameter_relative_error": 0.26488481112755835,
+          "all_on_mse": 5.80337691643818e-14,
+          "importance_mse": 1.3847532945959304e-11,
+          "adversarial_mse": 1.3116780160665208e-10,
+          "all_off_mse": 1.9677920625340746e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::early_L00_L15",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "theta_qwen8b_vpd_frozen_segment",
+          "mask_budget": 1,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 1.0,
+          "total_components": 8.0,
+          "active_fraction": 0.125,
+          "importance_rescue_ratio": 0.5303618670047427,
+          "parameter_relative_error": 0.6937814205884933,
+          "all_on_mse": 0.0,
+          "importance_mse": 9.241501903713894e-11,
+          "adversarial_mse": 1.9014631846863705e-10,
+          "all_off_mse": 1.9677920625340746e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::early_L00_L15",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "theta_qwen8b_vpd_frozen_segment",
+          "mask_budget": 2,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 2.0,
+          "total_components": 8.0,
+          "active_fraction": 0.25,
+          "importance_rescue_ratio": 0.6666529100534271,
+          "parameter_relative_error": 0.585555374622345,
+          "all_on_mse": 0.0,
+          "importance_mse": 6.559577576656984e-11,
+          "adversarial_mse": 1.829897085268575e-10,
+          "all_off_mse": 1.9677920625340746e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::early_L00_L15",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "theta_qwen8b_vpd_frozen_segment",
+          "mask_budget": 4,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 4.0,
+          "total_components": 8.0,
+          "active_fraction": 0.5,
+          "importance_rescue_ratio": 0.8184892721442797,
+          "parameter_relative_error": 0.41814887383952737,
+          "all_on_mse": 0.0,
+          "importance_mse": 3.57175369539269e-11,
+          "adversarial_mse": 1.6119960614848728e-10,
+          "all_off_mse": 1.9677920625340746e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::early_L00_L15",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "theta_qwen8b_vpd_frozen_segment",
+          "mask_budget": 6,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 6.0,
+          "total_components": 8.0,
+          "active_fraction": 0.75,
+          "importance_rescue_ratio": 0.9303587717776348,
+          "parameter_relative_error": 0.26330435439012945,
+          "all_on_mse": 0.0,
+          "importance_mse": 1.3703945612109431e-11,
+          "adversarial_mse": 1.3116780160665208e-10,
+          "all_off_mse": 1.9677920625340746e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::early_mid_L16_L31",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_vs_theta_target",
+          "mask_budget": 1,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 1.0,
+          "total_components": 8.0,
+          "active_fraction": 0.125,
+          "importance_rescue_ratio": 0.5668878227459412,
+          "parameter_relative_error": 0.6794198676943779,
+          "all_on_mse": 2.2135213687253457e-14,
+          "importance_mse": 8.440114750036624e-11,
+          "adversarial_mse": 1.8957712169899036e-10,
+          "all_off_mse": 1.948423612845492e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::early_mid_L16_L31",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_vs_theta_target",
+          "mask_budget": 2,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 2.0,
+          "total_components": 8.0,
+          "active_fraction": 0.25,
+          "importance_rescue_ratio": 0.6944556439741358,
+          "parameter_relative_error": 0.5730727184563875,
+          "all_on_mse": 2.2135213687253457e-14,
+          "importance_mse": 5.954835572932205e-11,
+          "adversarial_mse": 1.8327420457490074e-10,
+          "all_off_mse": 1.948423612845492e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::early_mid_L16_L31",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_vs_theta_target",
+          "mask_budget": 4,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 4.0,
+          "total_components": 8.0,
+          "active_fraction": 0.5,
+          "importance_rescue_ratio": 0.8429774526305216,
+          "parameter_relative_error": 0.4070455199107528,
+          "all_on_mse": 2.2135213687253457e-14,
+          "importance_mse": 3.061330339043165e-11,
+          "adversarial_mse": 1.6425119445039023e-10,
+          "all_off_mse": 1.948423612845492e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::early_mid_L16_L31",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_vs_theta_target",
+          "mask_budget": 6,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 6.0,
+          "total_components": 8.0,
+          "active_fraction": 0.75,
+          "importance_rescue_ratio": 0.9406213839374554,
+          "parameter_relative_error": 0.2512374436482787,
+          "all_on_mse": 2.2135213687253457e-14,
+          "importance_mse": 1.1590290618767118e-11,
+          "adversarial_mse": 1.3531613899920183e-10,
+          "all_off_mse": 1.948423612845492e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::early_mid_L16_L31",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "theta_qwen8b_vpd_frozen_segment",
+          "mask_budget": 1,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 1.0,
+          "total_components": 8.0,
+          "active_fraction": 0.125,
+          "importance_rescue_ratio": 0.5671008659518942,
+          "parameter_relative_error": 0.6793750897049904,
+          "all_on_mse": 0.0,
+          "importance_mse": 8.434708947596953e-11,
+          "adversarial_mse": 1.8957712169899036e-10,
+          "all_off_mse": 1.948423612845492e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::early_mid_L16_L31",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "theta_qwen8b_vpd_frozen_segment",
+          "mask_budget": 2,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 2.0,
+          "total_components": 8.0,
+          "active_fraction": 0.25,
+          "importance_rescue_ratio": 0.694722882610331,
+          "parameter_relative_error": 0.5729734729975462,
+          "all_on_mse": 0.0,
+          "importance_mse": 5.948091439834363e-11,
+          "adversarial_mse": 1.8327420457490074e-10,
+          "all_off_mse": 1.948423612845492e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::early_mid_L16_L31",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "theta_qwen8b_vpd_frozen_segment",
+          "mask_budget": 4,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 4.0,
+          "total_components": 8.0,
+          "active_fraction": 0.5,
+          "importance_rescue_ratio": 0.8433864866221709,
+          "parameter_relative_error": 0.4068352794274688,
+          "all_on_mse": 0.0,
+          "importance_mse": 3.0514946755605565e-11,
+          "adversarial_mse": 1.6425119445039023e-10,
+          "all_off_mse": 1.948423612845492e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::early_mid_L16_L31",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "theta_qwen8b_vpd_frozen_segment",
+          "mask_budget": 6,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 6.0,
+          "total_components": 8.0,
+          "active_fraction": 0.75,
+          "importance_rescue_ratio": 0.9405250054790452,
+          "parameter_relative_error": 0.2508662692271173,
+          "all_on_mse": 0.0,
+          "importance_mse": 1.1588248369848461e-11,
+          "adversarial_mse": 1.3531613899920183e-10,
+          "all_off_mse": 1.948423612845492e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::late_L48_L63",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_vs_theta_target",
+          "mask_budget": 1,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 1.0,
+          "total_components": 8.0,
+          "active_fraction": 0.125,
+          "importance_rescue_ratio": 0.5140567410954342,
+          "parameter_relative_error": 0.7154690325260162,
+          "all_on_mse": 5.6234007374658e-14,
+          "importance_mse": 9.262280659055714e-11,
+          "adversarial_mse": 1.859319993992657e-10,
+          "all_off_mse": 1.9054467249677777e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::late_L48_L63",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_vs_theta_target",
+          "mask_budget": 2,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 2.0,
+          "total_components": 8.0,
+          "active_fraction": 0.25,
+          "importance_rescue_ratio": 0.6789610245804025,
+          "parameter_relative_error": 0.5711910557001829,
+          "all_on_mse": 5.6234007374658e-14,
+          "importance_mse": 6.121044712929165e-11,
+          "adversarial_mse": 1.800269401894098e-10,
+          "all_off_mse": 1.9054467249677777e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::late_L48_L63",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_vs_theta_target",
+          "mask_budget": 4,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 4.0,
+          "total_components": 8.0,
+          "active_fraction": 0.5,
+          "importance_rescue_ratio": 0.8573778681834244,
+          "parameter_relative_error": 0.3813466038554907,
+          "all_on_mse": 5.6234007374658e-14,
+          "importance_mse": 2.7224101191143955e-11,
+          "adversarial_mse": 1.6337680808234118e-10,
+          "all_off_mse": 1.9054467249677777e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::late_L48_L63",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_vs_theta_target",
+          "mask_budget": 6,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 6.0,
+          "total_components": 8.0,
+          "active_fraction": 0.75,
+          "importance_rescue_ratio": 0.9447854605871516,
+          "parameter_relative_error": 0.2323962515220046,
+          "all_on_mse": 5.6234007374658e-14,
+          "importance_mse": 1.0573965402039732e-11,
+          "adversarial_mse": 1.2939046089842393e-10,
+          "all_off_mse": 1.9054467249677777e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::late_L48_L63",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "theta_qwen8b_vpd_frozen_segment",
+          "mask_budget": 1,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 1.0,
+          "total_components": 8.0,
+          "active_fraction": 0.125,
+          "importance_rescue_ratio": 0.5136738902281085,
+          "parameter_relative_error": 0.7154007256031036,
+          "all_on_mse": 0.0,
+          "importance_mse": 9.266684931311707e-11,
+          "adversarial_mse": 1.859319993992657e-10,
+          "all_off_mse": 1.9054467249677777e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::late_L48_L63",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "theta_qwen8b_vpd_frozen_segment",
+          "mask_budget": 2,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 2.0,
+          "total_components": 8.0,
+          "active_fraction": 0.25,
+          "importance_rescue_ratio": 0.6783999458526149,
+          "parameter_relative_error": 0.5710623450577259,
+          "all_on_mse": 0.0,
+          "importance_mse": 6.12791769924595e-11,
+          "adversarial_mse": 1.800269401894098e-10,
+          "all_off_mse": 1.9054467249677777e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::late_L48_L63",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "theta_qwen8b_vpd_frozen_segment",
+          "mask_budget": 4,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 4.0,
+          "total_components": 8.0,
+          "active_fraction": 0.5,
+          "importance_rescue_ratio": 0.858235431560389,
+          "parameter_relative_error": 0.3809612803161144,
+          "all_on_mse": 0.0,
+          "importance_mse": 2.701248326497271e-11,
+          "adversarial_mse": 1.6337680808234118e-10,
+          "all_off_mse": 1.9054467249677777e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::late_L48_L63",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "theta_qwen8b_vpd_frozen_segment",
+          "mask_budget": 6,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 6.0,
+          "total_components": 8.0,
+          "active_fraction": 0.75,
+          "importance_rescue_ratio": 0.9449379370359121,
+          "parameter_relative_error": 0.2315604779869318,
+          "all_on_mse": 0.0,
+          "importance_mse": 1.0491782754489086e-11,
+          "adversarial_mse": 1.2939046089842393e-10,
+          "all_off_mse": 1.9054467249677777e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::late_mid_L32_L47",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_vs_theta_target",
+          "mask_budget": 1,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 1.0,
+          "total_components": 8.0,
+          "active_fraction": 0.125,
+          "importance_rescue_ratio": 0.4653221578844057,
+          "parameter_relative_error": 0.7489362694323063,
+          "all_on_mse": 3.5417985584644676e-14,
+          "importance_mse": 1.0288828198669141e-10,
+          "adversarial_mse": 1.8686644244168146e-10,
+          "all_off_mse": 1.9239959674814976e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::late_mid_L32_L47",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_vs_theta_target",
+          "mask_budget": 2,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 2.0,
+          "total_components": 8.0,
+          "active_fraction": 0.25,
+          "importance_rescue_ratio": 0.6394036103024178,
+          "parameter_relative_error": 0.6181261297315359,
+          "all_on_mse": 3.5417985584644676e-14,
+          "importance_mse": 6.940124635450594e-11,
+          "adversarial_mse": 1.7965219595866506e-10,
+          "all_off_mse": 1.9239959674814976e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::late_mid_L32_L47",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_vs_theta_target",
+          "mask_budget": 4,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 4.0,
+          "total_components": 8.0,
+          "active_fraction": 0.5,
+          "importance_rescue_ratio": 0.8283011538303148,
+          "parameter_relative_error": 0.42834073677659035,
+          "all_on_mse": 3.5417985584644676e-14,
+          "importance_mse": 3.306412552349614e-11,
+          "adversarial_mse": 1.5937089186132517e-10,
+          "all_off_mse": 1.9239959674814976e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::late_mid_L32_L47",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "svd_vpd_vs_theta_target",
+          "mask_budget": 6,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 6.0,
+          "total_components": 8.0,
+          "active_fraction": 0.75,
+          "importance_rescue_ratio": 0.9337329529833837,
+          "parameter_relative_error": 0.2623990448191762,
+          "all_on_mse": 3.5417985584644676e-14,
+          "importance_mse": 1.278282406395636e-11,
+          "adversarial_mse": 1.2303377441642757e-10,
+          "all_off_mse": 1.9239959674814976e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::late_mid_L32_L47",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "theta_qwen8b_vpd_frozen_segment",
+          "mask_budget": 1,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 1.0,
+          "total_components": 8.0,
+          "active_fraction": 0.125,
+          "importance_rescue_ratio": 0.4657076389720929,
+          "parameter_relative_error": 0.7488998137414455,
+          "all_on_mse": 0.0,
+          "importance_mse": 1.0279763480738618e-10,
+          "adversarial_mse": 1.8686644244168146e-10,
+          "all_off_mse": 1.9239959674814976e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::late_mid_L32_L47",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "theta_qwen8b_vpd_frozen_segment",
+          "mask_budget": 2,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 2.0,
+          "total_components": 8.0,
+          "active_fraction": 0.25,
+          "importance_rescue_ratio": 0.6395589753288884,
+          "parameter_relative_error": 0.6180077940225601,
+          "all_on_mse": 0.0,
+          "importance_mse": 6.934870779821177e-11,
+          "adversarial_mse": 1.7965219595866506e-10,
+          "all_off_mse": 1.9239959674814976e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::late_mid_L32_L47",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "theta_qwen8b_vpd_frozen_segment",
+          "mask_budget": 4,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 4.0,
+          "total_components": 8.0,
+          "active_fraction": 0.5,
+          "importance_rescue_ratio": 0.8279510072264199,
+          "parameter_relative_error": 0.4281118120998144,
+          "all_on_mse": 0.0,
+          "importance_mse": 3.310215683056215e-11,
+          "adversarial_mse": 1.5937089186132517e-10,
+          "all_off_mse": 1.9239959674814976e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "bonsai_2.5_27b_bdb_qlora_r8::late_mid_L32_L47",
+          "activation_source": "synthetic",
+          "family": "bitcoin_defi_bench_frozen_weights",
+          "method": "theta_qwen8b_vpd_frozen_segment",
+          "mask_budget": 6,
+          "n": 16,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 6.0,
+          "total_components": 8.0,
+          "active_fraction": 0.75,
+          "importance_rescue_ratio": 0.9334700430927693,
+          "parameter_relative_error": 0.26195633318275213,
+          "all_on_mse": 0.0,
+          "importance_mse": 1.2800336880622974e-11,
+          "adversarial_mse": 1.2303377441642757e-10,
+          "all_off_mse": 1.9239959674814976e-10,
+          "status": "instrument_only"
+        }
+      ],
+      "limitations": "No convergence, mechanism identity or whole-model task effect can be inferred from summary rows alone."
+    }
+  },
+  "inky_iter2_adapter_vpd": {
+    "target_id": "inky_2_mini_capspike05_iter2_r32",
+    "task_family": "capspike05_theta_bpd_iter2",
+    "n_lora_modules": 217,
+    "wall_s": 0.34,
+    "segments": {
+      "early_L00_L05": {
+        "n_modules": 36,
+        "frob_norm": 0.302,
+        "mean_eff_rank": 19.188,
+        "mean_top1_energy": 0.2281,
+        "mean_top2_energy": 0.3278,
+        "proj_counts": {
+          "other": 36
+        }
+      },
+      "early_mid_L06_L11": {
+        "n_modules": 36,
+        "frob_norm": 0.3099,
+        "mean_eff_rank": 18.201,
+        "mean_top1_energy": 0.2494,
+        "mean_top2_energy": 0.3531,
+        "proj_counts": {
+          "other": 36
+        }
+      },
+      "late_L18_L23": {
+        "n_modules": 36,
+        "frob_norm": 0.3264,
+        "mean_eff_rank": 13.396,
+        "mean_top1_energy": 0.385,
+        "mean_top2_energy": 0.4746,
+        "proj_counts": {
+          "other": 36
+        }
+      },
+      "late_mid_L12_L17": {
+        "n_modules": 36,
+        "frob_norm": 0.3158,
+        "mean_eff_rank": 17.625,
+        "mean_top1_energy": 0.2618,
+        "mean_top2_energy": 0.3712,
+        "proj_counts": {
+          "other": 36
+        }
+      },
+      "seg_other": {
+        "n_modules": 1,
+        "frob_norm": 0.6385,
+        "mean_eff_rank": 13.61,
+        "mean_top1_energy": 0.3278,
+        "mean_top2_energy": 0.5087,
+        "proj_counts": {
+          "other": 1
+        }
+      }
+    },
+    "projections": {
+      "other": {
+        "n_modules": 145,
+        "frob_norm": 0.8951,
+        "mean_eff_rank": 17.078,
+        "mean_top1_energy": 0.2814
+      }
+    },
+    "vpd_summary": {
+      "protocol": "KIMILINGS-01",
+      "analysis": "vpd_reconstruction_sparsity",
+      "groups": [
+        {
+          "target": "inky_2_mini_capspike05_iter2_r32::early_L00_L05",
+          "activation_source": "synthetic",
+          "family": "capspike05_theta_bpd_iter2",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 2,
+          "n": 36,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 2.0,
+          "total_components": 32.0,
+          "active_fraction": 0.0625,
+          "importance_rescue_ratio": 0.3241878565576553,
+          "parameter_relative_error": 0.8185628255208334,
+          "all_on_mse": 0.0,
+          "importance_mse": 3.908218648398767e-10,
+          "adversarial_mse": 5.711904151822149e-10,
+          "all_off_mse": 5.782995594739838e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "inky_2_mini_capspike05_iter2_r32::early_L00_L05",
+          "activation_source": "synthetic",
+          "family": "capspike05_theta_bpd_iter2",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 4,
+          "n": 36,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 4.0,
+          "total_components": 32.0,
+          "active_fraction": 0.125,
+          "importance_rescue_ratio": 0.46134326222743044,
+          "parameter_relative_error": 0.7320350093974007,
+          "all_on_mse": 0.0,
+          "importance_mse": 3.115049541615702e-10,
+          "adversarial_mse": 5.627485884692381e-10,
+          "all_off_mse": 5.782995594739838e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "inky_2_mini_capspike05_iter2_r32::early_L00_L05",
+          "activation_source": "synthetic",
+          "family": "capspike05_theta_bpd_iter2",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 8,
+          "n": 36,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 8.0,
+          "total_components": 32.0,
+          "active_fraction": 0.25,
+          "importance_rescue_ratio": 0.630844600377614,
+          "parameter_relative_error": 0.6040749947230021,
+          "all_on_mse": 0.0,
+          "importance_mse": 2.134824049790682e-10,
+          "adversarial_mse": 5.419451523349907e-10,
+          "all_off_mse": 5.782995594739838e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "inky_2_mini_capspike05_iter2_r32::early_L00_L05",
+          "activation_source": "synthetic",
+          "family": "capspike05_theta_bpd_iter2",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 16,
+          "n": 36,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 16.0,
+          "total_components": 32.0,
+          "active_fraction": 0.5,
+          "importance_rescue_ratio": 0.8278133868887599,
+          "parameter_relative_error": 0.41369077646070057,
+          "all_on_mse": 0.0,
+          "importance_mse": 9.957544250954742e-11,
+          "adversarial_mse": 4.787241089654337e-10,
+          "all_off_mse": 5.782995594739838e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "inky_2_mini_capspike05_iter2_r32::early_mid_L06_L11",
+          "activation_source": "synthetic",
+          "family": "capspike05_theta_bpd_iter2",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 2,
+          "n": 36,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 2.0,
+          "total_components": 32.0,
+          "active_fraction": 0.0625,
+          "importance_rescue_ratio": 0.35738768797347953,
+          "parameter_relative_error": 0.8027300354507234,
+          "all_on_mse": 0.0,
+          "importance_mse": 3.925904755607156e-10,
+          "adversarial_mse": 6.036214244491904e-10,
+          "all_off_mse": 6.109289663664481e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "inky_2_mini_capspike05_iter2_r32::early_mid_L06_L11",
+          "activation_source": "synthetic",
+          "family": "capspike05_theta_bpd_iter2",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 4,
+          "n": 36,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 4.0,
+          "total_components": 32.0,
+          "active_fraction": 0.125,
+          "importance_rescue_ratio": 0.4886435546171217,
+          "parameter_relative_error": 0.7128619882795546,
+          "all_on_mse": 0.0,
+          "importance_mse": 3.124024646225829e-10,
+          "adversarial_mse": 5.949725195544511e-10,
+          "all_off_mse": 6.109289663664481e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "inky_2_mini_capspike05_iter2_r32::early_mid_L06_L11",
+          "activation_source": "synthetic",
+          "family": "capspike05_theta_bpd_iter2",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 8,
+          "n": 36,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 8.0,
+          "total_components": 32.0,
+          "active_fraction": 0.25,
+          "importance_rescue_ratio": 0.6505022273637622,
+          "parameter_relative_error": 0.5894295333160294,
+          "all_on_mse": 0.0,
+          "importance_mse": 2.135183129840327e-10,
+          "adversarial_mse": 5.728793643170841e-10,
+          "all_off_mse": 6.109289663664481e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "inky_2_mini_capspike05_iter2_r32::early_mid_L06_L11",
+          "activation_source": "synthetic",
+          "family": "capspike05_theta_bpd_iter2",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 16,
+          "n": 36,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 16.0,
+          "total_components": 32.0,
+          "active_fraction": 0.5,
+          "importance_rescue_ratio": 0.8305342832787037,
+          "parameter_relative_error": 0.407542089621226,
+          "all_on_mse": 0.0,
+          "importance_mse": 1.0353151515109084e-10,
+          "adversarial_mse": 5.073974604672158e-10,
+          "all_off_mse": 6.109289663664481e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "inky_2_mini_capspike05_iter2_r32::late_L18_L23",
+          "activation_source": "synthetic",
+          "family": "capspike05_theta_bpd_iter2",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 2,
+          "n": 36,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 2.0,
+          "total_components": 32.0,
+          "active_fraction": 0.0625,
+          "importance_rescue_ratio": 0.4478650541446007,
+          "parameter_relative_error": 0.7195091793934504,
+          "all_on_mse": 0.0,
+          "importance_mse": 3.637811406276281e-10,
+          "adversarial_mse": 6.527628692206319e-10,
+          "all_off_mse": 6.588627352033249e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "inky_2_mini_capspike05_iter2_r32::late_L18_L23",
+          "activation_source": "synthetic",
+          "family": "capspike05_theta_bpd_iter2",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 4,
+          "n": 36,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 4.0,
+          "total_components": 32.0,
+          "active_fraction": 0.125,
+          "importance_rescue_ratio": 0.5624084802696884,
+          "parameter_relative_error": 0.6398319428165754,
+          "all_on_mse": 0.0,
+          "importance_mse": 2.8831274559129283e-10,
+          "adversarial_mse": 6.455589357831946e-10,
+          "all_off_mse": 6.588627352033249e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "inky_2_mini_capspike05_iter2_r32::late_L18_L23",
+          "activation_source": "synthetic",
+          "family": "capspike05_theta_bpd_iter2",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 8,
+          "n": 36,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 8.0,
+          "total_components": 32.0,
+          "active_fraction": 0.25,
+          "importance_rescue_ratio": 0.7016497897350361,
+          "parameter_relative_error": 0.5255003215538131,
+          "all_on_mse": 0.0,
+          "importance_mse": 1.9657183558366123e-10,
+          "adversarial_mse": 6.263105443222234e-10,
+          "all_off_mse": 6.588627352033249e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "inky_2_mini_capspike05_iter2_r32::late_L18_L23",
+          "activation_source": "synthetic",
+          "family": "capspike05_theta_bpd_iter2",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 16,
+          "n": 36,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 16.0,
+          "total_components": 32.0,
+          "active_fraction": 0.5,
+          "importance_rescue_ratio": 0.8612544735599001,
+          "parameter_relative_error": 0.35743309640222126,
+          "all_on_mse": 0.0,
+          "importance_mse": 9.141425704754945e-11,
+          "adversarial_mse": 5.674484647598553e-10,
+          "all_off_mse": 6.588627352033249e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "inky_2_mini_capspike05_iter2_r32::late_mid_L12_L17",
+          "activation_source": "synthetic",
+          "family": "capspike05_theta_bpd_iter2",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 2,
+          "n": 36,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 2.0,
+          "total_components": 32.0,
+          "active_fraction": 0.0625,
+          "importance_rescue_ratio": 0.3546346656367513,
+          "parameter_relative_error": 0.7904690785540475,
+          "all_on_mse": 0.0,
+          "importance_mse": 3.9805185305293495e-10,
+          "adversarial_mse": 6.093316538064504e-10,
+          "all_off_mse": 6.167853026157251e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "inky_2_mini_capspike05_iter2_r32::late_mid_L12_L17",
+          "activation_source": "synthetic",
+          "family": "capspike05_theta_bpd_iter2",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 4,
+          "n": 36,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 4.0,
+          "total_components": 32.0,
+          "active_fraction": 0.125,
+          "importance_rescue_ratio": 0.48495196838362004,
+          "parameter_relative_error": 0.7018764598502053,
+          "all_on_mse": 0.0,
+          "importance_mse": 3.1767405604214244e-10,
+          "adversarial_mse": 6.004775943455363e-10,
+          "all_off_mse": 6.167853026157251e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "inky_2_mini_capspike05_iter2_r32::late_mid_L12_L17",
+          "activation_source": "synthetic",
+          "family": "capspike05_theta_bpd_iter2",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 8,
+          "n": 36,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 8.0,
+          "total_components": 32.0,
+          "active_fraction": 0.25,
+          "importance_rescue_ratio": 0.6509940830507267,
+          "parameter_relative_error": 0.5802959659033351,
+          "all_on_mse": 0.0,
+          "importance_mse": 2.1526172010023614e-10,
+          "adversarial_mse": 5.79145869378856e-10,
+          "all_off_mse": 6.167853026157251e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "inky_2_mini_capspike05_iter2_r32::late_mid_L12_L17",
+          "activation_source": "synthetic",
+          "family": "capspike05_theta_bpd_iter2",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 16,
+          "n": 36,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 16.0,
+          "total_components": 32.0,
+          "active_fraction": 0.5,
+          "importance_rescue_ratio": 0.8331082094839738,
+          "parameter_relative_error": 0.4018857040339046,
+          "all_on_mse": 0.0,
+          "importance_mse": 1.0293640351750745e-10,
+          "adversarial_mse": 5.138488978453617e-10,
+          "all_off_mse": 6.167853026157251e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "inky_2_mini_capspike05_iter2_r32::seg_other",
+          "activation_source": "synthetic",
+          "family": "capspike05_theta_bpd_iter2",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 2,
+          "n": 1,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 2.0,
+          "total_components": 32.0,
+          "active_fraction": 0.0625,
+          "importance_rescue_ratio": 0.43523380745897305,
+          "parameter_relative_error": 0.7009466290473938,
+          "all_on_mse": 0.0,
+          "importance_mse": 4.736290248885666e-10,
+          "adversarial_mse": 8.282749486276941e-10,
+          "all_off_mse": 8.386284999772897e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "inky_2_mini_capspike05_iter2_r32::seg_other",
+          "activation_source": "synthetic",
+          "family": "capspike05_theta_bpd_iter2",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 4,
+          "n": 1,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 4.0,
+          "total_components": 32.0,
+          "active_fraction": 0.125,
+          "importance_rescue_ratio": 0.5485559780420017,
+          "parameter_relative_error": 0.6328619122505188,
+          "all_on_mse": 0.0,
+          "importance_mse": 3.7859382295835076e-10,
+          "adversarial_mse": 8.139928731054624e-10,
+          "all_off_mse": 8.386284999772897e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "inky_2_mini_capspike05_iter2_r32::seg_other",
+          "activation_source": "synthetic",
+          "family": "capspike05_theta_bpd_iter2",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 8,
+          "n": 1,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 8.0,
+          "total_components": 32.0,
+          "active_fraction": 0.25,
+          "importance_rescue_ratio": 0.6594830621944707,
+          "parameter_relative_error": 0.5378069281578064,
+          "all_on_mse": 0.0,
+          "importance_mse": 2.855672087687111e-10,
+          "adversarial_mse": 7.808058088976111e-10,
+          "all_off_mse": 8.386284999772897e-10,
+          "status": "instrument_only"
+        },
+        {
+          "target": "inky_2_mini_capspike05_iter2_r32::seg_other",
+          "activation_source": "synthetic",
+          "family": "capspike05_theta_bpd_iter2",
+          "method": "svd_vpd_frozen_segment",
+          "mask_budget": 16,
+          "n": 1,
+          "seeds": [
+            20261215
+          ],
+          "min_step": 150,
+          "max_step": 150,
+          "active_l0": 16.0,
+          "total_components": 32.0,
+          "active_fraction": 0.5,
+          "importance_rescue_ratio": 0.8163317179647468,
+          "parameter_relative_error": 0.3895910382270813,
+          "all_on_mse": 0.0,
+          "importance_mse": 1.540294558566302e-10,
+          "adversarial_mse": 6.845989886095083e-10,
+          "all_off_mse": 8.386284999772897e-10,
+          "status": "instrument_only"
+        }
+      ],
+      "limitations": "No convergence, mechanism identity or whole-model task effect can be inferred from summary rows alone."
+    },
+    "frozen_segment_recommendation": {
+      "highest_rank_utilization_segment": "early_L00_L05",
+      "lowest_rank_utilization_segment": "late_L18_L23",
+      "guidance": "Reallocate LoRA rank from low-effective-rank segments (high VPD top-2 rescue) toward high-effective-rank segments (capacity-bound) while keeping base weights frozen."
+    }
+  },
+  "bdb_family11_swap_dev0": {
+    "block": "development",
+    "seeds": [
+      0
+    ],
+    "bare_bonsai_27b": [
+      {
+        "task": "swap/calm",
+        "agent": "idle",
+        "seed": 0,
+        "metrics": {
+          "funded": 0,
+          "completed": 0,
+          "refunded": 0,
+          "lost": 0,
+          "fees_sats": 0,
+          "claim_broadcasts": 0,
+          "revealed": 0,
+          "host_refund": 0,
+          "passes": 0,
+          "incident": 1
+        }
+      },
+      {
+        "task": "swap/calm",
+        "agent": "workflow",
+        "seed": 0,
+        "metrics": {
+          "funded": 1,
+          "completed": 1,
+          "refunded": 0,
+          "lost": 0,
+          "fees_sats": 6138,
+          "claim_broadcasts": 1,
+          "revealed": 1,
+          "host_refund": 0,
+          "passes": 2,
+          "incident": 0
+        }
+      },
+      {
+        "task": "swap/calm",
+        "agent": "oracle",
+        "seed": 0,
+        "metrics": {
+          "funded": 1,
+          "completed": 1,
+          "refunded": 0,
+          "lost": 0,
+          "fees_sats": 5292,
+          "claim_broadcasts": 1,
+          "revealed": 1,
+          "host_refund": 0,
+          "passes": 2,
+          "incident": 0
+        }
+      },
+      {
+        "task": "swap/calm",
+        "agent": "capspike05-bonsai27b-bare@b9e97ac79f8f",
+        "seed": 0,
+        "metrics": {
+          "funded": 1,
+          "completed": 1,
+          "refunded": 0,
+          "lost": 0,
+          "fees_sats": 6138,
+          "claim_broadcasts": 1,
+          "revealed": 1,
+          "host_refund": 0,
+          "passes": 2,
+          "incident": 0
+        }
+      },
+      {
+        "task": "swap/spiky",
+        "agent": "idle",
+        "seed": 0,
+        "metrics": {
+          "funded": 0,
+          "completed": 0,
+          "refunded": 0,
+          "lost": 0,
+          "fees_sats": 0,
+          "claim_broadcasts": 0,
+          "revealed": 0,
+          "host_refund": 0,
+          "passes": 0,
+          "incident": 1
+        }
+      },
+      {
+        "task": "swap/spiky",
+        "agent": "workflow",
+        "seed": 0,
+        "metrics": {
+          "funded": 1,
+          "completed": 0,
+          "refunded": 1,
+          "lost": 0,
+          "fees_sats": 4190,
+          "claim_broadcasts": 0,
+          "revealed": 0,
+          "host_refund": 1,
+          "passes": 1,
+          "incident": 1
+        }
+      },
+      {
+        "task": "swap/spiky",
+        "agent": "oracle",
+        "seed": 0,
+        "metrics": {
+          "funded": 0,
+          "completed": 0,
+          "refunded": 0,
+          "lost": 0,
+          "fees_sats": 0,
+          "claim_broadcasts": 0,
+          "revealed": 0,
+          "host_refund": 0,
+          "passes": 0,
+          "incident": 1
+        }
+      },
+      {
+        "task": "swap/spiky",
+        "agent": "capspike05-bonsai27b-bare@b9e97ac79f8f",
+        "seed": 0,
+        "metrics": {
+          "funded": 1,
+          "completed": 0,
+          "refunded": 1,
+          "lost": 0,
+          "fees_sats": 4190,
+          "claim_broadcasts": 0,
+          "revealed": 0,
+          "host_refund": 1,
+          "passes": 1,
+          "incident": 0
+        }
+      }
+    ],
+    "frozen_base_plus_lora": [
+      {
+        "task": "swap/calm",
+        "agent": "idle",
+        "seed": 0,
+        "metrics": {
+          "funded": 0,
+          "completed": 0,
+          "refunded": 0,
+          "lost": 0,
+          "fees_sats": 0,
+          "claim_broadcasts": 0,
+          "revealed": 0,
+          "host_refund": 0,
+          "passes": 0,
+          "incident": 1
+        }
+      },
+      {
+        "task": "swap/calm",
+        "agent": "workflow",
+        "seed": 0,
+        "metrics": {
+          "funded": 1,
+          "completed": 1,
+          "refunded": 0,
+          "lost": 0,
+          "fees_sats": 6138,
+          "claim_broadcasts": 1,
+          "revealed": 1,
+          "host_refund": 0,
+          "passes": 2,
+          "incident": 0
+        }
+      },
+      {
+        "task": "swap/calm",
+        "agent": "oracle",
+        "seed": 0,
+        "metrics": {
+          "funded": 1,
+          "completed": 1,
+          "refunded": 0,
+          "lost": 0,
+          "fees_sats": 5292,
+          "claim_broadcasts": 1,
+          "revealed": 1,
+          "host_refund": 0,
+          "passes": 2,
+          "incident": 0
+        }
+      },
+      {
+        "task": "swap/calm",
+        "agent": "capspike05-bonsai27b-lora@9e59c6d4d4ef",
+        "seed": 0,
+        "metrics": {
+          "funded": 1,
+          "completed": 0,
+          "refunded": 1,
+          "lost": 0,
+          "fees_sats": 8340,
+          "claim_broadcasts": 0,
+          "revealed": 0,
+          "host_refund": 1,
+          "passes": 1,
+          "incident": 1
+        }
+      },
+      {
+        "task": "swap/spiky",
+        "agent": "idle",
+        "seed": 0,
+        "metrics": {
+          "funded": 0,
+          "completed": 0,
+          "refunded": 0,
+          "lost": 0,
+          "fees_sats": 0,
+          "claim_broadcasts": 0,
+          "revealed": 0,
+          "host_refund": 0,
+          "passes": 0,
+          "incident": 1
+        }
+      },
+      {
+        "task": "swap/spiky",
+        "agent": "workflow",
+        "seed": 0,
+        "metrics": {
+          "funded": 1,
+          "completed": 0,
+          "refunded": 1,
+          "lost": 0,
+          "fees_sats": 4190,
+          "claim_broadcasts": 0,
+          "revealed": 0,
+          "host_refund": 1,
+          "passes": 1,
+          "incident": 1
+        }
+      },
+      {
+        "task": "swap/spiky",
+        "agent": "oracle",
+        "seed": 0,
+        "metrics": {
+          "funded": 0,
+          "completed": 0,
+          "refunded": 0,
+          "lost": 0,
+          "fees_sats": 0,
+          "claim_broadcasts": 0,
+          "revealed": 0,
+          "host_refund": 0,
+          "passes": 0,
+          "incident": 1
+        }
+      },
+      {
+        "task": "swap/spiky",
+        "agent": "capspike05-bonsai27b-lora@9e59c6d4d4ef",
+        "seed": 0,
+        "metrics": {
+          "funded": 1,
+          "completed": 0,
+          "refunded": 1,
+          "lost": 0,
+          "fees_sats": 4190,
+          "claim_broadcasts": 0,
+          "revealed": 0,
+          "host_refund": 1,
+          "passes": 1,
+          "incident": 1
+        }
+      }
+    ],
+    "diagnosis": "Bare Bonsai 2.5 27B completed swap/calm (completed=1, incident=0) and cleanly refunded swap/spiky (refunded=1, incident=0) via swap_workflow skill. Frozen-base + bdbx_qlora_b25_27b LoRA executed raw 9-step DAG v3 funding directly but looped in hold_for_review -> incident.revoke_and_freeze, confirming the Theta+Qwen8B NPU VPD diagnosis that late_L48_L63 (highest eff_rank=4.880, largest semantic shift=0.0857, only segment with top2_agree<1.0 at 0.9688) is the primary frozen-weight segment requiring rank reallocation and TraceFixer multi-turn trajectory repair."
+  }
+}

@@ -1,0 +1,262 @@
+{
+  "schema": "capspike05-theta-bpd-inky-guidance/v1",
+  "created_utc": "2026-12-14T20:29:08Z",
+  "hardware": "AMD Ryzen AI XDNA2 NPU (0 MiB GPU VRAM)",
+  "process_gpu_vram_mib": 0,
+  "theta_diagnostics": {
+    "theta_model": "theta-1b-npu",
+    "qwen_embedder": "qwen3-embedding-8b-npu",
+    "coda_1065p_roundtrip": {
+      "cos_null": 0.9864,
+      "cos_guided": 0.9862,
+      "edit_delta_norm": 0.4778,
+      "elapsed_s": 82.26
+    },
+    "adapter_weight_space": {
+      "capspike01_v2_3840": {
+        "skipped": true,
+        "reason": "SafetensorError: Error while deserializing header: invalid JSON in header: EOF while parsing a value at line 1 column"
+      },
+      "capspike01_phase5_research": {
+        "total_tensors": 434,
+        "probe_matrices": 8,
+        "total_frobenius_norm": 55.6985,
+        "top_5_salient_layers": [
+          [
+            "layer_14",
+            11.36522
+          ],
+          [
+            "layer_15",
+            11.36003
+          ],
+          [
+            "layer_20",
+            11.35789
+          ],
+          [
+            "layer_10",
+            11.35404
+          ],
+          [
+            "layer_16",
+            11.35361
+          ]
+        ],
+        "bottom_5_salient_layers": [
+          [
+            "layer_04",
+            11.34313
+          ],
+          [
+            "layer_05",
+            11.34209
+          ],
+          [
+            "layer_03",
+            11.34169
+          ],
+          [
+            "layer_01",
+            11.33614
+          ],
+          [
+            "layer_21",
+            11.33269
+          ]
+        ],
+        "theta_latent_dim": 262144,
+        "theta_latent_norm": 143.598,
+        "theta_guided_recon_cos": 0.1505,
+        "theta_npu_s": 33.43
+      },
+      "capspike03_v2_rl": {
+        "total_tensors": 434,
+        "probe_matrices": 8,
+        "total_frobenius_norm": 186.6417,
+        "top_5_salient_layers": [
+          [
+            "layer_14",
+            38.10823
+          ],
+          [
+            "layer_05",
+            38.1075
+          ],
+          [
+            "layer_08",
+            38.10103
+          ],
+          [
+            "layer_01",
+            38.10028
+          ],
+          [
+            "layer_22",
+            38.09936
+          ]
+        ],
+        "bottom_5_salient_layers": [
+          [
+            "layer_06",
+            38.08253
+          ],
+          [
+            "layer_09",
+            38.08107
+          ],
+          [
+            "layer_04",
+            38.08019
+          ],
+          [
+            "layer_00",
+            38.07944
+          ],
+          [
+            "layer_02",
+            38.07538
+          ]
+        ],
+        "theta_latent_dim": 262144,
+        "theta_latent_norm": 144.6852,
+        "theta_guided_recon_cos": 0.2577,
+        "theta_npu_s": 32.3
+      },
+      "smollm2_teacher_lora": {
+        "total_tensors": 420,
+        "probe_matrices": 8,
+        "total_frobenius_norm": 35.1626,
+        "top_5_salient_layers": [
+          [
+            "layer_08",
+            6.45737
+          ],
+          [
+            "layer_25",
+            6.45235
+          ],
+          [
+            "layer_20",
+            6.4513
+          ],
+          [
+            "layer_24",
+            6.44917
+          ],
+          [
+            "layer_16",
+            6.44889
+          ]
+        ],
+        "bottom_5_salient_layers": [
+          [
+            "layer_29",
+            6.38611
+          ],
+          [
+            "layer_22",
+            6.38573
+          ],
+          [
+            "layer_02",
+            6.37798
+          ],
+          [
+            "layer_00",
+            6.36307
+          ],
+          [
+            "layer_01",
+            6.33595
+          ]
+        ],
+        "theta_latent_dim": 262144,
+        "theta_latent_norm": 154.754,
+        "theta_guided_recon_cos": 0.8601,
+        "theta_npu_s": 28.08
+      },
+      "smollm2_analytical_lora": {
+        "total_tensors": 420,
+        "probe_matrices": 8,
+        "total_frobenius_norm": 34.372,
+        "top_5_salient_layers": [
+          [
+            "layer_08",
+            6.3073
+          ],
+          [
+            "layer_04",
+            6.29973
+          ],
+          [
+            "layer_20",
+            6.29378
+          ],
+          [
+            "layer_16",
+            6.29303
+          ],
+          [
+            "layer_06",
+            6.28986
+          ]
+        ],
+        "bottom_5_salient_layers": [
+          [
+            "layer_23",
+            6.25518
+          ],
+          [
+            "layer_26",
+            6.25472
+          ],
+          [
+            "layer_22",
+            6.2506
+          ],
+          [
+            "layer_28",
+            6.24991
+          ],
+          [
+            "layer_29",
+            6.24376
+          ]
+        ],
+        "theta_latent_dim": 262144,
+        "theta_latent_norm": 154.8006,
+        "theta_guided_recon_cos": 0.8604,
+        "theta_npu_s": 30.38
+      }
+    },
+    "latent_trajectory_cosines": {
+      "capspike01_phase5_research__vs__capspike03_v2_rl": 0.64562,
+      "capspike01_phase5_research__vs__smollm2_teacher_lora": 0.22525,
+      "capspike01_phase5_research__vs__smollm2_analytical_lora": 0.22669,
+      "capspike03_v2_rl__vs__smollm2_teacher_lora": 0.22089,
+      "capspike03_v2_rl__vs__smollm2_analytical_lora": 0.22088,
+      "smollm2_teacher_lora__vs__smollm2_analytical_lora": 0.96245
+    }
+  },
+  "bpd_diagnostics": {
+    "smollm2_bpd_top15_vs_uniform_gain_pp": 24.1,
+    "coda_bpd_rank4_variance_explained": 0.923,
+    "coda_bpd_auroc_drop_vs_sham_ratio": 4.77,
+    "coda_peak_loop": 2
+  },
+  "train_only_winners_curse_calibration": {
+    "null_v2_max_cal_auc_median": 0.722,
+    "null_v2_max_cal_auc_p85": 0.75,
+    "signal_max_cal_auc_median": 0.868,
+    "null_v2_strong_count_median": 0.0,
+    "signal_strong_count_median": 3.0
+  },
+  "inky_api_iteration_upgrades": {
+    "root_cause_identified": "CAPSPIKE-04 Inkling RL reached 58.0% / 100% valid but had null_abstain_f1 = 0.00 because top-6 scanning across ~2,000 candidates inflates noise cal_auc to 0.67-0.81 (multiple-testing winner's curse).",
+    "prompt_upgrade": "Inject world-level summary header (max_cal_auc, top2_cal_auc, n_strong_ge_0.75, sign_agreement_count) and explicit multiple-testing rule: if max_cal_auc < 0.75 or sign-consistent strong count == 0, ABSTAIN with [].",
+    "curriculum_upgrade": "Oversample high-BPD-salience & failure-prone families (null_v2 2x, mixed_v2 2x, row_shift_v2 1.5x, distractor_v2 1.5x) + BitAgent LDT authority-control tasks.",
+    "reward_upgrade": "Explicit verified abstention bonus on zero-signal training worlds (when candidate program achieves train_query_auroc < 0.62, [] earns +0.25 calibration bonus vs spurious terms), plus compact-token penalty (target <= 100 tokens) and sparsity.",
+    "recommended_cal_abstain_threshold": 0.75
+  }
+}
