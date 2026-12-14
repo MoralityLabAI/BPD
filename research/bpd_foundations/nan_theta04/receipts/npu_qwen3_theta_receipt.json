@@ -1,0 +1,284 @@
+{
+  "backend": "AMD_Ryzen_AI_XDNA2_NPU_aie2p",
+  "discrete_gpu_vram_mib": 0,
+  "cuda_initialized_in_npu_process": false,
+  "qwen3_8b_npu": {
+    "checkpoint": "qwen3-embedding-8b-npu",
+    "stream_layers": false,
+    "load_s": 16.66,
+    "peak_rss_gb": 2.287,
+    "lape_tok_per_sec": 91.9,
+    "lape_npu_dispatches": 144,
+    "family_descriptions": {
+      "constraint_order": {
+        "tokens": 32,
+        "elapsed_s": 0.451,
+        "tok_s": 70.9
+      },
+      "syllogism_fol": {
+        "tokens": 32,
+        "elapsed_s": 0.424,
+        "tok_s": 75.5
+      }
+    },
+    "p1_router_embedding_stats": {
+      "train_sub": {
+        "n_prompts": 320,
+        "total_tokens": 64405,
+        "packed_chunks": 182,
+        "elapsed_s": 561.885,
+        "tok_per_sec": 114.6,
+        "ms_per_prompt": 1755.89,
+        "npu_dispatches": 26208
+      },
+      "tune": {
+        "n_prompts": 340,
+        "total_tokens": 54258,
+        "packed_chunks": 144,
+        "elapsed_s": 501.577,
+        "tok_per_sec": 108.2,
+        "ms_per_prompt": 1475.23,
+        "npu_dispatches": 20736
+      },
+      "readout_canon": {
+        "n_prompts": 160,
+        "total_tokens": 31683,
+        "packed_chunks": 84,
+        "elapsed_s": 274.685,
+        "tok_per_sec": 115.3,
+        "ms_per_prompt": 1716.78,
+        "npu_dispatches": 12096
+      },
+      "readout_para": {
+        "n_prompts": 160,
+        "total_tokens": 33004,
+        "packed_chunks": 94,
+        "elapsed_s": 298.43,
+        "tok_per_sec": 110.6,
+        "ms_per_prompt": 1865.19,
+        "npu_dispatches": 13536
+      },
+      "readout_novel": {
+        "n_prompts": 40,
+        "total_tokens": 8290,
+        "packed_chunks": 22,
+        "elapsed_s": 78.702,
+        "tok_per_sec": 105.3,
+        "ms_per_prompt": 1967.56,
+        "npu_dispatches": 3168
+      },
+      "ood_audit": {
+        "n_prompts": 260,
+        "total_tokens": 21737,
+        "packed_chunks": 46,
+        "elapsed_s": 163.756,
+        "tok_per_sec": 132.7,
+        "ms_per_prompt": 629.83,
+        "npu_dispatches": 6624
+      }
+    }
+  },
+  "theta_1b_npu": {
+    "checkpoint": "theta-1b-npu",
+    "peak_rss_gb": 2.119,
+    "load_s": 2.2,
+    "core_matrices": {
+      "model.layers.21.mlp.down_proj.weight": {
+        "shape": [
+          3072,
+          10752
+        ],
+        "n_rows_window": 48,
+        "encode_s": 10.68,
+        "encode_npu_dispatches": 264,
+        "decode_null_s": 9.84,
+        "null_recon_cos": 0.76616,
+        "families": {
+          "constraint_order": {
+            "decode_desc_s": 10.17,
+            "decode_npu_dispatches": 264,
+            "rel_desc_shift": 0.02899,
+            "top5_sv": [
+              0.21646,
+              0.07683,
+              0.07521,
+              0.07397,
+              0.07363
+            ],
+            "subspace_overlap_vs_gpu_theta_qwen8b": 0.01419
+          },
+          "syllogism_fol": {
+            "decode_desc_s": 10.69,
+            "decode_npu_dispatches": 264,
+            "rel_desc_shift": 0.02783,
+            "top5_sv": [
+              0.19888,
+              0.07247,
+              0.07185,
+              0.07134,
+              0.07086
+            ],
+            "subspace_overlap_vs_gpu_theta_qwen8b": 0.00611
+          }
+        }
+      },
+      "model.layers.21.mlp.up_proj.weight": {
+        "shape": [
+          10752,
+          3072
+        ],
+        "n_rows_window": 170,
+        "encode_s": 10.13,
+        "encode_npu_dispatches": 264,
+        "decode_null_s": 10.19,
+        "null_recon_cos": 0.76451,
+        "families": {
+          "constraint_order": {
+            "decode_desc_s": 10.16,
+            "decode_npu_dispatches": 264,
+            "rel_desc_shift": 0.02783,
+            "top5_sv": [
+              0.21676,
+              0.0658,
+              0.05706,
+              0.05634,
+              0.05358
+            ],
+            "subspace_overlap_vs_gpu_theta_qwen8b": 0.01862
+          },
+          "syllogism_fol": {
+            "decode_desc_s": 9.82,
+            "decode_npu_dispatches": 264,
+            "rel_desc_shift": 0.02722,
+            "top5_sv": [
+              0.20524,
+              0.0601,
+              0.05529,
+              0.05404,
+              0.05216
+            ],
+            "subspace_overlap_vs_gpu_theta_qwen8b": 0.01357
+          }
+        }
+      },
+      "model.layers.21.self_attn.q_proj.weight": {
+        "shape": [
+          6144,
+          3072
+        ],
+        "n_rows_window": 170,
+        "encode_s": 9.57,
+        "encode_npu_dispatches": 264,
+        "decode_null_s": 10.02,
+        "null_recon_cos": 0.76065,
+        "families": {
+          "constraint_order": {
+            "decode_desc_s": 9.56,
+            "decode_npu_dispatches": 264,
+            "rel_desc_shift": 0.02948,
+            "top5_sv": [
+              0.20239,
+              0.05144,
+              0.04713,
+              0.04652,
+              0.04607
+            ],
+            "subspace_overlap_vs_gpu_theta_qwen8b": 0.01689
+          },
+          "syllogism_fol": {
+            "decode_desc_s": 9.41,
+            "decode_npu_dispatches": 264,
+            "rel_desc_shift": 0.02843,
+            "top5_sv": [
+              0.18809,
+              0.04772,
+              0.0463,
+              0.04529,
+              0.04508
+            ],
+            "subspace_overlap_vs_gpu_theta_qwen8b": 0.0124
+          }
+        }
+      },
+      "model.layers.14.mlp.down_proj.weight": {
+        "shape": [
+          3072,
+          10752
+        ],
+        "n_rows_window": 48,
+        "encode_s": 9.34,
+        "encode_npu_dispatches": 264,
+        "decode_null_s": 10.1,
+        "null_recon_cos": 0.76734,
+        "families": {
+          "constraint_order": {
+            "decode_desc_s": 10.16,
+            "decode_npu_dispatches": 264,
+            "rel_desc_shift": 0.02817,
+            "top5_sv": [
+              0.21951,
+              0.08043,
+              0.07944,
+              0.07858,
+              0.07766
+            ],
+            "subspace_overlap_vs_gpu_theta_qwen8b": 0.01311
+          },
+          "syllogism_fol": {
+            "decode_desc_s": 9.71,
+            "decode_npu_dispatches": 264,
+            "rel_desc_shift": 0.02721,
+            "top5_sv": [
+              0.2049,
+              0.07857,
+              0.07697,
+              0.07598,
+              0.07578
+            ],
+            "subspace_overlap_vs_gpu_theta_qwen8b": 0.00543
+          }
+        }
+      },
+      "model.layers.14.self_attn.q_proj.weight": {
+        "shape": [
+          6144,
+          3072
+        ],
+        "n_rows_window": 170,
+        "encode_s": 9.47,
+        "encode_npu_dispatches": 264,
+        "decode_null_s": 9.94,
+        "null_recon_cos": 0.76566,
+        "families": {
+          "constraint_order": {
+            "decode_desc_s": 10.28,
+            "decode_npu_dispatches": 264,
+            "rel_desc_shift": 0.02909,
+            "top5_sv": [
+              0.19013,
+              0.0726,
+              0.06778,
+              0.065,
+              0.06492
+            ],
+            "subspace_overlap_vs_gpu_theta_qwen8b": 0.01782
+          },
+          "syllogism_fol": {
+            "decode_desc_s": 10.22,
+            "decode_npu_dispatches": 264,
+            "rel_desc_shift": 0.02793,
+            "top5_sv": [
+              0.1793,
+              0.07485,
+              0.06929,
+              0.06786,
+              0.06388
+            ],
+            "subspace_overlap_vs_gpu_theta_qwen8b": 0.01266
+          }
+        }
+      }
+    }
+  },
+  "total_elapsed_s": 2110.32
+}
