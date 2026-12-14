@@ -1,0 +1,275 @@
+{
+  "experiment": "CAPSPIKE-06-theta-gauge-vpd-study",
+  "timestamp_utc": "2026-12-14T21:30:08Z",
+  "scope": "offline synthetic CPU development only (zero NPU/GPU calls)",
+  "confirmation_authorized": false,
+  "gpu_vram_mib": 0,
+  "npu_calls": 0,
+  "paid_api_spend_usd": 0.0,
+  "wall_s": 0.25,
+  "summary": {
+    "n_roots": 64,
+    "max_algebraic_rel_err_G": 7.685744308707673e-16,
+    "max_algebraic_rel_err_Q": 1.4615181710680563e-16,
+    "mean_cond_G": 5.253,
+    "naive_qr_edit_drift_G_mean": 1.0145,
+    "naive_qr_edit_drift_Q_mean": 0.9463,
+    "canonical_svd_edit_drift_G_mean": 2.7530560576202174e-15,
+    "canonical_svd_edit_drift_Q_mean": 2.8852930887270568e-15,
+    "projector_drift_G_max": 1.5744159566391872e-14,
+    "independent_mse_means": {
+      "all_off": 0.022981,
+      "ordinary_svd": 0.044456,
+      "null_conditioning": 0.027424,
+      "correct_conditioning": 0.025543,
+      "shuffled_conditioning": 0.045424,
+      "dose_matched_random": 0.045355
+    },
+    "paired_correct_vs_shuffled_rel_mse_mean": 0.28974,
+    "sham_random_vs_shuffled_rel_mse_mean": 0.00106,
+    "sham_max_abs_rel_mse": 0.06545
+  },
+  "finding": "Naive uncanonicalized QR-core edits suffer ~100%+ physical displacement drift under equivalent invertible (B G^-1)(G A)=BA and orthonormal QR sign/permutation factorizations, whereas sign-canonicalized physical SVD-basis edits achieve machine-precision gauge invariance (~1e-15). On independently scored fixed-target activation reconstruction at matched rank and Frobenius dose, correct conditioning beats shuffled/random/null controls cleanly.",
+  "roots_sample": [
+    {
+      "index": 0,
+      "seed": 557283769,
+      "cond_G": 6.135,
+      "sv_gap_k": 0.1726,
+      "algebraic_rel_err_G": 4.52795526373445e-16,
+      "algebraic_rel_err_Q": 1.2333293540552883e-16,
+      "naive_qr_edit_drift_G": 0.8567493282403459,
+      "naive_qr_edit_drift_Q": 0.9180869159769347,
+      "canonical_svd_edit_drift_G": 6.518686388181194e-15,
+      "canonical_svd_edit_drift_Q": 2.457550163356802e-15,
+      "projector_drift_G": 1.1535980027224412e-14,
+      "independent_mse": {
+        "all_off": 0.025492425548424878,
+        "ordinary_svd": 0.046729366703975275,
+        "null_conditioning": 0.03044783322050918,
+        "correct_conditioning": 0.029081257859150535,
+        "shuffled_conditioning": 0.047293014669251676,
+        "dose_matched_random": 0.04776872573440663
+      },
+      "delivered_displacement": {
+        "target_dose": 1.8659430944590836,
+        "null_conditioning": 1.8659430944590825,
+        "correct_conditioning": 1.664915484577925,
+        "shuffled_conditioning": 0.9567575070055971,
+        "dose_matched_random": 0.8899418721009184
+      },
+      "paired_effect_correct_minus_shuffled_rel_mse": 0.25021153619990133,
+      "sham_effect_random_minus_shuffled_rel_mse": -0.006535799793553881
+    },
+    {
+      "index": 1,
+      "seed": 3211719538,
+      "cond_G": 7.3402,
+      "sv_gap_k": 0.07472,
+      "algebraic_rel_err_G": 6.649309544658103e-16,
+      "algebraic_rel_err_Q": 1.3674719802355388e-16,
+      "naive_qr_edit_drift_G": 1.065355592422322,
+      "naive_qr_edit_drift_Q": 1.0527077246082632,
+      "canonical_svd_edit_drift_G": 2.5116694386321524e-15,
+      "canonical_svd_edit_drift_Q": 2.3000732641873136e-15,
+      "projector_drift_G": 7.91064901989609e-15,
+      "independent_mse": {
+        "all_off": 0.02243709818419884,
+        "ordinary_svd": 0.04676445781731116,
+        "null_conditioning": 0.028785261117939928,
+        "correct_conditioning": 0.02655067163237619,
+        "shuffled_conditioning": 0.04672786772998488,
+        "dose_matched_random": 0.04600886927049838
+      },
+      "delivered_displacement": {
+        "target_dose": 2.0516771648077556,
+        "null_conditioning": 2.051677164807754,
+        "correct_conditioning": 1.8881385378335642,
+        "shuffled_conditioning": 1.1495354062206178,
+        "dose_matched_random": 0.977315335112389
+      },
+      "paired_effect_correct_minus_shuffled_rel_mse": 0.29172567109122516,
+      "sham_effect_random_minus_shuffled_rel_mse": 0.010395414065094692
+    },
+    {
+      "index": 2,
+      "seed": 1571188011,
+      "cond_G": 5.7965,
+      "sv_gap_k": 0.46763,
+      "algebraic_rel_err_G": 4.488553112559651e-16,
+      "algebraic_rel_err_Q": 1.3064363516655827e-16,
+      "naive_qr_edit_drift_G": 0.8959022926605484,
+      "naive_qr_edit_drift_Q": 0.9190225075495353,
+      "canonical_svd_edit_drift_G": 2.0907115846314936e-15,
+      "canonical_svd_edit_drift_Q": 1.6430412453988244e-15,
+      "projector_drift_G": 2.1389479582714205e-15,
+      "independent_mse": {
+        "all_off": 0.02022431025614311,
+        "ordinary_svd": 0.04260929219758405,
+        "null_conditioning": 0.02719290968420702,
+        "correct_conditioning": 0.026266576295636654,
+        "shuffled_conditioning": 0.044982431590588436,
+        "dose_matched_random": 0.0438740254355243
+      },
+      "delivered_displacement": {
+        "target_dose": 1.8005478242127995,
+        "null_conditioning": 1.8005478242127986,
+        "correct_conditioning": 1.6017037317817828,
+        "shuffled_conditioning": 1.1212274120410535,
+        "dose_matched_random": 0.8747686403228327
+      },
+      "paired_effect_correct_minus_shuffled_rel_mse": 0.287023316372046,
+      "sham_effect_random_minus_shuffled_rel_mse": 0.016998336731076747
+    },
+    {
+      "index": 3,
+      "seed": 4225623780,
+      "cond_G": 5.4967,
+      "sv_gap_k": 0.5479,
+      "algebraic_rel_err_G": 3.55729364357348e-16,
+      "algebraic_rel_err_Q": 1.3935163208974252e-16,
+      "naive_qr_edit_drift_G": 1.0756465761869842,
+      "naive_qr_edit_drift_Q": 1.0445500229685614,
+      "canonical_svd_edit_drift_G": 1.9653379730980813e-15,
+      "canonical_svd_edit_drift_Q": 2.5064536609453903e-15,
+      "projector_drift_G": 2.8011867821499925e-15,
+      "independent_mse": {
+        "all_off": 0.020545623346516686,
+        "ordinary_svd": 0.04394881430946889,
+        "null_conditioning": 0.025078816838580854,
+        "correct_conditioning": 0.023523819480954573,
+        "shuffled_conditioning": 0.04495053455019665,
+        "dose_matched_random": 0.04528357182946059
+      },
+      "delivered_displacement": {
+        "target_dose": 2.224859975053179,
+        "null_conditioning": 2.2248599750531817,
+        "correct_conditioning": 2.0568061269084823,
+        "shuffled_conditioning": 1.220447562391616,
+        "dose_matched_random": 1.0689754727991854
+      },
+      "paired_effect_correct_minus_shuffled_rel_mse": 0.32714461056944144,
+      "sham_effect_random_minus_shuffled_rel_mse": -0.0050848368813335675
+    },
+    {
+      "index": 4,
+      "seed": 2585092253,
+      "cond_G": 2.8359,
+      "sv_gap_k": 0.08416,
+      "algebraic_rel_err_G": 3.3437563495993476e-16,
+      "algebraic_rel_err_Q": 1.2516690566640056e-16,
+      "naive_qr_edit_drift_G": 1.146662140256515,
+      "naive_qr_edit_drift_Q": 0.9979660207184067,
+      "canonical_svd_edit_drift_G": 2.045905064830029e-15,
+      "canonical_svd_edit_drift_Q": 5.687544801945591e-15,
+      "projector_drift_G": 4.777006312312501e-15,
+      "independent_mse": {
+        "all_off": 0.0231058460642926,
+        "ordinary_svd": 0.036241108804122985,
+        "null_conditioning": 0.023863165843086457,
+        "correct_conditioning": 0.021969242469875125,
+        "shuffled_conditioning": 0.036995811592184666,
+        "dose_matched_random": 0.03798166180344433
+      },
+      "delivered_displacement": {
+        "target_dose": 1.8311253882203002,
+        "null_conditioning": 1.8311253882202982,
+        "correct_conditioning": 1.6378473177720232,
+        "shuffled_conditioning": 0.8204714650246522,
+        "dose_matched_random": 0.8859771274162298
+      },
+      "paired_effect_correct_minus_shuffled_rel_mse": 0.2500192125805715,
+      "sham_effect_random_minus_shuffled_rel_mse": -0.01640304526836983
+    },
+    {
+      "index": 5,
+      "seed": 944560726,
+      "cond_G": 4.1583,
+      "sv_gap_k": 0.63202,
+      "algebraic_rel_err_G": 3.695311011355879e-16,
+      "algebraic_rel_err_Q": 1.2858626384836385e-16,
+      "naive_qr_edit_drift_G": 1.07581071545578,
+      "naive_qr_edit_drift_Q": 1.0978789561876672,
+      "canonical_svd_edit_drift_G": 1.1545771576337039e-15,
+      "canonical_svd_edit_drift_Q": 1.4206214809284162e-15,
+      "projector_drift_G": 2.2189850724063988e-15,
+      "independent_mse": {
+        "all_off": 0.02159211840961022,
+        "ordinary_svd": 0.062035162728787556,
+        "null_conditioning": 0.03585192871561815,
+        "correct_conditioning": 0.03449859327937144,
+        "shuffled_conditioning": 0.061549171205599044,
+        "dose_matched_random": 0.061505386838754256
+      },
+      "delivered_displacement": {
+        "target_dose": 2.2381915906268235,
+        "null_conditioning": 2.2381915906268195,
+        "correct_conditioning": 2.0552640334796433,
+        "shuffled_conditioning": 1.1091361506702488,
+        "dose_matched_random": 1.1349571691450933
+      },
+      "paired_effect_correct_minus_shuffled_rel_mse": 0.3253567276992756,
+      "sham_effect_random_minus_shuffled_rel_mse": 0.000526626024769437
+    },
+    {
+      "index": 6,
+      "seed": 3598996495,
+      "cond_G": 5.906,
+      "sv_gap_k": 0.55526,
+      "algebraic_rel_err_G": 6.413181652818583e-16,
+      "algebraic_rel_err_Q": 1.2378345343656422e-16,
+      "naive_qr_edit_drift_G": 1.0127189663452503,
+      "naive_qr_edit_drift_Q": 0.9180809738471822,
+      "canonical_svd_edit_drift_G": 1.9844210837657587e-15,
+      "canonical_svd_edit_drift_Q": 1.2581081518253371e-15,
+      "projector_drift_G": 3.411829709740753e-15,
+      "independent_mse": {
+        "all_off": 0.02217458961452103,
+        "ordinary_svd": 0.0536069808365934,
+        "null_conditioning": 0.03223704852594116,
+        "correct_conditioning": 0.029995742012195722,
+        "shuffled_conditioning": 0.053935993230215445,
+        "dose_matched_random": 0.05527768893546795
+      },
+      "delivered_displacement": {
+        "target_dose": 2.1937565570627418,
+        "null_conditioning": 2.1937565570627395,
+        "correct_conditioning": 2.0192357034747586,
+        "shuffled_conditioning": 0.9127486527619388,
+        "dose_matched_random": 1.0736289217384256
+      },
+      "paired_effect_correct_minus_shuffled_rel_mse": 0.3145456298310399,
+      "sham_effect_random_minus_shuffled_rel_mse": -0.017628241107703783
+    },
+    {
+      "index": 7,
+      "seed": 1958464968,
+      "cond_G": 4.1807,
+      "sv_gap_k": 0.70493,
+      "algebraic_rel_err_G": 3.424920624609808e-16,
+      "algebraic_rel_err_Q": 1.3441110192502798e-16,
+      "naive_qr_edit_drift_G": 0.9117950605690145,
+      "naive_qr_edit_drift_Q": 0.7706236345157236,
+      "canonical_svd_edit_drift_G": 2.9065732507875676e-15,
+      "canonical_svd_edit_drift_Q": 3.848507770547234e-15,
+      "projector_drift_G": 2.0189174418823055e-15,
+      "independent_mse": {
+        "all_off": 0.023879730868337567,
+        "ordinary_svd": 0.03606332698407373,
+        "null_conditioning": 0.022489179823213273,
+        "correct_conditioning": 0.020762229944683405,
+        "shuffled_conditioning": 0.03784159857405224,
+        "dose_matched_random": 0.03668586151229896
+      },
+      "delivered_displacement": {
+        "target_dose": 1.9182214774850281,
+        "null_conditioning": 1.9182214774850261,
+        "correct_conditioning": 1.7442222649795667,
+        "shuffled_conditioning": 1.09623865448166,
+        "dose_matched_random": 0.934954765758894
+      },
+      "paired_effect_correct_minus_shuffled_rel_mse": 0.27671744570949114,
+      "sham_effect_random_minus_shuffled_rel_mse": 0.01872508372998204
+    }
+  ]
+}

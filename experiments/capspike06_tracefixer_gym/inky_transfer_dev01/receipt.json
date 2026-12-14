@@ -1,0 +1,95 @@
+{
+  "experiment": "CAPSPIKE-06-inky-transfer-and-export-audit",
+  "timestamp_utc": "2026-12-14T21:30:19Z",
+  "scope": "offline CPU development only (ZERO API calls, $0.00 spend)",
+  "confirmation_authorized": false,
+  "hosted_training_authorized": false,
+  "paid_api_spend_usd": 0.0,
+  "benchmark_manifest_sha256": "1fe070964ec232ad3f2c5d641a3662ba25a19db6541c7413086c41c39c9d67ea",
+  "symbolic_ceiling": {
+    "n": 48,
+    "valid_rate": 1.0,
+    "exact_rate": 1.0,
+    "exact_conditional_on_valid": 1.0,
+    "by_family": {
+      "gauge_tolerance_audit": {
+        "valid_rate": 1.0,
+        "exact_rate": 1.0,
+        "exact_cond_valid": 1.0
+      },
+      "ldt_cycle_stopping_rule": {
+        "valid_rate": 1.0,
+        "exact_rate": 1.0,
+        "exact_cond_valid": 1.0
+      },
+      "multi_seed_sham_power_gate": {
+        "valid_rate": 1.0,
+        "exact_rate": 1.0,
+        "exact_cond_valid": 1.0
+      },
+      "vpd_projector_drift_gate": {
+        "valid_rate": 1.0,
+        "exact_rate": 1.0,
+        "exact_cond_valid": 1.0
+      }
+    }
+  },
+  "capspike05_step7_format_vs_reasoning_audit": {
+    "before_rl": {
+      "valid": "15/24 (62.5%)",
+      "exact": "15/24 (62.5%)",
+      "exact_conditional_on_valid": 1.0
+    },
+    "after_rl": {
+      "valid": "24/24 (100.0%)",
+      "exact": "24/24 (100.0%)",
+      "exact_conditional_on_valid": 1.0
+    },
+    "diagnosis": "100% of CAPSPIKE-05 Step 7's +37.5 pp exact-match gain (15/24 -> 24/24) coincided with JSON formatting validity (15/24 -> 24/24); conditional exactness exact|valid was 100.0% both before and after. Future authorized hosted runs MUST include schema-constrained base and longer-budget base arms to separate reasoning transfer from output formatting."
+  },
+  "tinker_export_sdk_audit": {
+    "installed": true,
+    "inspection_mode": "offline_ast_parse",
+    "tinker_version": "unknown",
+    "has_get_checkpoint_archive_url_from_tinker_path": false,
+    "rest_client_all_methods_count": 48,
+    "rest_client_checkpoint_methods": {
+      "copy_weights": "(self, path, destination_project_id)",
+      "copy_weights_async": "(self, path, destination_project_id)",
+      "delete_checkpoint": "(self, training_run_id, checkpoint_id)",
+      "delete_checkpoint_async": "(self, training_run_id, checkpoint_id)",
+      "delete_checkpoint_from_tinker_path": "(self, tinker_path)",
+      "delete_checkpoint_from_tinker_path_async": "(self, tinker_path)",
+      "external_weights_upload_finish": "(self, upload_id)",
+      "external_weights_upload_start": "(self, base_model, lora_config, destination_project_id)",
+      "get_current_checkpoint_storage_usage": "(self, project_id)",
+      "get_current_checkpoint_storage_usage_async": "(self, project_id)",
+      "get_external_weights_urls": "(self, tinker_path)",
+      "get_external_weights_urls_async": "(self, tinker_path)",
+      "get_weights_info_by_tinker_path": "(self, tinker_path)",
+      "list_checkpoints": "(self, training_run_id)",
+      "list_checkpoints_async": "(self, training_run_id)",
+      "list_user_checkpoints": "(self, limit, offset)",
+      "list_user_checkpoints_async": "(self, limit, offset)",
+      "publish_checkpoint_from_tinker_path": "(self, tinker_path)",
+      "publish_checkpoint_from_tinker_path_async": "(self, tinker_path)",
+      "search_checkpoints": "(self, request)",
+      "set_checkpoint_ttl_from_tinker_path": "(self, tinker_path, ttl_seconds)",
+      "set_checkpoint_ttl_from_tinker_path_async": "(self, tinker_path, ttl_seconds)",
+      "unpublish_checkpoint_from_tinker_path": "(self, tinker_path)",
+      "unpublish_checkpoint_from_tinker_path_async": "(self, tinker_path)"
+    },
+    "training_client_save_methods": [
+      "save_state",
+      "save_state_async",
+      "save_weights_and_get_sampling_client",
+      "save_weights_and_get_sampling_client_async",
+      "save_weights_external",
+      "save_weights_external_async",
+      "save_weights_for_sampler",
+      "save_weights_for_sampler_async"
+    ],
+    "recommended_export_method": "get_external_weights_urls",
+    "network_calls_made": 0
+  }
+}

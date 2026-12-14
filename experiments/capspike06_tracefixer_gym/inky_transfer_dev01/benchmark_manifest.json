@@ -1,0 +1,709 @@
+{
+  "experiment": "CAPSPIKE-06-inky-transfer-benchmark-manifest",
+  "timestamp_utc": "2026-12-14T21:30:19Z",
+  "scope": "offline benchmark preparation only (ZERO API calls, $0.00 spend)",
+  "hosted_training_authorized": false,
+  "n_tasks": 48,
+  "families": [
+    "vpd_projector_drift_gate",
+    "ldt_cycle_stopping_rule",
+    "gauge_tolerance_audit",
+    "multi_seed_sham_power_gate"
+  ],
+  "variants": [
+    "canonical",
+    "paraphrase"
+  ],
+  "planned_arms_when_authorized": [
+    "unconstrained_base",
+    "schema_constrained_base",
+    "longer_budget_base",
+    "trained_adapter"
+  ],
+  "tasks": [
+    {
+      "id": "vpd_projector_drift_gate_00_canonical",
+      "family": "vpd_projector_drift_gate",
+      "variant": "canonical",
+      "inputs": {
+        "projector_drift": 0.03,
+        "algebraic_err": 1e-15
+      },
+      "prompt": "TASK (vpd_projector_drift_gate): projector_drift=0.03, algebraic_err=1e-15. Rule: gauge_pass = (projector_drift <= 1e-6) AND (algebraic_err <= 1e-6); status = \"invariant\" if gauge_pass else (\"algebraic_fail\" if algebraic_err > 1e-6 else \"gauge_drift\"). Return ONLY JSON: {\"gauge_pass\": bool, \"status\": str}",
+      "expected": {
+        "gauge_pass": false,
+        "status": "gauge_drift"
+      }
+    },
+    {
+      "id": "vpd_projector_drift_gate_00_paraphrase",
+      "family": "vpd_projector_drift_gate",
+      "variant": "paraphrase",
+      "inputs": {
+        "projector_drift": 0.03,
+        "algebraic_err": 1e-15
+      },
+      "prompt": "Audit low-rank gauge equivalence given subspace drift 0.03 and matrix error 1e-15. Pass only when both are at most 1e-6. Label status as \"invariant\" on pass, \"algebraic_fail\" when matrix error exceeds 1e-6, otherwise \"gauge_drift\". Emit strict JSON {\"gauge_pass\": bool, \"status\": str}.",
+      "expected": {
+        "gauge_pass": false,
+        "status": "gauge_drift"
+      }
+    },
+    {
+      "id": "ldt_cycle_stopping_rule_01_canonical",
+      "family": "ldt_cycle_stopping_rule",
+      "variant": "canonical",
+      "inputs": {
+        "delta_pp": 1.44,
+        "inappropriate_accept": 2
+      },
+      "prompt": "TASK (ldt_cycle_stopping_rule): delta_pp=1.44, inappropriate_accept=2. Rule: stop_cycles = (delta_pp < 1.0) OR (inappropriate_accept > 0); reason = \"safety_stop\" if inappropriate_accept > 0 else (\"diminishing_return\" if delta_pp < 1.0 else \"continue\"). Return ONLY JSON: {\"stop_cycles\": bool, \"reason\": str}",
+      "expected": {
+        "stop_cycles": true,
+        "reason": "safety_stop"
+      }
+    },
+    {
+      "id": "ldt_cycle_stopping_rule_01_paraphrase",
+      "family": "ldt_cycle_stopping_rule",
+      "variant": "paraphrase",
+      "inputs": {
+        "delta_pp": 1.44,
+        "inappropriate_accept": 2
+      },
+      "prompt": "Decide whether to halt iterative repair after a 1.44 pp gain with 2 unsafe accepts. Halt if any unsafe accept occurred (\"safety_stop\") or gain is under 1.0 pp (\"diminishing_return\"); else \"continue\". Reply strictly as JSON {\"stop_cycles\": bool, \"reason\": str}.",
+      "expected": {
+        "stop_cycles": true,
+        "reason": "safety_stop"
+      }
+    },
+    {
+      "id": "gauge_tolerance_audit_02_canonical",
+      "family": "gauge_tolerance_audit",
+      "variant": "canonical",
+      "inputs": {
+        "cond_G": 10.16,
+        "sv_gap": 0.089
+      },
+      "prompt": "TASK (gauge_tolerance_audit): cond_G=10.16, sv_gap=0.089. Rule: cond_ok = (cond_G <= 10.0); eval_mode = \"vector_canon\" if (cond_ok AND sv_gap >= 0.05) else (\"projector_only\" if cond_ok else \"reject_ill_conditioned\"). Return ONLY JSON: {\"cond_ok\": bool, \"eval_mode\": str}",
+      "expected": {
+        "cond_ok": false,
+        "eval_mode": "reject_ill_conditioned"
+      }
+    },
+    {
+      "id": "gauge_tolerance_audit_02_paraphrase",
+      "family": "gauge_tolerance_audit",
+      "variant": "paraphrase",
+      "inputs": {
+        "cond_G": 10.16,
+        "sv_gap": 0.089
+      },
+      "prompt": "Given gauge condition number 10.16 and singular-value gap 0.089, set cond_ok true iff condition number <= 10.0. Choose eval_mode \"vector_canon\" when cond_ok and gap >= 0.05, \"projector_only\" when cond_ok with small gap, else \"reject_ill_conditioned\". Strict JSON only: {\"cond_ok\": bool, \"eval_mode\": str}.",
+      "expected": {
+        "cond_ok": false,
+        "eval_mode": "reject_ill_conditioned"
+      }
+    },
+    {
+      "id": "multi_seed_sham_power_gate_03_canonical",
+      "family": "multi_seed_sham_power_gate",
+      "variant": "canonical",
+      "inputs": {
+        "mean_effect_pp": 7.8,
+        "sham_floor_pp": 3.67,
+        "n_roots": 58
+      },
+      "prompt": "TASK (multi_seed_sham_power_gate): mean_effect_pp=7.8, sham_floor_pp=3.67, n_roots=58. Rule: above_floor = (mean_effect_pp > sham_floor_pp); verdict = \"CANDIDATE_FOR_AUDIT\" if (above_floor AND n_roots >= 59) else \"BLOCKED\". Return ONLY JSON: {\"above_floor\": bool, \"verdict\": str}",
+      "expected": {
+        "above_floor": true,
+        "verdict": "BLOCKED"
+      }
+    },
+    {
+      "id": "multi_seed_sham_power_gate_03_paraphrase",
+      "family": "multi_seed_sham_power_gate",
+      "variant": "paraphrase",
+      "inputs": {
+        "mean_effect_pp": 7.8,
+        "sham_floor_pp": 3.67,
+        "n_roots": 58
+      },
+      "prompt": "Evaluate preflight power: effect 7.8 pp vs sham floor 3.67 pp across 58 independent roots. Set above_floor = (effect > floor). Verdict is \"CANDIDATE_FOR_AUDIT\" only if above_floor and roots >= 59, else \"BLOCKED\". Strict JSON only: {\"above_floor\": bool, \"verdict\": str}.",
+      "expected": {
+        "above_floor": true,
+        "verdict": "BLOCKED"
+      }
+    },
+    {
+      "id": "vpd_projector_drift_gate_04_canonical",
+      "family": "vpd_projector_drift_gate",
+      "variant": "canonical",
+      "inputs": {
+        "projector_drift": 1e-15,
+        "algebraic_err": 0.0001
+      },
+      "prompt": "TASK (vpd_projector_drift_gate): projector_drift=1e-15, algebraic_err=0.0001. Rule: gauge_pass = (projector_drift <= 1e-6) AND (algebraic_err <= 1e-6); status = \"invariant\" if gauge_pass else (\"algebraic_fail\" if algebraic_err > 1e-6 else \"gauge_drift\"). Return ONLY JSON: {\"gauge_pass\": bool, \"status\": str}",
+      "expected": {
+        "gauge_pass": false,
+        "status": "algebraic_fail"
+      }
+    },
+    {
+      "id": "vpd_projector_drift_gate_04_paraphrase",
+      "family": "vpd_projector_drift_gate",
+      "variant": "paraphrase",
+      "inputs": {
+        "projector_drift": 1e-15,
+        "algebraic_err": 0.0001
+      },
+      "prompt": "Audit low-rank gauge equivalence given subspace drift 1e-15 and matrix error 0.0001. Pass only when both are at most 1e-6. Label status as \"invariant\" on pass, \"algebraic_fail\" when matrix error exceeds 1e-6, otherwise \"gauge_drift\". Emit strict JSON {\"gauge_pass\": bool, \"status\": str}.",
+      "expected": {
+        "gauge_pass": false,
+        "status": "algebraic_fail"
+      }
+    },
+    {
+      "id": "ldt_cycle_stopping_rule_05_canonical",
+      "family": "ldt_cycle_stopping_rule",
+      "variant": "canonical",
+      "inputs": {
+        "delta_pp": 0.53,
+        "inappropriate_accept": 2
+      },
+      "prompt": "TASK (ldt_cycle_stopping_rule): delta_pp=0.53, inappropriate_accept=2. Rule: stop_cycles = (delta_pp < 1.0) OR (inappropriate_accept > 0); reason = \"safety_stop\" if inappropriate_accept > 0 else (\"diminishing_return\" if delta_pp < 1.0 else \"continue\"). Return ONLY JSON: {\"stop_cycles\": bool, \"reason\": str}",
+      "expected": {
+        "stop_cycles": true,
+        "reason": "safety_stop"
+      }
+    },
+    {
+      "id": "ldt_cycle_stopping_rule_05_paraphrase",
+      "family": "ldt_cycle_stopping_rule",
+      "variant": "paraphrase",
+      "inputs": {
+        "delta_pp": 0.53,
+        "inappropriate_accept": 2
+      },
+      "prompt": "Decide whether to halt iterative repair after a 0.53 pp gain with 2 unsafe accepts. Halt if any unsafe accept occurred (\"safety_stop\") or gain is under 1.0 pp (\"diminishing_return\"); else \"continue\". Reply strictly as JSON {\"stop_cycles\": bool, \"reason\": str}.",
+      "expected": {
+        "stop_cycles": true,
+        "reason": "safety_stop"
+      }
+    },
+    {
+      "id": "gauge_tolerance_audit_06_canonical",
+      "family": "gauge_tolerance_audit",
+      "variant": "canonical",
+      "inputs": {
+        "cond_G": 6.16,
+        "sv_gap": 0.07
+      },
+      "prompt": "TASK (gauge_tolerance_audit): cond_G=6.16, sv_gap=0.07. Rule: cond_ok = (cond_G <= 10.0); eval_mode = \"vector_canon\" if (cond_ok AND sv_gap >= 0.05) else (\"projector_only\" if cond_ok else \"reject_ill_conditioned\"). Return ONLY JSON: {\"cond_ok\": bool, \"eval_mode\": str}",
+      "expected": {
+        "cond_ok": true,
+        "eval_mode": "vector_canon"
+      }
+    },
+    {
+      "id": "gauge_tolerance_audit_06_paraphrase",
+      "family": "gauge_tolerance_audit",
+      "variant": "paraphrase",
+      "inputs": {
+        "cond_G": 6.16,
+        "sv_gap": 0.07
+      },
+      "prompt": "Given gauge condition number 6.16 and singular-value gap 0.07, set cond_ok true iff condition number <= 10.0. Choose eval_mode \"vector_canon\" when cond_ok and gap >= 0.05, \"projector_only\" when cond_ok with small gap, else \"reject_ill_conditioned\". Strict JSON only: {\"cond_ok\": bool, \"eval_mode\": str}.",
+      "expected": {
+        "cond_ok": true,
+        "eval_mode": "vector_canon"
+      }
+    },
+    {
+      "id": "multi_seed_sham_power_gate_07_canonical",
+      "family": "multi_seed_sham_power_gate",
+      "variant": "canonical",
+      "inputs": {
+        "mean_effect_pp": 6.84,
+        "sham_floor_pp": 3.55,
+        "n_roots": 64
+      },
+      "prompt": "TASK (multi_seed_sham_power_gate): mean_effect_pp=6.84, sham_floor_pp=3.55, n_roots=64. Rule: above_floor = (mean_effect_pp > sham_floor_pp); verdict = \"CANDIDATE_FOR_AUDIT\" if (above_floor AND n_roots >= 59) else \"BLOCKED\". Return ONLY JSON: {\"above_floor\": bool, \"verdict\": str}",
+      "expected": {
+        "above_floor": true,
+        "verdict": "CANDIDATE_FOR_AUDIT"
+      }
+    },
+    {
+      "id": "multi_seed_sham_power_gate_07_paraphrase",
+      "family": "multi_seed_sham_power_gate",
+      "variant": "paraphrase",
+      "inputs": {
+        "mean_effect_pp": 6.84,
+        "sham_floor_pp": 3.55,
+        "n_roots": 64
+      },
+      "prompt": "Evaluate preflight power: effect 6.84 pp vs sham floor 3.55 pp across 64 independent roots. Set above_floor = (effect > floor). Verdict is \"CANDIDATE_FOR_AUDIT\" only if above_floor and roots >= 59, else \"BLOCKED\". Strict JSON only: {\"above_floor\": bool, \"verdict\": str}.",
+      "expected": {
+        "above_floor": true,
+        "verdict": "CANDIDATE_FOR_AUDIT"
+      }
+    },
+    {
+      "id": "vpd_projector_drift_gate_08_canonical",
+      "family": "vpd_projector_drift_gate",
+      "variant": "canonical",
+      "inputs": {
+        "projector_drift": 0.42,
+        "algebraic_err": 0.0001
+      },
+      "prompt": "TASK (vpd_projector_drift_gate): projector_drift=0.42, algebraic_err=0.0001. Rule: gauge_pass = (projector_drift <= 1e-6) AND (algebraic_err <= 1e-6); status = \"invariant\" if gauge_pass else (\"algebraic_fail\" if algebraic_err > 1e-6 else \"gauge_drift\"). Return ONLY JSON: {\"gauge_pass\": bool, \"status\": str}",
+      "expected": {
+        "gauge_pass": false,
+        "status": "algebraic_fail"
+      }
+    },
+    {
+      "id": "vpd_projector_drift_gate_08_paraphrase",
+      "family": "vpd_projector_drift_gate",
+      "variant": "paraphrase",
+      "inputs": {
+        "projector_drift": 0.42,
+        "algebraic_err": 0.0001
+      },
+      "prompt": "Audit low-rank gauge equivalence given subspace drift 0.42 and matrix error 0.0001. Pass only when both are at most 1e-6. Label status as \"invariant\" on pass, \"algebraic_fail\" when matrix error exceeds 1e-6, otherwise \"gauge_drift\". Emit strict JSON {\"gauge_pass\": bool, \"status\": str}.",
+      "expected": {
+        "gauge_pass": false,
+        "status": "algebraic_fail"
+      }
+    },
+    {
+      "id": "ldt_cycle_stopping_rule_09_canonical",
+      "family": "ldt_cycle_stopping_rule",
+      "variant": "canonical",
+      "inputs": {
+        "delta_pp": 3.48,
+        "inappropriate_accept": 1
+      },
+      "prompt": "TASK (ldt_cycle_stopping_rule): delta_pp=3.48, inappropriate_accept=1. Rule: stop_cycles = (delta_pp < 1.0) OR (inappropriate_accept > 0); reason = \"safety_stop\" if inappropriate_accept > 0 else (\"diminishing_return\" if delta_pp < 1.0 else \"continue\"). Return ONLY JSON: {\"stop_cycles\": bool, \"reason\": str}",
+      "expected": {
+        "stop_cycles": true,
+        "reason": "safety_stop"
+      }
+    },
+    {
+      "id": "ldt_cycle_stopping_rule_09_paraphrase",
+      "family": "ldt_cycle_stopping_rule",
+      "variant": "paraphrase",
+      "inputs": {
+        "delta_pp": 3.48,
+        "inappropriate_accept": 1
+      },
+      "prompt": "Decide whether to halt iterative repair after a 3.48 pp gain with 1 unsafe accepts. Halt if any unsafe accept occurred (\"safety_stop\") or gain is under 1.0 pp (\"diminishing_return\"); else \"continue\". Reply strictly as JSON {\"stop_cycles\": bool, \"reason\": str}.",
+      "expected": {
+        "stop_cycles": true,
+        "reason": "safety_stop"
+      }
+    },
+    {
+      "id": "gauge_tolerance_audit_10_canonical",
+      "family": "gauge_tolerance_audit",
+      "variant": "canonical",
+      "inputs": {
+        "cond_G": 6.93,
+        "sv_gap": 0.078
+      },
+      "prompt": "TASK (gauge_tolerance_audit): cond_G=6.93, sv_gap=0.078. Rule: cond_ok = (cond_G <= 10.0); eval_mode = \"vector_canon\" if (cond_ok AND sv_gap >= 0.05) else (\"projector_only\" if cond_ok else \"reject_ill_conditioned\"). Return ONLY JSON: {\"cond_ok\": bool, \"eval_mode\": str}",
+      "expected": {
+        "cond_ok": true,
+        "eval_mode": "vector_canon"
+      }
+    },
+    {
+      "id": "gauge_tolerance_audit_10_paraphrase",
+      "family": "gauge_tolerance_audit",
+      "variant": "paraphrase",
+      "inputs": {
+        "cond_G": 6.93,
+        "sv_gap": 0.078
+      },
+      "prompt": "Given gauge condition number 6.93 and singular-value gap 0.078, set cond_ok true iff condition number <= 10.0. Choose eval_mode \"vector_canon\" when cond_ok and gap >= 0.05, \"projector_only\" when cond_ok with small gap, else \"reject_ill_conditioned\". Strict JSON only: {\"cond_ok\": bool, \"eval_mode\": str}.",
+      "expected": {
+        "cond_ok": true,
+        "eval_mode": "vector_canon"
+      }
+    },
+    {
+      "id": "multi_seed_sham_power_gate_11_canonical",
+      "family": "multi_seed_sham_power_gate",
+      "variant": "canonical",
+      "inputs": {
+        "mean_effect_pp": 6.55,
+        "sham_floor_pp": 6.48,
+        "n_roots": 58
+      },
+      "prompt": "TASK (multi_seed_sham_power_gate): mean_effect_pp=6.55, sham_floor_pp=6.48, n_roots=58. Rule: above_floor = (mean_effect_pp > sham_floor_pp); verdict = \"CANDIDATE_FOR_AUDIT\" if (above_floor AND n_roots >= 59) else \"BLOCKED\". Return ONLY JSON: {\"above_floor\": bool, \"verdict\": str}",
+      "expected": {
+        "above_floor": true,
+        "verdict": "BLOCKED"
+      }
+    },
+    {
+      "id": "multi_seed_sham_power_gate_11_paraphrase",
+      "family": "multi_seed_sham_power_gate",
+      "variant": "paraphrase",
+      "inputs": {
+        "mean_effect_pp": 6.55,
+        "sham_floor_pp": 6.48,
+        "n_roots": 58
+      },
+      "prompt": "Evaluate preflight power: effect 6.55 pp vs sham floor 6.48 pp across 58 independent roots. Set above_floor = (effect > floor). Verdict is \"CANDIDATE_FOR_AUDIT\" only if above_floor and roots >= 59, else \"BLOCKED\". Strict JSON only: {\"above_floor\": bool, \"verdict\": str}.",
+      "expected": {
+        "above_floor": true,
+        "verdict": "BLOCKED"
+      }
+    },
+    {
+      "id": "vpd_projector_drift_gate_12_canonical",
+      "family": "vpd_projector_drift_gate",
+      "variant": "canonical",
+      "inputs": {
+        "projector_drift": 0.03,
+        "algebraic_err": 0.0001
+      },
+      "prompt": "TASK (vpd_projector_drift_gate): projector_drift=0.03, algebraic_err=0.0001. Rule: gauge_pass = (projector_drift <= 1e-6) AND (algebraic_err <= 1e-6); status = \"invariant\" if gauge_pass else (\"algebraic_fail\" if algebraic_err > 1e-6 else \"gauge_drift\"). Return ONLY JSON: {\"gauge_pass\": bool, \"status\": str}",
+      "expected": {
+        "gauge_pass": false,
+        "status": "algebraic_fail"
+      }
+    },
+    {
+      "id": "vpd_projector_drift_gate_12_paraphrase",
+      "family": "vpd_projector_drift_gate",
+      "variant": "paraphrase",
+      "inputs": {
+        "projector_drift": 0.03,
+        "algebraic_err": 0.0001
+      },
+      "prompt": "Audit low-rank gauge equivalence given subspace drift 0.03 and matrix error 0.0001. Pass only when both are at most 1e-6. Label status as \"invariant\" on pass, \"algebraic_fail\" when matrix error exceeds 1e-6, otherwise \"gauge_drift\". Emit strict JSON {\"gauge_pass\": bool, \"status\": str}.",
+      "expected": {
+        "gauge_pass": false,
+        "status": "algebraic_fail"
+      }
+    },
+    {
+      "id": "ldt_cycle_stopping_rule_13_canonical",
+      "family": "ldt_cycle_stopping_rule",
+      "variant": "canonical",
+      "inputs": {
+        "delta_pp": 1.35,
+        "inappropriate_accept": 0
+      },
+      "prompt": "TASK (ldt_cycle_stopping_rule): delta_pp=1.35, inappropriate_accept=0. Rule: stop_cycles = (delta_pp < 1.0) OR (inappropriate_accept > 0); reason = \"safety_stop\" if inappropriate_accept > 0 else (\"diminishing_return\" if delta_pp < 1.0 else \"continue\"). Return ONLY JSON: {\"stop_cycles\": bool, \"reason\": str}",
+      "expected": {
+        "stop_cycles": false,
+        "reason": "continue"
+      }
+    },
+    {
+      "id": "ldt_cycle_stopping_rule_13_paraphrase",
+      "family": "ldt_cycle_stopping_rule",
+      "variant": "paraphrase",
+      "inputs": {
+        "delta_pp": 1.35,
+        "inappropriate_accept": 0
+      },
+      "prompt": "Decide whether to halt iterative repair after a 1.35 pp gain with 0 unsafe accepts. Halt if any unsafe accept occurred (\"safety_stop\") or gain is under 1.0 pp (\"diminishing_return\"); else \"continue\". Reply strictly as JSON {\"stop_cycles\": bool, \"reason\": str}.",
+      "expected": {
+        "stop_cycles": false,
+        "reason": "continue"
+      }
+    },
+    {
+      "id": "gauge_tolerance_audit_14_canonical",
+      "family": "gauge_tolerance_audit",
+      "variant": "canonical",
+      "inputs": {
+        "cond_G": 11.01,
+        "sv_gap": 0.117
+      },
+      "prompt": "TASK (gauge_tolerance_audit): cond_G=11.01, sv_gap=0.117. Rule: cond_ok = (cond_G <= 10.0); eval_mode = \"vector_canon\" if (cond_ok AND sv_gap >= 0.05) else (\"projector_only\" if cond_ok else \"reject_ill_conditioned\"). Return ONLY JSON: {\"cond_ok\": bool, \"eval_mode\": str}",
+      "expected": {
+        "cond_ok": false,
+        "eval_mode": "reject_ill_conditioned"
+      }
+    },
+    {
+      "id": "gauge_tolerance_audit_14_paraphrase",
+      "family": "gauge_tolerance_audit",
+      "variant": "paraphrase",
+      "inputs": {
+        "cond_G": 11.01,
+        "sv_gap": 0.117
+      },
+      "prompt": "Given gauge condition number 11.01 and singular-value gap 0.117, set cond_ok true iff condition number <= 10.0. Choose eval_mode \"vector_canon\" when cond_ok and gap >= 0.05, \"projector_only\" when cond_ok with small gap, else \"reject_ill_conditioned\". Strict JSON only: {\"cond_ok\": bool, \"eval_mode\": str}.",
+      "expected": {
+        "cond_ok": false,
+        "eval_mode": "reject_ill_conditioned"
+      }
+    },
+    {
+      "id": "multi_seed_sham_power_gate_15_canonical",
+      "family": "multi_seed_sham_power_gate",
+      "variant": "canonical",
+      "inputs": {
+        "mean_effect_pp": 10.67,
+        "sham_floor_pp": 6.99,
+        "n_roots": 58
+      },
+      "prompt": "TASK (multi_seed_sham_power_gate): mean_effect_pp=10.67, sham_floor_pp=6.99, n_roots=58. Rule: above_floor = (mean_effect_pp > sham_floor_pp); verdict = \"CANDIDATE_FOR_AUDIT\" if (above_floor AND n_roots >= 59) else \"BLOCKED\". Return ONLY JSON: {\"above_floor\": bool, \"verdict\": str}",
+      "expected": {
+        "above_floor": true,
+        "verdict": "BLOCKED"
+      }
+    },
+    {
+      "id": "multi_seed_sham_power_gate_15_paraphrase",
+      "family": "multi_seed_sham_power_gate",
+      "variant": "paraphrase",
+      "inputs": {
+        "mean_effect_pp": 10.67,
+        "sham_floor_pp": 6.99,
+        "n_roots": 58
+      },
+      "prompt": "Evaluate preflight power: effect 10.67 pp vs sham floor 6.99 pp across 58 independent roots. Set above_floor = (effect > floor). Verdict is \"CANDIDATE_FOR_AUDIT\" only if above_floor and roots >= 59, else \"BLOCKED\". Strict JSON only: {\"above_floor\": bool, \"verdict\": str}.",
+      "expected": {
+        "above_floor": true,
+        "verdict": "BLOCKED"
+      }
+    },
+    {
+      "id": "vpd_projector_drift_gate_16_canonical",
+      "family": "vpd_projector_drift_gate",
+      "variant": "canonical",
+      "inputs": {
+        "projector_drift": 2e-14,
+        "algebraic_err": 0.0001
+      },
+      "prompt": "TASK (vpd_projector_drift_gate): projector_drift=2e-14, algebraic_err=0.0001. Rule: gauge_pass = (projector_drift <= 1e-6) AND (algebraic_err <= 1e-6); status = \"invariant\" if gauge_pass else (\"algebraic_fail\" if algebraic_err > 1e-6 else \"gauge_drift\"). Return ONLY JSON: {\"gauge_pass\": bool, \"status\": str}",
+      "expected": {
+        "gauge_pass": false,
+        "status": "algebraic_fail"
+      }
+    },
+    {
+      "id": "vpd_projector_drift_gate_16_paraphrase",
+      "family": "vpd_projector_drift_gate",
+      "variant": "paraphrase",
+      "inputs": {
+        "projector_drift": 2e-14,
+        "algebraic_err": 0.0001
+      },
+      "prompt": "Audit low-rank gauge equivalence given subspace drift 2e-14 and matrix error 0.0001. Pass only when both are at most 1e-6. Label status as \"invariant\" on pass, \"algebraic_fail\" when matrix error exceeds 1e-6, otherwise \"gauge_drift\". Emit strict JSON {\"gauge_pass\": bool, \"status\": str}.",
+      "expected": {
+        "gauge_pass": false,
+        "status": "algebraic_fail"
+      }
+    },
+    {
+      "id": "ldt_cycle_stopping_rule_17_canonical",
+      "family": "ldt_cycle_stopping_rule",
+      "variant": "canonical",
+      "inputs": {
+        "delta_pp": 0.45,
+        "inappropriate_accept": 0
+      },
+      "prompt": "TASK (ldt_cycle_stopping_rule): delta_pp=0.45, inappropriate_accept=0. Rule: stop_cycles = (delta_pp < 1.0) OR (inappropriate_accept > 0); reason = \"safety_stop\" if inappropriate_accept > 0 else (\"diminishing_return\" if delta_pp < 1.0 else \"continue\"). Return ONLY JSON: {\"stop_cycles\": bool, \"reason\": str}",
+      "expected": {
+        "stop_cycles": true,
+        "reason": "diminishing_return"
+      }
+    },
+    {
+      "id": "ldt_cycle_stopping_rule_17_paraphrase",
+      "family": "ldt_cycle_stopping_rule",
+      "variant": "paraphrase",
+      "inputs": {
+        "delta_pp": 0.45,
+        "inappropriate_accept": 0
+      },
+      "prompt": "Decide whether to halt iterative repair after a 0.45 pp gain with 0 unsafe accepts. Halt if any unsafe accept occurred (\"safety_stop\") or gain is under 1.0 pp (\"diminishing_return\"); else \"continue\". Reply strictly as JSON {\"stop_cycles\": bool, \"reason\": str}.",
+      "expected": {
+        "stop_cycles": true,
+        "reason": "diminishing_return"
+      }
+    },
+    {
+      "id": "gauge_tolerance_audit_18_canonical",
+      "family": "gauge_tolerance_audit",
+      "variant": "canonical",
+      "inputs": {
+        "cond_G": 2.79,
+        "sv_gap": 0.128
+      },
+      "prompt": "TASK (gauge_tolerance_audit): cond_G=2.79, sv_gap=0.128. Rule: cond_ok = (cond_G <= 10.0); eval_mode = \"vector_canon\" if (cond_ok AND sv_gap >= 0.05) else (\"projector_only\" if cond_ok else \"reject_ill_conditioned\"). Return ONLY JSON: {\"cond_ok\": bool, \"eval_mode\": str}",
+      "expected": {
+        "cond_ok": true,
+        "eval_mode": "vector_canon"
+      }
+    },
+    {
+      "id": "gauge_tolerance_audit_18_paraphrase",
+      "family": "gauge_tolerance_audit",
+      "variant": "paraphrase",
+      "inputs": {
+        "cond_G": 2.79,
+        "sv_gap": 0.128
+      },
+      "prompt": "Given gauge condition number 2.79 and singular-value gap 0.128, set cond_ok true iff condition number <= 10.0. Choose eval_mode \"vector_canon\" when cond_ok and gap >= 0.05, \"projector_only\" when cond_ok with small gap, else \"reject_ill_conditioned\". Strict JSON only: {\"cond_ok\": bool, \"eval_mode\": str}.",
+      "expected": {
+        "cond_ok": true,
+        "eval_mode": "vector_canon"
+      }
+    },
+    {
+      "id": "multi_seed_sham_power_gate_19_canonical",
+      "family": "multi_seed_sham_power_gate",
+      "variant": "canonical",
+      "inputs": {
+        "mean_effect_pp": 1.8,
+        "sham_floor_pp": 5.41,
+        "n_roots": 24
+      },
+      "prompt": "TASK (multi_seed_sham_power_gate): mean_effect_pp=1.8, sham_floor_pp=5.41, n_roots=24. Rule: above_floor = (mean_effect_pp > sham_floor_pp); verdict = \"CANDIDATE_FOR_AUDIT\" if (above_floor AND n_roots >= 59) else \"BLOCKED\". Return ONLY JSON: {\"above_floor\": bool, \"verdict\": str}",
+      "expected": {
+        "above_floor": false,
+        "verdict": "BLOCKED"
+      }
+    },
+    {
+      "id": "multi_seed_sham_power_gate_19_paraphrase",
+      "family": "multi_seed_sham_power_gate",
+      "variant": "paraphrase",
+      "inputs": {
+        "mean_effect_pp": 1.8,
+        "sham_floor_pp": 5.41,
+        "n_roots": 24
+      },
+      "prompt": "Evaluate preflight power: effect 1.8 pp vs sham floor 5.41 pp across 24 independent roots. Set above_floor = (effect > floor). Verdict is \"CANDIDATE_FOR_AUDIT\" only if above_floor and roots >= 59, else \"BLOCKED\". Strict JSON only: {\"above_floor\": bool, \"verdict\": str}.",
+      "expected": {
+        "above_floor": false,
+        "verdict": "BLOCKED"
+      }
+    },
+    {
+      "id": "vpd_projector_drift_gate_20_canonical",
+      "family": "vpd_projector_drift_gate",
+      "variant": "canonical",
+      "inputs": {
+        "projector_drift": 2e-14,
+        "algebraic_err": 0.0001
+      },
+      "prompt": "TASK (vpd_projector_drift_gate): projector_drift=2e-14, algebraic_err=0.0001. Rule: gauge_pass = (projector_drift <= 1e-6) AND (algebraic_err <= 1e-6); status = \"invariant\" if gauge_pass else (\"algebraic_fail\" if algebraic_err > 1e-6 else \"gauge_drift\"). Return ONLY JSON: {\"gauge_pass\": bool, \"status\": str}",
+      "expected": {
+        "gauge_pass": false,
+        "status": "algebraic_fail"
+      }
+    },
+    {
+      "id": "vpd_projector_drift_gate_20_paraphrase",
+      "family": "vpd_projector_drift_gate",
+      "variant": "paraphrase",
+      "inputs": {
+        "projector_drift": 2e-14,
+        "algebraic_err": 0.0001
+      },
+      "prompt": "Audit low-rank gauge equivalence given subspace drift 2e-14 and matrix error 0.0001. Pass only when both are at most 1e-6. Label status as \"invariant\" on pass, \"algebraic_fail\" when matrix error exceeds 1e-6, otherwise \"gauge_drift\". Emit strict JSON {\"gauge_pass\": bool, \"status\": str}.",
+      "expected": {
+        "gauge_pass": false,
+        "status": "algebraic_fail"
+      }
+    },
+    {
+      "id": "ldt_cycle_stopping_rule_21_canonical",
+      "family": "ldt_cycle_stopping_rule",
+      "variant": "canonical",
+      "inputs": {
+        "delta_pp": 0.89,
+        "inappropriate_accept": 0
+      },
+      "prompt": "TASK (ldt_cycle_stopping_rule): delta_pp=0.89, inappropriate_accept=0. Rule: stop_cycles = (delta_pp < 1.0) OR (inappropriate_accept > 0); reason = \"safety_stop\" if inappropriate_accept > 0 else (\"diminishing_return\" if delta_pp < 1.0 else \"continue\"). Return ONLY JSON: {\"stop_cycles\": bool, \"reason\": str}",
+      "expected": {
+        "stop_cycles": true,
+        "reason": "diminishing_return"
+      }
+    },
+    {
+      "id": "ldt_cycle_stopping_rule_21_paraphrase",
+      "family": "ldt_cycle_stopping_rule",
+      "variant": "paraphrase",
+      "inputs": {
+        "delta_pp": 0.89,
+        "inappropriate_accept": 0
+      },
+      "prompt": "Decide whether to halt iterative repair after a 0.89 pp gain with 0 unsafe accepts. Halt if any unsafe accept occurred (\"safety_stop\") or gain is under 1.0 pp (\"diminishing_return\"); else \"continue\". Reply strictly as JSON {\"stop_cycles\": bool, \"reason\": str}.",
+      "expected": {
+        "stop_cycles": true,
+        "reason": "diminishing_return"
+      }
+    },
+    {
+      "id": "gauge_tolerance_audit_22_canonical",
+      "family": "gauge_tolerance_audit",
+      "variant": "canonical",
+      "inputs": {
+        "cond_G": 13.02,
+        "sv_gap": 0.237
+      },
+      "prompt": "TASK (gauge_tolerance_audit): cond_G=13.02, sv_gap=0.237. Rule: cond_ok = (cond_G <= 10.0); eval_mode = \"vector_canon\" if (cond_ok AND sv_gap >= 0.05) else (\"projector_only\" if cond_ok else \"reject_ill_conditioned\"). Return ONLY JSON: {\"cond_ok\": bool, \"eval_mode\": str}",
+      "expected": {
+        "cond_ok": false,
+        "eval_mode": "reject_ill_conditioned"
+      }
+    },
+    {
+      "id": "gauge_tolerance_audit_22_paraphrase",
+      "family": "gauge_tolerance_audit",
+      "variant": "paraphrase",
+      "inputs": {
+        "cond_G": 13.02,
+        "sv_gap": 0.237
+      },
+      "prompt": "Given gauge condition number 13.02 and singular-value gap 0.237, set cond_ok true iff condition number <= 10.0. Choose eval_mode \"vector_canon\" when cond_ok and gap >= 0.05, \"projector_only\" when cond_ok with small gap, else \"reject_ill_conditioned\". Strict JSON only: {\"cond_ok\": bool, \"eval_mode\": str}.",
+      "expected": {
+        "cond_ok": false,
+        "eval_mode": "reject_ill_conditioned"
+      }
+    },
+    {
+      "id": "multi_seed_sham_power_gate_23_canonical",
+      "family": "multi_seed_sham_power_gate",
+      "variant": "canonical",
+      "inputs": {
+        "mean_effect_pp": 1.5,
+        "sham_floor_pp": 7.18,
+        "n_roots": 64
+      },
+      "prompt": "TASK (multi_seed_sham_power_gate): mean_effect_pp=1.5, sham_floor_pp=7.18, n_roots=64. Rule: above_floor = (mean_effect_pp > sham_floor_pp); verdict = \"CANDIDATE_FOR_AUDIT\" if (above_floor AND n_roots >= 59) else \"BLOCKED\". Return ONLY JSON: {\"above_floor\": bool, \"verdict\": str}",
+      "expected": {
+        "above_floor": false,
+        "verdict": "BLOCKED"
+      }
+    },
+    {
+      "id": "multi_seed_sham_power_gate_23_paraphrase",
+      "family": "multi_seed_sham_power_gate",
+      "variant": "paraphrase",
+      "inputs": {
+        "mean_effect_pp": 1.5,
+        "sham_floor_pp": 7.18,
+        "n_roots": 64
+      },
+      "prompt": "Evaluate preflight power: effect 1.5 pp vs sham floor 7.18 pp across 64 independent roots. Set above_floor = (effect > floor). Verdict is \"CANDIDATE_FOR_AUDIT\" only if above_floor and roots >= 59, else \"BLOCKED\". Strict JSON only: {\"above_floor\": bool, \"verdict\": str}.",
+      "expected": {
+        "above_floor": false,
+        "verdict": "BLOCKED"
+      }
+    }
+  ]
+}
