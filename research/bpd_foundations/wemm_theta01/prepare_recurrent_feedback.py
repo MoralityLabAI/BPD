@@ -25,7 +25,7 @@ def write_json(path, value):
         stream.write("\n")
 
 
-def qwen(snapshot, output, cpu):
+def qwen(snapshot, output, cpu, keys=KEYS):
     import torch
     import transformers
     from transformers import AutoTokenizer
@@ -57,7 +57,7 @@ def qwen(snapshot, output, cpu):
     with torch.inference_mode(), ExitStack() as stack:
         read = stream_module_weights(groups, stack, budget, device=device, dtype=torch.bfloat16,
                                      root=snapshot, tensors=tensors)
-        encoded = [encode_lape(model, tokenizer, [key], device) for key in KEYS.values()]
+        encoded = [encode_lape(model, tokenizer, [key], device) for key in keys.values()]
         vectors = torch.cat([vector for vector, _ in encoded])
         counts = [count for _, (count,) in encoded]
         parity, _ = encode_lape(model, tokenizer, [parity_key], device)
@@ -67,9 +67,10 @@ def qwen(snapshot, output, cpu):
     if not 0.995 <= cosine <= 1.000001:
         raise ValueError(f"New Qwen runtime failed archived LAPE parity: cosine={cosine}")
     vectors_path = output / "vectors.npz"
-    np.savez(vectors_path, **dict(zip(KEYS, vectors.numpy(), strict=True)))
+    np.savez(vectors_path, **dict(zip(keys, vectors.numpy(), strict=True)))
     write_json(output / "metrics.json", {
-        "source_revision": lock["revision"], "texts": TEXTS, "input_tokens": dict(zip(KEYS, counts, strict=True)),
+        "source_revision": lock["revision"], "texts": {name: PROMPT + key for name, key in keys.items()},
+        "input_tokens": dict(zip(keys, counts, strict=True)),
         "vectors_sha256": sha256_file(vectors_path), "checkpoint_bytes_read": read[0],
         "device": str(device), "arithmetic_dtype": "BF16",
         "calibration_key": parity_key, "cosine_vs_archived_qwen": cosine,
