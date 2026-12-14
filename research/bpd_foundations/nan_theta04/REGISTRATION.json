@@ -1,0 +1,48 @@
+{
+  "campaign_id": "NAN-THETA-04",
+  "evidence_tier": "native_development_only_sealed_partitions_untouched",
+  "sealed_cohorts_accessed": false,
+  "parent_nan_theta03_commit": "e86b2c2c8878c340cffd7dc942408a9f3cad10f8",
+  "base_model_repo": "Nanbeige/Nanbeige4.3-3B",
+  "base_model_revision": "e46ac262e4e8baad8ac4c34ea96e49ab4d3a81de",
+  "prior_nan03_hf_archive": "https://huggingface.co/datasets/AlephFunk/nan-theta03-loop-geometry/tree/6c6d5775e9f5b06c0afd1ed2d7918b6e77e286c8",
+  "evalmath_preflight_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150",
+  "worlds04_namespace": "nan_theta04_dev_20261214_v1",
+  "worlds04_sha256": "3d5b5b77ba15f318b06899061aeeaa17a56e8f5a28e82e86fb5dfc0d2a2c8699",
+  "phase_b_pruned_architecture": {
+    "trainable_params_per_expert": 22577152,
+    "pruned_components": [
+      "bridge.gamma (3,072)",
+      "loop1_attn_gate (22)",
+      "loop1_mlp_gate (22)"
+    ],
+    "arms": [
+      "V_dec",
+      "V_tied",
+      "Th_dec",
+      "R_dec",
+      "V_curv"
+    ],
+    "seeds": [
+      40491,
+      40591
+    ],
+    "families": [
+      "constraint_order",
+      "syllogism_fol"
+    ]
+  },
+  "phase_c_loopmole_v3": {
+    "router": "HiddenStateRouter (Loop-0 L14+L21 fusion) + AutoSeq",
+    "expert_init": "train-only V_grad (all 70 matrices per family)",
+    "l21_lr_mult": 0.25,
+    "l21_lr_mult_reason": "phase_b_winner_V_curv(0.5508>0.5195)",
+    "para_aug_prob": 0.3
+  },
+  "evalmath_verdicts": {
+    "phase_b_V_curv_vs_Base_64worlds": "AUDIT_PROVENANCE",
+    "phase_b_V_curv_vs_R_dec_64worlds": "AUDIT_PROVENANCE",
+    "phase_b_V_dec_vs_V_tied_64worlds": "AUDIT_PROVENANCE",
+    "phase_b_V_curv_vs_V_dec_para_64worlds": "AUDIT_PROVENANCE"
+  }
+}

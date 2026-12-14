@@ -236,17 +236,87 @@ def embed_with_harrier27b_gguf(
             pass
 
 
+def _try_import_npu_deli() -> bool:
+    """Make Dexy's NPU Runners (`npu_deli`) importable if NPU_DELI_ENGINE_DIR is set or already on sys.path."""
+    try:
+        import npu_deli.qwen3_embed_runner  # noqa: F401
+        return True
+    except ImportError:
+        eng = os.environ.get("NPU_DELI_ENGINE_DIR", "").strip()
+        if eng and Path(eng).is_dir() and eng not in sys.path:
+            sys.path.insert(0, eng)
+            try:
+                import npu_deli.qwen3_embed_runner  # noqa: F401
+                return True
+            except ImportError:
+                return False
+        return False
+
+
+def _resolve_npu_model_dir(env_key: str, default_subdir: str) -> Optional[Path]:
+    explicit = os.environ.get(env_key, "").strip()
+    if explicit and Path(explicit).exists():
+        return Path(explicit)
+    root = os.environ.get("NPU_DELI_MODELS_DIR", "").strip()
+    if root:
+        cand = Path(root) / default_subdir
+        if cand.exists():
+            return cand
+    return None
+
+
+def embed_with_qwen3_8b_npu(
+    npu_model_dir: Path,
+    texts: Sequence[str],
+    pmode: str = "turbo",
+    stream_layers: Optional[bool] = None,
+    pack_max_tokens: int = 512,
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Delegate Qwen3-Embedding-8B directly to AMD Ryzen AI XDNA2 NPU (0 MiB discrete GPU VRAM!)."""
+    if not _try_import_npu_deli():
+        raise RuntimeError("npu_deli not importable; set NPU_DELI_ENGINE_DIR to shared/xdna2-deli-engine.")
+    from npu_deli.qwen3_embed_runner import Qwen3EmbeddingNPURunner
+    from npu_deli.xdna2_backend import Xdna2DeliBackend
+
+    backend = Xdna2DeliBackend(lm_head_xclbin=None, pmode=pmode)
+    runner = Qwen3EmbeddingNPURunner(npu_model_dir, backend=backend, use_npu=True, fast_mode=True, stream_layers=stream_layers)
+    try:
+        vecs_t, _stats = runner.embed(
+            list(texts),
+            dimensions=None,
+            normalize=True,
+            max_length=1024,
+            pack_max_tokens=pack_max_tokens,
+            use_npu=True,
+        )
+        full_4096 = vecs_t.float().cpu().numpy()
+        sub_512 = F.normalize(vecs_t[:, :512].float(), p=2, dim=-1).cpu().numpy()
+        return full_4096, sub_512
+    finally:
+        runner.close()
+
+
 def embed_with_qwen3_8b(
     qwen8b_dir: Path,
     texts: Sequence[str],
     batch_size: int = 32,
-    device: str = "cuda",
+    device: str = "auto",
 ) -> Tuple[np.ndarray, np.ndarray]:
     """Run local Qwen/Qwen3-Embedding-8B (8B, 4096-dim) returning (full_4096_norm, theta_512_norm).
 
-    Loads layer-streamed or BF16 on GPU cleanly (15.1 GB BF16 fits on CPU+GPU or layer-streamed in <2 GB VRAM!).
-    Using device_map='auto' or chunked layer streaming keeps VRAM < 12 GB safely on RTX 5080.
+    NPU-first delegation: when `device in ("npu", "auto")` and the converted AMD XDNA2 NPU checkpoint
+    (`qwen3-embedding-8b-npu` via `NPU_DELI_MODELS_DIR` or `qwen8b_dir` itself) + `npu_deli` are available,
+    delegates directly to AMD XDNA2 NPU with 0 MiB discrete GPU VRAM. Falls back to CUDA layer-streaming only
+    when NPU is unavailable or `device="cuda"` is explicitly forced.
     """
+    if device in ("npu", "auto"):
+        npu_dir = qwen8b_dir if (qwen8b_dir / "scalars.pt").is_file() else _resolve_npu_model_dir("NPU_QWEN3_EMBED_DIR", "qwen3-embedding-8b-npu")
+        if npu_dir is not None and _try_import_npu_deli():
+            print(f"[qwen3-8b] Delegating {len(texts)} texts to AMD XDNA2 NPU ({npu_dir.name}, 0 MiB GPU VRAM)...", flush=True)
+            return embed_with_qwen3_8b_npu(npu_dir, texts)
+        if device == "npu":
+            raise RuntimeError("device='npu' requested for Qwen3-Embedding-8B but NPU checkpoint/engine not found.")
+
     from transformers import AutoConfig, AutoModel, AutoTokenizer
 
     tok = AutoTokenizer.from_pretrained(str(qwen8b_dir), local_files_only=True, trust_remote_code=False)
@@ -453,14 +523,41 @@ def extract_theta_priors(
     n_dirs: int = 16,
     eps: float = 0.02,
     window_tokens: int = 512,
-    device: str = "cuda",
+    device: str = "auto",
 ) -> Tuple[Dict[str, torch.Tensor], Dict[str, torch.Tensor], Dict[str, object]]:
     """Run Theta-1B (or Theta-200M) on BPD-selected Nanbeige weight windows to extract:
     1. theta_bases[key]: [rank, in_features] right singular vectors of Theta's weight-space manifold sensitivity
        (combining description-conditioned shift D(z0; desc_logic) - D(z0; null) and latent tangent directions!)
     2. theta_desc_deltas[key]: anchored description-guided direct weight delta on the prefix rows.
     3. Verification audit (zero-displacement anchor identity, norm ratios, timings).
+
+    NPU-first delegation: when `device in ("npu", "auto")` and a converted AMD XDNA2 NPU checkpoint
+    (`theta-1b-npu` or `theta-200m-npu` via `NPU_DELI_MODELS_DIR` or `theta_dir`) + `npu_deli` are available,
+    delegates directly to AMD XDNA2 NPU with 0 MiB discrete GPU VRAM.
     """
+    if device in ("npu", "auto"):
+        is_200m = "200m" in str(theta_dir).lower()
+        npu_dir = theta_dir if (theta_dir / "scalars.pt").is_file() else _resolve_npu_model_dir(
+            "NPU_THETA200M_DIR" if is_200m else "NPU_THETA1B_DIR",
+            "theta-200m-npu" if is_200m else "theta-1b-npu",
+        )
+        if npu_dir is not None and _try_import_npu_deli():
+            from ..nan_theta04.npu_theta_qwen_bridge import extract_theta1b_priors_npu
+            print(f"[theta] Delegating {len(target_keys)} weight windows to AMD XDNA2 NPU ({npu_dir.name}, 0 MiB GPU VRAM)...", flush=True)
+            return extract_theta1b_priors_npu(
+                theta_npu_dir=npu_dir,
+                nanbeige_dir=nanbeige_dir,
+                target_keys=target_keys,
+                lape_map_512=lape_map_512,
+                desc_logic_512=desc_logic_512,
+                rank=rank,
+                n_dirs=n_dirs,
+                eps=eps,
+                stream_layers=bool(os.environ.get("NPU_THETA_STREAM", "1") == "1"),
+            )
+        if device == "npu":
+            raise RuntimeError("device='npu' requested for Theta but NPU checkpoint/engine not found.")
+
     t0 = time.time()
     pipe = _load_theta_pipeline(theta_dir, theta_source_dir, device=device)
     read_tensor_f32 = _open_nanbeige_reader(nanbeige_dir)
