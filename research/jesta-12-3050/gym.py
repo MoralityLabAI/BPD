@@ -9,7 +9,7 @@ import torch
 HERE = Path(__file__).resolve().parent
 DEP = "7edd3629a17a935e59c8162ed7f18e7b5ef807246db25d0c8b0abbc959d0b74b"
 PREFLIGHT = "9b6ce098facb1265b067866a8b9d42902f2f6f85993e23963db9d362016af602"
-ARMS = ("frozen", "pooled", "shared", "hybrid", "sham0", "sham1")
+ARMS = ("frozen", "pooled", "shared", "shrink_only", "hybrid", "sham0", "sham1")
 DOSE, FORGET, RIDGE, SHRINK, HAZARD = .02, .98, 6., .25, 1/24
 
 def sha(p):
@@ -77,6 +77,8 @@ def candidate(w,w0,g,ff,yf,count,arm):
     global_target=right_solve(pooled_y+RIDGE*w0@g,pooled_f+RIDGE*g)
     if arm in ("shared","pooled"):
         return (global_target-w.mean(1,keepdim=True)).expand_as(w)
+    if arm=="shrink_only":
+        return global_target-w
     local=right_solve(yf+RIDGE*global_target@g,ff+RIDGE*g)
     rho=(count/(count+16.))[...,None,None]
     target=global_target+rho*(local-global_target)
@@ -201,7 +203,7 @@ def generate(smoke):
     td,th=r.dataset(train,False); nd,nh=r.dataset(nom,False); sd,sh=r.dataset(shift,True)
     return r,r.fitbank(td),nd,sd,shift[:,0],dict(train=th,nominal=nh,shift=sh)
 
-def execute(smoke,device):
+def execute(smoke,device,out):
     checks=exact_checks()
     r,fit,nom,shift,roots,hashes=generate(smoke)
     rows={}; diagnostics={}; traces={}
@@ -210,13 +212,16 @@ def execute(smoke,device):
         for arm in ARMS:
             pred,dose,pi,diag=run_arm(data,fit,arm,26276000+(arm=="sham1"),device)
             rows[label][arm]=r.score(pred,data)
+            np.savez_compressed(out/(label+"-"+arm+".npz"),pred=pred,dose=dose,posterior=pi,**({} if smoke else {"score":rows[label][arm]}))
             diagnostics[label][arm]=diag
             traces[label][arm]=dict(pred=pred.tolist(),dose=dose.tolist(),posterior=pi.tolist())
         # Historical pooled RLS; unconstrained dose and blackout-stat updates.
         p,d,_=r.reader(data,fit,"rls",None)
         rows[label]["legacy_rls"]=r.score(p,data); diagnostics[label]["legacy_rls"]=d
+        np.savez_compressed(out/(label+"-legacy_rls.npz"),pred=p,**({} if smoke else {"score":rows[label]["legacy_rls"]}))
         p,d,_=r.reader(data,fit,"oracle_mode",None)
         rows[label]["oracle_mode"]=r.score(p,data); diagnostics[label]["oracle_mode"]=d
+        np.savez_compressed(out/(label+"-oracle_mode.npz"),pred=p,**({} if smoke else {"score":rows[label]["oracle_mode"]}))
     checks+=["seed_disjoint","all_arm_delivered_dose","blackout_writes_and_statistics","finite_psd_posteriors"]
     if smoke:
         # CPU replay and suffix causality on independent smoke roots.
@@ -262,7 +267,7 @@ def main():
         if a.phase=="development" and (not a.preflight or sha(a.preflight)!=PREFLIGHT):
             raise RuntimeError("pinned preflight required")
         t=time.monotonic()
-        result=execute(a.phase=="smoke",a.device)
+        result=execute(a.phase=="smoke",a.device,a.out)
         result["environment"]=dict(python=sys.version,platform=platform.platform(),numpy=np.__version__,torch=torch.__version__,device=a.device,gpu=torch.cuda.get_device_name(0) if a.device=="cuda" else None,peak_allocated=torch.cuda.max_memory_allocated() if a.device=="cuda" else 0,peak_reserved=torch.cuda.max_memory_reserved() if a.device=="cuda" else 0,seconds=time.monotonic()-t,source_sha256=sha(__file__),dependency_sha256=DEP)
         (a.out/"receipt.json").write_text(json.dumps(result,sort_keys=True,allow_nan=False)+"\n",encoding="utf-8")
         status=dict(confirmation_authorized=False,preflight_exit=None)
