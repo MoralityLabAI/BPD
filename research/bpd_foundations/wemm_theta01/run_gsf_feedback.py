@@ -134,8 +134,15 @@ def pulse(target, trace, proposal, visit, *, check=False):
 
 
 def deliver_state(target, trace, proposed, kv, visit, *, check):
+    if check and any(not torch.equal(a, b) for a, b in zip(kv, trace.kv[visit], strict=True)):
+        raise ValueError("A counterfactual output projection changed the current K/V cache")
     unedited = trace.after[visit]
     site = spherical_write(unedited[:, -1], proposed[:, -1] - unedited[:, -1], trace.dose)
+    return continue_from_site(target, trace, site, visit, check=check), site
+
+
+def continue_from_site(target, trace, site, visit, *, check):
+    unedited = trace.after[visit]
     state = torch.cat((unedited[:, :-1], site[:, None]), dim=1)
     logits = [target.head(state)]
     for _ in range(visit + 1, len(trace.before)):
@@ -145,10 +152,9 @@ def deliver_state(target, trace, proposed, kv, visit, *, check):
     if check and (
         not torch.equal(combined[:, :visit], trace.logits[:, :visit])
         or not torch.equal(combined[:, :, :-1], trace.logits[:, :, :-1])
-        or any(not torch.equal(a, b) for a, b in zip(kv, trace.kv[visit], strict=True))
     ):
-        raise ValueError("A single-position pulse changed an untouched logit or the current K/V cache")
-    return combined, site
+        raise ValueError("A single-position pulse changed an untouched logit")
+    return combined
 
 
 def gradient(target, trace, weight, labels, visit=VISITS[-1]):

@@ -108,15 +108,23 @@ def fit(target, trace, labels, pipeline, vectors, basis, initial, dose, budget):
     early, _ = gsf.gradient(target, trace, initial, labels, visit=gsf.VISITS[0])
     late, _ = gsf.gradient(target, trace, initial, labels)
     masks, gains = select_masks(basis, early, late)
+    def feedback(weight):
+        return gsf.gradient(target, trace, weight, labels)
+
+    proposals, receipts, deltas = optimize(pipeline, vectors, basis, initial, dose, budget, masks, ARMS, feedback)
+    return proposals, masks, gains, receipts, deltas
+
+
+def optimize(pipeline, vectors, basis, initial, dose, budget, masks, arms, feedback):
     proposals = {"initial": initial}
     receipts, deltas = {}, {}
-    for name, (mask, condition) in ARMS.items():
+    for name, (mask, condition) in arms.items():
         components = basis[:, masks[mask]] if mask is not None else None
         weight = initial
         steps, matrices = [], []
         for round_index in range(gsf.ROUNDS):
             budget.check()
-            gradient, loss = gsf.gradient(target, trace, weight, labels)
+            gradient, loss = feedback(weight)
             theta, singular = None, None
             if condition is not None:
                 theta, _ = theta_basis(pipeline, weight, vectors["qwen"], vectors[condition],
@@ -138,12 +146,28 @@ def fit(target, trace, labels, pipeline, vectors, basis, initial, dose, budget):
             })
             matrices.append(actual)
             weight = new
-        _, loss = gsf.gradient(target, trace, weight, labels)
+        _, loss = feedback(weight)
         proposals[name] = weight
         receipts[name] = {"mask": mask, "theta_decoder": condition, "steps": steps, "fit_nll_after": loss}
         deltas[f"{name}_weight_steps"] = torch.stack(matrices).numpy()
         print(f"{name} finished feedback, fit NLL {loss:.8f}", flush=True)
-    return proposals, masks, gains, receipts, deltas
+    return proposals, receipts, deltas
+
+
+def component_block(target, trace, visit, module, wrapper, selected, scaled_u, alpha):
+    wrapper.intervention = module.ComponentIntervention(
+        tuple(selected.tolist()), frozenset({visit}), "add_alpha", scale=alpha,
+    )
+    wrapper.reset_pass_state(pass_offset=visit)
+
+    def replace(_linear, args, _output):
+        return functional_call(wrapper, {"U": scaled_u}, (args[0],))
+
+    with target.block.o.register_forward_hook(replace):
+        proposed, kv = target.block(trace.before[visit])
+    if wrapper.calls != 1:
+        raise ValueError("BPD selected more than one physical output-projection call")
+    return proposed, kv
 
 
 class ComponentDelivery:
@@ -161,28 +185,7 @@ class ComponentDelivery:
         mask = ARMS.get(name, (None, None))[0]
         if mask is None:
             return dense
-        selected = self.masks[mask]
-        span = self.basis[:, selected]
-        shifted = (proposal.double() - self.initial.double()).flatten()
-        coefficients = span.T.double() @ shifted
-        reconstructed = span.double() @ coefficients
-        relative_residual = float((shifted - reconstructed).norm() / shifted.norm())
-        if relative_residual > gsf.PHYSICAL_TOLERANCE:
-            raise ValueError("Theta feedback step escaped its registered BPD components")
-        scale = torch.zeros_like(self.scales)
-        scale[selected] = (coefficients / self.scales[selected]).float()
-        self.wrapper.intervention = self.module.ComponentIntervention(
-            tuple(selected.tolist()), frozenset({visit}), "add_alpha", scale=1.0,
-        )
-        self.wrapper.reset_pass_state(pass_offset=visit)
-
-        def replace(_linear, args, _output):
-            return functional_call(self.wrapper, {"U": self.wrapper.U * scale[:, None]}, (args[0],))
-
-        with self.target.block.o.register_forward_hook(replace):
-            proposed, kv = self.target.block(self.trace.before[visit])
-        if self.wrapper.calls != 1:
-            raise ValueError("BPD selected more than one physical output-projection call")
+        proposed, kv, relative_residual = self.proposed_block(proposal, self.masks[mask], visit)
         physical = gsf.deliver_state(self.target, self.trace, proposed, kv, visit, check=True)
         torch.testing.assert_close(physical[0], dense[0], atol=BPD_PARITY_ATOL, rtol=0)
         if not torch.equal(physical[0].argmax(-1), dense[0].argmax(-1)):
@@ -193,6 +196,22 @@ class ComponentDelivery:
             "dense_proposal_relative_span_residual": relative_residual,
         }
         return physical
+
+    def proposed_block(self, proposal, selected, visit):
+        span = self.basis[:, selected]
+        shifted = (proposal.double() - self.initial.double()).flatten()
+        coefficients = span.T.double() @ shifted
+        reconstructed = span.double() @ coefficients
+        relative_residual = float((shifted - reconstructed).norm() / shifted.norm())
+        if relative_residual > gsf.PHYSICAL_TOLERANCE:
+            raise ValueError("Theta feedback step escaped its registered BPD components")
+        scale = torch.zeros_like(self.scales)
+        scale[selected] = (coefficients / self.scales[selected]).float()
+        proposed, kv = component_block(
+            self.target, self.trace, visit, self.module, self.wrapper, selected,
+            self.wrapper.U * scale[:, None], alpha=1.0,
+        )
+        return proposed, kv, relative_residual
 
 
 def main():

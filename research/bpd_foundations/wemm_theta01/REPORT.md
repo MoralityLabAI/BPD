@@ -84,3 +84,7 @@ The visit-3 WeMM state write recovered two of 72 final predictions with zero new
 ## Shared BPD components on a fresh GSF-10 roster
 
 WeMM-conditioned Theta and direct feedback in the same eight fit-selected shared components both scored 33/72, equal to the frozen model, with no final recoveries on the visit-3 write. The mean correct-token probability gain of adding Theta was +0.000049 and the strict gate returned `PILOT_EFFECT_BELOW_FLOOR`. The two matched random component sets each recovered one decision available to the common starting proposal at a different visit. The independent audit verified 24 weight updates and 1,296 matched state writes. [Component selection, controls, and replay](GSF_COMPONENT_RESULTS.md)
+
+## Known-lesion repair across three GSF-10 checkpoints
+
+An equal-dose exact inverse recovered all 17 previously correct decisions broken by the shared BPD lesion. WeMM, Qwen and wrong-key Theta repaired the exact same seven decisions and introduced the same two corruptions. Direct feedback in the same mask recovered eight and introduced two. Seed 659's fit mask included all four damaged components, and all three Theta variants improved on the direct gradient there. The registered equal-checkpoint effect for WeMM was −0.35 percentage points. [Lesion intervention, geometry, and replay](GSF_LESION_RESULTS.md)
