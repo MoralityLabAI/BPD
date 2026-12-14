@@ -1,0 +1,64 @@
+{
+  "experiment_id": "CAPSPIKE-06",
+  "parent_commit": "7f9eacfcad25f0db5bbc1103fb68148bd3f6af10",
+  "scope": "offline synthetic development only",
+  "confirmation_authorized": false,
+  "network_tools": false,
+  "real_assets": false,
+  "paid_api_spend_cap_usd": 0,
+  "gpu_launch_authorized": false,
+  "implemented": {
+    "entrypoint": "gym.mjs",
+    "smoke_roots": 2,
+    "development_roots": 64,
+    "root_unit": "procedural world with separate train/development/readout states and separately fitted models",
+    "states_per_root": 128,
+    "train_states": 48,
+    "development_states": 40,
+    "readout_states": 40,
+    "additional_training_rows_per_arm": 16,
+    "epochs": 32,
+    "updates_per_arm": 2048,
+    "arms": [
+      "A_noisy",
+      "B_clean",
+      "C_random",
+      "D_targeted",
+      "S_random_sham"
+    ],
+    "primary": "D_targeted minus C_random root-mean exact accuracy",
+    "matched_sham": "S_random_sham minus C_random",
+    "scientific_minimum": "0.05",
+    "planning_target": "0.10",
+    "measurement_resolution": "1/40",
+    "alpha": "0.05",
+    "primary_comparisons": 1,
+    "other_contrasts": "exploratory",
+    "sham_quantile": "0.95",
+    "sham_confidence": "0.95",
+    "oracle_class_counts": [
+      96,
+      6,
+      25,
+      1
+    ],
+    "limitation": "Exact-match proxy heavily imbalanced; abstention and liveness generalization require a new class-stratified generator."
+  },
+  "planned_lanes": [
+    "native recurrent LDT matched-dose repair ablation",
+    "Theta gauge invariance and independently scored activation fidelity",
+    "fixed-parameter-budget rank reallocation on synthetic tasks",
+    "Inky schema-vs-reasoning transfer and export recovery",
+    "bounded offline repeated repair with frozen verifier"
+  ],
+  "evalmath": {
+    "repo": "MoralityLabAI/EvalMath",
+    "skill_blob": "76bab653ddf907becc2a8fc2c6803dd17e4def7e",
+    "preflight_blob": "bc45006d675378ab963aae42dd3270939e25e150",
+    "status": "not run: no development effect/sham pilot in this preparation handoff",
+    "planned_confirmation_units_hypothetical": 64,
+    "heldout_sealed": false,
+    "units_independent_audited": false
+  },
+  "qualification": "engineering smoke only; no empirical mechanism qualified"
+}
