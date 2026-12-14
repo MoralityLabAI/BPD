@@ -64,8 +64,8 @@ def head_parity(left, right, atol):
 
 
 @torch.no_grad()
-def apply_lesion(target, clean, module, wrapper, dense_weight):
-    selected = torch.tensor(LESION_COMPONENTS, dtype=torch.long)
+def apply_lesion(target, clean, module, wrapper, dense_weight, lesion_components=LESION_COMPONENTS):
+    selected = torch.tensor(lesion_components, dtype=torch.long)
     changed, kv = components.component_block(
         target, clean, VISIT, module, wrapper, selected, wrapper.U, alpha=-2.0,
     )
@@ -122,7 +122,7 @@ def outcomes(logits, clean_logits, damaged_logits, labels):
 
 
 @torch.no_grad()
-def readout(target, damaged, labels, proposals, masks, deliver):
+def readout(target, damaged, labels, proposals, masks, deliver, specs=ARMS):
     clean = damaged.clean.logits
     reference = damaged.clean.after[VISIT][:, -1]
     inverse = gsf.spherical_write(damaged.site, reference - damaged.site, damaged.dose)
@@ -141,7 +141,7 @@ def readout(target, damaged, labels, proposals, masks, deliver):
         if arm == "initial":
             logits, site = dense_logits, dense_site
         else:
-            mask = masks[ARMS[arm][0]]
+            mask = masks[specs[arm][0]]
             raw_output, kv, _ = deliver.proposed_block(weight, mask, VISIT)
             logits, site = repair_at_site(target, damaged, raw_output, kv, check=True)
         arms[arm] = {**outcomes(logits, clean, damaged.logits, labels),
@@ -151,11 +151,11 @@ def readout(target, damaged, labels, proposals, masks, deliver):
     return arms, data
 
 
-def prep_for_root(root, target, module, fit_tokens, dev_tokens):
+def prep_for_root(root, target, module, fit_tokens, dev_tokens, lesion_components=LESION_COMPONENTS):
     wrapper = module.TiedComponentLinear(target.block.o, c=SHAPE[0], max_passes=4).eval().requires_grad_(False)
     basis, scales = components.factor_basis(wrapper)
     original = wrapper.W_target.detach().clone()
-    selected = torch.tensor(LESION_COMPONENTS, dtype=torch.long)
+    selected = torch.tensor(lesion_components, dtype=torch.long)
     change = basis[:, selected] @ scales[selected]
     lesioned = original - 2 * change.reshape_as(original)
     dose = gsf.WEIGHT_DOSE * float(original.double().norm())
@@ -163,8 +163,8 @@ def prep_for_root(root, target, module, fit_tokens, dev_tokens):
     initial = lesioned + direction * (dose / direction.norm())
     fit_clean, fit_parity = gsf.native_trace(target, fit_tokens)
     dev_clean, dev_parity = gsf.native_trace(target, dev_tokens)
-    fit_lesion, fit_receipt = apply_lesion(target, fit_clean, module, wrapper, lesioned)
-    dev_lesion, dev_receipt = apply_lesion(target, dev_clean, module, wrapper, lesioned)
+    fit_lesion, fit_receipt = apply_lesion(target, fit_clean, module, wrapper, lesioned, lesion_components)
+    dev_lesion, dev_receipt = apply_lesion(target, dev_clean, module, wrapper, lesioned, lesion_components)
     print(f"Root {root}: native partial and full prefix paths verified", flush=True)
     return (original, initial, dose, wrapper, basis, scales, fit_lesion, dev_lesion,
             {"fit": fit_parity, "development": dev_parity}, {"fit": fit_receipt, "development": dev_receipt})

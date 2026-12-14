@@ -16,12 +16,13 @@ FIXED = ("clean", "lesion", "known_inverse", "initial")
 VISIT = 2
 
 
-def validate_rosters(rosters):
+def validate_rosters(rosters, earlier_files=("gsf_feedback_metrics.json", "gsf_component_metrics.json")):
     all_ids, all_prefixes = set(), set()
     earlier = set()
-    for name in ("gsf_feedback_metrics.json", "gsf_component_metrics.json"):
+    for name in earlier_files:
         previous = json.loads(Path(__file__).with_name(name).read_text(encoding="utf-8"))
-        earlier.update(tuple(row["prefix"]) for group in previous["roster"].values() for row in group)
+        groups = [previous["roster"]] if "roster" in previous else previous["rosters"].values()
+        earlier.update(tuple(row["prefix"]) for roster in groups for group in roster.values() for row in group)
     for root, groups in rosters.items():
         expected = {"fit": 64, "development": 96}
         if root != "archived":
@@ -65,7 +66,7 @@ def check_writes(reference, written, dose):
     return float(dose_error), float(radius_error)
 
 
-def inverse_geometry(raw, mask, checkpoint, digest):
+def inverse_geometry(raw, mask, checkpoint, digest, support=(0, 1, 2, 3), updated=UPDATED):
     import torch
 
     with checkpoint.open("rb") as stream:
@@ -73,19 +74,21 @@ def inverse_geometry(raw, mask, checkpoint, digest):
     clean = torch.load(checkpoint, map_location="cpu", weights_only=True)["block.o.weight"].double().numpy().ravel()
     basis = raw["bpd_component_basis"].astype(np.float64)
     coefficients = basis.T @ clean
-    true_inverse = 2 * basis[:, :4] @ coefficients[:4]
-    overlap = sorted(set(mask) & set(range(4)))
+    support = list(support)
+    true_inverse = 2 * basis[:, support] @ coefficients[support]
+    overlap = sorted(set(mask) & set(support))
     alignment = {}
-    for arm in UPDATED:
+    for arm in updated:
         delta = raw[f"{arm}_weight_steps"].sum(0).ravel()
         alignment[arm] = float(delta @ true_inverse / (np.linalg.norm(delta) * np.linalg.norm(true_inverse)))
     return {"lesion_components_in_fit_mask": overlap,
             "inverse_weight_squared_fraction_in_fit_mask": float(
-                np.square(coefficients[overlap]).sum() / np.square(coefficients[:4]).sum()),
+                np.square(coefficients[overlap]).sum() / np.square(coefficients[support]).sum()),
             "fitted_weight_step_sum_cosine_to_dense_inverse": alignment}
 
 
-def root_audit(directory, receipt, rows, fraction, checkpoint):
+def root_audit(directory, receipt, rows, fraction, checkpoint, *, updated=UPDATED,
+               primary=("wemm_late", "direct_late"), shams=("wemm_random_a", "wemm_random_b")):
     path = directory / f"root_{receipt['root']}.npz"
     with path.open("rb") as stream:
         require(hashlib.file_digest(stream, "sha256").hexdigest() == receipt["raw_sha256"],
@@ -98,8 +101,9 @@ def root_audit(directory, receipt, rows, fraction, checkpoint):
         basis = raw["bpd_component_basis"].astype(np.float64)
         np.testing.assert_allclose(basis.T @ basis, np.eye(32), atol=2e-6, rtol=0)
         masks = receipt["fit_masks"]
-        np.testing.assert_array_equal(np.argsort(-abs(np.array(receipt["mask_component_gradients"])), kind="stable")[:8],
-                                      masks["late"])
+        if "mask_component_gradients" in receipt:
+            ordered = np.argsort(-abs(np.array(receipt["mask_component_gradients"])), kind="stable")[:8]
+            np.testing.assert_array_equal(ordered, masks["late"])
         labels = raw["labels"]
         np.testing.assert_array_equal(labels, [row["target"] for row in rows])
         clean = raw["clean_logits"]
@@ -112,7 +116,7 @@ def root_audit(directory, receipt, rows, fraction, checkpoint):
         damaged_correct = lesion[:, -1, -1].argmax(-1) == labels
         np.testing.assert_allclose(raw["known_inverse_logits"], clean, atol=2e-5, rtol=0)
         np.testing.assert_array_equal(raw["known_inverse_logits"].argmax(-1), clean.argmax(-1))
-        for name in (*FIXED, *UPDATED):
+        for name in (*FIXED, *updated):
             logits = raw[f"{name}_logits"]
             expected = receipt["arms"][name]
             scores, correct = recompute(logits, clean_correct, damaged_correct, labels)
@@ -128,7 +132,7 @@ def root_audit(directory, receipt, rows, fraction, checkpoint):
                 chord_error, radius_error = check_writes(reference, raw[f"{name}_site"].astype(np.float64), dose)
                 max_chord_error = max(max_chord_error, chord_error)
                 max_radius_error = max(max_radius_error, radius_error)
-            if name in UPDATED:
+            if name in updated:
                 steps = raw[f"{name}_weight_steps"].reshape(3, -1)
                 length = np.linalg.norm(steps, axis=1)
                 deltas = receipt["trajectory"][name]
@@ -147,16 +151,16 @@ def root_audit(directory, receipt, rows, fraction, checkpoint):
         require(observed["known_inverse"]["recovered_lesion_errors"] == observed["lesion"]["lesion_induced_errors"],
                 "Exact inverse missed a damaged originally correct case")
         if checkpoint is not None:
-            geometry = inverse_geometry(raw, masks["late"], *checkpoint)
+            geometry = inverse_geometry(raw, masks["late"], *checkpoint, updated=updated)
     return {
-        "root": receipt["root"], "matched_state_writes": 96 * (len(FIXED) + len(UPDATED) - 1),
-        "weight_updates": 3 * len(UPDATED), "full_head_earlier_and_untouched_logits_exact": True,
+        "root": receipt["root"], "matched_state_writes": 96 * (len(FIXED) + len(updated) - 1),
+        "weight_updates": 3 * len(updated), "full_head_earlier_and_untouched_logits_exact": True,
         "max_relative_weight_dose_error": max_step_error, "max_update_outside_mask": max_outside_mask,
         "max_relative_state_chord_error": max_chord_error, "max_relative_state_radius_error": max_radius_error,
-        "primary": float((observed["wemm_late"]["retained_initially_correct"]
-                         - observed["direct_late"]["retained_initially_correct"]) / 96),
-        "sham": float((observed["wemm_random_a"]["retained_initially_correct"]
-                      - observed["wemm_random_b"]["retained_initially_correct"]) / 96),
+        "primary": float((observed[primary[0]]["retained_initially_correct"]
+                          - observed[primary[1]]["retained_initially_correct"]) / 96),
+        "sham": float((observed[shams[0]]["retained_initially_correct"]
+                       - observed[shams[1]]["retained_initially_correct"]) / 96),
         "case_changes": outcomes, "posthoc_inverse_weight_geometry": geometry,
     }
 

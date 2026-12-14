@@ -88,3 +88,7 @@ WeMM-conditioned Theta and direct feedback in the same eight fit-selected shared
 ## Known-lesion repair across three GSF-10 checkpoints
 
 An equal-dose exact inverse recovered all 17 previously correct decisions broken by the shared BPD lesion. WeMM, Qwen and wrong-key Theta repaired the exact same seven decisions and introduced the same two corruptions. Direct feedback in the same mask recovered eight and introduced two. Seed 659's fit mask included all four damaged components, and all three Theta variants improved on the direct gradient there. The registered equal-checkpoint effect for WeMM was −0.35 percentage points. [Lesion intervention, geometry, and replay](GSF_LESION_RESULTS.md)
+
+## Paired-head lesion localization across eight new GSF-10 checkpoints
+
+Ranking by paired clean and damaged fit logits raised the captured squared norm of the known inverse weight from 73.2% to 95.3%, with all four damaged components found on all four leading-spectrum lesions. Under the same WeMM/Theta task-feedback rule, both masks repaired 16 of 33 damaged clean predictions and paired selection corrupted three more surviving decisions. The primary paired-minus-task effect was −0.39 percentage points. The known-support direct control still left 17 cases unrepaired, while the exact same-dose state inverse restored all 33. [Component localizations, controls, and replay](GSF_LOCALIZATION_RESULTS.md)

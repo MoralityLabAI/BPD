@@ -43,3 +43,7 @@ Froze the same-mask direct gradient as the primary control before execution, reu
 ## 2026-12-14 — reversible lesions on three GSF-10 checkpoints
 
 Froze fresh in-domain role-specific prefixes and independently trained GSF-10 seeds 431 and 659. Replayed both checkpoint binaries bit for bit. Applied a four-component sign inversion at visit 3 and matched the repair chord to the injury while maintaining the clean radius. The exact inverse restored all 17 broken clean decisions. Native, aligned WeMM and wrong-key Theta agreed on every clean-case repair and corruption. Their seven repairs and two corruptions compared with eight repairs and two corruptions for the direct same-mask gradient. The independent audit verified 2,592 state writes and 54 proposal weight updates. Strict EvalMath returned `NO_POSITIVE_PILOT_SIGNAL`. [Reversible lesion results](GSF_LESION_RESULTS.md)
+
+## 2026-12-14 — paired-head localization on eight blinded damage supports
+
+Trained and independently reproduced all eight fresh GSF-10 checkpoints and their prefix and lesion registries. Compared fit-only native clean/damaged output projections with the task-gradient mask and two within-period clean-head rotations. The intact pair raised average inverse-weight coverage by 22.1 percentage points. It did not improve repair under the same WeMM/Theta task-gradient rule. Both masks recovered 16 lesion errors and the intact-pair arm corrupted three additional clean cases. Strict EvalMath returned `NO_POSITIVE_PILOT_SIGNAL`. [Paired-head results](GSF_LOCALIZATION_RESULTS.md)
