@@ -96,3 +96,7 @@ Ranking by paired clean and damaged fit logits raised the captured squared norm 
 ## Clean-head feedback across twelve new GSF-10 checkpoints
 
 With the component mask and physical dose fixed, clean-head WeMM/Theta recovered 39 of 53 lesion errors, versus 21 with task feedback. It caused 16 corruptions, versus 31. Direct clean-head feedback recovered 47 and caused 13 corruptions. The primary clean-versus-task feedback effect was +2.86 percentage points, and strict EvalMath returned `CALIBRATE_SHAMS` on the unsealed twelve-root development cohort. [Clean-head repair results and replay](GSF_CLEAN_FEEDBACK_RESULTS.md)
+
+## Native two-visit Nanbeige clean-head transfer
+
+The matched final-visit WeMM/Theta run preserved all 72 initially correct A/B decisions in every arm on 96 new prompts. Clean feedback reduced A/B KL by roughly 104-fold versus task feedback, and the lesion alone had lower KL than either. A disjoint fit-only check with the native chat template scored 20/24 exact first-token answers. At the first-visit boundary, lesions up to 36% of native state radius shifted A/B margins after the second visit without changing any decisions. No fit-only dose qualified for behavioral repair. [Native Nanbeige experiment, calibration, and replay](NAN_NATIVE_FEEDBACK_RESULTS.md)

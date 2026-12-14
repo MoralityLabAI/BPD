@@ -175,7 +175,7 @@ def seeded_basis(length, seed):
 
 
 @torch.no_grad()
-def theta_basis(pipeline, weight, native, decoder, seed, key=WEIGHT):
+def theta_basis(pipeline, weight, native, decoder, seed, key=WEIGHT, epsilon=EPSILON):
     def packed(vector):
         row, = pipeline.prepare_state({key: weight}, {key: vector})
         real_tokens = row.mask.any(-1)
@@ -201,7 +201,7 @@ def theta_basis(pipeline, weight, native, decoder, seed, key=WEIGHT):
         raise ValueError("Theta residual anchor fails at zero latent displacement")
     directions = seeded_basis(z.numel(), seed).T.reshape(RANK, *z.shape)
     derivatives = torch.cat([
-        (decode(z + EPSILON * chunk) - decode(z - EPSILON * chunk)) / (2 * EPSILON)
+        (decode(z + epsilon * chunk) - decode(z - epsilon * chunk)) / (2 * epsilon)
         for chunk in directions.split(2)
     ]).T
     singular = torch.linalg.svdvals(derivatives)

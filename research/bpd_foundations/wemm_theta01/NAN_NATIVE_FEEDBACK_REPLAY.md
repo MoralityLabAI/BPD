@@ -1,0 +1,25 @@
+# Native Nanbeige feedback replay
+
+Run from the repository root with Python 3.12 and the pinned runtime overlays in the [original Windows replay](../nan_theta01/WORKSTATION_REPLAY.md). Use the hash-verified Nanbeige4.3-3B snapshot at `e46ac262e4e8baad8ac4c34ea96e49ab4d3a81de`, its original native Qwen LAPE witness, the Theta-200M snapshot at `0c0c5ffcf657ee1239c92edbdcfc9d912e87f8b5` and its upstream source, and the same 24-vector WeMM output as in the [embedding replay](NAN_THETA01_REPLAY_WINDOWS.md). Use fresh output directories below an existing scratch root.
+
+Set `PYTHONPATH` to the Qwen runtime, Nanbeige runtime and Theta source `src` during CPU preparation. Give every variable below its local absolute path. With the CUDA overlay before the Nanbeige runtime on `PYTHONPATH`, rerun the two GPU workers in sequence. The recorded runtime was Transformers 4.51.1 and PyTorch 2.10.0+cu128. The supervisor checks the RTX 5080 admission conditions and stops at the same thermal or memory limits as the original Nanbeige runs.
+
+```powershell
+$module = "research.bpd_foundations.wemm_theta01"
+$prep = Join-Path $scratch "nan-native-prep"
+$final = Join-Path $scratch "nan-native-final"
+$boundary = Join-Path $scratch "nan-native-boundary"
+$env:PYTHONPATH = "$qwenRuntime;$nanRuntime;$thetaSource/src"
+python -B -m "$module.prepare_nan_native_feedback" --snapshot $snapshot --theta-checkpoint $theta --theta-source $thetaSource --wemm $wemm --out $prep
+
+$env:PYTHONPATH = "$cudaOverlay;$nanRuntime"
+python -B -m "$module.supervise_nan_native_feedback" --snapshot $snapshot --preparation $prep --out $final
+python -B -m "$module.audit_nan_native_feedback" $final "$final/audit.json" "$final/preflight_input.json"
+python -B $evalmath --pilot "$final/preflight_input.json" --strict --report --out "$final/preflight.json"
+
+python -B -m "$module.supervise_nan_native_feedback" --calibrate-boundary --snapshot $snapshot --preparation $prep --out $boundary
+python -B -m "$module.audit_nan_boundary" $boundary "$boundary/audit.json"
+python -B -m unittest discover -s research/bpd_foundations/wemm_theta01 -v
+```
+
+Use EvalMath commit `814bc8f`. The recorded strict preflight script hash was `9b6ce098facb1265b067866a8b9d42902f2f6f85993e23963db9d362016af602`. A nonzero strict exit is expected for the recorded final-visit pilot. The workers and audits write numerical bundles locally. The repository includes the aggregate metrics, registered prompt inputs, and content hashes for those bundles.
