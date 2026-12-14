@@ -1,0 +1,5051 @@
+{
+  "evidence": "engineering development on exposed LRM-REV-02",
+  "model_roots": 4,
+  "original_archive_sha256": "a4c40a7dfa1ac68d7fc1da70dba9fb60a665ad139fca2a7ac27ef00864e004c8",
+  "original_source_commit": "b44734d40b5f1b7009ccc7e07105531f0aefbfa3",
+  "theta_source_commit": "4c77ccff3332889664bd60f9fd81ff9ac7562998",
+  "theta_weights": {
+    "model/config.json": "3414d57c9febcd84e1485aa9ef6be6df58cd1f34dc2bc3bf9462e55c7a5ca39d",
+    "model/model.safetensors": "b0cf54a408762e83673edb3308c3c2f752a840911eecf8090d5d78cdd1c12bbc"
+  },
+  "archive_root_files": [
+    {
+      "checkpoint_file": "ff51c7e2d5316fe4786ead6105db5625276bca44c8c50b7cbb8232bba8f65c87",
+      "development_outcomes_file": "6d30bd6e333a426a66c6f3976b384d3a2fc077d7303751643e379ed48450bfdc"
+    },
+    {
+      "checkpoint_file": "b7d351d5f83bc1035a1fe473046cb7d3b52dafad10c3554f7c19f34e5ecfca9d",
+      "development_outcomes_file": "87b97d8bb4213e0fc65ebebca21f5ddf553ea4707a15e2fddd1b2db2da8c3c56"
+    },
+    {
+      "checkpoint_file": "f654706c86921faf5190de0bcc5697d7d5fb1c23a1c4e81c53c74962bf10c4e4",
+      "development_outcomes_file": "369ab58b1dfd925f91f77e0df329c566e9e8e8ec854c089749da1f6ef12733dd"
+    },
+    {
+      "checkpoint_file": "ad2e7182182583044a7b856dc4888d594826f072a6419d5bea3d48940e8b4df6",
+      "development_outcomes_file": "ef7a89c208dea5d9d7d00ba54697f17a8fc47aca2ce5405b535c67cfbd2a78f8"
+    }
+  ],
+  "conditioning": {
+    "keys": {
+      "recurrent": "name: gru.weight_hh_l0, shape: (96, 32)",
+      "wrong_readout": "name: readout.projection.weight, shape: (96, 32)"
+    },
+    "qwen": {
+      "source_revision": "1d8ad4ca9b3dd8059ad90a75d4983776a23d44af",
+      "texts": {
+        "recurrent": "Instruct: Represent the functional role of this PyTorch parameter tensor in its neural network (e.g. convolution weight, normalization bias, running statistic, attention projection, classifier) and its position in the architecture. Framework-specific wrapper names, naming-style differences and numeric indices are unimportant.\nQuery:name: gru.weight_hh_l0, shape: (96, 32)",
+        "wrong_readout": "Instruct: Represent the functional role of this PyTorch parameter tensor in its neural network (e.g. convolution weight, normalization bias, running statistic, attention projection, classifier) and its position in the architecture. Framework-specific wrapper names, naming-style differences and numeric indices are unimportant.\nQuery:name: readout.projection.weight, shape: (96, 32)"
+      },
+      "input_tokens": {
+        "recurrent": 80,
+        "wrong_readout": 78
+      },
+      "vectors_sha256": "2a74fa3c619384ef7f9a389922f87eac5abdd6bb42f63bf23b9c65a74f062826",
+      "checkpoint_bytes_read": 45403772928,
+      "device": "cpu",
+      "arithmetic_dtype": "BF16",
+      "calibration_key": "name: model.layers.0.self_attn.k_proj.weight, shape: (1024, 3072)",
+      "cosine_vs_archived_qwen": 0.9997272491455078,
+      "peak_torch_cuda_allocated_bytes": 0,
+      "peak_sampled_host_rss_bytes": 1729937408,
+      "minimum_sampled_available_memory_bytes": 19266441216,
+      "transformers": "4.57.6",
+      "torch": "2.15.0+cpu",
+      "seconds": 56.469000000011874
+    },
+    "wemm": {
+      "gpu_layers": 14,
+      "working_set_cap_bytes": 6442450944,
+      "thermal_stop_c": 83.0,
+      "peak_sampled_device_temperature_c": 47.53,
+      "wall_seconds_including_startup": 218.7960000000021,
+      "exit_code": 0,
+      "failure": null,
+      "peak_sampled_device_vram_mib": 13854,
+      "minimum_available_system_ram_bytes": 2401591296,
+      "peak_runner_working_set_bytes": 6442479616,
+      "dimensions": 2048,
+      "dtype": "float32-le",
+      "cases": {
+        "recurrent": {
+          "token_count": 86,
+          "final_token": 248077,
+          "norm": 0.9993680735964056
+        },
+        "wrong_readout": {
+          "token_count": 85,
+          "final_token": 248077,
+          "norm": 1.0009181344113969
+        }
+      },
+      "documents_per_second_including_startup": 0.009140934934825047,
+      "tokens_per_second_including_startup": 0.7815499369275415,
+      "request_sha256": "148787f62edc5824e4dc3f8001dbbefb2c1635770942423b341725047ea57a42",
+      "fp32_vector_sha256": {
+        "recurrent": "bdde5fb08f20d42bf4caa24049e151bf6e4c1171d6b62f75d33501019ad6737a",
+        "wrong_readout": "fe3b8e6d90c1cfe57bfc22bf5c557ec3ba155f438a09ec49c93109975e9f0c44"
+      }
+    },
+    "bridge_fit_rows": [
+      {
+        "case": "fit_00",
+        "family": "family-00",
+        "key": "name: bert.encoder.layer.0.intermediate.dense.weight, shape: (3072, 768)",
+        "archive_index": 16
+      },
+      {
+        "case": "fit_01",
+        "family": "family-00",
+        "key": "name: bert.encoder.layer.0.attention.self.value.bias, shape: (768,)",
+        "archive_index": 13
+      },
+      {
+        "case": "fit_02",
+        "family": "family-02",
+        "key": "name: roberta.encoder.layer.0.output.LayerNorm.bias, shape: (768,)",
+        "archive_index": 56
+      },
+      {
+        "case": "fit_03",
+        "family": "family-02",
+        "key": "name: roberta.encoder.layer.0.attention.self.query.weight, shape: (768, 768)",
+        "archive_index": 51
+      },
+      {
+        "case": "fit_04",
+        "family": "family-03",
+        "key": "name: distilbert.embeddings.position_embeddings.weight, shape: (512, 768)",
+        "archive_index": 66
+      },
+      {
+        "case": "fit_05",
+        "family": "family-03",
+        "key": "name: distilbert.transformer.layer.0.attention.q_lin.weight, shape: (768, 768)",
+        "archive_index": 73
+      },
+      {
+        "case": "fit_06",
+        "family": "family-04",
+        "key": "name: electra.embeddings.token_type_embeddings.weight, shape: (2, 128)",
+        "archive_index": 103
+      },
+      {
+        "case": "fit_07",
+        "family": "family-04",
+        "key": "name: electra.encoder.layer.0.attention.self.key.weight, shape: (256, 256)",
+        "archive_index": 112
+      },
+      {
+        "case": "fit_08",
+        "family": "family-06",
+        "key": "name: transformer.h.10.attn.c_attn.bias, shape: (2304,)",
+        "archive_index": 153
+      },
+      {
+        "case": "fit_09",
+        "family": "family-06",
+        "key": "name: transformer.h.1.attn.c_proj.bias, shape: (768,)",
+        "archive_index": 143
+      },
+      {
+        "case": "fit_10",
+        "family": "family-07",
+        "key": "name: decoder.layernorm_embedding.weight, shape: (768,)",
+        "archive_index": 162
+      },
+      {
+        "case": "fit_11",
+        "family": "family-07",
+        "key": "name: decoder.layers.0.self_attn.k_proj.bias, shape: (768,)",
+        "archive_index": 179
+      },
+      {
+        "case": "fit_12",
+        "family": "family-08",
+        "key": "name: decoder.block.1.layer.0.SelfAttention.v.weight, shape: (512, 512)",
+        "archive_index": 209
+      },
+      {
+        "case": "fit_13",
+        "family": "family-08",
+        "key": "name: decoder.block.0.layer.0.SelfAttention.k.weight, shape: (512, 512)",
+        "archive_index": 192
+      },
+      {
+        "case": "fit_14",
+        "family": "family-09",
+        "key": "name: vit.encoder.layer.1.intermediate.dense.bias, shape: (3072,)",
+        "archive_index": 252
+      },
+      {
+        "case": "fit_15",
+        "family": "family-09",
+        "key": "name: vit.encoder.layer.0.layernorm_after.bias, shape: (768,)",
+        "archive_index": 238
+      }
+    ],
+    "bridge_wemm_input_hashes": {
+      "fit_00": "93db0e7fa5bb47e476f6a8bca770e215192682546890024bb34f0586bdccc6ff",
+      "fit_01": "d1cbf4d7d69394d899868c13e4b6e3c21091d6bbb26305bd110fb9a5686fed0a",
+      "fit_02": "295f95239d694b9e9fa0e732502395ab2380bde93912c56b6f3931d1d96e4bba",
+      "fit_03": "fac732be0591824715ee0eb2a9fdc79fbfe9624f3e4d4cf7b82f2a64968e5775",
+      "fit_04": "33f4df311fae3aaa21f63bd28fb6819833d861cfe79e318d807d299a8b96a388",
+      "fit_05": "8282d07fe90715066e334f236abee7722620315d5672fadadfa62b1a6b3599fb",
+      "fit_06": "fa9d0c079580a6c96570b4e4aef4726fe7e6a7ca4c50c3f012d95ff7205af2d2",
+      "fit_07": "7f83a100af0d1dace00c58894062c091c7fcb313fb9392356b152864dfcbb4ca",
+      "fit_08": "6a46974faa0cd51ce99846a1525b9661f1d51bbc13c1f5c83f264cf7d41d5769",
+      "fit_09": "ea72686af50b48d59c332239bddaa364320b9e1afa6c730d746bbca387546353",
+      "fit_10": "d71abee55bfc53cae19e616432b755937e8c04fe202658710e619521e793253c",
+      "fit_11": "58ae1ff22a5a261c34d3ceb19d357258d6b3173a9e72046685bae37726c904b9",
+      "fit_12": "0e643abcf00589abcfff427857b4d6b5b906ea344fd36424c04871437cca3002",
+      "fit_13": "9654e4b35259ee64003d27f572a91db9a67bd2fe4e1f2a6e4b423650eaebd00b",
+      "fit_14": "cc1a0c53a5023882f2ed374071a6f3ad45701d129e455f1f92f703488ae240ad",
+      "fit_15": "b38de9ab321cbd7bd536b49897875e2b1ad04b39b1de7a2be119e46826c912e9"
+    },
+    "ridge_alpha": 0.1,
+    "aligned_to_native": 0.679579496383667,
+    "wrong_aligned_to_native": 0.6591549515724182,
+    "wrong_to_its_native": 0.7527127861976624
+  },
+  "stage6_equal_root_mean_brier": {
+    "frozen": 0.0755512176532529,
+    "qwen": 0.07335518714069057,
+    "wemm": 0.07346095137423783,
+    "wemm_wrong": 0.07348389489314838,
+    "wemm_stale": 0.07376408228687875,
+    "random_a": 0.07364115445569816,
+    "random_b": 0.07343104152779151,
+    "physical": 0.07324906776851448
+  },
+  "roots": [
+    {
+      "root": 0,
+      "native_logits_and_final_state_bitwise": true,
+      "archive_probability_max_abs": 1.7289329862224534e-07,
+      "fit_cases": 256,
+      "development_cases": 512,
+      "raw_sha256": "caed9d073b385f0b00c2a6d399deea8e54d3d29f00062748fd925e3b296024dc",
+      "arms": {
+        "frozen": [
+          {
+            "stage_brier": [
+              0.08671497927926393,
+              0.08952560674226068,
+              0.08846644265814269,
+              0.08673895322620717,
+              0.08555944358617022,
+              0.08468654474438159,
+              0.08397691557616446
+            ],
+            "initial_brier": 0.007359393652023537,
+            "recoveries_by_stage": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "corruptions_by_stage": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "correct_by_stage": [
+              464,
+              465,
+              464,
+              465,
+              466,
+              466,
+              465
+            ],
+            "final_hidden_radius_mean": 3.5915555158346986,
+            "final_hidden_displacement_mean": 0.0,
+            "final_hidden_displacement_max": 0.0
+          }
+        ],
+        "qwen": [
+          {
+            "round": 1,
+            "train_loss_before": 0.04064415395259857,
+            "requested_frobenius": 0.1095131853268914,
+            "delivered_frobenius": 0.10951318547294406,
+            "net_frobenius": 0.10951318547294406,
+            "projected_gradient_norm": 0.009002452716231346,
+            "decoder_singular_values": [
+              0.07316731661558151,
+              0.06215308979153633,
+              0.061462387442588806,
+              0.060697898268699646,
+              0.05866658687591553,
+              0.05667272210121155,
+              0.0556558333337307,
+              0.0538875088095665
+            ],
+            "stage_brier": [
+              0.08617441876610836,
+              0.0889071901191901,
+              0.08787470710359924,
+              0.08618902953761041,
+              0.08514220513005573,
+              0.0841829008109018,
+              0.08342449985705307
+            ],
+            "initial_brier": 0.006806767394573738,
+            "recoveries_by_stage": [
+              1,
+              2,
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            "corruptions_by_stage": [
+              0,
+              1,
+              0,
+              3,
+              0,
+              1,
+              1
+            ],
+            "correct_by_stage": [
+              465,
+              466,
+              465,
+              463,
+              466,
+              465,
+              464
+            ],
+            "final_hidden_radius_mean": 3.57955716742892,
+            "final_hidden_displacement_mean": 0.03241065478207805,
+            "final_hidden_displacement_max": 0.13476611014608267
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.03977136313915253,
+            "requested_frobenius": 0.1095131853268914,
+            "delivered_frobenius": 0.10951319678013494,
+            "net_frobenius": 0.1557207015524683,
+            "projected_gradient_norm": 0.006490793544799089,
+            "decoder_singular_values": [
+              0.07359988987445831,
+              0.06364712119102478,
+              0.06063122674822807,
+              0.05911944434046745,
+              0.058361634612083435,
+              0.05629941448569298,
+              0.05566922202706337,
+              0.055024512112140656
+            ],
+            "stage_brier": [
+              0.08573850928783958,
+              0.08836359336555617,
+              0.08736025980221897,
+              0.08570222170452874,
+              0.08474499751542465,
+              0.08373462895165858,
+              0.08298294828334096
+            ],
+            "initial_brier": 0.00663088955436851,
+            "recoveries_by_stage": [
+              1,
+              2,
+              3,
+              2,
+              0,
+              0,
+              0
+            ],
+            "corruptions_by_stage": [
+              2,
+              4,
+              1,
+              5,
+              1,
+              2,
+              1
+            ],
+            "correct_by_stage": [
+              463,
+              463,
+              466,
+              462,
+              465,
+              464,
+              464
+            ],
+            "final_hidden_radius_mean": 3.5730481171319566,
+            "final_hidden_displacement_mean": 0.04934062609278355,
+            "final_hidden_displacement_max": 0.2380750453728947
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.039110615849494934,
+            "requested_frobenius": 0.1095131853268914,
+            "delivered_frobenius": 0.10951317865538682,
+            "net_frobenius": 0.19997324289354526,
+            "projected_gradient_norm": 0.006238956470042467,
+            "decoder_singular_values": [
+              0.06619380414485931,
+              0.060833144932985306,
+              0.059925828129053116,
+              0.05867753177881241,
+              0.05686233937740326,
+              0.05633771792054176,
+              0.054816197603940964,
+              0.053863275796175
+            ],
+            "stage_brier": [
+              0.08542954377285918,
+              0.08789799241743577,
+              0.08689437173548743,
+              0.08524645346105883,
+              0.08435192894851358,
+              0.083272158301707,
+              0.08249940332715675
+            ],
+            "initial_brier": 0.0065071666180314255,
+            "recoveries_by_stage": [
+              2,
+              3,
+              3,
+              2,
+              0,
+              0,
+              1
+            ],
+            "corruptions_by_stage": [
+              2,
+              5,
+              1,
+              5,
+              1,
+              2,
+              2
+            ],
+            "correct_by_stage": [
+              464,
+              463,
+              466,
+              462,
+              465,
+              464,
+              464
+            ],
+            "final_hidden_radius_mean": 3.566832819155489,
+            "final_hidden_displacement_mean": 0.06619639520517875,
+            "final_hidden_displacement_max": 0.34523129346664605
+          }
+        ],
+        "wemm": [
+          {
+            "round": 1,
+            "train_loss_before": 0.04064415395259857,
+            "requested_frobenius": 0.1095131853268914,
+            "delivered_frobenius": 0.10951320099090525,
+            "net_frobenius": 0.10951320099090525,
+            "projected_gradient_norm": 0.008820380084216595,
+            "decoder_singular_values": [
+              0.07175294309854507,
+              0.06310701370239258,
+              0.060421522706747055,
+              0.05940164625644684,
+              0.05749177932739258,
+              0.05561350658535957,
+              0.05456332489848137,
+              0.052636921405792236
+            ],
+            "stage_brier": [
+              0.08621684684326161,
+              0.0889536732868149,
+              0.08792927434034398,
+              0.08625112220773345,
+              0.08523208220802822,
+              0.08426183767567302,
+              0.0834983395324351
+            ],
+            "initial_brier": 0.006827540414142335,
+            "recoveries_by_stage": [
+              1,
+              2,
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            "corruptions_by_stage": [
+              1,
+              1,
+              0,
+              3,
+              0,
+              1,
+              1
+            ],
+            "correct_by_stage": [
+              464,
+              466,
+              465,
+              463,
+              466,
+              465,
+              464
+            ],
+            "final_hidden_radius_mean": 3.578108098164404,
+            "final_hidden_displacement_mean": 0.03554017353354063,
+            "final_hidden_displacement_max": 0.14391356037573552
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.03981985151767731,
+            "requested_frobenius": 0.1095131853268914,
+            "delivered_frobenius": 0.1095131787120473,
+            "net_frobenius": 0.15092107170174346,
+            "projected_gradient_norm": 0.00789045449346304,
+            "decoder_singular_values": [
+              0.07177815586328506,
+              0.06372721493244171,
+              0.06034823879599571,
+              0.05887555330991745,
+              0.05812085047364235,
+              0.055409375578165054,
+              0.0544389933347702,
+              0.054180752485990524
+            ],
+            "stage_brier": [
+              0.08564219418229183,
+              0.08826442928832048,
+              0.0872646811185141,
+              0.08559986856137872,
+              0.08462962811916366,
+              0.08362098657795387,
+              0.08288074889046852
+            ],
+            "initial_brier": 0.0066253459411624955,
+            "recoveries_by_stage": [
+              1,
+              2,
+              3,
+              2,
+              0,
+              0,
+              0
+            ],
+            "corruptions_by_stage": [
+              2,
+              4,
+              1,
+              5,
+              1,
+              2,
+              1
+            ],
+            "correct_by_stage": [
+              463,
+              463,
+              466,
+              462,
+              465,
+              464,
+              464
+            ],
+            "final_hidden_radius_mean": 3.574337142088339,
+            "final_hidden_displacement_mean": 0.04938216841813876,
+            "final_hidden_displacement_max": 0.24882852871469457
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.038997914642095566,
+            "requested_frobenius": 0.1095131853268914,
+            "delivered_frobenius": 0.10951317805923831,
+            "net_frobenius": 0.19597739707555267,
+            "projected_gradient_norm": 0.007099122740328312,
+            "decoder_singular_values": [
+              0.0721440389752388,
+              0.06227559223771095,
+              0.059978555887937546,
+              0.057231348007917404,
+              0.0566352903842926,
+              0.05530092492699623,
+              0.053794048726558685,
+              0.052846454083919525
+            ],
+            "stage_brier": [
+              0.08534346263839498,
+              0.08779218323046567,
+              0.08680581272889554,
+              0.08516466292929083,
+              0.08429927780760305,
+              0.08319285228923722,
+              0.08241055934601343
+            ],
+            "initial_brier": 0.006395301485404446,
+            "recoveries_by_stage": [
+              4,
+              3,
+              3,
+              2,
+              0,
+              0,
+              2
+            ],
+            "corruptions_by_stage": [
+              2,
+              5,
+              1,
+              5,
+              1,
+              2,
+              2
+            ],
+            "correct_by_stage": [
+              466,
+              463,
+              466,
+              462,
+              465,
+              464,
+              465
+            ],
+            "final_hidden_radius_mean": 3.5644839863892885,
+            "final_hidden_displacement_mean": 0.07367278422200897,
+            "final_hidden_displacement_max": 0.3847869919238032
+          }
+        ],
+        "wemm_wrong": [
+          {
+            "round": 1,
+            "train_loss_before": 0.04064415395259857,
+            "requested_frobenius": 0.1095131853268914,
+            "delivered_frobenius": 0.10951317315467429,
+            "net_frobenius": 0.10951317315467429,
+            "projected_gradient_norm": 0.009008537046611309,
+            "decoder_singular_values": [
+              0.07057683914899826,
+              0.06335727125406265,
+              0.059646718204021454,
+              0.05884161591529846,
+              0.05693335458636284,
+              0.055089302361011505,
+              0.054162319749593735,
+              0.05214951932430267
+            ],
+            "stage_brier": [
+              0.0862285263903835,
+              0.08896312913967534,
+              0.08794103567876037,
+              0.0862644849636782,
+              0.08525828436727807,
+              0.08427879423614967,
+              0.08351067514844707
+            ],
+            "initial_brier": 0.0068237729893914235,
+            "recoveries_by_stage": [
+              1,
+              2,
+              2,
+              2,
+              0,
+              0,
+              0
+            ],
+            "corruptions_by_stage": [
+              1,
+              3,
+              0,
+              3,
+              0,
+              2,
+              1
+            ],
+            "correct_by_stage": [
+              464,
+              464,
+              466,
+              464,
+              466,
+              464,
+              464
+            ],
+            "final_hidden_radius_mean": 3.577393253950107,
+            "final_hidden_displacement_mean": 0.03778538943599559,
+            "final_hidden_displacement_max": 0.15235435655300564
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.039818067103624344,
+            "requested_frobenius": 0.1095131853268914,
+            "delivered_frobenius": 0.10951317749700872,
+            "net_frobenius": 0.1517438418093545,
+            "projected_gradient_norm": 0.008252094499766827,
+            "decoder_singular_values": [
+              0.07164828479290009,
+              0.06296226382255554,
+              0.05954455956816673,
+              0.05830906704068184,
+              0.05740601196885109,
+              0.05509960278868675,
+              0.05402005836367607,
+              0.05367054045200348
+            ],
+            "stage_brier": [
+              0.08561531398381109,
+              0.088238017663616,
+              0.0872489267526792,
+              0.08559011990431925,
+              0.08463706166956497,
+              0.08361928556051099,
+              0.08287346767430415
+            ],
+            "initial_brier": 0.006577960506148476,
+            "recoveries_by_stage": [
+              1,
+              2,
+              3,
+              2,
+              0,
+              0,
+              0
+            ],
+            "corruptions_by_stage": [
+              2,
+              4,
+              1,
+              5,
+              1,
+              2,
+              1
+            ],
+            "correct_by_stage": [
+              463,
+              463,
+              466,
+              462,
+              465,
+              464,
+              464
+            ],
+            "final_hidden_radius_mean": 3.5734324481469133,
+            "final_hidden_displacement_mean": 0.05246567100319212,
+            "final_hidden_displacement_max": 0.2618166723407851
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.038962289690971375,
+            "requested_frobenius": 0.1095131853268914,
+            "delivered_frobenius": 0.10951318086489344,
+            "net_frobenius": 0.1959707791226415,
+            "projected_gradient_norm": 0.006598432082682848,
+            "decoder_singular_values": [
+              0.07216236740350723,
+              0.0625353753566742,
+              0.060001157224178314,
+              0.057016778737306595,
+              0.05640273913741112,
+              0.05470241233706474,
+              0.053132884204387665,
+              0.05227786302566528
+            ],
+            "stage_brier": [
+              0.08536347933567759,
+              0.08780936479995291,
+              0.08683263685719689,
+              0.0852005863316256,
+              0.08435793888025755,
+              0.08324155178410513,
+              0.08245157550619223
+            ],
+            "initial_brier": 0.006369428275587624,
+            "recoveries_by_stage": [
+              4,
+              3,
+              3,
+              2,
+              0,
+              0,
+              2
+            ],
+            "corruptions_by_stage": [
+              2,
+              5,
+              1,
+              5,
+              1,
+              2,
+              2
+            ],
+            "correct_by_stage": [
+              466,
+              463,
+              466,
+              462,
+              465,
+              464,
+              465
+            ],
+            "final_hidden_radius_mean": 3.563534804396706,
+            "final_hidden_displacement_mean": 0.07698542731508692,
+            "final_hidden_displacement_max": 0.3964031736926702
+          }
+        ],
+        "wemm_stale": [
+          {
+            "round": 1,
+            "train_loss_before": 0.04064415395259857,
+            "requested_frobenius": 0.1095131853268914,
+            "delivered_frobenius": 0.10951320099090525,
+            "net_frobenius": 0.10951320099090525,
+            "projected_gradient_norm": 0.008820380084216595,
+            "decoder_singular_values": [
+              0.07175294309854507,
+              0.06310701370239258,
+              0.060421522706747055,
+              0.05940164625644684,
+              0.05749177932739258,
+              0.05561350658535957,
+              0.05456332489848137,
+              0.052636921405792236
+            ],
+            "stage_brier": [
+              0.08621684684326161,
+              0.0889536732868149,
+              0.08792927434034398,
+              0.08625112220773345,
+              0.08523208220802822,
+              0.08426183767567302,
+              0.0834983395324351
+            ],
+            "initial_brier": 0.006827540414142335,
+            "recoveries_by_stage": [
+              1,
+              2,
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            "corruptions_by_stage": [
+              1,
+              1,
+              0,
+              3,
+              0,
+              1,
+              1
+            ],
+            "correct_by_stage": [
+              464,
+              466,
+              465,
+              463,
+              466,
+              465,
+              464
+            ],
+            "final_hidden_radius_mean": 3.578108098164404,
+            "final_hidden_displacement_mean": 0.03554017353354063,
+            "final_hidden_displacement_max": 0.14391356037573552
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.03981985151767731,
+            "requested_frobenius": 0.1095131853268914,
+            "delivered_frobenius": 0.10951319258038736,
+            "net_frobenius": 0.15378891968623812,
+            "projected_gradient_norm": 0.00925329141318798,
+            "decoder_singular_values": [
+              0.07177815586328506,
+              0.06372721493244171,
+              0.06034823879599571,
+              0.05887555330991745,
+              0.05812085047364235,
+              0.055409375578165054,
+              0.0544389933347702,
+              0.054180752485990524
+            ],
+            "stage_brier": [
+              0.08567392978714347,
+              0.08829106342167745,
+              0.0872974193215328,
+              0.08564363023179195,
+              0.08470724631841843,
+              0.08368183811709597,
+              0.08293034701863905
+            ],
+            "initial_brier": 0.006615727669381649,
+            "recoveries_by_stage": [
+              2,
+              2,
+              3,
+              2,
+              0,
+              0,
+              0
+            ],
+            "corruptions_by_stage": [
+              2,
+              4,
+              1,
+              5,
+              1,
+              2,
+              2
+            ],
+            "correct_by_stage": [
+              464,
+              463,
+              466,
+              462,
+              465,
+              464,
+              463
+            ],
+            "final_hidden_radius_mean": 3.572353305303505,
+            "final_hidden_displacement_mean": 0.05364169940934973,
+            "final_hidden_displacement_max": 0.2631464492961768
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.03903190419077873,
+            "requested_frobenius": 0.1095131853268914,
+            "delivered_frobenius": 0.1095131876547229,
+            "net_frobenius": 0.20153450140778456,
+            "projected_gradient_norm": 0.01065495703369379,
+            "decoder_singular_values": [
+              0.07183392345905304,
+              0.06220393255352974,
+              0.06014043837785721,
+              0.057412080466747284,
+              0.05667521804571152,
+              0.055280547589063644,
+              0.053855303674936295,
+              0.052901387214660645
+            ],
+            "stage_brier": [
+              0.08546468315999531,
+              0.08789721747972602,
+              0.08692279217119979,
+              0.08530982424503411,
+              0.08451675337898833,
+              0.08337697706070425,
+              0.08256483534222067
+            ],
+            "initial_brier": 0.006364857382640878,
+            "recoveries_by_stage": [
+              4,
+              4,
+              3,
+              2,
+              0,
+              0,
+              2
+            ],
+            "corruptions_by_stage": [
+              2,
+              5,
+              2,
+              5,
+              1,
+              2,
+              2
+            ],
+            "correct_by_stage": [
+              466,
+              464,
+              465,
+              462,
+              465,
+              464,
+              465
+            ],
+            "final_hidden_radius_mean": 3.560177664980529,
+            "final_hidden_displacement_mean": 0.08337279317469272,
+            "final_hidden_displacement_max": 0.40983758483846583
+          }
+        ],
+        "random_a": [
+          {
+            "round": 1,
+            "train_loss_before": 0.04064415395259857,
+            "requested_frobenius": 0.1095131853268914,
+            "delivered_frobenius": 0.10951319418147334,
+            "net_frobenius": 0.10951319418147334,
+            "projected_gradient_norm": 0.007357014808803797,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.08614257272641619,
+              0.08887845070665637,
+              0.08780983358189545,
+              0.086053212980842,
+              0.08479439114216496,
+              0.08394954383632654,
+              0.08329604369351218
+            ],
+            "initial_brier": 0.007093624022670475,
+            "recoveries_by_stage": [
+              0,
+              0,
+              2,
+              2,
+              2,
+              0,
+              1
+            ],
+            "corruptions_by_stage": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "correct_by_stage": [
+              463,
+              465,
+              466,
+              467,
+              468,
+              466,
+              465
+            ],
+            "final_hidden_radius_mean": 3.5930838047222347,
+            "final_hidden_displacement_mean": 0.019711035241736764,
+            "final_hidden_displacement_max": 0.0472110258513478
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.03986583650112152,
+            "requested_frobenius": 0.1095131853268914,
+            "delivered_frobenius": 0.10951320034574494,
+            "net_frobenius": 0.15368274278604993,
+            "projected_gradient_norm": 0.005177825689315796,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.08575902155020837,
+              0.08847994454605838,
+              0.08741480133674401,
+              0.08564477732406962,
+              0.08434418920073947,
+              0.08352821801613283,
+              0.08291610488181249
+            ],
+            "initial_brier": 0.006891106137577319,
+            "recoveries_by_stage": [
+              0,
+              0,
+              3,
+              2,
+              2,
+              1,
+              2
+            ],
+            "corruptions_by_stage": [
+              1,
+              0,
+              0,
+              0,
+              1,
+              0,
+              1
+            ],
+            "correct_by_stage": [
+              463,
+              465,
+              467,
+              467,
+              467,
+              467,
+              466
+            ],
+            "final_hidden_radius_mean": 3.5949781689843667,
+            "final_hidden_displacement_mean": 0.030833928001687667,
+            "final_hidden_displacement_max": 0.07352593498631119
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.03931398689746857,
+            "requested_frobenius": 0.1095131853268914,
+            "delivered_frobenius": 0.10951319892151604,
+            "net_frobenius": 0.1858270638622288,
+            "projected_gradient_norm": 0.006424061954021454,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.08526982818765165,
+              0.08789926644835733,
+              0.0868278528852953,
+              0.08505083062337121,
+              0.08373795472719708,
+              0.08292877727655618,
+              0.08236081578672677
+            ],
+            "initial_brier": 0.0066318207461667986,
+            "recoveries_by_stage": [
+              1,
+              0,
+              4,
+              2,
+              3,
+              1,
+              2
+            ],
+            "corruptions_by_stage": [
+              1,
+              0,
+              1,
+              0,
+              1,
+              1,
+              2
+            ],
+            "correct_by_stage": [
+              464,
+              465,
+              467,
+              467,
+              468,
+              466,
+              465
+            ],
+            "final_hidden_radius_mean": 3.595923977977665,
+            "final_hidden_displacement_mean": 0.04163170711539449,
+            "final_hidden_displacement_max": 0.13258297662595353
+          }
+        ],
+        "random_b": [
+          {
+            "round": 1,
+            "train_loss_before": 0.04064415395259857,
+            "requested_frobenius": 0.1095131853268914,
+            "delivered_frobenius": 0.10951318451079904,
+            "net_frobenius": 0.10951318451079904,
+            "projected_gradient_norm": 0.005254153162240982,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.08629645236695843,
+              0.08911401660949546,
+              0.0880787022342676,
+              0.08634667825090385,
+              0.08515537799005374,
+              0.08428771085649203,
+              0.08359077602856477
+            ],
+            "initial_brier": 0.007116931388905548,
+            "recoveries_by_stage": [
+              0,
+              0,
+              1,
+              1,
+              2,
+              0,
+              0
+            ],
+            "corruptions_by_stage": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "correct_by_stage": [
+              463,
+              465,
+              465,
+              466,
+              468,
+              466,
+              465
+            ],
+            "final_hidden_radius_mean": 3.590052214959256,
+            "final_hidden_displacement_mean": 0.01289446016988651,
+            "final_hidden_displacement_max": 0.036360666494950594
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.040078625082969666,
+            "requested_frobenius": 0.1095131853268914,
+            "delivered_frobenius": 0.1095131722567789,
+            "net_frobenius": 0.1565737712035722,
+            "projected_gradient_norm": 0.007808079477399588,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.08566881541861211,
+              0.08843443817122695,
+              0.08742972882154991,
+              0.08569471331792487,
+              0.08450155013435,
+              0.08362952874643582,
+              0.08295595530055266
+            ],
+            "initial_brier": 0.006777081500571366,
+            "recoveries_by_stage": [
+              1,
+              0,
+              1,
+              2,
+              1,
+              0,
+              1
+            ],
+            "corruptions_by_stage": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              1
+            ],
+            "correct_by_stage": [
+              464,
+              465,
+              465,
+              467,
+              467,
+              465,
+              465
+            ],
+            "final_hidden_radius_mean": 3.588456057304059,
+            "final_hidden_displacement_mean": 0.024564944398457182,
+            "final_hidden_displacement_max": 0.10952379955652038
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.0392487570643425,
+            "requested_frobenius": 0.1095131853268914,
+            "delivered_frobenius": 0.10951319024666001,
+            "net_frobenius": 0.19140806384308678,
+            "projected_gradient_norm": 0.006556567270308733,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.0851655324319642,
+              0.08793215826348624,
+              0.08692608650164464,
+              0.08516040315645633,
+              0.08389774922059094,
+              0.08304990708362539,
+              0.08241430094314636
+            ],
+            "initial_brier": 0.006452010397300659,
+            "recoveries_by_stage": [
+              1,
+              1,
+              3,
+              2,
+              2,
+              0,
+              2
+            ],
+            "corruptions_by_stage": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              2
+            ],
+            "correct_by_stage": [
+              464,
+              466,
+              467,
+              467,
+              468,
+              465,
+              465
+            ],
+            "final_hidden_radius_mean": 3.5883793718593697,
+            "final_hidden_displacement_mean": 0.03463929243757195,
+            "final_hidden_displacement_max": 0.142076139803198
+          }
+        ],
+        "physical": [
+          {
+            "round": 1,
+            "train_loss_before": 0.04064415395259857,
+            "requested_frobenius": 0.1095131853268914,
+            "delivered_frobenius": 0.10951318923446544,
+            "net_frobenius": 0.10951318923446544,
+            "projected_gradient_norm": 0.13754615187644958,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.08113180799972053,
+              0.08329409374165862,
+              0.08231926233339378,
+              0.0802422636996953,
+              0.07826607286876339,
+              0.07745719560606922,
+              0.07711043025277464
+            ],
+            "initial_brier": 0.0038514343028386825,
+            "recoveries_by_stage": [
+              8,
+              9,
+              11,
+              10,
+              11,
+              10,
+              13
+            ],
+            "corruptions_by_stage": [
+              3,
+              5,
+              5,
+              4,
+              6,
+              5,
+              3
+            ],
+            "correct_by_stage": [
+              469,
+              469,
+              470,
+              471,
+              471,
+              471,
+              475
+            ],
+            "final_hidden_radius_mean": 3.586939390761536,
+            "final_hidden_displacement_mean": 0.20168389249179808,
+            "final_hidden_displacement_max": 0.8321065646641306
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.03254789486527443,
+            "requested_frobenius": 0.1095131853268914,
+            "delivered_frobenius": 0.10951319255564403,
+            "net_frobenius": 0.17720448542717487,
+            "projected_gradient_norm": 0.03430947661399841,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.08403166567246831,
+              0.08342975893898172,
+              0.08250200347412433,
+              0.08095722570548712,
+              0.07998851995498688,
+              0.0785934550542056,
+              0.07795543343376957
+            ],
+            "initial_brier": 0.003528181226232229,
+            "recoveries_by_stage": [
+              9,
+              10,
+              8,
+              8,
+              7,
+              8,
+              9
+            ],
+            "corruptions_by_stage": [
+              4,
+              6,
+              5,
+              4,
+              4,
+              2,
+              4
+            ],
+            "correct_by_stage": [
+              469,
+              469,
+              467,
+              469,
+              469,
+              472,
+              470
+            ],
+            "final_hidden_radius_mean": 3.526447607811948,
+            "final_hidden_displacement_mean": 0.2621030152925108,
+            "final_hidden_displacement_max": 1.6676863185489295
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.03670269623398781,
+            "requested_frobenius": 0.1095131853268914,
+            "delivered_frobenius": 0.10951319626376291,
+            "net_frobenius": 0.14540437329881595,
+            "projected_gradient_norm": 0.136692613363266,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.08182101201910007,
+              0.0839249902300284,
+              0.08285650080906576,
+              0.08069368651587192,
+              0.07847292926628384,
+              0.0778089345235909,
+              0.07763315243023877
+            ],
+            "initial_brier": 0.003799746411297886,
+            "recoveries_by_stage": [
+              9,
+              11,
+              13,
+              13,
+              14,
+              12,
+              14
+            ],
+            "corruptions_by_stage": [
+              5,
+              6,
+              5,
+              5,
+              6,
+              6,
+              5
+            ],
+            "correct_by_stage": [
+              468,
+              470,
+              472,
+              473,
+              474,
+              472,
+              474
+            ],
+            "final_hidden_radius_mean": 3.6113736295111334,
+            "final_hidden_displacement_mean": 0.26216761398454824,
+            "final_hidden_displacement_max": 1.0039348208859447
+          }
+        ]
+      },
+      "seconds": 64.81299999999464
+    },
+    {
+      "root": 1,
+      "native_logits_and_final_state_bitwise": true,
+      "archive_probability_max_abs": 2.625521364763017e-07,
+      "fit_cases": 256,
+      "development_cases": 512,
+      "raw_sha256": "eb42d89410c5d88137634fc8d7e787cc71195b673597fe42f3ea6fa310764f63",
+      "arms": {
+        "frozen": [
+          {
+            "stage_brier": [
+              0.08039273619610159,
+              0.08018426302239832,
+              0.07797305749240016,
+              0.07637657535405452,
+              0.07604043224679163,
+              0.07491067178982772,
+              0.07637671989888983
+            ],
+            "initial_brier": 0.002412097630487984,
+            "recoveries_by_stage": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "corruptions_by_stage": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "correct_by_stage": [
+              461,
+              461,
+              460,
+              458,
+              460,
+              464,
+              467
+            ],
+            "final_hidden_radius_mean": 3.3035659535440023,
+            "final_hidden_displacement_mean": 0.0,
+            "final_hidden_displacement_max": 0.0
+          }
+        ],
+        "qwen": [
+          {
+            "round": 1,
+            "train_loss_before": 0.05134003609418869,
+            "requested_frobenius": 0.10606969950641917,
+            "delivered_frobenius": 0.10606968823829642,
+            "net_frobenius": 0.10606968823829642,
+            "projected_gradient_norm": 0.00396143039688468,
+            "decoder_singular_values": [
+              0.08456015586853027,
+              0.0679921805858612,
+              0.06281491369009018,
+              0.06029077246785164,
+              0.05864214897155762,
+              0.05721680819988251,
+              0.056256260722875595,
+              0.05580303072929382
+            ],
+            "stage_brier": [
+              0.08030724714392191,
+              0.080095239461013,
+              0.07787052051689274,
+              0.07618678927830055,
+              0.07579808611118952,
+              0.07457286412463716,
+              0.07592750158308284
+            ],
+            "initial_brier": 0.002385347565293889,
+            "recoveries_by_stage": [
+              0,
+              0,
+              1,
+              0,
+              0,
+              1,
+              0
+            ],
+            "corruptions_by_stage": [
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "correct_by_stage": [
+              461,
+              460,
+              461,
+              458,
+              459,
+              465,
+              467
+            ],
+            "final_hidden_radius_mean": 3.3057625117658507,
+            "final_hidden_displacement_mean": 0.017933602868077533,
+            "final_hidden_displacement_max": 0.04656466926756545
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.050941530615091324,
+            "requested_frobenius": 0.10606969950641917,
+            "delivered_frobenius": 0.10606971184764198,
+            "net_frobenius": 0.15609179986279148,
+            "projected_gradient_norm": 0.004571827594190836,
+            "decoder_singular_values": [
+              0.07372353971004486,
+              0.06591813266277313,
+              0.06511752307415009,
+              0.060099706053733826,
+              0.059787433594465256,
+              0.05861133709549904,
+              0.05788316950201988,
+              0.056317590177059174
+            ],
+            "stage_brier": [
+              0.07997311948401581,
+              0.08050362320334398,
+              0.07821679532081366,
+              0.07622279175569047,
+              0.07556546206511114,
+              0.07408039373206796,
+              0.07500165886191895
+            ],
+            "initial_brier": 0.0023273258761513003,
+            "recoveries_by_stage": [
+              1,
+              0,
+              1,
+              2,
+              0,
+              2,
+              0
+            ],
+            "corruptions_by_stage": [
+              0,
+              2,
+              3,
+              0,
+              2,
+              1,
+              0
+            ],
+            "correct_by_stage": [
+              462,
+              459,
+              458,
+              460,
+              458,
+              465,
+              467
+            ],
+            "final_hidden_radius_mean": 3.30125831174583,
+            "final_hidden_displacement_mean": 0.031029523549202735,
+            "final_hidden_displacement_max": 0.05747882519286962
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.05050266534090042,
+            "requested_frobenius": 0.10606969950641917,
+            "delivered_frobenius": 0.1060697016054867,
+            "net_frobenius": 0.18932722553649187,
+            "projected_gradient_norm": 0.004925088491290808,
+            "decoder_singular_values": [
+              0.07001368701457977,
+              0.06630373746156693,
+              0.0639248639345169,
+              0.062049176543951035,
+              0.06044955551624298,
+              0.05918858200311661,
+              0.05687668174505234,
+              0.055853478610515594
+            ],
+            "stage_brier": [
+              0.07981121679257065,
+              0.08066792411718388,
+              0.07828450797836975,
+              0.07607238531023394,
+              0.07523945390976314,
+              0.07357927789966653,
+              0.07427006463603568
+            ],
+            "initial_brier": 0.002274000462806996,
+            "recoveries_by_stage": [
+              1,
+              0,
+              1,
+              3,
+              2,
+              3,
+              2
+            ],
+            "corruptions_by_stage": [
+              0,
+              2,
+              3,
+              0,
+              2,
+              1,
+              1
+            ],
+            "correct_by_stage": [
+              462,
+              459,
+              458,
+              461,
+              460,
+              466,
+              468
+            ],
+            "final_hidden_radius_mean": 3.3029431708393417,
+            "final_hidden_displacement_mean": 0.04159348789859068,
+            "final_hidden_displacement_max": 0.09550607637709924
+          }
+        ],
+        "wemm": [
+          {
+            "round": 1,
+            "train_loss_before": 0.05134003609418869,
+            "requested_frobenius": 0.10606969950641917,
+            "delivered_frobenius": 0.10606968718747421,
+            "net_frobenius": 0.10606968718747421,
+            "projected_gradient_norm": 0.0036246690433472395,
+            "decoder_singular_values": [
+              0.08036801218986511,
+              0.06409869343042374,
+              0.0614582858979702,
+              0.057644035667181015,
+              0.056573618203401566,
+              0.05579497292637825,
+              0.054594557732343674,
+              0.05424514040350914
+            ],
+            "stage_brier": [
+              0.08027487951328913,
+              0.08015967685896604,
+              0.07793393291241987,
+              0.0762307638546409,
+              0.07582366544830732,
+              0.0745915014362768,
+              0.07593223249798962
+            ],
+            "initial_brier": 0.0023941921359906587,
+            "recoveries_by_stage": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            "corruptions_by_stage": [
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "correct_by_stage": [
+              461,
+              460,
+              460,
+              458,
+              459,
+              465,
+              467
+            ],
+            "final_hidden_radius_mean": 3.3044801547372424,
+            "final_hidden_displacement_mean": 0.01654011768474071,
+            "final_hidden_displacement_max": 0.03861100103119014
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.050971657037734985,
+            "requested_frobenius": 0.10606969950641917,
+            "delivered_frobenius": 0.10606970311782735,
+            "net_frobenius": 0.15266089556775317,
+            "projected_gradient_norm": 0.0048133921809494495,
+            "decoder_singular_values": [
+              0.06758103519678116,
+              0.06370066106319427,
+              0.06281746923923492,
+              0.058620743453502655,
+              0.05788492038846016,
+              0.056779954582452774,
+              0.05637162923812866,
+              0.05436410382390022
+            ],
+            "stage_brier": [
+              0.07993316216539337,
+              0.0806333927736981,
+              0.0783365231269795,
+              0.0762904307918482,
+              0.07558988192128518,
+              0.07407745773051683,
+              0.07495194449902438
+            ],
+            "initial_brier": 0.002336269682997973,
+            "recoveries_by_stage": [
+              1,
+              0,
+              0,
+              2,
+              0,
+              2,
+              0
+            ],
+            "corruptions_by_stage": [
+              0,
+              2,
+              3,
+              0,
+              2,
+              1,
+              0
+            ],
+            "correct_by_stage": [
+              462,
+              459,
+              457,
+              460,
+              458,
+              465,
+              467
+            ],
+            "final_hidden_radius_mean": 3.300282129750056,
+            "final_hidden_displacement_mean": 0.03185006287355554,
+            "final_hidden_displacement_max": 0.05161039832035432
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.05051331967115402,
+            "requested_frobenius": 0.10606969950641917,
+            "delivered_frobenius": 0.1060696996487851,
+            "net_frobenius": 0.18694973355143077,
+            "projected_gradient_norm": 0.005467706825584173,
+            "decoder_singular_values": [
+              0.06610455363988876,
+              0.06308278441429138,
+              0.06246132776141167,
+              0.05941176041960716,
+              0.058530356734991074,
+              0.056811898946762085,
+              0.05521474406123161,
+              0.053899846971035004
+            ],
+            "stage_brier": [
+              0.079829915751336,
+              0.08059809915500336,
+              0.07824565576453885,
+              0.07607364547177745,
+              0.07529060169992748,
+              0.0736670298113031,
+              0.07443945737814556
+            ],
+            "initial_brier": 0.002258922060523658,
+            "recoveries_by_stage": [
+              1,
+              0,
+              1,
+              2,
+              1,
+              3,
+              1
+            ],
+            "corruptions_by_stage": [
+              0,
+              2,
+              3,
+              0,
+              2,
+              1,
+              1
+            ],
+            "correct_by_stage": [
+              462,
+              459,
+              458,
+              460,
+              459,
+              466,
+              467
+            ],
+            "final_hidden_radius_mean": 3.3047685314222175,
+            "final_hidden_displacement_mean": 0.04166253960492628,
+            "final_hidden_displacement_max": 0.1083357744952894
+          }
+        ],
+        "wemm_wrong": [
+          {
+            "round": 1,
+            "train_loss_before": 0.05134003609418869,
+            "requested_frobenius": 0.10606969950641917,
+            "delivered_frobenius": 0.10606970885269945,
+            "net_frobenius": 0.10606970885269945,
+            "projected_gradient_norm": 0.0036579605657607317,
+            "decoder_singular_values": [
+              0.07775729149580002,
+              0.0627606138586998,
+              0.060786422342061996,
+              0.057059939950704575,
+              0.05604531988501549,
+              0.05530039221048355,
+              0.0542282871901989,
+              0.05371963977813721
+            ],
+            "stage_brier": [
+              0.08026557343536134,
+              0.08016792516429677,
+              0.07794234625013649,
+              0.07623123691603224,
+              0.07581734347280199,
+              0.0745797913476406,
+              0.07590958185294516
+            ],
+            "initial_brier": 0.002391841001280345,
+            "recoveries_by_stage": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            "corruptions_by_stage": [
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "correct_by_stage": [
+              462,
+              460,
+              460,
+              458,
+              459,
+              465,
+              467
+            ],
+            "final_hidden_radius_mean": 3.3042059995215483,
+            "final_hidden_displacement_mean": 0.016390730832520836,
+            "final_hidden_displacement_max": 0.03829548807830139
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.05096811056137085,
+            "requested_frobenius": 0.10606969950641917,
+            "delivered_frobenius": 0.10606968700562487,
+            "net_frobenius": 0.15270393067542565,
+            "projected_gradient_norm": 0.004752516280859709,
+            "decoder_singular_values": [
+              0.06610593944787979,
+              0.06286149471998215,
+              0.0617758110165596,
+              0.05821031704545021,
+              0.05762655660510063,
+              0.05623893439769745,
+              0.0556911863386631,
+              0.054049838334321976
+            ],
+            "stage_brier": [
+              0.07993318792158298,
+              0.08062955206477944,
+              0.07832894317783541,
+              0.07628271725862025,
+              0.07558245072319655,
+              0.07407053062881185,
+              0.07494760256131518
+            ],
+            "initial_brier": 0.0023342894540479267,
+            "recoveries_by_stage": [
+              1,
+              0,
+              0,
+              2,
+              0,
+              2,
+              0
+            ],
+            "corruptions_by_stage": [
+              0,
+              2,
+              2,
+              0,
+              2,
+              1,
+              0
+            ],
+            "correct_by_stage": [
+              462,
+              459,
+              458,
+              460,
+              458,
+              465,
+              467
+            ],
+            "final_hidden_radius_mean": 3.2999843119283088,
+            "final_hidden_displacement_mean": 0.031474884773842,
+            "final_hidden_displacement_max": 0.05108319734664051
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.050513871014118195,
+            "requested_frobenius": 0.10606969950641917,
+            "delivered_frobenius": 0.10606969379495786,
+            "net_frobenius": 0.18660669762149218,
+            "projected_gradient_norm": 0.005365163553506136,
+            "decoder_singular_values": [
+              0.06552904844284058,
+              0.062037933617830276,
+              0.06177665665745735,
+              0.058787859976291656,
+              0.05787915363907814,
+              0.05612365901470184,
+              0.054659295827150345,
+              0.053526975214481354
+            ],
+            "stage_brier": [
+              0.07984351529342837,
+              0.08057134375910258,
+              0.07822109998625998,
+              0.07606862686874387,
+              0.07530667248485903,
+              0.07370062811835684,
+              0.07450738857414996
+            ],
+            "initial_brier": 0.002255535341643146,
+            "recoveries_by_stage": [
+              1,
+              0,
+              1,
+              2,
+              1,
+              3,
+              1
+            ],
+            "corruptions_by_stage": [
+              0,
+              2,
+              3,
+              0,
+              2,
+              1,
+              1
+            ],
+            "correct_by_stage": [
+              462,
+              459,
+              458,
+              460,
+              459,
+              466,
+              467
+            ],
+            "final_hidden_radius_mean": 3.3046495513271585,
+            "final_hidden_displacement_mean": 0.04080432578413665,
+            "final_hidden_displacement_max": 0.10891653757193487
+          }
+        ],
+        "wemm_stale": [
+          {
+            "round": 1,
+            "train_loss_before": 0.05134003609418869,
+            "requested_frobenius": 0.10606969950641917,
+            "delivered_frobenius": 0.10606968718747421,
+            "net_frobenius": 0.10606968718747421,
+            "projected_gradient_norm": 0.0036246690433472395,
+            "decoder_singular_values": [
+              0.08036801218986511,
+              0.06409869343042374,
+              0.0614582858979702,
+              0.057644035667181015,
+              0.056573618203401566,
+              0.05579497292637825,
+              0.054594557732343674,
+              0.05424514040350914
+            ],
+            "stage_brier": [
+              0.08027487951328913,
+              0.08015967685896604,
+              0.07793393291241987,
+              0.0762307638546409,
+              0.07582366544830732,
+              0.0745915014362768,
+              0.07593223249798962
+            ],
+            "initial_brier": 0.0023941921359906587,
+            "recoveries_by_stage": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            "corruptions_by_stage": [
+              0,
+              1,
+              0,
+              0,
+              1,
+              0,
+              0
+            ],
+            "correct_by_stage": [
+              461,
+              460,
+              460,
+              458,
+              459,
+              465,
+              467
+            ],
+            "final_hidden_radius_mean": 3.3044801547372424,
+            "final_hidden_displacement_mean": 0.01654011768474071,
+            "final_hidden_displacement_max": 0.03861100103119014
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.050971657037734985,
+            "requested_frobenius": 0.10606969950641917,
+            "delivered_frobenius": 0.10606970613620552,
+            "net_frobenius": 0.152957967093206,
+            "projected_gradient_norm": 0.005083232652395964,
+            "decoder_singular_values": [
+              0.06758103519678116,
+              0.06370066106319427,
+              0.06281746923923492,
+              0.058620743453502655,
+              0.05788492038846016,
+              0.056779954582452774,
+              0.05637162923812866,
+              0.05436410382390022
+            ],
+            "stage_brier": [
+              0.07995661820538683,
+              0.08053154715719624,
+              0.07824325065073397,
+              0.07623868922988283,
+              0.07558035066286452,
+              0.07409939123783896,
+              0.07503904781085502
+            ],
+            "initial_brier": 0.0023311700285290325,
+            "recoveries_by_stage": [
+              1,
+              0,
+              1,
+              2,
+              0,
+              2,
+              0
+            ],
+            "corruptions_by_stage": [
+              0,
+              2,
+              3,
+              0,
+              2,
+              1,
+              0
+            ],
+            "correct_by_stage": [
+              462,
+              459,
+              458,
+              460,
+              458,
+              465,
+              467
+            ],
+            "final_hidden_radius_mean": 3.3017590640945635,
+            "final_hidden_displacement_mean": 0.03073526878743634,
+            "final_hidden_displacement_max": 0.05943467103088125
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.05050482600927353,
+            "requested_frobenius": 0.10606969950641917,
+            "delivered_frobenius": 0.10606970434606847,
+            "net_frobenius": 0.18753433614924836,
+            "projected_gradient_norm": 0.006235837005078793,
+            "decoder_singular_values": [
+              0.06613796204328537,
+              0.0631837248802185,
+              0.06248313933610916,
+              0.05943707376718521,
+              0.0585482083261013,
+              0.05684533715248108,
+              0.05523871257901192,
+              0.05391329526901245
+            ],
+            "stage_brier": [
+              0.07983181745379134,
+              0.08056770058572511,
+              0.07820956420431821,
+              0.07604597703966695,
+              0.0752739392612875,
+              0.07366000221713506,
+              0.07445790150693117
+            ],
+            "initial_brier": 0.002258490435606701,
+            "recoveries_by_stage": [
+              1,
+              0,
+              1,
+              2,
+              1,
+              3,
+              1
+            ],
+            "corruptions_by_stage": [
+              0,
+              2,
+              3,
+              0,
+              2,
+              1,
+              1
+            ],
+            "correct_by_stage": [
+              462,
+              459,
+              458,
+              460,
+              459,
+              466,
+              467
+            ],
+            "final_hidden_radius_mean": 3.3055521376942654,
+            "final_hidden_displacement_mean": 0.04151679680806744,
+            "final_hidden_displacement_max": 0.11184645633338966
+          }
+        ],
+        "random_a": [
+          {
+            "round": 1,
+            "train_loss_before": 0.05134003609418869,
+            "requested_frobenius": 0.10606969950641917,
+            "delivered_frobenius": 0.10606970856131805,
+            "net_frobenius": 0.10606970856131805,
+            "projected_gradient_norm": 0.004214901942759752,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.08018545585413298,
+              0.08030524881789436,
+              0.07807823797321262,
+              0.07630161082624332,
+              0.0758220653963485,
+              0.07455040861802102,
+              0.07581934772074812
+            ],
+            "initial_brier": 0.0023588487818978865,
+            "recoveries_by_stage": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            "corruptions_by_stage": [
+              0,
+              1,
+              0,
+              0,
+              2,
+              0,
+              0
+            ],
+            "correct_by_stage": [
+              462,
+              460,
+              460,
+              458,
+              458,
+              465,
+              467
+            ],
+            "final_hidden_radius_mean": 3.3020454866581943,
+            "final_hidden_displacement_mean": 0.014989167753450938,
+            "final_hidden_displacement_max": 0.026638553699787387
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.05091150104999542,
+            "requested_frobenius": 0.10606969950641917,
+            "delivered_frobenius": 0.10606968404441751,
+            "net_frobenius": 0.15055708358226355,
+            "projected_gradient_norm": 0.001716600963845849,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.08006748907045583,
+              0.0803408963628717,
+              0.07809697461623807,
+              0.07623519797581817,
+              0.07568594560737292,
+              0.07435032101538909,
+              0.07551785975860252
+            ],
+            "initial_brier": 0.0023338793239785806,
+            "recoveries_by_stage": [
+              1,
+              0,
+              0,
+              2,
+              0,
+              2,
+              0
+            ],
+            "corruptions_by_stage": [
+              0,
+              2,
+              0,
+              0,
+              2,
+              1,
+              0
+            ],
+            "correct_by_stage": [
+              462,
+              459,
+              460,
+              460,
+              458,
+              465,
+              467
+            ],
+            "final_hidden_radius_mean": 3.3011669442596316,
+            "final_hidden_displacement_mean": 0.02324726366805608,
+            "final_hidden_displacement_max": 0.03813533338978593
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.050733670592308044,
+            "requested_frobenius": 0.10606969950641917,
+            "delivered_frobenius": 0.10606971554933019,
+            "net_frobenius": 0.18514919163634455,
+            "projected_gradient_norm": 0.00490336399525404,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.07985971695912794,
+              0.08057059457921081,
+              0.07832492754223246,
+              0.07624936569093951,
+              0.07553826150924488,
+              0.07402949900969073,
+              0.07494509607212813
+            ],
+            "initial_brier": 0.0022586390842989678,
+            "recoveries_by_stage": [
+              1,
+              0,
+              1,
+              2,
+              0,
+              2,
+              0
+            ],
+            "corruptions_by_stage": [
+              0,
+              2,
+              3,
+              0,
+              2,
+              1,
+              1
+            ],
+            "correct_by_stage": [
+              462,
+              459,
+              458,
+              460,
+              458,
+              465,
+              466
+            ],
+            "final_hidden_radius_mean": 3.298243627494963,
+            "final_hidden_displacement_mean": 0.03440568271672609,
+            "final_hidden_displacement_max": 0.07239523315973255
+          }
+        ],
+        "random_b": [
+          {
+            "round": 1,
+            "train_loss_before": 0.05134003609418869,
+            "requested_frobenius": 0.10606969950641917,
+            "delivered_frobenius": 0.1060696943819838,
+            "net_frobenius": 0.1060696943819838,
+            "projected_gradient_norm": 0.00708704674616456,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.08002194735539139,
+              0.08051074913315615,
+              0.07826406996862656,
+              0.07632680616883747,
+              0.07573204744728496,
+              0.07434334358438086,
+              0.07545049120000827
+            ],
+            "initial_brier": 0.002325479774051198,
+            "recoveries_by_stage": [
+              1,
+              0,
+              0,
+              2,
+              0,
+              2,
+              0
+            ],
+            "corruptions_by_stage": [
+              0,
+              2,
+              2,
+              0,
+              2,
+              1,
+              0
+            ],
+            "correct_by_stage": [
+              462,
+              459,
+              458,
+              460,
+              458,
+              465,
+              467
+            ],
+            "final_hidden_radius_mean": 3.2986975785408252,
+            "final_hidden_displacement_mean": 0.023439971601907642,
+            "final_hidden_displacement_max": 0.04016964811406151
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.05064608156681061,
+            "requested_frobenius": 0.10606969950641917,
+            "delivered_frobenius": 0.10606969855601087,
+            "net_frobenius": 0.15082389284371206,
+            "projected_gradient_norm": 0.003654300235211849,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.07976999684934738,
+              0.0809785189496804,
+              0.07870667813887486,
+              0.07646998457518991,
+              0.07560409452430103,
+              0.07396330995838557,
+              0.07464198360601401
+            ],
+            "initial_brier": 0.0023044132438612103,
+            "recoveries_by_stage": [
+              1,
+              0,
+              0,
+              2,
+              2,
+              3,
+              1
+            ],
+            "corruptions_by_stage": [
+              1,
+              2,
+              4,
+              0,
+              2,
+              2,
+              1
+            ],
+            "correct_by_stage": [
+              461,
+              459,
+              456,
+              460,
+              460,
+              465,
+              467
+            ],
+            "final_hidden_radius_mean": 3.2943788271354997,
+            "final_hidden_displacement_mean": 0.039270393945069204,
+            "final_hidden_displacement_max": 0.0598337402164926
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.050296127796173096,
+            "requested_frobenius": 0.10606969950641917,
+            "delivered_frobenius": 0.10606970051710932,
+            "net_frobenius": 0.18496271538923667,
+            "projected_gradient_norm": 0.0031448795925825834,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.07962932132082351,
+              0.08140916643549342,
+              0.07914992018328205,
+              0.07665217825859504,
+              0.07555920649320383,
+              0.0736972523438702,
+              0.07401087620207307
+            ],
+            "initial_brier": 0.002303056040884052,
+            "recoveries_by_stage": [
+              1,
+              0,
+              0,
+              3,
+              2,
+              4,
+              3
+            ],
+            "corruptions_by_stage": [
+              1,
+              4,
+              4,
+              2,
+              2,
+              3,
+              1
+            ],
+            "correct_by_stage": [
+              461,
+              457,
+              456,
+              459,
+              460,
+              465,
+              469
+            ],
+            "final_hidden_radius_mean": 3.2915587879431456,
+            "final_hidden_displacement_mean": 0.05416844773675851,
+            "final_hidden_displacement_max": 0.08256862458072486
+          }
+        ],
+        "physical": [
+          {
+            "round": 1,
+            "train_loss_before": 0.05134003609418869,
+            "requested_frobenius": 0.10606969950641917,
+            "delivered_frobenius": 0.10606968658413687,
+            "net_frobenius": 0.10606968658413687,
+            "projected_gradient_norm": 0.08781837671995163,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.08308960885082425,
+              0.09303202939803655,
+              0.09078683439444499,
+              0.08494613580154325,
+              0.08101734063650785,
+              0.07681908997141394,
+              0.0732435465496292
+            ],
+            "initial_brier": 0.0028977311591806363,
+            "recoveries_by_stage": [
+              8,
+              7,
+              9,
+              12,
+              11,
+              12,
+              10
+            ],
+            "corruptions_by_stage": [
+              13,
+              21,
+              18,
+              15,
+              14,
+              18,
+              15
+            ],
+            "correct_by_stage": [
+              456,
+              447,
+              451,
+              455,
+              457,
+              458,
+              462
+            ],
+            "final_hidden_radius_mean": 3.2699614493592275,
+            "final_hidden_displacement_mean": 0.241836889018042,
+            "final_hidden_displacement_max": 0.4405226118373189
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.05033128708600998,
+            "requested_frobenius": 0.10606969950641917,
+            "delivered_frobenius": 0.10606970416860295,
+            "net_frobenius": 0.0624907602185889,
+            "projected_gradient_norm": 0.08766783028841019,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.08312839467597662,
+              0.07947814868290347,
+              0.07771608789563657,
+              0.07721662475281926,
+              0.0779962408180856,
+              0.07764943874296047,
+              0.08078308910182357
+            ],
+            "initial_brier": 0.002343159396770834,
+            "recoveries_by_stage": [
+              4,
+              6,
+              8,
+              9,
+              10,
+              9,
+              4
+            ],
+            "corruptions_by_stage": [
+              3,
+              2,
+              3,
+              2,
+              2,
+              3,
+              6
+            ],
+            "correct_by_stage": [
+              462,
+              465,
+              465,
+              465,
+              468,
+              470,
+              465
+            ],
+            "final_hidden_radius_mean": 3.3402319310696935,
+            "final_hidden_displacement_mean": 0.1038649460149352,
+            "final_hidden_displacement_max": 0.3761309369920655
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.051873259246349335,
+            "requested_frobenius": 0.10606969950641917,
+            "delivered_frobenius": 0.10606969909483284,
+            "net_frobenius": 0.101255049324856,
+            "projected_gradient_norm": 0.11697076261043549,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.08286385525842557,
+              0.09362517898189679,
+              0.09127366271923085,
+              0.0852333739470078,
+              0.08099761880006376,
+              0.07660820782662617,
+              0.0725744801212879
+            ],
+            "initial_brier": 0.0028820479201799205,
+            "recoveries_by_stage": [
+              6,
+              6,
+              10,
+              12,
+              11,
+              11,
+              9
+            ],
+            "corruptions_by_stage": [
+              11,
+              23,
+              18,
+              13,
+              14,
+              19,
+              15
+            ],
+            "correct_by_stage": [
+              456,
+              444,
+              452,
+              457,
+              457,
+              456,
+              461
+            ],
+            "final_hidden_radius_mean": 3.2594347542840385,
+            "final_hidden_displacement_mean": 0.2391427585374016,
+            "final_hidden_displacement_max": 0.3575173994879595
+          }
+        ]
+      },
+      "seconds": 62.5
+    },
+    {
+      "root": 2,
+      "native_logits_and_final_state_bitwise": true,
+      "archive_probability_max_abs": 2.959489467935228e-07,
+      "fit_cases": 256,
+      "development_cases": 512,
+      "raw_sha256": "cc065571a24e7725e2bce158c911c1ac9dc440762454a3c8bfd7765c0055a549",
+      "arms": {
+        "frozen": [
+          {
+            "stage_brier": [
+              0.08948786540327223,
+              0.08859494952552326,
+              0.08392434490877607,
+              0.08175033581571046,
+              0.07906106959689073,
+              0.07801116572570663,
+              0.07618985585392035
+            ],
+            "initial_brier": 0.002989204124958628,
+            "recoveries_by_stage": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "corruptions_by_stage": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "correct_by_stage": [
+              455,
+              452,
+              456,
+              459,
+              457,
+              457,
+              461
+            ],
+            "final_hidden_radius_mean": 3.451239847722518,
+            "final_hidden_displacement_mean": 0.0,
+            "final_hidden_displacement_max": 0.0
+          }
+        ],
+        "qwen": [
+          {
+            "round": 1,
+            "train_loss_before": 0.03298766911029816,
+            "requested_frobenius": 0.10731473551021697,
+            "delivered_frobenius": 0.10731473388808573,
+            "net_frobenius": 0.10731473388808573,
+            "projected_gradient_norm": 0.008735992014408112,
+            "decoder_singular_values": [
+              0.08517752587795258,
+              0.06976278871297836,
+              0.062706857919693,
+              0.06159915402531624,
+              0.05935768038034439,
+              0.057877298444509506,
+              0.05650372430682182,
+              0.05413004383444786
+            ],
+            "stage_brier": [
+              0.08929647798878682,
+              0.08742630495823993,
+              0.08272793432490422,
+              0.08075287982753264,
+              0.07835917376150528,
+              0.07761224718101874,
+              0.07617874883932202
+            ],
+            "initial_brier": 0.002810147350805609,
+            "recoveries_by_stage": [
+              3,
+              4,
+              2,
+              3,
+              3,
+              4,
+              2
+            ],
+            "corruptions_by_stage": [
+              3,
+              2,
+              1,
+              4,
+              0,
+              1,
+              2
+            ],
+            "correct_by_stage": [
+              455,
+              454,
+              457,
+              458,
+              460,
+              460,
+              461
+            ],
+            "final_hidden_radius_mean": 3.469854971767445,
+            "final_hidden_displacement_mean": 0.04686195794261935,
+            "final_hidden_displacement_max": 0.10345146574558098
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.03236040472984314,
+            "requested_frobenius": 0.10731473551021697,
+            "delivered_frobenius": 0.1073147140780347,
+            "net_frobenius": 0.15687126111933983,
+            "projected_gradient_norm": 0.0021613789722323418,
+            "decoder_singular_values": [
+              0.07133753597736359,
+              0.06620126962661743,
+              0.06547155976295471,
+              0.061812371015548706,
+              0.05899840593338013,
+              0.057997461408376694,
+              0.05645442381501198,
+              0.05455656349658966
+            ],
+            "stage_brier": [
+              0.08914830661881314,
+              0.08679786497248186,
+              0.08216989433504238,
+              0.08034054184773691,
+              0.07814691959854844,
+              0.0775813051135126,
+              0.07637954015843837
+            ],
+            "initial_brier": 0.0026944538249765336,
+            "recoveries_by_stage": [
+              4,
+              5,
+              4,
+              3,
+              6,
+              7,
+              5
+            ],
+            "corruptions_by_stage": [
+              4,
+              2,
+              2,
+              4,
+              3,
+              3,
+              4
+            ],
+            "correct_by_stage": [
+              455,
+              455,
+              458,
+              458,
+              460,
+              461,
+              462
+            ],
+            "final_hidden_radius_mean": 3.4775352264059345,
+            "final_hidden_displacement_mean": 0.07149216441146075,
+            "final_hidden_displacement_max": 0.14222376043198637
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.03225120157003403,
+            "requested_frobenius": 0.10731473551021697,
+            "delivered_frobenius": 0.10731472425965405,
+            "net_frobenius": 0.17735253366209738,
+            "projected_gradient_norm": 0.0012173916911706328,
+            "decoder_singular_values": [
+              0.08203961700201035,
+              0.06407561898231506,
+              0.0626676082611084,
+              0.06124088540673256,
+              0.059699129313230515,
+              0.05905717983841896,
+              0.05726270750164986,
+              0.05578891187906265
+            ],
+            "stage_brier": [
+              0.08891506600191376,
+              0.08691035960483148,
+              0.0822792630468061,
+              0.08038855506124004,
+              0.07805160950934835,
+              0.0773903785000816,
+              0.07604172904235629
+            ],
+            "initial_brier": 0.0025661659480505057,
+            "recoveries_by_stage": [
+              4,
+              5,
+              1,
+              2,
+              5,
+              7,
+              3
+            ],
+            "corruptions_by_stage": [
+              2,
+              2,
+              1,
+              4,
+              2,
+              1,
+              3
+            ],
+            "correct_by_stage": [
+              457,
+              455,
+              456,
+              457,
+              460,
+              463,
+              461
+            ],
+            "final_hidden_radius_mean": 3.469865686479709,
+            "final_hidden_displacement_mean": 0.057340313682394964,
+            "final_hidden_displacement_max": 0.1140260307780181
+          }
+        ],
+        "wemm": [
+          {
+            "round": 1,
+            "train_loss_before": 0.03298766911029816,
+            "requested_frobenius": 0.10731473551021697,
+            "delivered_frobenius": 0.10731474164280654,
+            "net_frobenius": 0.10731474164280654,
+            "projected_gradient_norm": 0.009702845476567745,
+            "decoder_singular_values": [
+              0.08588311821222305,
+              0.07409738004207611,
+              0.06520602107048035,
+              0.06364284455776215,
+              0.06022363901138306,
+              0.06009838730096817,
+              0.059152089059352875,
+              0.05536574870347977
+            ],
+            "stage_brier": [
+              0.08932027415874058,
+              0.08737696590512514,
+              0.08267160840095332,
+              0.08071511917553653,
+              0.07834295115792415,
+              0.07762607855574,
+              0.07622977527585224
+            ],
+            "initial_brier": 0.002803806079069934,
+            "recoveries_by_stage": [
+              3,
+              4,
+              2,
+              3,
+              5,
+              5,
+              3
+            ],
+            "corruptions_by_stage": [
+              3,
+              2,
+              1,
+              4,
+              2,
+              1,
+              3
+            ],
+            "correct_by_stage": [
+              455,
+              454,
+              457,
+              458,
+              460,
+              461,
+              461
+            ],
+            "final_hidden_radius_mean": 3.4703989550164844,
+            "final_hidden_displacement_mean": 0.04968042977310627,
+            "final_hidden_displacement_max": 0.10159168948409898
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.03231719881296158,
+            "requested_frobenius": 0.10731473551021697,
+            "delivered_frobenius": 0.10731472395385762,
+            "net_frobenius": 0.1571591541022907,
+            "projected_gradient_norm": 0.0017965232254937291,
+            "decoder_singular_values": [
+              0.07407940179109573,
+              0.06858421862125397,
+              0.06666580587625504,
+              0.06319554150104523,
+              0.06076227128505707,
+              0.05927686393260956,
+              0.05793459713459015,
+              0.05636198818683624
+            ],
+            "stage_brier": [
+              0.08927608151907884,
+              0.08688763817535813,
+              0.08224376134785807,
+              0.08042767187892604,
+              0.07824503078457538,
+              0.07770596627277815,
+              0.07653521928920966
+            ],
+            "initial_brier": 0.0027341484536887663,
+            "recoveries_by_stage": [
+              4,
+              6,
+              4,
+              3,
+              6,
+              7,
+              5
+            ],
+            "corruptions_by_stage": [
+              3,
+              2,
+              2,
+              4,
+              3,
+              3,
+              4
+            ],
+            "correct_by_stage": [
+              456,
+              456,
+              458,
+              458,
+              460,
+              461,
+              462
+            ],
+            "final_hidden_radius_mean": 3.4764222769480257,
+            "final_hidden_displacement_mean": 0.07263195391338151,
+            "final_hidden_displacement_max": 0.15103784114039062
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.032237470149993896,
+            "requested_frobenius": 0.10731473551021697,
+            "delivered_frobenius": 0.10731474998901308,
+            "net_frobenius": 0.18171301812730853,
+            "projected_gradient_norm": 0.0012016741093248129,
+            "decoder_singular_values": [
+              0.07673133909702301,
+              0.06558334827423096,
+              0.06459619849920273,
+              0.06308456510305405,
+              0.06230234354734421,
+              0.06060504540801048,
+              0.05923064798116684,
+              0.05760865658521652
+            ],
+            "stage_brier": [
+              0.0890543218401025,
+              0.08701814363813913,
+              0.08237261600469442,
+              0.08049608767666268,
+              0.07817294410854306,
+              0.07753360261944925,
+              0.07621825990555466
+            ],
+            "initial_brier": 0.0026532668636252824,
+            "recoveries_by_stage": [
+              4,
+              5,
+              3,
+              2,
+              5,
+              7,
+              3
+            ],
+            "corruptions_by_stage": [
+              2,
+              2,
+              1,
+              4,
+              2,
+              2,
+              4
+            ],
+            "correct_by_stage": [
+              457,
+              455,
+              458,
+              457,
+              460,
+              462,
+              460
+            ],
+            "final_hidden_radius_mean": 3.4689356287788726,
+            "final_hidden_displacement_mean": 0.058655338538504305,
+            "final_hidden_displacement_max": 0.12336476643856373
+          }
+        ],
+        "wemm_wrong": [
+          {
+            "round": 1,
+            "train_loss_before": 0.03298766911029816,
+            "requested_frobenius": 0.10731473551021697,
+            "delivered_frobenius": 0.1073147415650543,
+            "net_frobenius": 0.1073147415650543,
+            "projected_gradient_norm": 0.009778565727174282,
+            "decoder_singular_values": [
+              0.08487241715192795,
+              0.07284485548734665,
+              0.06520646810531616,
+              0.06334652751684189,
+              0.0599064975976944,
+              0.0598144605755806,
+              0.059063129127025604,
+              0.055254798382520676
+            ],
+            "stage_brier": [
+              0.08933878446093048,
+              0.0874005860294939,
+              0.0826916129986018,
+              0.08073662585892641,
+              0.07836147312582512,
+              0.0776468458577774,
+              0.0762489188308596
+            ],
+            "initial_brier": 0.002796151416382088,
+            "recoveries_by_stage": [
+              3,
+              4,
+              1,
+              3,
+              5,
+              5,
+              3
+            ],
+            "corruptions_by_stage": [
+              3,
+              2,
+              1,
+              4,
+              2,
+              1,
+              3
+            ],
+            "correct_by_stage": [
+              455,
+              454,
+              456,
+              458,
+              460,
+              461,
+              461
+            ],
+            "final_hidden_radius_mean": 3.4696596877359682,
+            "final_hidden_displacement_mean": 0.048903751186071265,
+            "final_hidden_displacement_max": 0.10253669582683123
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.032309118658304214,
+            "requested_frobenius": 0.10731473551021697,
+            "delivered_frobenius": 0.10731472650134603,
+            "net_frobenius": 0.1608148758988103,
+            "projected_gradient_norm": 0.001986229792237282,
+            "decoder_singular_values": [
+              0.07060686498880386,
+              0.06813676655292511,
+              0.06587520986795425,
+              0.06298986077308655,
+              0.060667429119348526,
+              0.05889339745044708,
+              0.05758882686495781,
+              0.05623853579163551
+            ],
+            "stage_brier": [
+              0.0893091109992489,
+              0.0868777020932817,
+              0.08223736602289056,
+              0.0804312609959677,
+              0.07826850541576669,
+              0.07774689382453306,
+              0.07659755453055182
+            ],
+            "initial_brier": 0.0027346793995383233,
+            "recoveries_by_stage": [
+              5,
+              6,
+              4,
+              3,
+              6,
+              7,
+              5
+            ],
+            "corruptions_by_stage": [
+              3,
+              2,
+              2,
+              5,
+              3,
+              3,
+              4
+            ],
+            "correct_by_stage": [
+              457,
+              456,
+              458,
+              457,
+              460,
+              461,
+              462
+            ],
+            "final_hidden_radius_mean": 3.477232561205542,
+            "final_hidden_displacement_mean": 0.07505760134745493,
+            "final_hidden_displacement_max": 0.1560171532771209
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.03223077207803726,
+            "requested_frobenius": 0.10731473551021697,
+            "delivered_frobenius": 0.10731473014680423,
+            "net_frobenius": 0.18426223287085583,
+            "projected_gradient_norm": 0.0012404076987877488,
+            "decoder_singular_values": [
+              0.07311291992664337,
+              0.06525620818138123,
+              0.06437722593545914,
+              0.06268955767154694,
+              0.061985574662685394,
+              0.060431066900491714,
+              0.059120092540979385,
+              0.05731233209371567
+            ],
+            "stage_brier": [
+              0.0891257055149205,
+              0.08706866782280773,
+              0.08242699544362629,
+              0.08055389474842774,
+              0.07824390033352968,
+              0.07760692790178977,
+              0.07630353785946736
+            ],
+            "initial_brier": 0.0027024472612275753,
+            "recoveries_by_stage": [
+              4,
+              5,
+              3,
+              2,
+              5,
+              7,
+              2
+            ],
+            "corruptions_by_stage": [
+              2,
+              2,
+              1,
+              4,
+              2,
+              2,
+              4
+            ],
+            "correct_by_stage": [
+              457,
+              455,
+              458,
+              457,
+              460,
+              462,
+              459
+            ],
+            "final_hidden_radius_mean": 3.4694871907309697,
+            "final_hidden_displacement_mean": 0.05933328806734551,
+            "final_hidden_displacement_max": 0.1270195535120527
+          }
+        ],
+        "wemm_stale": [
+          {
+            "round": 1,
+            "train_loss_before": 0.03298766911029816,
+            "requested_frobenius": 0.10731473551021697,
+            "delivered_frobenius": 0.10731474164280654,
+            "net_frobenius": 0.10731474164280654,
+            "projected_gradient_norm": 0.009702845476567745,
+            "decoder_singular_values": [
+              0.08588311821222305,
+              0.07409738004207611,
+              0.06520602107048035,
+              0.06364284455776215,
+              0.06022363901138306,
+              0.06009838730096817,
+              0.059152089059352875,
+              0.05536574870347977
+            ],
+            "stage_brier": [
+              0.08932027415874058,
+              0.08737696590512514,
+              0.08267160840095332,
+              0.08071511917553653,
+              0.07834295115792415,
+              0.07762607855574,
+              0.07622977527585224
+            ],
+            "initial_brier": 0.002803806079069934,
+            "recoveries_by_stage": [
+              3,
+              4,
+              2,
+              3,
+              5,
+              5,
+              3
+            ],
+            "corruptions_by_stage": [
+              3,
+              2,
+              1,
+              4,
+              2,
+              1,
+              3
+            ],
+            "correct_by_stage": [
+              455,
+              454,
+              457,
+              458,
+              460,
+              461,
+              461
+            ],
+            "final_hidden_radius_mean": 3.4703989550164844,
+            "final_hidden_displacement_mean": 0.04968042977310627,
+            "final_hidden_displacement_max": 0.10159168948409898
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.03231719881296158,
+            "requested_frobenius": 0.10731473551021697,
+            "delivered_frobenius": 0.10731472656753419,
+            "net_frobenius": 0.15885026600978444,
+            "projected_gradient_norm": 0.0066019389778375626,
+            "decoder_singular_values": [
+              0.07407940179109573,
+              0.06858421862125397,
+              0.06666580587625504,
+              0.06319554150104523,
+              0.06076227128505707,
+              0.05927686393260956,
+              0.05793459713459015,
+              0.05636198818683624
+            ],
+            "stage_brier": [
+              0.08937688518566758,
+              0.0867828711242764,
+              0.08216628551403868,
+              0.08039950645026463,
+              0.0783147607770428,
+              0.07783764354507301,
+              0.07677797741818915
+            ],
+            "initial_brier": 0.002837072378074367,
+            "recoveries_by_stage": [
+              6,
+              8,
+              5,
+              4,
+              7,
+              9,
+              7
+            ],
+            "corruptions_by_stage": [
+              5,
+              2,
+              2,
+              5,
+              3,
+              4,
+              4
+            ],
+            "correct_by_stage": [
+              456,
+              458,
+              459,
+              458,
+              461,
+              462,
+              464
+            ],
+            "final_hidden_radius_mean": 3.48217580196929,
+            "final_hidden_displacement_mean": 0.08508559154267524,
+            "final_hidden_displacement_max": 0.17150490033246799
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.032362863421440125,
+            "requested_frobenius": 0.10731473551021697,
+            "delivered_frobenius": 0.10731474495366175,
+            "net_frobenius": 0.20804189485023664,
+            "projected_gradient_norm": 0.005202810280025005,
+            "decoder_singular_values": [
+              0.07781881839036942,
+              0.0660335123538971,
+              0.06494534015655518,
+              0.06319310516119003,
+              0.06228306144475937,
+              0.06091953441500664,
+              0.05945716053247452,
+              0.0578363798558712
+            ],
+            "stage_brier": [
+              0.08955761341810776,
+              0.08648706663017663,
+              0.08190657199291615,
+              0.08026897459493137,
+              0.0783905572006837,
+              0.0781179937119186,
+              0.07728386913821449
+            ],
+            "initial_brier": 0.0028020126996675266,
+            "recoveries_by_stage": [
+              8,
+              9,
+              7,
+              6,
+              8,
+              10,
+              8
+            ],
+            "corruptions_by_stage": [
+              6,
+              2,
+              4,
+              5,
+              4,
+              5,
+              4
+            ],
+            "correct_by_stage": [
+              457,
+              459,
+              459,
+              460,
+              461,
+              462,
+              465
+            ],
+            "final_hidden_radius_mean": 3.493290870045456,
+            "final_hidden_displacement_mean": 0.11269704476391526,
+            "final_hidden_displacement_max": 0.22860295731905952
+          }
+        ],
+        "random_a": [
+          {
+            "round": 1,
+            "train_loss_before": 0.03298766911029816,
+            "requested_frobenius": 0.10731473551021697,
+            "delivered_frobenius": 0.10731471954273454,
+            "net_frobenius": 0.10731471954273454,
+            "projected_gradient_norm": 0.003419218584895134,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.08919731253187699,
+              0.08788425824934698,
+              0.08323955019822023,
+              0.08116036296235002,
+              0.07863247126676919,
+              0.07770035503129603,
+              0.07606640012424021
+            ],
+            "initial_brier": 0.0029458291540666623,
+            "recoveries_by_stage": [
+              2,
+              1,
+              0,
+              1,
+              2,
+              3,
+              2
+            ],
+            "corruptions_by_stage": [
+              2,
+              0,
+              1,
+              2,
+              0,
+              0,
+              0
+            ],
+            "correct_by_stage": [
+              455,
+              453,
+              455,
+              458,
+              459,
+              460,
+              463
+            ],
+            "final_hidden_radius_mean": 3.4567744575952,
+            "final_hidden_displacement_mean": 0.026824565077010764,
+            "final_hidden_displacement_max": 0.06980283777366397
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.03268885239958763,
+            "requested_frobenius": 0.10731473551021697,
+            "delivered_frobenius": 0.10731473873531167,
+            "net_frobenius": 0.1539740062586238,
+            "projected_gradient_norm": 0.004153135698288679,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.0889134056672018,
+              0.08713324223695648,
+              0.0825075455173099,
+              0.08056269408774926,
+              0.07821927557171571,
+              0.07748864758479461,
+              0.07611424743914535
+            ],
+            "initial_brier": 0.0028175650763147962,
+            "recoveries_by_stage": [
+              3,
+              4,
+              1,
+              3,
+              4,
+              7,
+              3
+            ],
+            "corruptions_by_stage": [
+              3,
+              2,
+              1,
+              4,
+              2,
+              1,
+              3
+            ],
+            "correct_by_stage": [
+              455,
+              454,
+              456,
+              458,
+              459,
+              463,
+              461
+            ],
+            "final_hidden_radius_mean": 3.4636616880772766,
+            "final_hidden_displacement_mean": 0.05002085328487057,
+            "final_hidden_displacement_max": 0.10664455370315673
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.032374463975429535,
+            "requested_frobenius": 0.10731473551021697,
+            "delivered_frobenius": 0.10731472465410666,
+            "net_frobenius": 0.18563805782251408,
+            "projected_gradient_norm": 0.0011312341084703803,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.08867094661076473,
+              0.08692577768807913,
+              0.08230212443780177,
+              0.08034241301259107,
+              0.07797207926408407,
+              0.07724531840202867,
+              0.07584995511748853
+            ],
+            "initial_brier": 0.0026100662096368876,
+            "recoveries_by_stage": [
+              3,
+              4,
+              1,
+              3,
+              5,
+              7,
+              3
+            ],
+            "corruptions_by_stage": [
+              2,
+              2,
+              1,
+              4,
+              2,
+              1,
+              3
+            ],
+            "correct_by_stage": [
+              456,
+              454,
+              456,
+              458,
+              460,
+              463,
+              461
+            ],
+            "final_hidden_radius_mean": 3.4628331304120654,
+            "final_hidden_displacement_mean": 0.05281848572055528,
+            "final_hidden_displacement_max": 0.10760706346417385
+          }
+        ],
+        "random_b": [
+          {
+            "round": 1,
+            "train_loss_before": 0.03298766911029816,
+            "requested_frobenius": 0.10731473551021697,
+            "delivered_frobenius": 0.10731474004424864,
+            "net_frobenius": 0.10731474004424864,
+            "projected_gradient_norm": 0.0030327329877763987,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.08926156767870765,
+              0.08800410169090332,
+              0.08333168589274842,
+              0.08123995365658822,
+              0.0786587088245879,
+              0.07771812498772908,
+              0.07603619688977645
+            ],
+            "initial_brier": 0.0029302613417514305,
+            "recoveries_by_stage": [
+              1,
+              0,
+              0,
+              0,
+              3,
+              4,
+              1
+            ],
+            "corruptions_by_stage": [
+              1,
+              0,
+              1,
+              2,
+              0,
+              0,
+              0
+            ],
+            "correct_by_stage": [
+              455,
+              452,
+              455,
+              457,
+              460,
+              461,
+              462
+            ],
+            "final_hidden_radius_mean": 3.455575466734687,
+            "final_hidden_displacement_mean": 0.0185273235490409,
+            "final_hidden_displacement_max": 0.035397799597669505
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.03270401060581207,
+            "requested_frobenius": 0.10731473551021697,
+            "delivered_frobenius": 0.10731474545256404,
+            "net_frobenius": 0.15401011017596386,
+            "projected_gradient_norm": 0.002878390485420823,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.08904534449144559,
+              0.0874188376202174,
+              0.0827366852344006,
+              0.08072097735775226,
+              0.07825437851015926,
+              0.07744676994910286,
+              0.07592964278535065
+            ],
+            "initial_brier": 0.002796315655856206,
+            "recoveries_by_stage": [
+              3,
+              4,
+              1,
+              2,
+              3,
+              4,
+              2
+            ],
+            "corruptions_by_stage": [
+              1,
+              0,
+              1,
+              3,
+              0,
+              1,
+              1
+            ],
+            "correct_by_stage": [
+              457,
+              456,
+              456,
+              458,
+              460,
+              460,
+              462
+            ],
+            "final_hidden_radius_mean": 3.4584087254910796,
+            "final_hidden_displacement_mean": 0.03318753943400337,
+            "final_hidden_displacement_max": 0.06974773051011629
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.0324588268995285,
+            "requested_frobenius": 0.10731473551021697,
+            "delivered_frobenius": 0.10731472977313747,
+            "net_frobenius": 0.1884375381449441,
+            "projected_gradient_norm": 0.0023641823790967464,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.0887726272965441,
+              0.08677881983201519,
+              0.08210226300971459,
+              0.08016986428122205,
+              0.07784502336273996,
+              0.07718058003068635,
+              0.07583878762549293
+            ],
+            "initial_brier": 0.0026527407559939053,
+            "recoveries_by_stage": [
+              4,
+              5,
+              1,
+              3,
+              6,
+              8,
+              4
+            ],
+            "corruptions_by_stage": [
+              3,
+              2,
+              1,
+              4,
+              2,
+              1,
+              4
+            ],
+            "correct_by_stage": [
+              456,
+              455,
+              456,
+              458,
+              461,
+              464,
+              461
+            ],
+            "final_hidden_radius_mean": 3.4650309481044417,
+            "final_hidden_displacement_mean": 0.05380948429719426,
+            "final_hidden_displacement_max": 0.1102461346268541
+          }
+        ],
+        "physical": [
+          {
+            "round": 1,
+            "train_loss_before": 0.03298766911029816,
+            "requested_frobenius": 0.10731473551021697,
+            "delivered_frobenius": 0.10731473984461022,
+            "net_frobenius": 0.10731473984461022,
+            "projected_gradient_norm": 0.06683660298585892,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.09522513447912695,
+              0.09022629088068843,
+              0.08661694472098569,
+              0.08614286740440681,
+              0.08615192126825016,
+              0.08757681422383312,
+              0.08858808108196102
+            ],
+            "initial_brier": 0.0033879547694771056,
+            "recoveries_by_stage": [
+              17,
+              21,
+              15,
+              17,
+              20,
+              19,
+              15
+            ],
+            "corruptions_by_stage": [
+              11,
+              9,
+              10,
+              12,
+              12,
+              13,
+              12
+            ],
+            "correct_by_stage": [
+              461,
+              464,
+              461,
+              464,
+              465,
+              463,
+              464
+            ],
+            "final_hidden_radius_mean": 3.532640639462075,
+            "final_hidden_displacement_mean": 0.27410840830809424,
+            "final_hidden_displacement_max": 0.6408532896146383
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.04266146942973137,
+            "requested_frobenius": 0.10731473551021697,
+            "delivered_frobenius": 0.1073147450486289,
+            "net_frobenius": 0.029939600381141847,
+            "projected_gradient_norm": 0.23949705064296722,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.0892265039328952,
+              0.08875426604021684,
+              0.08408938767626382,
+              0.08184354836033238,
+              0.0789931571123499,
+              0.07786701657641541,
+              0.07589331841262481
+            ],
+            "initial_brier": 0.002520422390575465,
+            "recoveries_by_stage": [
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "corruptions_by_stage": [
+              1,
+              1,
+              1,
+              1,
+              0,
+              1,
+              0
+            ],
+            "correct_by_stage": [
+              454,
+              451,
+              456,
+              459,
+              458,
+              457,
+              462
+            ],
+            "final_hidden_radius_mean": 3.446576731114636,
+            "final_hidden_displacement_mean": 0.03267037449950037,
+            "final_hidden_displacement_max": 0.1341122027079043
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.032824330031871796,
+            "requested_frobenius": 0.10731473551021697,
+            "delivered_frobenius": 0.10731473145805022,
+            "net_frobenius": 0.11202271866807084,
+            "projected_gradient_norm": 0.07561127841472626,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.09515792006690771,
+              0.09009705992581755,
+              0.08635892727163912,
+              0.08575058540912675,
+              0.0856300695759942,
+              0.086923833021637,
+              0.08783701521358621
+            ],
+            "initial_brier": 0.0032998697682404495,
+            "recoveries_by_stage": [
+              18,
+              21,
+              15,
+              17,
+              19,
+              20,
+              15
+            ],
+            "corruptions_by_stage": [
+              11,
+              9,
+              10,
+              11,
+              12,
+              13,
+              12
+            ],
+            "correct_by_stage": [
+              462,
+              464,
+              461,
+              465,
+              464,
+              464,
+              464
+            ],
+            "final_hidden_radius_mean": 3.53541811585621,
+            "final_hidden_displacement_mean": 0.2744435818114056,
+            "final_hidden_displacement_max": 0.6398334612656801
+          }
+        ]
+      },
+      "seconds": 60.703000000008615
+    },
+    {
+      "root": 3,
+      "native_logits_and_final_state_bitwise": true,
+      "archive_probability_max_abs": 2.3207239663314283e-07,
+      "fit_cases": 256,
+      "development_cases": 512,
+      "raw_sha256": "43585b6929358f1d431f18b9f5359d29ae9a71512a0322874857240dc2447ed2",
+      "arms": {
+        "frozen": [
+          {
+            "stage_brier": [
+              0.07368714605255794,
+              0.07418696107798296,
+              0.07167335219015339,
+              0.06928929630935823,
+              0.06738933143298487,
+              0.06778673224479549,
+              0.06566137928403694
+            ],
+            "initial_brier": 0.0070044396737601895,
+            "recoveries_by_stage": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "corruptions_by_stage": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "correct_by_stage": [
+              475,
+              473,
+              475,
+              477,
+              478,
+              480,
+              480
+            ],
+            "final_hidden_radius_mean": 3.510379843300733,
+            "final_hidden_displacement_mean": 0.0,
+            "final_hidden_displacement_max": 0.0
+          }
+        ],
+        "qwen": [
+          {
+            "round": 1,
+            "train_loss_before": 0.04452836513519287,
+            "requested_frobenius": 0.10881530932650982,
+            "delivered_frobenius": 0.10881532209515535,
+            "net_frobenius": 0.10881532209515535,
+            "projected_gradient_norm": 0.011732502840459347,
+            "decoder_singular_values": [
+              0.08605106174945831,
+              0.07087929546833038,
+              0.06456247717142105,
+              0.06354134529829025,
+              0.06109990179538727,
+              0.060498014092445374,
+              0.059759676456451416,
+              0.05808262154459953
+            ],
+            "stage_brier": [
+              0.0722807869514122,
+              0.07238525736163941,
+              0.06974542070115139,
+              0.06733251610408678,
+              0.06539816653155929,
+              0.06577823284402709,
+              0.0636436172690911
+            ],
+            "initial_brier": 0.006523805562241574,
+            "recoveries_by_stage": [
+              0,
+              1,
+              3,
+              2,
+              2,
+              1,
+              2
+            ],
+            "corruptions_by_stage": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "correct_by_stage": [
+              474,
+              474,
+              478,
+              479,
+              480,
+              481,
+              481
+            ],
+            "final_hidden_radius_mean": 3.505044825952159,
+            "final_hidden_displacement_mean": 0.02541998648761986,
+            "final_hidden_displacement_max": 0.06060465567203948
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.043303169310092926,
+            "requested_frobenius": 0.10881530932650982,
+            "delivered_frobenius": 0.10881532123280387,
+            "net_frobenius": 0.16200704345563116,
+            "projected_gradient_norm": 0.0084929708391428,
+            "decoder_singular_values": [
+              0.07328976690769196,
+              0.06750725954771042,
+              0.06553751975297928,
+              0.06196259334683418,
+              0.06126493588089943,
+              0.060968875885009766,
+              0.05939476937055588,
+              0.05731535702943802
+            ],
+            "stage_brier": [
+              0.07102950182495363,
+              0.07069921643777638,
+              0.06804299265889993,
+              0.06571874513592096,
+              0.06378855981620563,
+              0.0641459551839903,
+              0.06203024300473743
+            ],
+            "initial_brier": 0.006383277829168927,
+            "recoveries_by_stage": [
+              0,
+              2,
+              4,
+              4,
+              2,
+              3,
+              3
+            ],
+            "corruptions_by_stage": [
+              3,
+              0,
+              0,
+              0,
+              0,
+              1,
+              1
+            ],
+            "correct_by_stage": [
+              472,
+              475,
+              479,
+              481,
+              480,
+              482,
+              482
+            ],
+            "final_hidden_radius_mean": 3.499032660473004,
+            "final_hidden_displacement_mean": 0.04699089894099028,
+            "final_hidden_displacement_max": 0.11091898159374843
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.04244391620159149,
+            "requested_frobenius": 0.10881530932650982,
+            "delivered_frobenius": 0.10881530223722996,
+            "net_frobenius": 0.1974217854096624,
+            "projected_gradient_norm": 0.008436869829893112,
+            "decoder_singular_values": [
+              0.07392183691263199,
+              0.06608881801366806,
+              0.06487112492322922,
+              0.06219075247645378,
+              0.06036699190735817,
+              0.059462349861860275,
+              0.05731131136417389,
+              0.056057315319776535
+            ],
+            "stage_brier": [
+              0.06991170795985237,
+              0.06921579370498912,
+              0.06652778250257937,
+              0.06425977196877342,
+              0.062338324799511576,
+              0.06269800306816797,
+              0.060609551557213606
+            ],
+            "initial_brier": 0.006101985805909878,
+            "recoveries_by_stage": [
+              0,
+              3,
+              6,
+              5,
+              4,
+              3,
+              4
+            ],
+            "corruptions_by_stage": [
+              3,
+              0,
+              0,
+              1,
+              0,
+              1,
+              1
+            ],
+            "correct_by_stage": [
+              472,
+              476,
+              481,
+              481,
+              482,
+              482,
+              483
+            ],
+            "final_hidden_radius_mean": 3.4929298535860607,
+            "final_hidden_displacement_mean": 0.06447503702952373,
+            "final_hidden_displacement_max": 0.1508005769225831
+          }
+        ],
+        "wemm": [
+          {
+            "round": 1,
+            "train_loss_before": 0.04452836513519287,
+            "requested_frobenius": 0.10881530932650982,
+            "delivered_frobenius": 0.10881529130166287,
+            "net_frobenius": 0.10881529130166287,
+            "projected_gradient_norm": 0.011306935921311378,
+            "decoder_singular_values": [
+              0.09090054780244827,
+              0.06954602152109146,
+              0.0641142725944519,
+              0.06309375911951065,
+              0.06056739762425423,
+              0.060370929539203644,
+              0.059538647532463074,
+              0.05740230157971382
+            ],
+            "stage_brier": [
+              0.07233890045591304,
+              0.07249091979792806,
+              0.06986256628275758,
+              0.06745723366081012,
+              0.06553636926671567,
+              0.0659280468728617,
+              0.06380104883159532
+            ],
+            "initial_brier": 0.006472911364924769,
+            "recoveries_by_stage": [
+              0,
+              1,
+              2,
+              1,
+              2,
+              0,
+              2
+            ],
+            "corruptions_by_stage": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "correct_by_stage": [
+              474,
+              474,
+              477,
+              478,
+              480,
+              480,
+              481
+            ],
+            "final_hidden_radius_mean": 3.5046150914168854,
+            "final_hidden_displacement_mean": 0.023357983491007313,
+            "final_hidden_displacement_max": 0.05399089301639226
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.04334108904004097,
+            "requested_frobenius": 0.10881530932650982,
+            "delivered_frobenius": 0.10881529235631497,
+            "net_frobenius": 0.16151804764959773,
+            "projected_gradient_norm": 0.009324808605015278,
+            "decoder_singular_values": [
+              0.07566972821950912,
+              0.07346537709236145,
+              0.06497296690940857,
+              0.0614917017519474,
+              0.060992807149887085,
+              0.059794001281261444,
+              0.05806443840265274,
+              0.056294187903404236
+            ],
+            "stage_brier": [
+              0.0710641804427853,
+              0.07080672858832916,
+              0.06811659772956478,
+              0.06576480128198145,
+              0.06384916708543119,
+              0.06421870430246301,
+              0.06211038292263832
+            ],
+            "initial_brier": 0.006281534801527933,
+            "recoveries_by_stage": [
+              0,
+              2,
+              4,
+              4,
+              2,
+              3,
+              2
+            ],
+            "corruptions_by_stage": [
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "correct_by_stage": [
+              473,
+              475,
+              479,
+              481,
+              480,
+              483,
+              481
+            ],
+            "final_hidden_radius_mean": 3.498723752011985,
+            "final_hidden_displacement_mean": 0.04398705717663011,
+            "final_hidden_displacement_max": 0.10231761298665389
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.042380303144454956,
+            "requested_frobenius": 0.10881530932650982,
+            "delivered_frobenius": 0.10881531258573021,
+            "net_frobenius": 0.19212886705562116,
+            "projected_gradient_norm": 0.007447302807122469,
+            "decoder_singular_values": [
+              0.0736912339925766,
+              0.06727764010429382,
+              0.06529640406370163,
+              0.06235119327902794,
+              0.06062302365899086,
+              0.058947332203388214,
+              0.057075515389442444,
+              0.056038592010736465
+            ],
+            "stage_brier": [
+              0.07002139067527718,
+              0.06941537377179201,
+              0.06671228940272664,
+              0.06441937786759894,
+              0.06250371155224578,
+              0.06286649371012562,
+              0.060775528867237694
+            ],
+            "initial_brier": 0.006088634233831068,
+            "recoveries_by_stage": [
+              0,
+              3,
+              5,
+              5,
+              3,
+              3,
+              3
+            ],
+            "corruptions_by_stage": [
+              3,
+              0,
+              0,
+              1,
+              0,
+              1,
+              1
+            ],
+            "correct_by_stage": [
+              472,
+              476,
+              480,
+              481,
+              481,
+              482,
+              482
+            ],
+            "final_hidden_radius_mean": 3.4932670198310443,
+            "final_hidden_displacement_mean": 0.06084143416693549,
+            "final_hidden_displacement_max": 0.14415366375409383
+          }
+        ],
+        "wemm_wrong": [
+          {
+            "round": 1,
+            "train_loss_before": 0.04452836513519287,
+            "requested_frobenius": 0.10881530932650982,
+            "delivered_frobenius": 0.10881530549074615,
+            "net_frobenius": 0.10881530549074615,
+            "projected_gradient_norm": 0.011374772526323795,
+            "decoder_singular_values": [
+              0.08956508338451385,
+              0.06915747374296188,
+              0.06299685686826706,
+              0.062174368649721146,
+              0.060329701751470566,
+              0.05966908857226372,
+              0.0586722195148468,
+              0.05677776783704758
+            ],
+            "stage_brier": [
+              0.07234248704502462,
+              0.07247882027520255,
+              0.0698457475919044,
+              0.06743857226101291,
+              0.06551468186657715,
+              0.06590002380836485,
+              0.06377392845182428
+            ],
+            "initial_brier": 0.006473270214884485,
+            "recoveries_by_stage": [
+              0,
+              1,
+              3,
+              1,
+              2,
+              0,
+              2
+            ],
+            "corruptions_by_stage": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "correct_by_stage": [
+              474,
+              474,
+              478,
+              478,
+              480,
+              480,
+              481
+            ],
+            "final_hidden_radius_mean": 3.504944920816716,
+            "final_hidden_displacement_mean": 0.023216288983752206,
+            "final_hidden_displacement_max": 0.05344443723142972
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.0433327853679657,
+            "requested_frobenius": 0.10881530932650982,
+            "delivered_frobenius": 0.108815304259614,
+            "net_frobenius": 0.16239242643399404,
+            "projected_gradient_norm": 0.009684600867331028,
+            "decoder_singular_values": [
+              0.07351825386285782,
+              0.07132766395807266,
+              0.06416703015565872,
+              0.061077047139406204,
+              0.06058114022016525,
+              0.05923430249094963,
+              0.05786144360899925,
+              0.05566446855664253
+            ],
+            "stage_brier": [
+              0.071025534787089,
+              0.07073716340083386,
+              0.06803089404561706,
+              0.06567053539331238,
+              0.06374772187349037,
+              0.06410921564006494,
+              0.062000201427877016
+            ],
+            "initial_brier": 0.0062891907712035134,
+            "recoveries_by_stage": [
+              0,
+              2,
+              4,
+              4,
+              2,
+              3,
+              2
+            ],
+            "corruptions_by_stage": [
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "correct_by_stage": [
+              473,
+              475,
+              479,
+              481,
+              480,
+              483,
+              481
+            ],
+            "final_hidden_radius_mean": 3.499284782523735,
+            "final_hidden_displacement_mean": 0.044739923976800676,
+            "final_hidden_displacement_max": 0.10550592399267461
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.042335592210292816,
+            "requested_frobenius": 0.10881530932650982,
+            "delivered_frobenius": 0.10881531079158444,
+            "net_frobenius": 0.19190000019062348,
+            "projected_gradient_norm": 0.007278779987245798,
+            "decoder_singular_values": [
+              0.07287272810935974,
+              0.06560217589139938,
+              0.06396956741809845,
+              0.06143893301486969,
+              0.059637267142534256,
+              0.05783842131495476,
+              0.056414686143398285,
+              0.055322375148534775
+            ],
+            "stage_brier": [
+              0.06998523463178549,
+              0.06934599686017807,
+              0.06663876971298725,
+              0.06434767321783338,
+              0.06242164967395447,
+              0.06276833505710563,
+              0.060673077632784
+            ],
+            "initial_brier": 0.006092782030498685,
+            "recoveries_by_stage": [
+              0,
+              3,
+              5,
+              5,
+              4,
+              3,
+              3
+            ],
+            "corruptions_by_stage": [
+              3,
+              1,
+              0,
+              1,
+              0,
+              1,
+              1
+            ],
+            "correct_by_stage": [
+              472,
+              475,
+              480,
+              481,
+              482,
+              482,
+              482
+            ],
+            "final_hidden_radius_mean": 3.493244960373139,
+            "final_hidden_displacement_mean": 0.0627956263599638,
+            "final_hidden_displacement_max": 0.14988534506421217
+          }
+        ],
+        "wemm_stale": [
+          {
+            "round": 1,
+            "train_loss_before": 0.04452836513519287,
+            "requested_frobenius": 0.10881530932650982,
+            "delivered_frobenius": 0.10881529130166287,
+            "net_frobenius": 0.10881529130166287,
+            "projected_gradient_norm": 0.011306935921311378,
+            "decoder_singular_values": [
+              0.09090054780244827,
+              0.06954602152109146,
+              0.0641142725944519,
+              0.06309375911951065,
+              0.06056739762425423,
+              0.060370929539203644,
+              0.059538647532463074,
+              0.05740230157971382
+            ],
+            "stage_brier": [
+              0.07233890045591304,
+              0.07249091979792806,
+              0.06986256628275758,
+              0.06745723366081012,
+              0.06553636926671567,
+              0.0659280468728617,
+              0.06380104883159532
+            ],
+            "initial_brier": 0.006472911364924769,
+            "recoveries_by_stage": [
+              0,
+              1,
+              2,
+              1,
+              2,
+              0,
+              2
+            ],
+            "corruptions_by_stage": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "correct_by_stage": [
+              474,
+              474,
+              477,
+              478,
+              480,
+              480,
+              481
+            ],
+            "final_hidden_radius_mean": 3.5046150914168854,
+            "final_hidden_displacement_mean": 0.023357983491007313,
+            "final_hidden_displacement_max": 0.05399089301639226
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.04334108904004097,
+            "requested_frobenius": 0.10881530932650982,
+            "delivered_frobenius": 0.10881531321223109,
+            "net_frobenius": 0.162072543531536,
+            "projected_gradient_norm": 0.010133490897715092,
+            "decoder_singular_values": [
+              0.07566972821950912,
+              0.07346537709236145,
+              0.06497296690940857,
+              0.0614917017519474,
+              0.060992807149887085,
+              0.059794001281261444,
+              0.05806443840265274,
+              0.056294187903404236
+            ],
+            "stage_brier": [
+              0.07105243119501137,
+              0.07079261989668947,
+              0.06810859464332938,
+              0.06576163249882104,
+              0.06384466351764703,
+              0.06421299850204187,
+              0.062103298204782525
+            ],
+            "initial_brier": 0.006277702161558409,
+            "recoveries_by_stage": [
+              0,
+              2,
+              4,
+              4,
+              2,
+              3,
+              2
+            ],
+            "corruptions_by_stage": [
+              2,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1
+            ],
+            "correct_by_stage": [
+              473,
+              475,
+              479,
+              481,
+              480,
+              483,
+              481
+            ],
+            "final_hidden_radius_mean": 3.4984382229339746,
+            "final_hidden_displacement_mean": 0.04453553376979871,
+            "final_hidden_displacement_max": 0.10375473046249586
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.042384590953588486,
+            "requested_frobenius": 0.10881530932650982,
+            "delivered_frobenius": 0.10881529045762946,
+            "net_frobenius": 0.19290090118911196,
+            "projected_gradient_norm": 0.00906648300588131,
+            "decoder_singular_values": [
+              0.07377327978610992,
+              0.06726615130901337,
+              0.06530056893825531,
+              0.06234391778707504,
+              0.06039835885167122,
+              0.05891995131969452,
+              0.05704302713274956,
+              0.0560099259018898
+            ],
+            "stage_brier": [
+              0.0699898731682842,
+              0.06937172779788507,
+              0.06668372708758709,
+              0.06440924005674285,
+              0.06249047423368852,
+              0.06284328562392377,
+              0.060749723160148664
+            ],
+            "initial_brier": 0.006086561627985765,
+            "recoveries_by_stage": [
+              0,
+              3,
+              5,
+              5,
+              4,
+              3,
+              3
+            ],
+            "corruptions_by_stage": [
+              3,
+              1,
+              0,
+              1,
+              0,
+              1,
+              1
+            ],
+            "correct_by_stage": [
+              472,
+              475,
+              480,
+              481,
+              482,
+              482,
+              482
+            ],
+            "final_hidden_radius_mean": 3.4922899588199514,
+            "final_hidden_displacement_mean": 0.06320296320119428,
+            "final_hidden_displacement_max": 0.14897296663956197
+          }
+        ],
+        "random_a": [
+          {
+            "round": 1,
+            "train_loss_before": 0.04452836513519287,
+            "requested_frobenius": 0.10881530932650982,
+            "delivered_frobenius": 0.10881530605637821,
+            "net_frobenius": 0.10881530605637821,
+            "projected_gradient_norm": 0.005834848619997501,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.07298159708475095,
+              0.07326973079868168,
+              0.07071966985373973,
+              0.06835666629068163,
+              0.06649428494296279,
+              0.06690733425614857,
+              0.06481551939789329
+            ],
+            "initial_brier": 0.0068491116269657456,
+            "recoveries_by_stage": [
+              0,
+              0,
+              1,
+              1,
+              1,
+              0,
+              0
+            ],
+            "corruptions_by_stage": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "correct_by_stage": [
+              474,
+              473,
+              476,
+              478,
+              479,
+              480,
+              480
+            ],
+            "final_hidden_radius_mean": 3.5095061786443766,
+            "final_hidden_displacement_mean": 0.017850185497869923,
+            "final_hidden_displacement_max": 0.025265838239519202
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.043899718672037125,
+            "requested_frobenius": 0.10881530932650982,
+            "delivered_frobenius": 0.10881532028978382,
+            "net_frobenius": 0.15436234980822472,
+            "projected_gradient_norm": 0.014418274164199829,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.07144617856819602,
+              0.07110917891858433,
+              0.06838830853791929,
+              0.06599712911188982,
+              0.06408293685420909,
+              0.0644039729547214,
+              0.062317811680342616
+            ],
+            "initial_brier": 0.006462429320014969,
+            "recoveries_by_stage": [
+              0,
+              2,
+              3,
+              4,
+              2,
+              2,
+              2
+            ],
+            "corruptions_by_stage": [
+              2,
+              1,
+              0,
+              1,
+              0,
+              0,
+              1
+            ],
+            "correct_by_stage": [
+              473,
+              474,
+              478,
+              480,
+              480,
+              482,
+              481
+            ],
+            "final_hidden_radius_mean": 3.503742751634627,
+            "final_hidden_displacement_mean": 0.038508796302344814,
+            "final_hidden_displacement_max": 0.07588754568855496
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.04241791367530823,
+            "requested_frobenius": 0.10881530932650982,
+            "delivered_frobenius": 0.10881530819050002,
+            "net_frobenius": 0.18743952731991056,
+            "projected_gradient_norm": 0.006038452032953501,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.07083228344069456,
+              0.07031507472000208,
+              0.0675058530610705,
+              0.06508303032421942,
+              0.06316931164952613,
+              0.06347832517095903,
+              0.06140875084644917
+            ],
+            "initial_brier": 0.006243160779500055,
+            "recoveries_by_stage": [
+              0,
+              2,
+              4,
+              4,
+              3,
+              3,
+              3
+            ],
+            "corruptions_by_stage": [
+              3,
+              2,
+              0,
+              1,
+              1,
+              0,
+              1
+            ],
+            "correct_by_stage": [
+              472,
+              473,
+              479,
+              480,
+              480,
+              483,
+              482
+            ],
+            "final_hidden_radius_mean": 3.501393892133105,
+            "final_hidden_displacement_mean": 0.04779046251993599,
+            "final_hidden_displacement_max": 0.09512451099545821
+          }
+        ],
+        "random_b": [
+          {
+            "round": 1,
+            "train_loss_before": 0.04452836513519287,
+            "requested_frobenius": 0.10881530932650982,
+            "delivered_frobenius": 0.10881531439312425,
+            "net_frobenius": 0.10881531439312425,
+            "projected_gradient_norm": 0.012097835540771484,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.0723229380819079,
+              0.07228489509850076,
+              0.06966664072750935,
+              0.0672850062551869,
+              0.06539155143903483,
+              0.06576213032858867,
+              0.06367325297035692
+            ],
+            "initial_brier": 0.006672723275565368,
+            "recoveries_by_stage": [
+              0,
+              1,
+              3,
+              1,
+              2,
+              1,
+              2
+            ],
+            "corruptions_by_stage": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "correct_by_stage": [
+              474,
+              474,
+              478,
+              478,
+              480,
+              481,
+              482
+            ],
+            "final_hidden_radius_mean": 3.5093037666494427,
+            "final_hidden_displacement_mean": 0.022303083424491953,
+            "final_hidden_displacement_max": 0.04718353743556506
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.0432550385594368,
+            "requested_frobenius": 0.10881530932650982,
+            "delivered_frobenius": 0.10881530701072055,
+            "net_frobenius": 0.15446997461968692,
+            "projected_gradient_norm": 0.01171417348086834,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.07112446421191859,
+              0.07070008206336689,
+              0.06793937819207485,
+              0.06552994945108284,
+              0.06367176386551102,
+              0.06406503839038713,
+              0.062029364842905624
+            ],
+            "initial_brier": 0.00626213270290383,
+            "recoveries_by_stage": [
+              0,
+              2,
+              3,
+              3,
+              2,
+              2,
+              2
+            ],
+            "corruptions_by_stage": [
+              3,
+              2,
+              0,
+              1,
+              1,
+              0,
+              1
+            ],
+            "correct_by_stage": [
+              472,
+              473,
+              478,
+              479,
+              479,
+              482,
+              481
+            ],
+            "final_hidden_radius_mean": 3.5069316971952036,
+            "final_hidden_displacement_mean": 0.03842289054458832,
+            "final_hidden_displacement_max": 0.07749167014671457
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.04201892763376236,
+            "requested_frobenius": 0.10881530932650982,
+            "delivered_frobenius": 0.10881531936668472,
+            "net_frobenius": 0.18698933725462605,
+            "projected_gradient_norm": 0.0046836272813379765,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.07074964435116032,
+              0.0702290995360047,
+              0.0673800218527372,
+              0.06493149574464863,
+              0.06309066959834447,
+              0.06347903613987854,
+              0.06146020134045368
+            ],
+            "initial_brier": 0.00606377600706176,
+            "recoveries_by_stage": [
+              0,
+              2,
+              3,
+              3,
+              3,
+              2,
+              2
+            ],
+            "corruptions_by_stage": [
+              3,
+              2,
+              0,
+              1,
+              1,
+              1,
+              2
+            ],
+            "correct_by_stage": [
+              472,
+              473,
+              478,
+              479,
+              480,
+              481,
+              480
+            ],
+            "final_hidden_radius_mean": 3.508414322010541,
+            "final_hidden_displacement_mean": 0.04647682448358516,
+            "final_hidden_displacement_max": 0.10809785930654238
+          }
+        ],
+        "physical": [
+          {
+            "round": 1,
+            "train_loss_before": 0.04452836513519287,
+            "requested_frobenius": 0.10881530932650982,
+            "delivered_frobenius": 0.10881530684293488,
+            "net_frobenius": 0.10881530684293488,
+            "projected_gradient_norm": 0.21430233120918274,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.06513247722965052,
+              0.06076484427220709,
+              0.05713629449892148,
+              0.05599522158319618,
+              0.05414059721593166,
+              0.05393038087166011,
+              0.053103019790558724
+            ],
+            "initial_brier": 0.0035948341994795647,
+            "recoveries_by_stage": [
+              13,
+              15,
+              13,
+              11,
+              11,
+              10,
+              10
+            ],
+            "corruptions_by_stage": [
+              18,
+              21,
+              20,
+              19,
+              21,
+              21,
+              21
+            ],
+            "correct_by_stage": [
+              470,
+              467,
+              468,
+              469,
+              468,
+              469,
+              469
+            ],
+            "final_hidden_radius_mean": 3.4690789459257703,
+            "final_hidden_displacement_mean": 0.32291541773749177,
+            "final_hidden_displacement_max": 0.7230865566820284
+          },
+          {
+            "round": 2,
+            "train_loss_before": 0.03508536517620087,
+            "requested_frobenius": 0.10881530932650982,
+            "delivered_frobenius": 0.10881530870387526,
+            "net_frobenius": 0.09133839797680351,
+            "projected_gradient_norm": 0.09108155220746994,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.06993216965005937,
+              0.06978784082390445,
+              0.06588801240741654,
+              0.06253933141072626,
+              0.06073009265500506,
+              0.06137536347886567,
+              0.05957013660062495
+            ],
+            "initial_brier": 0.005276903670519036,
+            "recoveries_by_stage": [
+              2,
+              3,
+              5,
+              5,
+              6,
+              5,
+              3
+            ],
+            "corruptions_by_stage": [
+              4,
+              5,
+              1,
+              3,
+              4,
+              5,
+              6
+            ],
+            "correct_by_stage": [
+              473,
+              471,
+              479,
+              479,
+              480,
+              480,
+              477
+            ],
+            "final_hidden_radius_mean": 3.5289200407714567,
+            "final_hidden_displacement_mean": 0.11742212386304056,
+            "final_hidden_displacement_max": 0.5599976646841734
+          },
+          {
+            "round": 3,
+            "train_loss_before": 0.039288513362407684,
+            "requested_frobenius": 0.10881530932650982,
+            "delivered_frobenius": 0.10881530866548557,
+            "net_frobenius": 0.15200971134292313,
+            "projected_gradient_norm": 0.18253405392169952,
+            "decoder_singular_values": null,
+            "stage_brier": [
+              0.06644934052758311,
+              0.062212482218703895,
+              0.05809581338073064,
+              0.05696864389531662,
+              0.05525274863764676,
+              0.0551731461426922,
+              0.054951623308945055
+            ],
+            "initial_brier": 0.003293929641260754,
+            "recoveries_by_stage": [
+              15,
+              19,
+              15,
+              14,
+              15,
+              14,
+              15
+            ],
+            "corruptions_by_stage": [
+              21,
+              25,
+              24,
+              27,
+              28,
+              29,
+              30
+            ],
+            "correct_by_stage": [
+              469,
+              467,
+              466,
+              464,
+              465,
+              465,
+              465
+            ],
+            "final_hidden_radius_mean": 3.4757940593620464,
+            "final_hidden_displacement_mean": 0.4137312766757165,
+            "final_hidden_displacement_max": 0.8292948875730279
+          }
+        ]
+      },
+      "seconds": 63.562000000005355
+    }
+  ],
+  "peak_sampled_host_rss_bytes": 1392103424,
+  "minimum_sampled_available_memory_bytes": 17715019776,
+  "torch": "2.15.0+cpu",
+  "seconds": 257.5929999999935
+}

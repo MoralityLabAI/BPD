@@ -1,0 +1,43 @@
+{
+  "failed_wemm_8_gib": {
+    "gpu_layers": 14,
+    "working_set_cap_bytes": 8589934592,
+    "thermal_stop_c": 83.0,
+    "peak_sampled_device_temperature_c": 45.97,
+    "wall_seconds_including_startup": 35.719000000011874,
+    "exit_code": 1,
+    "failure": "Available host RAM below 1 GiB",
+    "peak_sampled_device_vram_mib": 12606,
+    "minimum_available_system_ram_bytes": 577667072,
+    "peak_runner_working_set_bytes": 5169651712
+  },
+  "qwen_cuda_attempts": [
+    {
+      "mode": "batch of two metadata prompts",
+      "exit_code": 1,
+      "result": "CUDA invalid argument at torch.rsqrt inside Qwen3RMSNorm",
+      "completed_vectors": 0
+    },
+    {
+      "mode": "one prompt at a time with synchronous kernel launches",
+      "exit_code": 1,
+      "result": "CUDA invalid argument at torch.rsqrt inside Qwen3RMSNorm",
+      "completed_vectors": 0
+    }
+  ],
+  "source_archive_first_attempt": "Working-tree CRLF conversion changed the summary checksum. The pinned Git blob matched the publication SHA-256.",
+  "audit_attempts": [
+    "The first NumPy audit used FP64 subtraction before norm computation. The worker subtracts FP32 weight and hidden tensors before computing FP64 norms.",
+    "The second verified the weight subtraction convention and detected the same convention difference for hidden-state displacement.",
+    "The final audit verified both logged operations and independently checked physical dose using exact differences between the two stored FP32 weights."
+  ],
+  "evalmath": {
+    "source_commit": "814bc8f4bdac895f13c2811a204ba711503b8516",
+    "preflight_script_sha256": "9b6ce098facb1265b067866a8b9d42902f2f6f85993e23963db9d362016af602",
+    "strict_exit_code": 2
+  },
+  "unit_tests": {
+    "discovered": 10,
+    "passed": 10
+  }
+}
