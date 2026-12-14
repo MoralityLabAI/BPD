@@ -1,0 +1,77 @@
+{
+  "phase": "P3_Positive_Gain_Multi_Round_Compact_SimPO_Tournament",
+  "status": "PARTIAL_SHARED_POOL_AND_NPU_THETA1B_PRIORS_COMPLETE_TRAINING_DEFERRED_BY_DEADLINE",
+  "evidence_tier": "native_development_only_sealed_partitions_untouched",
+  "n_model_roots": 1,
+  "worlds04_sha256": "8dbfcc641f207d58e01661a128f861eaff2f30850d651889ff7f23481eab522d",
+  "exact_trainable_params_per_arm": 22577152,
+  "architecture_contract": {
+    "bridge_mlp": true,
+    "bridge_gamma": false,
+    "loop1_gates": false,
+    "adapter_modes_matched": [
+      "loop_decoupled_(16,16)",
+      "tied_(32)"
+    ]
+  },
+  "shared_pool_summary": {
+    "constraint_order": {
+      "n_train": 192,
+      "n_base_greedy_correct": 26,
+      "n_neg_pairs": 166,
+      "n_star_harvested": 12
+    },
+    "syllogism_fol": {
+      "n_train": 192,
+      "n_base_greedy_correct": 118,
+      "n_neg_pairs": 74,
+      "n_star_harvested": 33
+    }
+  },
+  "npu_theta1b_prior_summary": {
+    "backend": "AMD_Ryzen_AI_XDNA2_NPU_aie2p",
+    "discrete_gpu_vram_mib": 0,
+    "core_matrices_audited": 5,
+    "null_recon_cos_range": [
+      0.76065,
+      0.76734
+    ]
+  },
+  "vgrad_and_curvature_audit": null,
+  "reference_base_and_v2": null,
+  "completed_runs": 0,
+  "skipped_due_to_deadline": [
+    "VGRAD_DECOUPLED__constraint_order__s30391",
+    "VGRAD_TIED__constraint_order__s30391",
+    "VGRAD_DECOUPLED__syllogism_fol__s30391",
+    "VGRAD_TIED__syllogism_fol__s30391",
+    "VGRAD_DECOUPLED_CURV__constraint_order__s30391",
+    "VGRAD_DECOUPLED_CURV__syllogism_fol__s30391",
+    "VGRAD_DECOUPLED_SFTONLY__constraint_order__s30391",
+    "VGRAD_TIED_SFTONLY__constraint_order__s30391",
+    "VGRAD_DECOUPLED_SFTONLY__syllogism_fol__s30391",
+    "VGRAD_TIED_SFTONLY__syllogism_fol__s30391",
+    "VGRAD_DECOUPLED__constraint_order__s30491",
+    "VGRAD_TIED__constraint_order__s30491",
+    "VGRAD_DECOUPLED__syllogism_fol__s30491",
+    "VGRAD_TIED__syllogism_fol__s30491",
+    "RANDORTH_DECOUPLED__constraint_order__s30391",
+    "RANDORTH_DECOUPLED__syllogism_fol__s30391",
+    "VGRAD_DECOUPLED_CURV__constraint_order__s30491",
+    "VGRAD_DECOUPLED_CURV__syllogism_fol__s30491"
+  ],
+  "deferral_cause": "Shared train-only Base STaR/SimPO pool (p3_shared_train_pool.json) completed in 40.9 min GPU wall time (13:15-13:56+08:00), followed by 10.8 min inside V_grad/curvature extraction where a dense [2560,10496] CPU SVD in _eval_train_audit_nll bottlenecked progress. The bottleneck was fixed cleanly to exact rank-16 factored updates (zero approximation, zero SVD) and re-queued via VRAMorama at 14:08+08:00, but a concurrent sibling session's long-queued GPU lease held the RTX 5080 in FIFO past the 14:47+08:00 cutoff (8-hour runtime ceiling 15:32+08:00, final 40 minutes reserved for audit/publication). Zero sibling processes were interrupted.",
+  "runs": {},
+  "vs_base_and_v2_64worlds": {},
+  "matched_contrasts_fixed_final": {},
+  "matched_contrasts_val_selected": {},
+  "datagoblin_transfer_gate": {
+    "single_root_positive_gain_cleared_ge_8pp_both_base_and_tied": false,
+    "second_model_root_tested": false,
+    "recommendation": "DO_NOT_PORT_TO_DATAGOBLIN_YET",
+    "reason": "Matched positive-gain V_grad decoupled vs tied and L21 curvature-scaled training runs were deferred at the 8-hour ceiling; resume directly from cached p3_shared_train_pool.json before any DataGoblin port decision."
+  },
+  "total_elapsed_s": 3103.0,
+  "pool_elapsed_s": 2453.0,
+  "vgrad_attempt_elapsed_s": 650.0
+}

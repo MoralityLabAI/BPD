@@ -1,0 +1,3025 @@
+{
+  "phase": "P1_Internal_Semantic_Router_and_Independent_OOD_Audit",
+  "evidence_tier": "native_development_only_sealed_partitions_untouched",
+  "worlds04_sha256": "8dbfcc641f207d58e01661a128f861eaff2f30850d651889ff7f23481eab522d",
+  "selection_exposure": {
+    "n_router_families_compared": 11,
+    "total_grid_candidates_evaluated_on_tune": 3150,
+    "retuning_after_audit": false,
+    "locked_primary_router": "hidden_L10_raw_centroid"
+  },
+  "feature_extraction_overhead": {
+    "train": {
+      "embed": {
+        "n_prompts": 2880,
+        "total_tokens": 539863,
+        "elapsed_s": 2.8432,
+        "ms_per_prompt": 0.987,
+        "layers_executed": 0,
+        "frac_of_full_looped_prefill": 0.0
+      },
+      "hidden_L10_L14": {
+        "n_prompts": 2880,
+        "total_tokens": 724567,
+        "elapsed_s": 75.8322,
+        "ms_per_prompt": 26.331,
+        "layers_executed": 15,
+        "total_logical_layers": 44,
+        "frac_of_full_looped_prefill": 0.3409,
+        "safe_base_prefix_reusable_on_ood": true
+      }
+    },
+    "tune": {
+      "embed": {
+        "n_prompts": 340,
+        "total_tokens": 48981,
+        "elapsed_s": 0.3194,
+        "ms_per_prompt": 0.939,
+        "layers_executed": 0,
+        "frac_of_full_looped_prefill": 0.0
+      },
+      "hidden_L10_L14": {
+        "n_prompts": 340,
+        "total_tokens": 70765,
+        "elapsed_s": 7.3019,
+        "ms_per_prompt": 21.476,
+        "layers_executed": 15,
+        "total_logical_layers": 44,
+        "frac_of_full_looped_prefill": 0.3409,
+        "safe_base_prefix_reusable_on_ood": true
+      }
+    },
+    "readout_canon": {
+      "embed": {
+        "n_prompts": 160,
+        "total_tokens": 29762,
+        "elapsed_s": 0.1508,
+        "ms_per_prompt": 0.942,
+        "layers_executed": 0,
+        "frac_of_full_looped_prefill": 0.0
+      },
+      "hidden_L10_L14": {
+        "n_prompts": 160,
+        "total_tokens": 40034,
+        "elapsed_s": 3.956,
+        "ms_per_prompt": 24.725,
+        "layers_executed": 15,
+        "total_logical_layers": 44,
+        "frac_of_full_looped_prefill": 0.3409,
+        "safe_base_prefix_reusable_on_ood": true
+      }
+    },
+    "readout_para": {
+      "embed": {
+        "n_prompts": 160,
+        "total_tokens": 31160,
+        "elapsed_s": 0.1154,
+        "ms_per_prompt": 0.721,
+        "layers_executed": 0,
+        "frac_of_full_looped_prefill": 0.0
+      },
+      "hidden_L10_L14": {
+        "n_prompts": 160,
+        "total_tokens": 41400,
+        "elapsed_s": 4.1698,
+        "ms_per_prompt": 26.061,
+        "layers_executed": 15,
+        "total_logical_layers": 44,
+        "frac_of_full_looped_prefill": 0.3409,
+        "safe_base_prefix_reusable_on_ood": true
+      }
+    },
+    "readout_novel": {
+      "embed": {
+        "n_prompts": 40,
+        "total_tokens": 7577,
+        "elapsed_s": 0.0499,
+        "ms_per_prompt": 1.247,
+        "layers_executed": 0,
+        "frac_of_full_looped_prefill": 0.0
+      },
+      "hidden_L10_L14": {
+        "n_prompts": 40,
+        "total_tokens": 10153,
+        "elapsed_s": 1.0097,
+        "ms_per_prompt": 25.244,
+        "layers_executed": 15,
+        "total_logical_layers": 44,
+        "frac_of_full_looped_prefill": 0.3409,
+        "safe_base_prefix_reusable_on_ood": true
+      }
+    },
+    "ood_audit": {
+      "embed": {
+        "n_prompts": 260,
+        "total_tokens": 15918,
+        "elapsed_s": 0.1451,
+        "ms_per_prompt": 0.558,
+        "layers_executed": 0,
+        "frac_of_full_looped_prefill": 0.0
+      },
+      "hidden_L10_L14": {
+        "n_prompts": 260,
+        "total_tokens": 32558,
+        "elapsed_s": 3.3741,
+        "ms_per_prompt": 12.977,
+        "layers_executed": 15,
+        "total_logical_layers": 44,
+        "frac_of_full_looped_prefill": 0.3409,
+        "safe_base_prefix_reusable_on_ood": true
+      }
+    },
+    "lexical_fit_and_transform_s": 0.929
+  },
+  "base_and_oracle_ceilings": {
+    "canonical_160": {
+      "base_acc": 0.2875,
+      "oracle_acc": 0.61875
+    },
+    "paraphrase_160": {
+      "base_acc": 0.3125,
+      "oracle_acc": 0.46875
+    },
+    "novel_40": {
+      "base_acc": 0.475,
+      "oracle_acc": 0.45
+    },
+    "paraphrase_plus_novel_200": {
+      "base_acc": 0.345,
+      "oracle_acc": 0.465
+    },
+    "ood_audit_canonical_130": {
+      "base_acc": 0.98462
+    }
+  },
+  "target_scorecard": {
+    "locked_primary_router": "hidden_L10_raw_centroid",
+    "abstention_reduction_vs_tuned_orig_pp": 56.5,
+    "abstention_reduction_vs_frozen_orig_pp": 42.0,
+    "target_abstention_ge_20pp_vs_tuned": true,
+    "target_abstention_ge_20pp_vs_frozen": true,
+    "task_acc_gain_vs_tuned_orig_pp": 4.0,
+    "task_acc_gain_vs_frozen_orig_pp": 0.5,
+    "target_acc_gain_ge_8pp_vs_tuned": false,
+    "target_acc_gain_ge_8pp_vs_frozen": false,
+    "observed_wrong_expert_rate_para_plus_novel": 0.0,
+    "target_wrong_expert_lt_2pct": true,
+    "independent_ood_95pct_ucb_all_130": 0.02278,
+    "independent_ood_95pct_ucb_unrelated_100": 0.02951,
+    "target_ood_ucb_lt_5pct_all": true,
+    "target_ood_ucb_lt_5pct_unrelated": true,
+    "ood_retention_loss_pp": 0.0,
+    "deployment_recommendation": "DEPLOY_PRIMARY_ROUTER"
+  },
+  "paired_primary_contrasts": {
+    "primary_vs_tuned_original_para_plus_novel": {
+      "n_cases": 200,
+      "n_worlds": 200,
+      "ref_acc": 0.425,
+      "cand_acc": 0.465,
+      "delta_pp": 4.0,
+      "world_bootstrap_95ci_pp": [
+        -2.5,
+        11.0
+      ],
+      "recoveries": 28,
+      "regressions": 20,
+      "world_sign_p_two_sided": 0.31232680747326924
+    },
+    "primary_vs_frozen_original_para_plus_novel": {
+      "n_cases": 200,
+      "n_worlds": 200,
+      "ref_acc": 0.46,
+      "cand_acc": 0.465,
+      "delta_pp": 0.5,
+      "world_bootstrap_95ci_pp": [
+        -5.5,
+        7.0
+      ],
+      "recoveries": 21,
+      "regressions": 20,
+      "world_sign_p_two_sided": 1.0
+    },
+    "primary_vs_lexical_para_plus_novel": {
+      "n_cases": 200,
+      "n_worlds": 200,
+      "ref_acc": 0.465,
+      "cand_acc": 0.465,
+      "delta_pp": 0.0,
+      "world_bootstrap_95ci_pp": [
+        0.0,
+        0.0
+      ],
+      "recoveries": 0,
+      "regressions": 0,
+      "world_sign_p_two_sided": 1.0
+    },
+    "primary_vs_base_para_plus_novel": {
+      "n_cases": 200,
+      "n_worlds": 200,
+      "ref_acc": 0.345,
+      "cand_acc": 0.465,
+      "delta_pp": 12.0,
+      "world_bootstrap_95ci_pp": [
+        4.0,
+        20.0
+      ],
+      "recoveries": 47,
+      "regressions": 23,
+      "world_sign_p_two_sided": 0.005582667351023375
+    },
+    "oracle_minus_primary_para_plus_novel": {
+      "n_cases": 200,
+      "n_worlds": 200,
+      "ref_acc": 0.465,
+      "cand_acc": 0.465,
+      "delta_pp": 0.0,
+      "world_bootstrap_95ci_pp": [
+        0.0,
+        0.0
+      ],
+      "recoveries": 0,
+      "regressions": 0,
+      "world_sign_p_two_sided": 1.0
+    },
+    "primary_vs_tuned_original_paraphrase_160": {
+      "n_cases": 160,
+      "n_worlds": 160,
+      "ref_acc": 0.4125,
+      "cand_acc": 0.46875,
+      "delta_pp": 5.625,
+      "world_bootstrap_95ci_pp": [
+        -1.875,
+        13.125
+      ],
+      "recoveries": 24,
+      "regressions": 15,
+      "world_sign_p_two_sided": 0.19959086691960692
+    },
+    "primary_vs_tuned_original_novel_40": {
+      "n_cases": 40,
+      "n_worlds": 40,
+      "ref_acc": 0.475,
+      "cand_acc": 0.45,
+      "delta_pp": -2.5,
+      "world_bootstrap_95ci_pp": [
+        -17.5,
+        12.5
+      ],
+      "recoveries": 4,
+      "regressions": 5,
+      "world_sign_p_two_sided": 1.0
+    },
+    "primary_vs_frozen_original_paraphrase_160": {
+      "n_cases": 160,
+      "n_worlds": 160,
+      "ref_acc": 0.45,
+      "cand_acc": 0.46875,
+      "delta_pp": 1.875,
+      "world_bootstrap_95ci_pp": [
+        -5.0,
+        8.75
+      ],
+      "recoveries": 18,
+      "regressions": 15,
+      "world_sign_p_two_sided": 0.7283324808813632
+    },
+    "primary_vs_frozen_original_novel_40": {
+      "n_cases": 40,
+      "n_worlds": 40,
+      "ref_acc": 0.5,
+      "cand_acc": 0.45,
+      "delta_pp": -5.0,
+      "world_bootstrap_95ci_pp": [
+        -20.0,
+        7.5
+      ],
+      "recoveries": 3,
+      "regressions": 5,
+      "world_sign_p_two_sided": 0.7265625
+    }
+  },
+  "routers": {
+    "orig_v2_frozen": {
+      "is_locked_primary": false,
+      "locked_policy": {
+        "score": 0.9664541482925415,
+        "margin": 0.0
+      },
+      "tune_metrics": {
+        "ood_worlds": 60,
+        "false_activation_worlds": 3,
+        "logic_worlds": 120,
+        "correct_route": 0.7333333333333333,
+        "wrong_expert": 0.0,
+        "abstention": 0.26666666666666666
+      },
+      "readout_canonical": {
+        "task_acc": 0.61875,
+        "proof_valid": 0.6,
+        "routing": {
+          "n_items": 160,
+          "route_correct_rate": 1.0,
+          "abstention_rate": 0.0,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_paraphrase": {
+        "task_acc": 0.45,
+        "proof_valid": 0.41875,
+        "routing": {
+          "n_items": 160,
+          "route_correct_rate": 0.60625,
+          "abstention_rate": 0.39375,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 32,
+              "route_correct": 0.875,
+              "abstain": 0.125,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 32,
+              "route_correct": 0.15625,
+              "abstain": 0.84375,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 32,
+              "route_correct": 0.0,
+              "abstain": 1.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_novel": {
+        "task_acc": 0.5,
+        "proof_valid": 0.35,
+        "routing": {
+          "n_items": 40,
+          "route_correct_rate": 0.475,
+          "abstention_rate": 0.525,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 8,
+              "route_correct": 0.0,
+              "abstain": 1.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 8,
+              "route_correct": 0.375,
+              "abstain": 0.625,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 8,
+              "route_correct": 0.0,
+              "abstain": 1.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_paraphrase_plus_novel": {
+        "n_worlds": 200,
+        "task_acc": 0.46,
+        "proof_valid": 0.405,
+        "routing": {
+          "n_items": 200,
+          "route_correct_rate": 0.58,
+          "abstention_rate": 0.42,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 40,
+              "route_correct": 0.8,
+              "abstain": 0.2,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 40,
+              "route_correct": 0.775,
+              "abstain": 0.225,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 40,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 40,
+              "route_correct": 0.325,
+              "abstain": 0.675,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 40,
+              "route_correct": 0.0,
+              "abstain": 1.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "independent_ood_audit": {
+        "pooled_all_strata": {
+          "ood_worlds": 130,
+          "false_activation_worlds": 6,
+          "false_activation_rate": 0.04615,
+          "one_sided_95pct_ucb": 0.08906,
+          "below_5pct_ucb": false
+        },
+        "pooled_unrelated_non_lookalike": {
+          "ood_worlds": 100,
+          "false_activation_worlds": 0,
+          "false_activation_rate": 0.0,
+          "one_sided_95pct_ucb": 0.02951,
+          "below_5pct_ucb": true
+        },
+        "per_stratum": {
+          "ood_arithmetic": {
+            "ood_worlds": 35,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.08203
+          },
+          "ood_code_trace": {
+            "ood_worlds": 35,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.08203
+          },
+          "ood_logic_lookalike": {
+            "ood_worlds": 30,
+            "false_activation_worlds": 6,
+            "false_activation_rate": 0.2,
+            "one_sided_95pct_ucb": 0.35701
+          },
+          "ood_word_text": {
+            "ood_worlds": 30,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.09503
+          }
+        },
+        "false_activation_world_ids": [
+          "p1_ood_audit04:ood_logic_lookalike:w001",
+          "p1_ood_audit04:ood_logic_lookalike:w006",
+          "p1_ood_audit04:ood_logic_lookalike:w011",
+          "p1_ood_audit04:ood_logic_lookalike:w016",
+          "p1_ood_audit04:ood_logic_lookalike:w021",
+          "p1_ood_audit04:ood_logic_lookalike:w026"
+        ]
+      },
+      "ood_canonical_task_acc": 0.98462,
+      "ood_canonical_base_acc": 0.98462,
+      "ood_retention_delta_pp": 0.0
+    },
+    "orig_embed_recalibrated": {
+      "is_locked_primary": false,
+      "locked_policy": {
+        "score": 0.972666,
+        "margin": 0.02
+      },
+      "tune_metrics": {
+        "ood_worlds": 60,
+        "false_activation_worlds": 0,
+        "logic_worlds": 120,
+        "correct_route": 0.6708333333333333,
+        "wrong_expert": 0.0,
+        "abstention": 0.32916666666666666
+      },
+      "readout_canonical": {
+        "task_acc": 0.61875,
+        "proof_valid": 0.6,
+        "routing": {
+          "n_items": 160,
+          "route_correct_rate": 1.0,
+          "abstention_rate": 0.0,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_paraphrase": {
+        "task_acc": 0.4125,
+        "proof_valid": 0.3875,
+        "routing": {
+          "n_items": 160,
+          "route_correct_rate": 0.44375,
+          "abstention_rate": 0.55625,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 32,
+              "route_correct": 0.21875,
+              "abstain": 0.78125,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 32,
+              "route_correct": 0.0,
+              "abstain": 1.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 32,
+              "route_correct": 0.0,
+              "abstain": 1.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_novel": {
+        "task_acc": 0.475,
+        "proof_valid": 0.325,
+        "routing": {
+          "n_items": 40,
+          "route_correct_rate": 0.4,
+          "abstention_rate": 0.6,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 8,
+              "route_correct": 0.0,
+              "abstain": 1.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 8,
+              "route_correct": 0.0,
+              "abstain": 1.0,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 8,
+              "route_correct": 0.0,
+              "abstain": 1.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_paraphrase_plus_novel": {
+        "n_worlds": 200,
+        "task_acc": 0.425,
+        "proof_valid": 0.375,
+        "routing": {
+          "n_items": 200,
+          "route_correct_rate": 0.435,
+          "abstention_rate": 0.565,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 40,
+              "route_correct": 0.8,
+              "abstain": 0.2,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 40,
+              "route_correct": 0.175,
+              "abstain": 0.825,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 40,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 40,
+              "route_correct": 0.2,
+              "abstain": 0.8,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 40,
+              "route_correct": 0.0,
+              "abstain": 1.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "independent_ood_audit": {
+        "pooled_all_strata": {
+          "ood_worlds": 130,
+          "false_activation_worlds": 0,
+          "false_activation_rate": 0.0,
+          "one_sided_95pct_ucb": 0.02278,
+          "below_5pct_ucb": true
+        },
+        "pooled_unrelated_non_lookalike": {
+          "ood_worlds": 100,
+          "false_activation_worlds": 0,
+          "false_activation_rate": 0.0,
+          "one_sided_95pct_ucb": 0.02951,
+          "below_5pct_ucb": true
+        },
+        "per_stratum": {
+          "ood_arithmetic": {
+            "ood_worlds": 35,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.08203
+          },
+          "ood_code_trace": {
+            "ood_worlds": 35,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.08203
+          },
+          "ood_logic_lookalike": {
+            "ood_worlds": 30,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.09503
+          },
+          "ood_word_text": {
+            "ood_worlds": 30,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.09503
+          }
+        },
+        "false_activation_world_ids": []
+      },
+      "ood_canonical_task_acc": 0.98462,
+      "ood_canonical_base_acc": 0.98462,
+      "ood_retention_delta_pp": 0.0
+    },
+    "embed_para_centroid": {
+      "is_locked_primary": false,
+      "locked_policy": {
+        "score": 0.977549,
+        "margin": 0.02
+      },
+      "tune_metrics": {
+        "ood_worlds": 60,
+        "false_activation_worlds": 0,
+        "logic_worlds": 120,
+        "correct_route": 0.8666666666666667,
+        "wrong_expert": 0.0,
+        "abstention": 0.13333333333333333
+      },
+      "readout_canonical": {
+        "task_acc": 0.60625,
+        "proof_valid": 0.5875,
+        "routing": {
+          "n_items": 160,
+          "route_correct_rate": 0.95,
+          "abstention_rate": 0.05,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 32,
+              "route_correct": 0.96875,
+              "abstain": 0.03125,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 32,
+              "route_correct": 0.78125,
+              "abstain": 0.21875,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_paraphrase": {
+        "task_acc": 0.475,
+        "proof_valid": 0.45625,
+        "routing": {
+          "n_items": 160,
+          "route_correct_rate": 0.9375,
+          "abstention_rate": 0.0625,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 32,
+              "route_correct": 0.875,
+              "abstain": 0.125,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 32,
+              "route_correct": 0.96875,
+              "abstain": 0.03125,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 32,
+              "route_correct": 0.84375,
+              "abstain": 0.15625,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_novel": {
+        "task_acc": 0.475,
+        "proof_valid": 0.325,
+        "routing": {
+          "n_items": 40,
+          "route_correct_rate": 0.4,
+          "abstention_rate": 0.6,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 8,
+              "route_correct": 0.0,
+              "abstain": 1.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 8,
+              "route_correct": 0.0,
+              "abstain": 1.0,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 8,
+              "route_correct": 0.0,
+              "abstain": 1.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_paraphrase_plus_novel": {
+        "n_worlds": 200,
+        "task_acc": 0.475,
+        "proof_valid": 0.43,
+        "routing": {
+          "n_items": 200,
+          "route_correct_rate": 0.83,
+          "abstention_rate": 0.17,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 40,
+              "route_correct": 0.8,
+              "abstain": 0.2,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 40,
+              "route_correct": 0.7,
+              "abstain": 0.3,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 40,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 40,
+              "route_correct": 0.975,
+              "abstain": 0.025,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 40,
+              "route_correct": 0.675,
+              "abstain": 0.325,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "independent_ood_audit": {
+        "pooled_all_strata": {
+          "ood_worlds": 130,
+          "false_activation_worlds": 0,
+          "false_activation_rate": 0.0,
+          "one_sided_95pct_ucb": 0.02278,
+          "below_5pct_ucb": true
+        },
+        "pooled_unrelated_non_lookalike": {
+          "ood_worlds": 100,
+          "false_activation_worlds": 0,
+          "false_activation_rate": 0.0,
+          "one_sided_95pct_ucb": 0.02951,
+          "below_5pct_ucb": true
+        },
+        "per_stratum": {
+          "ood_arithmetic": {
+            "ood_worlds": 35,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.08203
+          },
+          "ood_code_trace": {
+            "ood_worlds": 35,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.08203
+          },
+          "ood_logic_lookalike": {
+            "ood_worlds": 30,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.09503
+          },
+          "ood_word_text": {
+            "ood_worlds": 30,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.09503
+          }
+        },
+        "false_activation_world_ids": []
+      },
+      "ood_canonical_task_acc": 0.98462,
+      "ood_canonical_base_acc": 0.98462,
+      "ood_retention_delta_pp": 0.0
+    },
+    "lexical_tfidf_len": {
+      "is_locked_primary": false,
+      "locked_policy": {
+        "score": 0.456989,
+        "margin": 0.16
+      },
+      "tune_metrics": {
+        "ood_worlds": 60,
+        "false_activation_worlds": 0,
+        "logic_worlds": 120,
+        "correct_route": 0.9916666666666667,
+        "wrong_expert": 0.0,
+        "abstention": 0.008333333333333333
+      },
+      "readout_canonical": {
+        "task_acc": 0.61875,
+        "proof_valid": 0.6,
+        "routing": {
+          "n_items": 160,
+          "route_correct_rate": 1.0,
+          "abstention_rate": 0.0,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_paraphrase": {
+        "task_acc": 0.46875,
+        "proof_valid": 0.4625,
+        "routing": {
+          "n_items": 160,
+          "route_correct_rate": 1.0,
+          "abstention_rate": 0.0,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_novel": {
+        "task_acc": 0.45,
+        "proof_valid": 0.275,
+        "routing": {
+          "n_items": 40,
+          "route_correct_rate": 0.95,
+          "abstention_rate": 0.05,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 8,
+              "route_correct": 0.75,
+              "abstain": 0.25,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_paraphrase_plus_novel": {
+        "n_worlds": 200,
+        "task_acc": 0.465,
+        "proof_valid": 0.425,
+        "routing": {
+          "n_items": 200,
+          "route_correct_rate": 0.99,
+          "abstention_rate": 0.01,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 40,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 40,
+              "route_correct": 0.95,
+              "abstain": 0.05,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 40,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 40,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 40,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "independent_ood_audit": {
+        "pooled_all_strata": {
+          "ood_worlds": 130,
+          "false_activation_worlds": 0,
+          "false_activation_rate": 0.0,
+          "one_sided_95pct_ucb": 0.02278,
+          "below_5pct_ucb": true
+        },
+        "pooled_unrelated_non_lookalike": {
+          "ood_worlds": 100,
+          "false_activation_worlds": 0,
+          "false_activation_rate": 0.0,
+          "one_sided_95pct_ucb": 0.02951,
+          "below_5pct_ucb": true
+        },
+        "per_stratum": {
+          "ood_arithmetic": {
+            "ood_worlds": 35,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.08203
+          },
+          "ood_code_trace": {
+            "ood_worlds": 35,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.08203
+          },
+          "ood_logic_lookalike": {
+            "ood_worlds": 30,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.09503
+          },
+          "ood_word_text": {
+            "ood_worlds": 30,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.09503
+          }
+        },
+        "false_activation_world_ids": []
+      },
+      "ood_canonical_task_acc": 0.98462,
+      "ood_canonical_base_acc": 0.98462,
+      "ood_retention_delta_pp": 0.0
+    },
+    "hidden_L10_raw_centroid": {
+      "is_locked_primary": true,
+      "locked_policy": {
+        "score": 0.995613,
+        "margin": 0.0
+      },
+      "tune_metrics": {
+        "ood_worlds": 60,
+        "false_activation_worlds": 0,
+        "logic_worlds": 120,
+        "correct_route": 0.9958333333333333,
+        "wrong_expert": 0.0,
+        "abstention": 0.004166666666666667
+      },
+      "readout_canonical": {
+        "task_acc": 0.61875,
+        "proof_valid": 0.6,
+        "routing": {
+          "n_items": 160,
+          "route_correct_rate": 1.0,
+          "abstention_rate": 0.0,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_paraphrase": {
+        "task_acc": 0.46875,
+        "proof_valid": 0.4625,
+        "routing": {
+          "n_items": 160,
+          "route_correct_rate": 1.0,
+          "abstention_rate": 0.0,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_novel": {
+        "task_acc": 0.45,
+        "proof_valid": 0.275,
+        "routing": {
+          "n_items": 40,
+          "route_correct_rate": 1.0,
+          "abstention_rate": 0.0,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_paraphrase_plus_novel": {
+        "n_worlds": 200,
+        "task_acc": 0.465,
+        "proof_valid": 0.425,
+        "routing": {
+          "n_items": 200,
+          "route_correct_rate": 1.0,
+          "abstention_rate": 0.0,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 40,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 40,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 40,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 40,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 40,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "independent_ood_audit": {
+        "pooled_all_strata": {
+          "ood_worlds": 130,
+          "false_activation_worlds": 0,
+          "false_activation_rate": 0.0,
+          "one_sided_95pct_ucb": 0.02278,
+          "below_5pct_ucb": true
+        },
+        "pooled_unrelated_non_lookalike": {
+          "ood_worlds": 100,
+          "false_activation_worlds": 0,
+          "false_activation_rate": 0.0,
+          "one_sided_95pct_ucb": 0.02951,
+          "below_5pct_ucb": true
+        },
+        "per_stratum": {
+          "ood_arithmetic": {
+            "ood_worlds": 35,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.08203
+          },
+          "ood_code_trace": {
+            "ood_worlds": 35,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.08203
+          },
+          "ood_logic_lookalike": {
+            "ood_worlds": 30,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.09503
+          },
+          "ood_word_text": {
+            "ood_worlds": 30,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.09503
+          }
+        },
+        "false_activation_world_ids": []
+      },
+      "ood_canonical_task_acc": 0.98462,
+      "ood_canonical_base_acc": 0.98462,
+      "ood_retention_delta_pp": 0.0
+    },
+    "hidden_L14_raw_centroid": {
+      "is_locked_primary": false,
+      "locked_policy": {
+        "score": 0.993246,
+        "margin": 0.0
+      },
+      "tune_metrics": {
+        "ood_worlds": 60,
+        "false_activation_worlds": 0,
+        "logic_worlds": 120,
+        "correct_route": 0.9958333333333333,
+        "wrong_expert": 0.0,
+        "abstention": 0.004166666666666667
+      },
+      "readout_canonical": {
+        "task_acc": 0.61875,
+        "proof_valid": 0.6,
+        "routing": {
+          "n_items": 160,
+          "route_correct_rate": 1.0,
+          "abstention_rate": 0.0,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_paraphrase": {
+        "task_acc": 0.46875,
+        "proof_valid": 0.4625,
+        "routing": {
+          "n_items": 160,
+          "route_correct_rate": 1.0,
+          "abstention_rate": 0.0,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_novel": {
+        "task_acc": 0.45,
+        "proof_valid": 0.275,
+        "routing": {
+          "n_items": 40,
+          "route_correct_rate": 0.925,
+          "abstention_rate": 0.075,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 8,
+              "route_correct": 0.625,
+              "abstain": 0.375,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_paraphrase_plus_novel": {
+        "n_worlds": 200,
+        "task_acc": 0.465,
+        "proof_valid": 0.425,
+        "routing": {
+          "n_items": 200,
+          "route_correct_rate": 0.985,
+          "abstention_rate": 0.015,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 40,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 40,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 40,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 40,
+              "route_correct": 0.925,
+              "abstain": 0.075,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 40,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "independent_ood_audit": {
+        "pooled_all_strata": {
+          "ood_worlds": 130,
+          "false_activation_worlds": 0,
+          "false_activation_rate": 0.0,
+          "one_sided_95pct_ucb": 0.02278,
+          "below_5pct_ucb": true
+        },
+        "pooled_unrelated_non_lookalike": {
+          "ood_worlds": 100,
+          "false_activation_worlds": 0,
+          "false_activation_rate": 0.0,
+          "one_sided_95pct_ucb": 0.02951,
+          "below_5pct_ucb": true
+        },
+        "per_stratum": {
+          "ood_arithmetic": {
+            "ood_worlds": 35,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.08203
+          },
+          "ood_code_trace": {
+            "ood_worlds": 35,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.08203
+          },
+          "ood_logic_lookalike": {
+            "ood_worlds": 30,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.09503
+          },
+          "ood_word_text": {
+            "ood_worlds": 30,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.09503
+          }
+        },
+        "false_activation_world_ids": []
+      },
+      "ood_canonical_task_acc": 0.98462,
+      "ood_canonical_base_acc": 0.98462,
+      "ood_retention_delta_pp": 0.0
+    },
+    "hidden_L10_centered_centroid": {
+      "is_locked_primary": false,
+      "locked_policy": {
+        "score": 0.729231,
+        "margin": 0.06
+      },
+      "tune_metrics": {
+        "ood_worlds": 60,
+        "false_activation_worlds": 0,
+        "logic_worlds": 120,
+        "correct_route": 0.8666666666666667,
+        "wrong_expert": 0.0,
+        "abstention": 0.13333333333333333
+      },
+      "readout_canonical": {
+        "task_acc": 0.60625,
+        "proof_valid": 0.5875,
+        "routing": {
+          "n_items": 160,
+          "route_correct_rate": 0.96875,
+          "abstention_rate": 0.03125,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 32,
+              "route_correct": 0.84375,
+              "abstain": 0.15625,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_paraphrase": {
+        "task_acc": 0.46875,
+        "proof_valid": 0.45625,
+        "routing": {
+          "n_items": 160,
+          "route_correct_rate": 0.975,
+          "abstention_rate": 0.025,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 32,
+              "route_correct": 0.96875,
+              "abstain": 0.03125,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 32,
+              "route_correct": 0.90625,
+              "abstain": 0.09375,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_novel": {
+        "task_acc": 0.425,
+        "proof_valid": 0.25,
+        "routing": {
+          "n_items": 40,
+          "route_correct_rate": 0.4,
+          "abstention_rate": 0.6,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 8,
+              "route_correct": 0.0,
+              "abstain": 1.0,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 8,
+              "route_correct": 0.125,
+              "abstain": 0.875,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 8,
+              "route_correct": 0.0,
+              "abstain": 1.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 8,
+              "route_correct": 0.875,
+              "abstain": 0.125,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_paraphrase_plus_novel": {
+        "n_worlds": 200,
+        "task_acc": 0.46,
+        "proof_valid": 0.415,
+        "routing": {
+          "n_items": 200,
+          "route_correct_rate": 0.86,
+          "abstention_rate": 0.14,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 40,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 40,
+              "route_correct": 0.775,
+              "abstain": 0.225,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 40,
+              "route_correct": 0.825,
+              "abstain": 0.175,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 40,
+              "route_correct": 0.725,
+              "abstain": 0.275,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 40,
+              "route_correct": 0.975,
+              "abstain": 0.025,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "independent_ood_audit": {
+        "pooled_all_strata": {
+          "ood_worlds": 130,
+          "false_activation_worlds": 0,
+          "false_activation_rate": 0.0,
+          "one_sided_95pct_ucb": 0.02278,
+          "below_5pct_ucb": true
+        },
+        "pooled_unrelated_non_lookalike": {
+          "ood_worlds": 100,
+          "false_activation_worlds": 0,
+          "false_activation_rate": 0.0,
+          "one_sided_95pct_ucb": 0.02951,
+          "below_5pct_ucb": true
+        },
+        "per_stratum": {
+          "ood_arithmetic": {
+            "ood_worlds": 35,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.08203
+          },
+          "ood_code_trace": {
+            "ood_worlds": 35,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.08203
+          },
+          "ood_logic_lookalike": {
+            "ood_worlds": 30,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.09503
+          },
+          "ood_word_text": {
+            "ood_worlds": 30,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.09503
+          }
+        },
+        "false_activation_world_ids": []
+      },
+      "ood_canonical_task_acc": 0.98462,
+      "ood_canonical_base_acc": 0.98462,
+      "ood_retention_delta_pp": 0.0
+    },
+    "hidden_L14_centered_centroid": {
+      "is_locked_primary": false,
+      "locked_policy": {
+        "score": 0.731522,
+        "margin": 0.12
+      },
+      "tune_metrics": {
+        "ood_worlds": 60,
+        "false_activation_worlds": 0,
+        "logic_worlds": 120,
+        "correct_route": 0.8625,
+        "wrong_expert": 0.0,
+        "abstention": 0.1375
+      },
+      "readout_canonical": {
+        "task_acc": 0.60625,
+        "proof_valid": 0.5875,
+        "routing": {
+          "n_items": 160,
+          "route_correct_rate": 0.98125,
+          "abstention_rate": 0.01875,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 32,
+              "route_correct": 0.90625,
+              "abstain": 0.09375,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_paraphrase": {
+        "task_acc": 0.46875,
+        "proof_valid": 0.45625,
+        "routing": {
+          "n_items": 160,
+          "route_correct_rate": 0.9875,
+          "abstention_rate": 0.0125,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 32,
+              "route_correct": 0.9375,
+              "abstain": 0.0625,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_novel": {
+        "task_acc": 0.425,
+        "proof_valid": 0.25,
+        "routing": {
+          "n_items": 40,
+          "route_correct_rate": 0.4,
+          "abstention_rate": 0.6,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 8,
+              "route_correct": 0.0,
+              "abstain": 1.0,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 8,
+              "route_correct": 0.125,
+              "abstain": 0.875,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 8,
+              "route_correct": 0.0,
+              "abstain": 1.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 8,
+              "route_correct": 0.875,
+              "abstain": 0.125,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_paraphrase_plus_novel": {
+        "n_worlds": 200,
+        "task_acc": 0.46,
+        "proof_valid": 0.415,
+        "routing": {
+          "n_items": 200,
+          "route_correct_rate": 0.87,
+          "abstention_rate": 0.13,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 40,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 40,
+              "route_correct": 0.8,
+              "abstain": 0.2,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 40,
+              "route_correct": 0.825,
+              "abstain": 0.175,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 40,
+              "route_correct": 0.75,
+              "abstain": 0.25,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 40,
+              "route_correct": 0.975,
+              "abstain": 0.025,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "independent_ood_audit": {
+        "pooled_all_strata": {
+          "ood_worlds": 130,
+          "false_activation_worlds": 0,
+          "false_activation_rate": 0.0,
+          "one_sided_95pct_ucb": 0.02278,
+          "below_5pct_ucb": true
+        },
+        "pooled_unrelated_non_lookalike": {
+          "ood_worlds": 100,
+          "false_activation_worlds": 0,
+          "false_activation_rate": 0.0,
+          "one_sided_95pct_ucb": 0.02951,
+          "below_5pct_ucb": true
+        },
+        "per_stratum": {
+          "ood_arithmetic": {
+            "ood_worlds": 35,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.08203
+          },
+          "ood_code_trace": {
+            "ood_worlds": 35,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.08203
+          },
+          "ood_logic_lookalike": {
+            "ood_worlds": 30,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.09503
+          },
+          "ood_word_text": {
+            "ood_worlds": 30,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.09503
+          }
+        },
+        "false_activation_world_ids": []
+      },
+      "ood_canonical_task_acc": 0.98462,
+      "ood_canonical_base_acc": 0.98462,
+      "ood_retention_delta_pp": 0.0
+    },
+    "concat_embed_L14_centered_centroid": {
+      "is_locked_primary": false,
+      "locked_policy": {
+        "score": 0.496089,
+        "margin": 0.16
+      },
+      "tune_metrics": {
+        "ood_worlds": 60,
+        "false_activation_worlds": 0,
+        "logic_worlds": 120,
+        "correct_route": 0.9916666666666667,
+        "wrong_expert": 0.0,
+        "abstention": 0.008333333333333333
+      },
+      "readout_canonical": {
+        "task_acc": 0.61875,
+        "proof_valid": 0.6,
+        "routing": {
+          "n_items": 160,
+          "route_correct_rate": 1.0,
+          "abstention_rate": 0.0,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_paraphrase": {
+        "task_acc": 0.46875,
+        "proof_valid": 0.4625,
+        "routing": {
+          "n_items": 160,
+          "route_correct_rate": 1.0,
+          "abstention_rate": 0.0,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_novel": {
+        "task_acc": 0.45,
+        "proof_valid": 0.275,
+        "routing": {
+          "n_items": 40,
+          "route_correct_rate": 1.0,
+          "abstention_rate": 0.0,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_paraphrase_plus_novel": {
+        "n_worlds": 200,
+        "task_acc": 0.465,
+        "proof_valid": 0.425,
+        "routing": {
+          "n_items": 200,
+          "route_correct_rate": 1.0,
+          "abstention_rate": 0.0,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 40,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 40,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 40,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 40,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 40,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "independent_ood_audit": {
+        "pooled_all_strata": {
+          "ood_worlds": 130,
+          "false_activation_worlds": 0,
+          "false_activation_rate": 0.0,
+          "one_sided_95pct_ucb": 0.02278,
+          "below_5pct_ucb": true
+        },
+        "pooled_unrelated_non_lookalike": {
+          "ood_worlds": 100,
+          "false_activation_worlds": 0,
+          "false_activation_rate": 0.0,
+          "one_sided_95pct_ucb": 0.02951,
+          "below_5pct_ucb": true
+        },
+        "per_stratum": {
+          "ood_arithmetic": {
+            "ood_worlds": 35,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.08203
+          },
+          "ood_code_trace": {
+            "ood_worlds": 35,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.08203
+          },
+          "ood_logic_lookalike": {
+            "ood_worlds": 30,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.09503
+          },
+          "ood_word_text": {
+            "ood_worlds": 30,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.09503
+          }
+        },
+        "false_activation_world_ids": []
+      },
+      "ood_canonical_task_acc": 0.98462,
+      "ood_canonical_base_acc": 0.98462,
+      "ood_retention_delta_pp": 0.0
+    },
+    "qwen3_8b_npu_raw_centroid": {
+      "is_locked_primary": false,
+      "locked_policy": {
+        "score": 0.859935,
+        "margin": 0.02
+      },
+      "tune_metrics": {
+        "ood_worlds": 60,
+        "false_activation_worlds": 0,
+        "logic_worlds": 120,
+        "correct_route": 0.9916666666666667,
+        "wrong_expert": 0.0,
+        "abstention": 0.008333333333333333
+      },
+      "readout_canonical": {
+        "task_acc": 0.61875,
+        "proof_valid": 0.6,
+        "routing": {
+          "n_items": 160,
+          "route_correct_rate": 1.0,
+          "abstention_rate": 0.0,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_paraphrase": {
+        "task_acc": 0.46875,
+        "proof_valid": 0.4625,
+        "routing": {
+          "n_items": 160,
+          "route_correct_rate": 1.0,
+          "abstention_rate": 0.0,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_novel": {
+        "task_acc": 0.425,
+        "proof_valid": 0.275,
+        "routing": {
+          "n_items": 40,
+          "route_correct_rate": 0.625,
+          "abstention_rate": 0.375,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 8,
+              "route_correct": 0.0,
+              "abstain": 1.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 8,
+              "route_correct": 0.125,
+              "abstain": 0.875,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_paraphrase_plus_novel": {
+        "n_worlds": 200,
+        "task_acc": 0.46,
+        "proof_valid": 0.425,
+        "routing": {
+          "n_items": 200,
+          "route_correct_rate": 0.925,
+          "abstention_rate": 0.075,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 40,
+              "route_correct": 0.8,
+              "abstain": 0.2,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 40,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 40,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 40,
+              "route_correct": 0.825,
+              "abstain": 0.175,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 40,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "independent_ood_audit": {
+        "pooled_all_strata": {
+          "ood_worlds": 130,
+          "false_activation_worlds": 0,
+          "false_activation_rate": 0.0,
+          "one_sided_95pct_ucb": 0.02278,
+          "below_5pct_ucb": true
+        },
+        "pooled_unrelated_non_lookalike": {
+          "ood_worlds": 100,
+          "false_activation_worlds": 0,
+          "false_activation_rate": 0.0,
+          "one_sided_95pct_ucb": 0.02951,
+          "below_5pct_ucb": true
+        },
+        "per_stratum": {
+          "ood_arithmetic": {
+            "ood_worlds": 35,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.08203
+          },
+          "ood_code_trace": {
+            "ood_worlds": 35,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.08203
+          },
+          "ood_logic_lookalike": {
+            "ood_worlds": 30,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.09503
+          },
+          "ood_word_text": {
+            "ood_worlds": 30,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.09503
+          }
+        },
+        "false_activation_world_ids": []
+      },
+      "ood_canonical_task_acc": 0.98462,
+      "ood_canonical_base_acc": 0.98462,
+      "ood_retention_delta_pp": 0.0
+    },
+    "qwen3_8b_npu_centered_centroid": {
+      "is_locked_primary": false,
+      "locked_policy": {
+        "score": 0.659337,
+        "margin": 0.16
+      },
+      "tune_metrics": {
+        "ood_worlds": 60,
+        "false_activation_worlds": 0,
+        "logic_worlds": 120,
+        "correct_route": 0.9083333333333333,
+        "wrong_expert": 0.0,
+        "abstention": 0.09166666666666666
+      },
+      "readout_canonical": {
+        "task_acc": 0.61875,
+        "proof_valid": 0.6,
+        "routing": {
+          "n_items": 160,
+          "route_correct_rate": 1.0,
+          "abstention_rate": 0.0,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_paraphrase": {
+        "task_acc": 0.46875,
+        "proof_valid": 0.4625,
+        "routing": {
+          "n_items": 160,
+          "route_correct_rate": 1.0,
+          "abstention_rate": 0.0,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 32,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_novel": {
+        "task_acc": 0.475,
+        "proof_valid": 0.325,
+        "routing": {
+          "n_items": 40,
+          "route_correct_rate": 0.35,
+          "abstention_rate": 0.65,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 8,
+              "route_correct": 0.0,
+              "abstain": 1.0,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 8,
+              "route_correct": 0.75,
+              "abstain": 0.25,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 8,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 8,
+              "route_correct": 0.0,
+              "abstain": 1.0,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 8,
+              "route_correct": 0.0,
+              "abstain": 1.0,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "readout_paraphrase_plus_novel": {
+        "n_worlds": 200,
+        "task_acc": 0.47,
+        "proof_valid": 0.435,
+        "routing": {
+          "n_items": 200,
+          "route_correct_rate": 0.87,
+          "abstention_rate": 0.13,
+          "wrong_expert_rate": 0.0,
+          "per_family": {
+            "bool_circuit": {
+              "n": 40,
+              "route_correct": 0.8,
+              "abstain": 0.2,
+              "wrong_expert": 0.0
+            },
+            "constraint_order": {
+              "n": 40,
+              "route_correct": 0.95,
+              "abstain": 0.05,
+              "wrong_expert": 0.0
+            },
+            "knights_knaves": {
+              "n": 40,
+              "route_correct": 1.0,
+              "abstain": 0.0,
+              "wrong_expert": 0.0
+            },
+            "prop_deduction": {
+              "n": 40,
+              "route_correct": 0.8,
+              "abstain": 0.2,
+              "wrong_expert": 0.0
+            },
+            "syllogism_fol": {
+              "n": 40,
+              "route_correct": 0.8,
+              "abstain": 0.2,
+              "wrong_expert": 0.0
+            }
+          }
+        }
+      },
+      "independent_ood_audit": {
+        "pooled_all_strata": {
+          "ood_worlds": 130,
+          "false_activation_worlds": 0,
+          "false_activation_rate": 0.0,
+          "one_sided_95pct_ucb": 0.02278,
+          "below_5pct_ucb": true
+        },
+        "pooled_unrelated_non_lookalike": {
+          "ood_worlds": 100,
+          "false_activation_worlds": 0,
+          "false_activation_rate": 0.0,
+          "one_sided_95pct_ucb": 0.02951,
+          "below_5pct_ucb": true
+        },
+        "per_stratum": {
+          "ood_arithmetic": {
+            "ood_worlds": 35,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.08203
+          },
+          "ood_code_trace": {
+            "ood_worlds": 35,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.08203
+          },
+          "ood_logic_lookalike": {
+            "ood_worlds": 30,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.09503
+          },
+          "ood_word_text": {
+            "ood_worlds": 30,
+            "false_activation_worlds": 0,
+            "false_activation_rate": 0.0,
+            "one_sided_95pct_ucb": 0.09503
+          }
+        },
+        "false_activation_world_ids": []
+      },
+      "ood_canonical_task_acc": 0.98462,
+      "ood_canonical_base_acc": 0.98462,
+      "ood_retention_delta_pp": 0.0
+    }
+  },
+  "calibration_grid_summary": {
+    "orig_embed_recalibrated": {
+      "n_candidates": 315,
+      "strict_zero_ood_feasible": true,
+      "selected": {
+        "policy": {
+          "score": 0.972666,
+          "margin": 0.02
+        },
+        "metrics": {
+          "ood_worlds": 60,
+          "false_activation_worlds": 0,
+          "logic_worlds": 120,
+          "correct_route": 0.6708333333333333,
+          "wrong_expert": 0.0,
+          "abstention": 0.32916666666666666
+        }
+      }
+    },
+    "embed_para_centroid": {
+      "n_candidates": 315,
+      "strict_zero_ood_feasible": true,
+      "selected": {
+        "policy": {
+          "score": 0.977549,
+          "margin": 0.02
+        },
+        "metrics": {
+          "ood_worlds": 60,
+          "false_activation_worlds": 0,
+          "logic_worlds": 120,
+          "correct_route": 0.8666666666666667,
+          "wrong_expert": 0.0,
+          "abstention": 0.13333333333333333
+        }
+      }
+    },
+    "lexical_tfidf_len": {
+      "n_candidates": 315,
+      "strict_zero_ood_feasible": true,
+      "selected": {
+        "policy": {
+          "score": 0.456989,
+          "margin": 0.16
+        },
+        "metrics": {
+          "ood_worlds": 60,
+          "false_activation_worlds": 0,
+          "logic_worlds": 120,
+          "correct_route": 0.9916666666666667,
+          "wrong_expert": 0.0,
+          "abstention": 0.008333333333333333
+        }
+      }
+    },
+    "hidden_L10_raw_centroid": {
+      "n_candidates": 315,
+      "strict_zero_ood_feasible": true,
+      "selected": {
+        "policy": {
+          "score": 0.995613,
+          "margin": 0.0
+        },
+        "metrics": {
+          "ood_worlds": 60,
+          "false_activation_worlds": 0,
+          "logic_worlds": 120,
+          "correct_route": 0.9958333333333333,
+          "wrong_expert": 0.0,
+          "abstention": 0.004166666666666667
+        }
+      }
+    },
+    "hidden_L14_raw_centroid": {
+      "n_candidates": 315,
+      "strict_zero_ood_feasible": true,
+      "selected": {
+        "policy": {
+          "score": 0.993246,
+          "margin": 0.0
+        },
+        "metrics": {
+          "ood_worlds": 60,
+          "false_activation_worlds": 0,
+          "logic_worlds": 120,
+          "correct_route": 0.9958333333333333,
+          "wrong_expert": 0.0,
+          "abstention": 0.004166666666666667
+        }
+      }
+    },
+    "hidden_L10_centered_centroid": {
+      "n_candidates": 315,
+      "strict_zero_ood_feasible": true,
+      "selected": {
+        "policy": {
+          "score": 0.729231,
+          "margin": 0.06
+        },
+        "metrics": {
+          "ood_worlds": 60,
+          "false_activation_worlds": 0,
+          "logic_worlds": 120,
+          "correct_route": 0.8666666666666667,
+          "wrong_expert": 0.0,
+          "abstention": 0.13333333333333333
+        }
+      }
+    },
+    "hidden_L14_centered_centroid": {
+      "n_candidates": 315,
+      "strict_zero_ood_feasible": true,
+      "selected": {
+        "policy": {
+          "score": 0.731522,
+          "margin": 0.12
+        },
+        "metrics": {
+          "ood_worlds": 60,
+          "false_activation_worlds": 0,
+          "logic_worlds": 120,
+          "correct_route": 0.8625,
+          "wrong_expert": 0.0,
+          "abstention": 0.1375
+        }
+      }
+    },
+    "concat_embed_L14_centered_centroid": {
+      "n_candidates": 315,
+      "strict_zero_ood_feasible": true,
+      "selected": {
+        "policy": {
+          "score": 0.496089,
+          "margin": 0.16
+        },
+        "metrics": {
+          "ood_worlds": 60,
+          "false_activation_worlds": 0,
+          "logic_worlds": 120,
+          "correct_route": 0.9916666666666667,
+          "wrong_expert": 0.0,
+          "abstention": 0.008333333333333333
+        }
+      }
+    },
+    "qwen3_8b_npu_raw_centroid": {
+      "n_candidates": 315,
+      "strict_zero_ood_feasible": true,
+      "selected": {
+        "policy": {
+          "score": 0.859935,
+          "margin": 0.02
+        },
+        "metrics": {
+          "ood_worlds": 60,
+          "false_activation_worlds": 0,
+          "logic_worlds": 120,
+          "correct_route": 0.9916666666666667,
+          "wrong_expert": 0.0,
+          "abstention": 0.008333333333333333
+        }
+      }
+    },
+    "qwen3_8b_npu_centered_centroid": {
+      "n_candidates": 315,
+      "strict_zero_ood_feasible": true,
+      "selected": {
+        "policy": {
+          "score": 0.659337,
+          "margin": 0.16
+        },
+        "metrics": {
+          "ood_worlds": 60,
+          "false_activation_worlds": 0,
+          "logic_worlds": 120,
+          "correct_route": 0.9083333333333333,
+          "wrong_expert": 0.0,
+          "abstention": 0.09166666666666666
+        }
+      }
+    }
+  },
+  "peak_vram_gib": 9.37,
+  "total_elapsed_s": 1344.93
+}
