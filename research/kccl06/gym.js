@@ -10,7 +10,8 @@ function run(start=0,end=64){
  function shuffle(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){let j=r()%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
  function parity(v){cnt(13);v^=v>>32n;v^=v>>16n;v^=v>>8n;v^=v>>4n;v^=v>>2n;v^=v>>1n;return Number(v&1n)}
  function lab(w,x){cnt(1);return parity(w&x)}
- function dist(a,b){cnt(1);let v=a^b,n=0;while(v){cnt(2);v&=v-1n;n++}return n}
+ function pop32(v){v=v-((v>>>1)&0x55555555);v=(v&0x33333333)+((v>>>2)&0x33333333);return Math.imul((v+(v>>>4))&0x0f0f0f0f,0x01010101)>>>24}
+ function dist(a,b){let v=a^b,n=pop32(Number(v&0xffffffffn))+pop32(Number(v>>32n));cnt(1+2*n);return n}
  function feature(a,b){let x=0n;for(let i=0;i<8;i++)if(a&(1<<i))x|=BigInt(b)<<BigInt(8*i);return x}
  function sys(d){return {d,rank:0,p:Array(d).fill(null)}}
  function ins(s,x,y){for(let i=s.d-1;i>=0;i--){cnt(1);if(!(x&masks[i]))continue;let p=s.p[i];if(!p){s.p[i]=[x,y];s.rank++;return {kind:1,x}}cnt(2);x^=p[0];y^=p[1]}return {kind:y?-1:0,x:0n}}
