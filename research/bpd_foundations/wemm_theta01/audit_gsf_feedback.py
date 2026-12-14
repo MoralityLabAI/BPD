@@ -19,6 +19,12 @@ def audit(folder):
                 "Readout hash differs from the run receipt")
     roster = receipt["roster"]["development"]
     fit = receipt["roster"]["feedback"]
+    profile = receipt.get("score_profile", {
+        "proposals": ["initial", "qwen", "wemm", "wemm_wrong", "wemm_stale", "random_a", "random_b", "physical"],
+        "primary": ["wemm", "qwen"], "shams": ["random_a", "random_b"],
+    })
+    require(set(receipt["development"]) == {"frozen", *profile["proposals"]},
+            "Readout arms differ from their registered score profile")
     prefixes = {tuple(row["prefix"]) for row in roster + fit}
     require(len(prefixes) == 120, "Duplicate feedback or readout prefix")
     require([row["id"] for row in roster] == [row["unit_id"] for row in pilot],
@@ -79,15 +85,15 @@ def audit(folder):
                     }
         clean_final = base[:, -1, -1].astype(np.float64)
         recoveries = {}
-        for index in case_changes["wemm_visit_3"]["recoveries"]:
+        for index in case_changes[f"{profile['primary'][0]}_visit_3"]["recoveries"]:
             label = int(labels[index])
             margin = float(clean_final[index, label] - np.delete(clean_final[index], label).max())
             recoveries[str(index)] = {"id": roster[index]["id"], "period": int(periods[index]),
                                       "clean_correct_token_logit_margin": margin}
-    require(comparisons == 2 * 8 * 72, "Matched state audit missed an arm or prefix")
+    require(comparisons == 2 * len(profile["proposals"]) * 72, "Matched state audit missed an arm or prefix")
     require(max(max_dose, max_radius) <= receipt["physical_tolerance"], "Scaled physical error too large")
-    effect = final["wemm"] - final["qwen"]
-    sham = final["random_a"] - final["random_b"]
+    effect = final[profile["primary"][0]] - final[profile["primary"][1]]
+    sham = final[profile["shams"][0]] - final[profile["shams"][1]]
     np.testing.assert_allclose(effect, [float(row["paired_effect"]) for row in pilot], atol=5.1e-13, rtol=0)
     np.testing.assert_allclose(sham, [float(row["sham_effects"][0]) for row in pilot], atol=5.1e-13, rtol=0)
     return {"passed": True, "matched_state_writes_checked": comparisons,

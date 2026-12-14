@@ -80,3 +80,7 @@ Three matched-dose rounds reduced the frozen stage-six Brier error from 0.075551
 ## State-matched feedback on the GSF-10 transformer
 
 The visit-3 WeMM state write recovered two of 72 final predictions with zero new errors. At the same absolute displacement, a visit-1 write recovered neither. Native Qwen, wrong-key WeMM, the replayed gradient, random subspace A and the unrestricted weight gradient recovered the same two borderline prefixes with the visit-3 write. WeMM's primary effect against native Qwen was −0.000146 mean correct-token probability. EvalMath returned `NO_POSITIVE_PILOT_SIGNAL` on one trained transformer with 72 new development prefixes. [GSF-10 feedback results and replay](GSF_FEEDBACK_RESULTS.md)
+
+## Shared BPD components on a fresh GSF-10 roster
+
+WeMM-conditioned Theta and direct feedback in the same eight fit-selected shared components both scored 33/72, equal to the frozen model, with no final recoveries on the visit-3 write. The mean correct-token probability gain of adding Theta was +0.000049 and the strict gate returned `PILOT_EFFECT_BELOW_FLOOR`. The two matched random component sets each recovered one decision available to the common starting proposal at a different visit. The independent audit verified 24 weight updates and 1,296 matched state writes. [Component selection, controls, and replay](GSF_COMPONENT_RESULTS.md)

@@ -59,14 +59,15 @@ def target_model(source, checkpoint):
     return module, model
 
 
-def rosters(gym):
+def rosters(gym, namespace=ROSTER_NAMESPACE, extra_prefixes=()):
     prior = {tuple(gym.world(split, i)["prefix"]) for split in gym.SPLITS for i in range(1024)}
+    prior.update(extra_prefixes)
     seen = set(prior)
     output = {}
     for split, count in (("feedback", FIT_COUNT), ("development", DEV_COUNT)):
         rows = []
         for i in range(count):
-            source = hashlib.sha256(f"{ROSTER_NAMESPACE}/{split}/{i}".encode()).hexdigest()
+            source = hashlib.sha256(f"{namespace}/{split}/{i}".encode()).hexdigest()
             rng = random.Random(int(source, 16))
             prefix = tuple(rng.randrange(gym.VOCAB) for _ in range(gym.PREFIX))
             if prefix in seen:
@@ -129,6 +130,10 @@ def spherical_write(state, change, chord):
 
 def pulse(target, trace, proposal, visit, *, check=False):
     proposed, kv = functional_call(target.block, {"o.weight": proposal}, (trace.before[visit],))
+    return deliver_state(target, trace, proposed, kv, visit, check=check)
+
+
+def deliver_state(target, trace, proposed, kv, visit, *, check):
     unedited = trace.after[visit]
     site = spherical_write(unedited[:, -1], proposed[:, -1] - unedited[:, -1], trace.dose)
     state = torch.cat((unedited[:, :-1], site[:, None]), dim=1)
@@ -146,9 +151,9 @@ def pulse(target, trace, proposal, visit, *, check=False):
     return combined, site
 
 
-def gradient(target, trace, weight, labels):
+def gradient(target, trace, weight, labels, visit=VISITS[-1]):
     variable = weight.detach().requires_grad_(True)
-    logits, _ = pulse(target, trace, variable, VISITS[-1])
+    logits, _ = pulse(target, trace, variable, visit)
     loss = torch.nn.functional.cross_entropy(logits[:, -1, -1], labels)
     derivative, = torch.autograd.grad(loss, variable)
     return derivative, float(loss.detach())
@@ -222,7 +227,10 @@ def summary(cases, periods):
 
 
 @torch.no_grad()
-def development(target, trace, labels, periods, proposals):
+def development(target, trace, labels, periods, proposals, deliver=None):
+    if deliver is None:
+        def deliver(_name, proposal, visit):
+            return pulse(target, trace, proposal, visit, check=True)
     references = {visit: trace.after[visit][:, -1] for visit in VISITS}
     raw = {"frozen_logits": trace.logits.numpy(), "labels": labels.numpy(), "periods": periods.numpy(),
            "dose": trace.dose.numpy()}
@@ -233,7 +241,7 @@ def development(target, trace, labels, periods, proposals):
     for name, proposal in proposals.items():
         output[name] = {}
         for visit, reference in references.items():
-            logits, site = pulse(target, trace, proposal, visit, check=True)
+            logits, site = deliver(name, proposal, visit)
             distance = (site.double() - reference.double()).norm(dim=-1)
             radius = reference.double().norm(dim=-1)
             dose_error = float((distance / trace.dose - 1).abs().max())
@@ -251,10 +259,11 @@ def development(target, trace, labels, periods, proposals):
     return output, raw, final_scores
 
 
-def preflight(rows, final):
-    effects = (final["wemm"] - final["qwen"]).tolist()
-    shams = (final["random_a"] - final["random_b"]).tolist()
-    return {"schema_version": 1, "experiment_id": "GSF-10-state-matched-Theta-feedback",
+def preflight(rows, final, *, experiment="GSF-10-state-matched-Theta-feedback",
+              primary=("wemm", "qwen"), sham=("random_a", "random_b")):
+    effects = (final[primary[0]] - final[primary[1]]).tolist()
+    shams = (final[sham[0]] - final[sham[1]]).tolist()
+    return {"schema_version": 1, "experiment_id": experiment,
             "independent_unit": "independently generated prefix, conditional on one trained checkpoint",
             "alpha": "0.05", "scientific_min_effect": "0.02", "target_effect": "0.04",
             "measurement_resolution": "0.00002", "sham_quantile": "0.95", "sham_confidence": "0.95",

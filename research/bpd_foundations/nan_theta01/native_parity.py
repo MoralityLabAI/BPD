@@ -25,16 +25,18 @@ PROMPT = [{"role": "user", "content": "Reply with the word violet."}]
 
 
 class HostBudget:
-    def __init__(self):
+    def __init__(self, *, min_available_bytes=MIN_AVAILABLE_BYTES, max_rss_bytes=MAX_PROCESS_RSS_BYTES):
         self.process = psutil.Process()
         self.min_available = None
         self.peak_rss = 0
+        self.min_available_bytes = min_available_bytes
+        self.max_rss_bytes = max_rss_bytes
 
     def check(self):
         available = psutil.virtual_memory().available
         self.min_available = available if self.min_available is None else min(self.min_available, available)
         self.peak_rss = max(self.peak_rss, self.process.memory_info().rss)
-        if available < MIN_AVAILABLE_BYTES or self.peak_rss > MAX_PROCESS_RSS_BYTES:
+        if available < self.min_available_bytes or self.peak_rss > self.max_rss_bytes:
             raise RuntimeError("CPU parity audit exceeded its sampled host memory budget")
 
 
