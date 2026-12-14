@@ -56,12 +56,7 @@ def prompts(namespace=NAMESPACE, counts=COUNTS, excluded_questions=()):
     return output
 
 
-def prepare(snapshot, theta_checkpoint, theta_source, wemm, output):
-    configure()
-    torch.set_num_interop_threads(1)
-    budget = HostBudget(min_available_bytes=3 * 2**30, max_rss_bytes=3 * 2**30)
-    budget.check()
-    started = time.monotonic()
+def native_conditioning(wemm):
     registered, keys, fit_rows, targets, texts = registered_inputs()
     if registered["keys"][TARGET_INDEX]["key"] != KEY:
         raise ValueError("The target does not match the archived native LAPE registration")
@@ -77,6 +72,17 @@ def prepare(snapshot, theta_checkpoint, theta_source, wemm, output):
     fit = np.stack([values[row["case"]] for row in fit_rows])
     heldout = np.stack([values[f"eval_{i:02d}"] for i in (TARGET_INDEX, WRONG_INDEX)])
     aligned, wrong = ridge_description(fit, targets, heldout, alpha=0.1)
+    return keys, meta, wemm_meta, {"qwen": native, "wemm": aligned, "wrong": wrong}
+
+
+def prepare(snapshot, theta_checkpoint, theta_source, wemm, output):
+    configure()
+    torch.set_num_interop_threads(1)
+    budget = HostBudget(min_available_bytes=3 * 2**30, max_rss_bytes=3 * 2**30)
+    budget.check()
+    started = time.monotonic()
+    keys, meta, wemm_meta, vectors_by_arm = native_conditioning(wemm)
+    native = vectors_by_arm["qwen"]
     original = read_weight(snapshot, KEY).float()
     window = original[:WINDOW_ROWS].clone()
     pipeline = load_theta(theta_checkpoint.resolve(), theta_source.resolve())
@@ -88,7 +94,7 @@ def prepare(snapshot, theta_checkpoint, theta_source, wemm, output):
             and torch.equal(expected_pos[:48], actual_pos)):
         raise ValueError("The slice does not occupy the native first 48 Theta tokens")
     basis, spectrum = {}, {}
-    for name, decoder in (("qwen", native), ("wemm", aligned), ("wrong", wrong)):
+    for name, decoder in vectors_by_arm.items():
         budget.check()
         data, singular = theta_basis(pipeline, window, torch.from_numpy(native), torch.from_numpy(decoder), 78259,
                                      key=KEY, epsilon=0.015)
@@ -102,7 +108,8 @@ def prepare(snapshot, theta_checkpoint, theta_source, wemm, output):
                "decoder_epsilon": 0.015, "spectrum": spectrum, "bases_sha256": sha256_file(vectors),
                "prompts_sha256": sha256_file(output / "prompts.json"), "native_qwen_sha256": meta["vectors_sha256"],
                "wemm_vector_sha256": wemm_meta["fp32_vector_sha256"],
-               "cosine_we_mm_qwen": float(aligned @ native), "cosine_wrong_qwen": float(wrong @ native),
+               "cosine_we_mm_qwen": float(vectors_by_arm["wemm"] @ native),
+               "cosine_wrong_qwen": float(vectors_by_arm["wrong"] @ native),
                "peak_sampled_rss_bytes": budget.peak_rss, "elapsed_seconds": time.monotonic() - started})
 
 

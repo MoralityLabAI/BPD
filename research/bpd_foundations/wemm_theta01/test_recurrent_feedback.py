@@ -11,10 +11,15 @@ from research.bpd_foundations.wemm_theta01 import run_recurrent_feedback as m
 class FeedbackTests(unittest.TestCase):
     def test_theta_basis_excludes_padding_and_keeps_all_physical_columns(self):
         class IdentityTheta:
-            def encode(self, tokens, _position, *, signals):
+            def __init__(self):
+                self.positions = []
+
+            def encode(self, tokens, position, *, signals):
+                self.positions.append(position[0].clone())
                 return tokens
 
-            def decode(self, values, _position, *, signals):
+            def decode(self, values, position, *, signals):
+                self.positions.append(position[0].clone())
                 return values
 
         def prepare(state, _signal):
@@ -30,6 +35,16 @@ class FeedbackTests(unittest.TestCase):
         self.assertEqual(result.shape, (16, m.RANK))
         torch.testing.assert_close(result.T @ result, torch.eye(m.RANK), atol=1e-6, rtol=0)
         self.assertGreater(min(singular), 0)
+
+        pipeline.model.positions.clear()
+        positions = torch.arange(64, 68)[:, None]
+        shifted, _ = m.theta_basis(pipeline, weight, None, None, 1234, native_positions=positions)
+        torch.testing.assert_close(shifted, result)
+        self.assertGreater(len(pipeline.model.positions), 1)
+        for seen in pipeline.model.positions:
+            torch.testing.assert_close(seen, positions)
+        with self.assertRaises(ValueError):
+            m.theta_basis(pipeline, weight, None, None, 1234, native_positions=positions[:2])
 
     def test_matched_dose_selects_descent_within_basis(self):
         original = torch.tensor([[8.0, 1.0], [2.0, 3.0]])

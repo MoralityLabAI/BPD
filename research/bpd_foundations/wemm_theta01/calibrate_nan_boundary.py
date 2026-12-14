@@ -29,16 +29,20 @@ CHORD_TOLERANCE = 0.03
 NAMESPACE = "BPD/nan43/native-first-boundary-fit/v1"
 
 
-def calibration_roster(snapshot):
+def format_chat_roster(snapshot, rows):
     tokenizer = AutoTokenizer.from_pretrained(snapshot, local_files_only=True, trust_remote_code=False)
-    earlier = [row["question"] for group in prompts().values() for row in group]
-    rows = prompts(NAMESPACE, {"calibration": 24}, earlier)["calibration"]
     for row in rows:
         message = "Reply with exactly one letter. A means yes and B means no. " + row["question"]
         row["prompt"] = tokenizer.apply_chat_template(
             [{"role": "user", "content": message}], add_generation_prompt=True, tokenize=False, enable_thinking=False,
         )
     return rows
+
+
+def calibration_roster(snapshot):
+    earlier = [row["question"] for group in prompts().values() for row in group]
+    rows = prompts(NAMESPACE, {"calibration": 24}, earlier)["calibration"]
+    return format_chat_roster(snapshot, rows)
 
 
 def measure_logits(logits, labels, choices, initial_correct):

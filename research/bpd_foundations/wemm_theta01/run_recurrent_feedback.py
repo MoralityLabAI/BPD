@@ -175,7 +175,7 @@ def seeded_basis(length, seed):
 
 
 @torch.no_grad()
-def theta_basis(pipeline, weight, native, decoder, seed, key=WEIGHT, epsilon=EPSILON):
+def theta_basis(pipeline, weight, native, decoder, seed, key=WEIGHT, epsilon=EPSILON, *, native_positions=None):
     def packed(vector):
         row, = pipeline.prepare_state({key: weight}, {key: vector})
         real_tokens = row.mask.any(-1)
@@ -186,10 +186,14 @@ def theta_basis(pipeline, weight, native, decoder, seed, key=WEIGHT, epsilon=EPS
         return tokens, mask, row.pos[real_tokens], {key: value[real_tokens] for key, value in row.signals.items()}
 
     tokens, mask, pos, signals = packed(native)
-    z, = pipeline.model.encode([tokens], [pos], signals=[signals])
     _, decoder_mask, pos_dec, signals_dec = packed(decoder)
     if not torch.equal(pos, pos_dec) or not torch.equal(mask, decoder_mask):
         raise ValueError("Decoder-only replacement changed weight positions or padding")
+    if native_positions is not None:
+        if native_positions.shape != pos.shape or native_positions.dtype != pos.dtype:
+            raise ValueError("Native tensor-window positions are incompatible with the packed Theta rows")
+        pos = native_positions.to(pos.device)
+    z, = pipeline.model.encode([tokens], [pos], signals=[signals])
 
     def decode(latent):
         count = latent.shape[0]

@@ -100,3 +100,7 @@ With the component mask and physical dose fixed, clean-head WeMM/Theta recovered
 ## Native two-visit Nanbeige clean-head transfer
 
 The matched final-visit WeMM/Theta run preserved all 72 initially correct A/B decisions in every arm on 96 new prompts. Clean feedback reduced A/B KL by roughly 104-fold versus task feedback, and the lesion alone had lower KL than either. A disjoint fit-only check with the native chat template scored 20/24 exact first-token answers. At the first-visit boundary, lesions up to 36% of native state radius shifted A/B margins after the second visit without changing any decisions. No fit-only dose qualified for behavioral repair. [Native Nanbeige experiment, calibration, and replay](NAN_NATIVE_FEEDBACK_RESULTS.md)
+
+## Answer-sensitive BPD localization at Nanbeige's first loop
+
+The second-visit answer gradient located a 32-row V window where a direct weight lesion broke three of 26 originally correct choices at a 24% boundary chord. The selected eight BPD components broke none through a 48% chord, and the privileged state-gradient control broke ten at 12%. The selected BPD mask captured about 0.00023% of local squared gradient. On the window's 384 exact native Theta tokens, aligned WeMM and wrong-key WeMM had similarly small overlap with that mask. The direct lesion now has a separate, frozen development repair protocol. [Boundary component results](NAN_BOUNDARY_COMPONENT_RESULTS.md)

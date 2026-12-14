@@ -99,8 +99,7 @@ def capture_native(model, snapshot, tensors, budget, ids, mask, device):
     return visits, output[:, -1:].contiguous(), native_logits, read[0]
 
 
-def permanent_tail(model, snapshot, tensors, budget, device):
-    prefixes = (f"model.layers.{LAYER}.", "model.norm.", "lm_head.")
+def materialize_weights(model, snapshot, tensors, budget, device, prefixes):
     with ExitStack() as stack:
         shards = {key: stack.enter_context((snapshot / key).open("rb"))
                   for key in {item[0] for item in tensors.values()}}
@@ -115,7 +114,6 @@ def permanent_tail(model, snapshot, tensors, budget, device):
             native = torch.frombuffer(buffer, dtype=torch.bfloat16).reshape(shape).to(device)
             torch.utils.swap_tensors(parameter, torch.nn.Parameter(native, requires_grad=False))
             budget.check()
-    return model.model.layers[LAYER], model.model.norm, model.lm_head
 
 
 def subset_trace(trace, indices):
@@ -225,7 +223,9 @@ def main():
     model.requires_grad_(False)
     materialize_rotary_frequency(model, device)
     visits, final_state, native_logits, streamed = capture_native(model, args.snapshot, tensors, budget, ids, attention, device)
-    layer, norm, head = permanent_tail(model, args.snapshot, tensors, budget, device)
+    materialize_weights(model, args.snapshot, tensors, budget, device,
+                        (f"model.layers.{LAYER}.", "model.norm.", "lm_head."))
+    layer, norm, head = model.model.layers[LAYER], model.model.norm, model.lm_head
     del model
     hidden, kwargs, native_layer = visits[-1]
     with torch.no_grad():

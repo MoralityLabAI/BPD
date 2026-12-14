@@ -23,3 +23,19 @@ python -B -m unittest discover -s research/bpd_foundations/wemm_theta01 -v
 ```
 
 Use EvalMath commit `814bc8f`. The recorded strict preflight script hash was `9b6ce098facb1265b067866a8b9d42902f2f6f85993e23963db9d362016af602`. A nonzero strict exit is expected for the recorded final-visit pilot. The workers and audits write numerical bundles locally. The repository includes the aggregate metrics, registered prompt inputs, and content hashes for those bundles.
+
+## Answer-sensitive first-visit BPD selection
+
+Use a fresh calibration output and the same `$prep` and runtime pins. The component run uses activation recomputation during backward to stay under the same GPU limit. It selects the native weight window and component mask exclusively from its own fit roster. Build the three Theta bases on CPU after the independent audit, using the original full V coordinates when encoding and decoding the selected window.
+
+```powershell
+$calibration = Join-Path $scratch "nan-native-bpd-calibration"
+$componentTheta = Join-Path $scratch "nan-native-bpd-theta"
+$env:PYTHONPATH = "$cudaOverlay;$nanRuntime"
+python -B -m "$module.supervise_nan_native_feedback" --calibrate-components --snapshot $snapshot --preparation $prep --out $calibration
+python -B -m "$module.audit_nan_components" $calibration "$calibration/audit.json"
+
+$env:PYTHONPATH = "$qwenRuntime;$nanRuntime;$thetaSource/src"
+python -B -m "$module.prepare_nan_component_theta" --calibration $calibration --snapshot $snapshot --theta-checkpoint $theta --theta-source $thetaSource --wemm $wemm --out $componentTheta
+python -B -m "$module.audit_nan_components" $calibration "$componentTheta/audit.json" --theta $componentTheta
+```

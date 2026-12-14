@@ -39,7 +39,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("snapshot", "preparation", "out"):
         parser.add_argument(f"--{name}", required=True, type=Path)
-    parser.add_argument("--calibrate-boundary", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--calibrate-boundary", action="store_true")
+    mode.add_argument("--calibrate-components", action="store_true")
     args = parser.parse_args()
     args.out.mkdir()
     receipt = {"deadline_seconds": DEADLINE_SECONDS, "gpu_cap_mib": GPU_CAP_MIB, "started": False}
@@ -58,6 +60,8 @@ def main():
             stop = "GPU admission capacity or utilization"
         if stop is None:
             module = "calibrate_nan_boundary" if args.calibrate_boundary else "run_nan_native_feedback"
+            if args.calibrate_components:
+                module = "calibrate_nan_components"
             command = [sys.executable, "-u", "-B", "-m", f"research.bpd_foundations.wemm_theta01.{module}",
                        "--snapshot", str(args.snapshot.resolve()), "--preparation", str(args.preparation.resolve()),
                        "--out", str((args.out / "worker").resolve())]

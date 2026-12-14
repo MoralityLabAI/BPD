@@ -71,15 +71,17 @@ def initial_weight(target):
     return original, original + step * (dose / step.norm()), dose
 
 
-def factor_basis(wrapper):
+def factor_basis(wrapper, *, reduction_dtype=None):
     rank_one = torch.einsum("co,ic->coi", wrapper.U, wrapper.V).flatten(1).T
-    scales = rank_one.norm(dim=0)
+    accumulated = rank_one.to(dtype=reduction_dtype or rank_one.dtype)
+    scales = accumulated.norm(dim=0)
     if not torch.isfinite(scales).all() or (scales < 1e-9).any():
         raise ValueError("Native BPD component writes must have finite full rank")
-    basis = rank_one / scales
-    torch.testing.assert_close(basis.T @ basis, torch.eye(wrapper.C), atol=2e-6, rtol=0)
+    basis = accumulated / scales
+    torch.testing.assert_close(basis.T @ basis, torch.eye(wrapper.C, dtype=basis.dtype, device=basis.device),
+                               atol=2e-6, rtol=0)
     torch.testing.assert_close(wrapper.reconstructed_weight(), wrapper.W_target, atol=2e-6, rtol=0)
-    return basis.detach(), scales.detach()
+    return basis.to(rank_one.dtype).detach(), scales.to(rank_one.dtype).detach()
 
 
 def select_masks(basis, early, late):
