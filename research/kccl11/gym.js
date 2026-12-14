@@ -71,12 +71,12 @@ function run(start=0,end=64){
  function diag(base,offers,rr){
   let rs=offers.map(o=>reduce(base,o.w)[0]),u=[...new Set(rs.filter(x=>x!==0n))];
   let pairs=[];for(let i=0;i<u.length;i++)for(let j=i+1;j<u.length;j++)pairs.push([i,j]);
-  function count(pair){let A=base.slice();for(const i of pair)append(A,u[i]);let n=0;for(const o of offers){let [r,c]=reduce(A,o.w);if(r===0n){check(mat(A,c)===o.w,"diagnostic head parity");for(const x of o.q)n+=+(parity(mat(A,c)&x)===parity(o.truth&x))}}return n}
-  if(pairs.length===0){let pair=range(u.length),v=count(pair);return {dose:u.length,counts:Array(SH+2).fill(v),distinct:u.length,selected:[pair,pair,...Array(SH).fill(pair)]}}
+  function count(pair,score=false){let A=base.slice();for(const i of pair)append(A,u[i]);let n=0;for(const o of offers){let [r,c]=reduce(A,o.w);if(r===0n){check(mat(A,c)===o.w,"diagnostic head parity");if(score){for(const x of o.q)n+=+(parity(mat(A,c)&x)===parity(o.truth&x))}else n+=Q}}return n}
+  if(pairs.length===0){let pair=range(u.length),v=count(pair,true);return {dose:u.length,counts:Array(SH+2).fill(v),distinct:u.length,selected:[pair,pair,...Array(SH).fill(pair)]}}
   let best=pairs[0],v=-1;for(const pair of pairs){let n=count(pair);if(n>v){v=n;best=pair}}
   let first=0,frequency=-1;for(let i=0;i<u.length;i++){let n=rs.filter(x=>x===u[i]).length;if(n>frequency){frequency=n;first=i}}
   let greedy=pairs.find(x=>x.includes(first)),g=-1;for(const pair of pairs)if(pair.includes(first)){let n=count(pair);if(n>g){g=n;greedy=pair}}
-  let shams=range(SH).map(()=>pairs[rr()%pairs.length]);return {dose:2,counts:[v,g,...shams.map(count)],distinct:u.length,selected:[best,greedy,...shams]};
+  let shams=range(SH).map(()=>pairs[rr()%pairs.length]);const bv=count(best,true),gv=count(greedy,true);check(bv===v&&gv===g,"label-free allocation parity");return {dose:2,counts:[bv,gv,...shams.map(pair=>count(pair,true))],distinct:u.length,selected:[best,greedy,...shams]};
  }
  let rows=[];
  for(let root=start;root<end;root++){
