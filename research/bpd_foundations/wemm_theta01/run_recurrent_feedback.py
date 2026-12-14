@@ -19,8 +19,9 @@ from torch.func import functional_call
 
 from research.bpd_foundations.nan_theta01.native_parity import HostBudget
 from research.bpd_foundations.nan_theta01.theta_anchor import THETA_FILES
+from research.bpd_foundations.overnight3050.collect_pairs import PROMPT
 from research.bpd_foundations.theta01.probe import configure, theta_config_compat
-from research.bpd_foundations.wemm_theta01.prepare_recurrent_feedback import KEYS, SHAPE, TEXTS, WEIGHT, write_json
+from research.bpd_foundations.wemm_theta01.prepare_recurrent_feedback import KEYS, SHAPE, WEIGHT, write_json
 from research.bpd_foundations.wemm_theta01.run_nan_theta_wemm import (
     ALPHA, read_wemm, registered_inputs, sha256_file,
 )
@@ -118,26 +119,28 @@ def episodes(fixture, root, phase, count):
     }
 
 
-def conditioning(qwen_path, wemm_path, fit_wemm_path):
+def conditioning(qwen_path, wemm_path, fit_wemm_path, keys=KEYS):
+    texts = {name: PROMPT + key for name, key in keys.items()}
+    matched_name, wrong_name = keys
     qwen = read_json(qwen_path / "metrics.json")
     qwen_vectors = qwen_path / "vectors.npz"
-    if qwen["texts"] != TEXTS or qwen["vectors_sha256"] != sha256_file(qwen_vectors):
+    if qwen["texts"] != texts or qwen["vectors_sha256"] != sha256_file(qwen_vectors):
         raise ValueError("Native Qwen metadata receipt mismatch")
     with np.load(qwen_vectors, allow_pickle=False) as cache:
-        native = cache["recurrent"].copy()
-        native_wrong = cache["wrong_readout"].copy()
+        native = cache[matched_name].copy()
+        native_wrong = cache[wrong_name].copy()
     if any(value.shape != (512,) or not np.isfinite(value).all() for value in (native, native_wrong)):
         raise ValueError("Unexpected native Qwen metadata vector")
     _, _, fit_rows, fit_targets, previous_texts = registered_inputs()
-    if set(TEXTS.values()) & set(previous_texts.values()):
+    if set(texts.values()) & set(previous_texts.values()):
         raise ValueError("New metadata prompt overlaps bridge calibration")
     known, fit_meta = read_wemm(fit_wemm_path, previous_texts)
-    new, new_meta = read_wemm(wemm_path, TEXTS)
+    new, new_meta = read_wemm(wemm_path, texts)
     fit = np.stack([known[row["case"]] for row in fit_rows])
     aligned, wrong = ridge_description(fit, fit_targets, np.stack(list(new.values())), alpha=ALPHA)
     values = {"qwen": native, "wemm": aligned, "wemm_wrong": wrong}
     return {key: torch.from_numpy(row) for key, row in values.items()}, {
-        "keys": KEYS, "qwen": qwen, "wemm": new_meta, "bridge_fit_rows": fit_rows,
+        "keys": keys, "qwen": qwen, "wemm": new_meta, "bridge_fit_rows": fit_rows,
         "bridge_wemm_input_hashes": {row["case"]: fit_meta["fp32_vector_sha256"][row["case"]] for row in fit_rows},
         "ridge_alpha": ALPHA, "aligned_to_native": float(aligned @ native),
         "wrong_aligned_to_native": float(wrong @ native), "wrong_to_its_native": float(wrong @ native_wrong),
@@ -172,9 +175,9 @@ def seeded_basis(length, seed):
 
 
 @torch.no_grad()
-def theta_basis(pipeline, weight, native, decoder, seed):
+def theta_basis(pipeline, weight, native, decoder, seed, key=WEIGHT):
     def packed(vector):
-        row, = pipeline.prepare_state({WEIGHT: weight}, {WEIGHT: vector})
+        row, = pipeline.prepare_state({key: weight}, {key: vector})
         real_tokens = row.mask.any(-1)
         tokens = row.tokens[real_tokens]
         mask = row.mask[real_tokens]

@@ -76,3 +76,7 @@ The original crossed native-Qwen control replay matched all 40 archived witness 
 ## Feedback on four archived recurrent revision models
 
 Three matched-dose rounds reduced the frozen stage-six Brier error from 0.075551 to 0.073461 with aligned WeMM in the Theta decoder and to 0.073355 with native Qwen. The WeMM advantage over the wrong-key control was only 0.000023, and one rank-matched random subspace scored lower Brier than WeMM. The unrestricted weight gradient produced the lowest mean Brier while corrupting 62 originally correct leading-class decisions and recovering 53. Its mean final hidden displacement was about five times that of the WeMM arm at the same per-round weight dose. EvalMath returned `NO_POSITIVE_PILOT_SIGNAL` on the four exposed development roots. [Recurrent experiment, per-root outcomes, and replay](RECURRENT_FEEDBACK_RESULTS.md)
+
+## State-matched feedback on the GSF-10 transformer
+
+The visit-3 WeMM state write recovered two of 72 final predictions with zero new errors. At the same absolute displacement, a visit-1 write recovered neither. Native Qwen, wrong-key WeMM, the replayed gradient, random subspace A and the unrestricted weight gradient recovered the same two borderline prefixes with the visit-3 write. WeMM's primary effect against native Qwen was −0.000146 mean correct-token probability. EvalMath returned `NO_POSITIVE_PILOT_SIGNAL` on one trained transformer with 72 new development prefixes. [GSF-10 feedback results and replay](GSF_FEEDBACK_RESULTS.md)
