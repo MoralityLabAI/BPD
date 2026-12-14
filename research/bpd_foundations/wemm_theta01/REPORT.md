@@ -1,6 +1,6 @@
 # WEMM-THETA-01: initial qualification
 
-Status: BLOCKED AT G0. No WeMM or Theta-1B inference has been performed in this campaign; all throughput, peak-memory, bridge, functional and negative-control results remain unmeasured. This is an environment qualification, not evidence for or against semantic conditioning.
+The official WeMM Q8_0 model produced text vectors on the RTX 5080 Laptop GPU through the native Windows CUDA runner. Two uncapped attempts reached the host RAM stop threshold. A run with 14 GPU offload slots and a 12 GiB process working-set cap completed four cases, including bit-identical FP32 vectors for an exact repeat. Whether these vectors improve Theta-1B conditioning remains open.
 
 The authorized starting repository is MoralityLabAI/BPD, base e738b09ec2862f085e8b0ea93ca10c4df8860cba, branch research/wemm-theta-01. Prior work in ../nan_theta01 includes native Qwen LAPE receipts and a Theta-200M investigation; it does not establish a Theta-1B or WeMM baseline. Read that work and AGENTS.md before proceeding. Do not use sealed cohorts.
 
@@ -21,16 +21,32 @@ GPU: NVIDIA GeForce RTX 5080 Laptop GPU, 16,303 MiB reported, 16,003 MiB free at
 - Theta-1B checkpoint: https://huggingface.co/weightspacelabs/theta-1B/tree/93e53379c0107bf235c4e0d9e543004cc3cc3694
 - Native Qwen checkpoint: https://huggingface.co/Qwen/Qwen3-Embedding-8B/tree/1d8ad4ca9b3dd8059ad90a75d4983776a23d44af
 
-Pins were resolved from public endpoints on 2026-12-14; checkpoint content has not been downloaded or hash-verified in this campaign. The model card specifies a normalized final hidden state at the dedicated embedding token and 2048 full dimensions. The Theta README states that Theta normalizes the first 512 elements of each conditioning vector. Direct truncation does not establish coordinate alignment.
+Pins were resolved from public endpoints on 2026-12-14. The Q8 file and native projector were downloaded and verified against publisher hashes. See the [checkpoint manifest](checkpoint_manifest.json) for the remaining qualification status. The WeMM model card specifies a normalized final hidden state at the dedicated embedding token and 2048 full dimensions. The Theta README states that Theta normalizes the first 512 elements of each conditioning vector. Direct truncation does not establish coordinate alignment.
 
 ## Next decision
 
-After offline disk compaction, verify D: actual free bytes and Ubuntu integrity. Check existing shared caches before downloads. Inspect the pinned official runner for text-only requirements, flags, layer/expert placement and CUDA build requirements; do not assume generic llama.cpp behavior. Validate storage and host-memory budgets before a resumable pinned download; only then begin the bounded four-hour compute window. Establish native Theta-1B and Qwen baselines and controls before judging any bridge; do not advance an adapter without the registered 5% functional improvement. The repository requires its mechanistic-resolution preflight before interpreting benchmarks; no independent development-unit effects or matched shams exist yet, so no preflight result is claimed.
+First measure warm throughput and memory pressure on the capped runtime, then revalidate the local Theta-1B and Qwen checkpoints and establish the native Qwen baseline. Pair the same texts in Qwen and WeMM, freeze family splits, and compare direct and training-only aligned WeMM descriptions at fixed native LAPE. The adapter gate remains 5% relative improvement on a registered held-out functional metric. The repository requires its mechanistic-resolution preflight before interpreting benchmarks. Independent development-unit effects and matched shams are pending.
 
-## Follow-up qualification, 2026-12-14
+## Earlier storage qualification, 2026-12-14
 
 A user-authorized, SHA-256-verified private archive was created for a separate 15.4 GiB Harrier checkpoint and the identical local file was removed. D: then had 53,650,239,488 bytes free. The official WeMM Q8 file is 38,041,567,968 bytes (SHA-256 `b75e7eb58a5ef42743b8e966dedffe5fc8c49a13db2d2aba95b299570db3d353`); native `mmproj.gguf` is 899,283,040 bytes (SHA-256 `553c9ff6728f84bcf07c457309eab6ab2cfae7a5b46b4176d7ebb25d6906ca24`). Neither has been downloaded for this campaign. Pinned native source unconditionally requires and initializes mmproj, including text-only requests; its options expose `gpu_layers` as llama.cpp layer count, not a demonstrated independent expert residency control. The Python hybrid path unconditionally constructs its media frontend and loads `frontend.safetensors` in this source revision. Generic llama.cpp compatibility is unproven.
 
 The previously existing WSL PyTorch environment reports torch 2.11.0+cu128, CUDA 12.8 available; nvcc exists at /usr/local/cuda/bin/nvcc. Its old WeMM build is incomplete and GGML_CUDA=OFF; the adjacent llama.cpp checkout is the pinned 88aaf325a7026ac1127d0897394b0a3d6413dc2a. Existing local Theta-1B and Qwen-8B checkpoint directories have been located but have not been fully verified for this campaign.
 
 **New stop condition:** creation of the WSL model directory failed with a read-only filesystem error. The Linux kernel recorded an ext4 directory checksum error at inode 33559183 in a postgres process, an aborted journal, and a read-only remount; it had also logged that the filesystem was mounted with errors and recommended e2fsck. Windows reports D: NTFS health `Warning`, operational status `Scan Needed`; the physical Kingston XS1000 reports healthy. An attempted `chkdsk D: /scan` returned access denied from this non-administrator process. Do not equate physical device health with filesystem integrity. A separately installed Yukon WSL environment reported a writable root and GPU access, but is also backed by D: and has not been qualified for the campaign. No repair, forced remount or download was attempted after the filesystem error. Have an administrator perform a non-repairing NTFS scan and assess both filesystems and backups before further writes or repair. C: had approximately 1.2 GiB free after the archive upload, materially constraining the configured WSL swap backing.
+
+## Windows Q8 text smoke, 2026-12-14
+
+The user approved a targeted NTFS spot repair, which repaired four queued records on D:. The follow-up scan reported no NTFS problems. Main Ubuntu ext4 repair remains pending. The model trial used native Windows, the shared D: cache, MSVC 19.44, and portable CUDA 12.9 targeting SM 12.0.
+
+| Offload slots | Runner RAM cap | Peak runner working set | Peak device VRAM | Outcome |
+| --- | ---: | ---: | ---: | --- |
+| 12 | uncapped | 18.14 GiB | 12,020 MiB | Host RAM guard stopped the run at 97.7 s |
+| 14 | uncapped | 20.62 GiB | 13,848 MiB | Host RAM guard stopped the run at 125.4 s |
+| 14 | 12 GiB | 12.00 GiB | 13,848 MiB | Four validated cases in 182.4 s |
+
+The successful runner offloaded 13 repeating layers and the output slot. It reported a 12,432.19 MiB CUDA weight buffer and 24,805.65 MiB of mapped CPU weight addresses. The latter measures virtual mapping rather than resident RAM. The device-wide VRAM reading includes the model and other GPU allocations. Available system RAM briefly dipped to 0.70 GiB in the successful run and recovered before the guard's three consecutive low samples.
+
+Each vector had 2,048 finite components, terminal token 248077, and an L2 norm from 0.99997 to 1.00127. Each persisted FP32 vector is 8,192 bytes. The identical dog prompt produced the same SHA-256 twice. In this small sanity check the dog prompt scored cosine 0.823 with a related puppy sentence and 0.407 with an unrelated finance sentence. The four sequential cases totaled 61 input tokens in 182.4 seconds including initialization, or 0.022 documents/s and 0.334 tokens/s on that end-to-end measure. Warm throughput, sustained swap or pagefile traffic, power, PCIe traffic, and across-placement drift remain unmeasured.
+
+[Replay commands](REPLAY_WINDOWS.md) and [machine-readable results](windows_smoke_metrics.json) cover the three attempts. This is an engineering smoke test. The registered Theta comparisons and corpus evaluation remain pending.

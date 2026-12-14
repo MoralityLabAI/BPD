@@ -1,0 +1,119 @@
+{
+  "session_date": "2026-12-14",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "gpu": "NVIDIA GeForce RTX 5080 Laptop GPU",
+  "driver": "621.47",
+  "device_memory_mib": 16303,
+  "cuda_compiler": "12.9.86",
+  "msvc": "19.44.35229.0",
+  "context_tokens": 128,
+  "threads": 6,
+  "runner_sha256": "56ea3a22dc613eb57a49130452f547f35872133097fcb814c5f464f6fafb7310",
+  "runs": {
+    "smoke-12layers": {
+      "gpu_layers": 12,
+      "wall_seconds_including_startup": 97.67199999999139,
+      "exit_code": 1,
+      "failure": "Memory floor reached",
+      "peak_sampled_device_vram_mib": 12020,
+      "minimum_available_system_ram_bytes": 525619200,
+      "peak_runner_working_set_bytes": 19479859200,
+      "device_vram_before_mib": 0,
+      "minimum_free_device_vram_mib": 3984,
+      "minimum_available_commit_bytes": 37246205952,
+      "sample_count": 86,
+      "samples_below_1gib_host_available": 3,
+      "weights_buffer_mib": {
+        "CPU_Mapped": 26564.45,
+        "CUDA0": 10673.39
+      },
+      "stop_condition": "Host available RAM fell below 1 GiB at three consecutive samples."
+    },
+    "smoke-14layers": {
+      "gpu_layers": 14,
+      "wall_seconds_including_startup": 125.40600000001723,
+      "exit_code": 1,
+      "failure": "Memory floor reached",
+      "peak_sampled_device_vram_mib": 13848,
+      "minimum_available_system_ram_bytes": 704258048,
+      "peak_runner_working_set_bytes": 22138322944,
+      "device_vram_before_mib": 0,
+      "minimum_free_device_vram_mib": 2156,
+      "minimum_available_commit_bytes": 36262858752,
+      "sample_count": 110,
+      "samples_below_1gib_host_available": 3,
+      "weights_buffer_mib": {
+        "CPU_Mapped": 24805.65,
+        "CUDA0": 12432.19
+      },
+      "stop_condition": "Host available RAM fell below 1 GiB at three consecutive samples."
+    },
+    "smoke-14layers-12gib": {
+      "gpu_layers": 14,
+      "working_set_cap_bytes": 12884901888,
+      "wall_seconds_including_startup": 182.4220000000205,
+      "exit_code": 0,
+      "failure": null,
+      "peak_sampled_device_vram_mib": 13848,
+      "minimum_available_system_ram_bytes": 746844160,
+      "peak_runner_working_set_bytes": 12884934656,
+      "dimensions": 2048,
+      "dtype": "float32-le",
+      "cases": {
+        "dog": {
+          "token_count": 14,
+          "final_token": 248077,
+          "norm": 1.0012729968387413
+        },
+        "dog_repeat": {
+          "token_count": 14,
+          "final_token": 248077,
+          "norm": 1.0012729968387413
+        },
+        "related": {
+          "token_count": 17,
+          "final_token": 248077,
+          "norm": 1.0002918759499582
+        },
+        "unrelated": {
+          "token_count": 16,
+          "final_token": 248077,
+          "norm": 0.9999682259482398
+        }
+      },
+      "repeat_cosine_drift": -2.220446049250313e-16,
+      "repeat_bitwise_equal": true,
+      "related_cosine": 0.8228123795977713,
+      "unrelated_cosine": 0.40718506313263714,
+      "documents_per_second_including_startup": 0.02192717983576296,
+      "tokens_per_second_including_startup": 0.33438949249538513,
+      "device_vram_before_mib": 0,
+      "minimum_free_device_vram_mib": 2156,
+      "minimum_available_commit_bytes": 29894082560,
+      "sample_count": 150,
+      "samples_below_1gib_host_available": 10,
+      "weights_buffer_mib": {
+        "CPU_Mapped": 24805.65,
+        "CUDA0": 12432.19
+      },
+      "vector_files": {
+        "dog.f32": {
+          "bytes": 8192,
+          "sha256": "1dd56d329784587ccc42182606fc592202f6437bcaa6b9233bcb8f21f157326b"
+        },
+        "dog_repeat.f32": {
+          "bytes": 8192,
+          "sha256": "1dd56d329784587ccc42182606fc592202f6437bcaa6b9233bcb8f21f157326b"
+        },
+        "related.f32": {
+          "bytes": 8192,
+          "sha256": "df7ddc81d7e50ff3194b1baf3cae1a432055b6d88a5417333d3a28454c78ebd0"
+        },
+        "unrelated.f32": {
+          "bytes": 8192,
+          "sha256": "21fbf7bcd401fc318f3eb009af30608e016c0e89b3989139e4b458076e23e72c"
+        }
+      }
+    }
+  }
+}
