@@ -1,0 +1,41 @@
+{
+  "schema": "JESTA-06-replay-v1",
+  "environment": {
+    "python": "3.13.5",
+    "numpy": "2.3.5",
+    "torch": "2.10.0+cpu",
+    "platform": "Linux x86_64",
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1"
+  },
+  "protocol_commit": "8e11d8e463d3e9f5e29c3dec45dd684c5f8554db",
+  "dependencies": {
+    "headroom": "../jesta-04/headroom.py",
+    "evalmath": "https://github.com/MoralityLabAI/EvalMath/blob/814bc8f4bdac895f13c2811a204ba711503b8516/skills/evalmath-mechinterp-power/scripts/preflight.py"
+  },
+  "sha256": {
+    "run.py": "8967f9d0bfc283f7be3974918a84ddf8290b80d12a95ec33e7f1d32efbc9e2d8",
+    "headroom.py": "4ae33f6dbd89d7209c082ece4cd716091d41ec547297e1672e40cb0221f2f978",
+    "preflight.py": "9b6ce098facb1265b067866a8b9d42902f2f6f85993e23963db9d362016af602",
+    "receipt.json": "e17a024973a9798545269b133d59f701c36e2637b065758db362549ddec41c97",
+    "receipt.json.gz": "8d4d0e6e9304584f1ec167b81ba44dd7e9ed500c5fa9ba1c2b53c847fd26e701",
+    "pilot.json": "d52b99ba976be9aac394e424072367a402c62e4569fcb60fc6be077c809897be",
+    "preflight.json": "190174dbff37a7f073b3e3ff605d778e7c614cc0901ac828f35cc13cfae172c4",
+    "roots.b64": "d952ad36b807bff6b7b563a87192b47d6987ae0200f5394b873dc17131108b1a",
+    "verify_compact.py": "c61c58bd7520c99098c6633cf9b9ddcec58f51c999670f330b74cb70dc4f26e9",
+    "readout_audit.py": "5f902a9ff01917b5398e18538a5b4ded4ddcb2c7b296d85374bc1eb5a7647735",
+    "readout_audit.json": "b0c920dfd434e0a15b93a156d3426f13916318b454725253c13288264fa5cdc8"
+  },
+  "raw_receipts": "Full precision receipt and post hoc readout root receipt in local replay archive; regenerate from pinned source and seeds. Exact pilot/preflight and rounded all-arm roots committed. No external artifact storage asserted.",
+  "tests": {
+    "full_cpu_replay": "byte-identical",
+    "fixed_state_replay": "passed",
+    "target_mutation_prefix": "passed",
+    "metric_gauge_prefix_and_aggregate": "exact",
+    "quota_update_bounds": "passed",
+    "compact_all_arm_root_audit": "passed",
+    "evalmath_strict_exit": 2,
+    "hosted_ci": "not observed",
+    "gpu": "never run"
+  }
+}
