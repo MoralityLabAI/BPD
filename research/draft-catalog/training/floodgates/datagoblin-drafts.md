@@ -1,0 +1,13 @@
+# MoralityLabAI/DataGoblin drafts
+
+| PR | Title | Pinned source | Base | Evidence |
+|---|---|---|---|---|
+| [#306](https://github.com/MoralityLabAI/DataGoblin/pull/306) | FG-SELFSPEC-01: Maya compatibility and incremental native benchmark | [c67589a9e3](https://github.com/MoralityLabAI/DataGoblin/tree/c67589a9e3c490f7ea3c38ae5965bc0238109709) | research/fg-gpu-04-rtx5080-20261201 | Not audited |
+| [#191](https://github.com/MoralityLabAI/DataGoblin/pull/191) | FG-X5: portable receipt export and integrity checks | [53e6e9f8d0](https://github.com/MoralityLabAI/DataGoblin/tree/53e6e9f8d051e637f0db9a3c8ef41155d6b6dc0e) | research/fg-x5-integrated-frontier-host | Not audited |
+| [#185](https://github.com/MoralityLabAI/DataGoblin/pull/185) | FG-X5 integrated host qualification: fused and grouped frontier decoding | [1ec860032c](https://github.com/MoralityLabAI/DataGoblin/tree/1ec860032c5f956f064a29f7fa0d6bfe8d52e9e2) | research/fg-x5-native-cpu-20261129 | Not audited |
+| [#179](https://github.com/MoralityLabAI/DataGoblin/pull/179) | FG-X5.12: grouped speculative verification and accepted frontier | [6f9b39f4b9](https://github.com/MoralityLabAI/DataGoblin/tree/6f9b39f4b90de88d4e868f39295f5c8b518005ec) | research/fg-x5-last-readout-prefill | Not audited |
+| [#177](https://github.com/MoralityLabAI/DataGoblin/pull/177) | FG-X5.11: last-readout prefill for compact native recurrence | [57d3f8ab59](https://github.com/MoralityLabAI/DataGoblin/tree/57d3f8ab59544c6d96d93b87618af7fe922e9db6) | research/fg-x5-compact-native-return | Not audited |
+| [#175](https://github.com/MoralityLabAI/DataGoblin/pull/175) | FG-X5.10: compact native greedy IDs and recurrent projection | [31169956a3](https://github.com/MoralityLabAI/DataGoblin/tree/31169956a35daef4265cbdff50e50640d3f1d222) | research/fg-x5-packed-rerank | Not audited |
+| [#173](https://github.com/MoralityLabAI/DataGoblin/pull/173) | FG-X5.9: packed candidate scoring for recurrent prefix reranking | [f5f8e0fc81](https://github.com/MoralityLabAI/DataGoblin/tree/f5f8e0fc81e77ef555833ed084df7550c759a1dd) | research/fg-x5-frontier-prefix-rerank | Not audited |
+| [#169](https://github.com/MoralityLabAI/DataGoblin/pull/169) | FG-X5.7: frontier-conditioned prefix survival reranking | [6d0c4e218a](https://github.com/MoralityLabAI/DataGoblin/tree/6d0c4e218a0b986f88569f174e538d692458dfcd) | research/bpd-infer-04-prefix-optimal | Not audited |
+| [#157](https://github.com/MoralityLabAI/DataGoblin/pull/157) | FG-X5 / BPD-INFER-02: parallel frontier drafting and adaptive cost control | [4bf772c0d3](https://github.com/MoralityLabAI/DataGoblin/tree/4bf772c0d3f5b69e6d95a5c9970ce78428e93a4f) | research/bpd-infer-01-adaptive-looped | Not audited |
