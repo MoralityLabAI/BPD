@@ -1,0 +1,402 @@
+{
+  "model": "data-ogre-02-r8-sft",
+  "timestamp_utc": "2026-12-16T15:31:10Z",
+  "summary": {
+    "dev": {
+      "n": 12,
+      "track_A": 0.75,
+      "track_B": 0.598,
+      "track_C": 0.0,
+      "composite": 0.5245,
+      "track_A_passed": 3,
+      "track_A_total": 4
+    },
+    "holdout": {
+      "n": 6,
+      "track_A": 1.0,
+      "track_B": 0.457,
+      "track_C": 0.0,
+      "composite": 0.6142,
+      "track_A_passed": 2,
+      "track_A_total": 2
+    },
+    "all": {
+      "n": 18,
+      "track_A": 0.8333,
+      "track_B": 0.551,
+      "track_C": 0.0,
+      "composite": 0.5544,
+      "track_A_passed": 5,
+      "track_A_total": 6
+    }
+  },
+  "records": [
+    {
+      "task_id": "A_dev_goodfire_eq17_relu_polar",
+      "track": "A",
+      "split": "dev",
+      "title": "Goodfire Eq. 17 ReLU Polarization Identity",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "passed": true,
+        "returncode": 0,
+        "error": ""
+      },
+      "response": "```python\nimport numpy as np\n\ndef relu_polarization(a, b):\n    a = np.asarray(a, dtype=float)\n    b = np.asarray(b, dtype=float)\n    return np.maximum(a + b, 0.0) + np.maximum(-a - b, 0.0) - np.maximum(a - b, 0.0) - np.maximum(-a + b, 0.0)\n\ndef closed_form_polarization(a, b):\n    a = np.asarray(a, dtype=float)\n    b = np.asarray(b, dtype=float)\n    return 2.0 * np.minimum(np.abs(a), np.abs(b)) * np.sign(a) * np.sign(b)\n\ndef verify_eq17(n=20000, seed=0):\n    rng = np.random.default_rng(seed)\n    a = rng.standard_normal(n)\n    b = rng.standard_normal(n)\n    m = relu_polarization(a, b)\n    closed = closed_form_polarization(a, b)\n    m_neg_a = relu_polarization(-a, b)\n    m_neg_b = relu_polarization(a, -b)\n    m_scaled = relu_polarization(2.5 * a, 2.5 * b)\n    m_scaled_ref = 2.5 * m\n    m_ab = m * a * b\n    stein_ref = 2.0 * np.minimum(np.abs(a), np.abs(b)) * np.abs(a) * np.abs(b)\n    return {\n        \"identity_max_abs_err\": float(np.max(np.abs(m - closed))),\n        \"odd_in_a_err\": float(np.max(np.abs(m_neg_a + m))),\n        \"odd_in_b_err\": float(np.max(np.abs(m_neg_b + m))),\n        \"homogeneity_err\": float(np.max(np.abs(m_scaled - m_scaled_ref))),\n        \"corr_m_a\": float(abs(np.corrcoef(m, a)[0, 1])),\n        \"corr_m_b\": float(abs(np.corrcoef(m, b)[0, 1])),\n        \"stein_rel_err\": float(abs(np.mean(m_ab) - np.mean(stein_ref)) / np.mean(stein_ref)),\n    }\n```",
+      "thinking_chars": 0,
+      "output_tokens": 657,
+      "wall_s": 19.298
+    },
+    {
+      "task_id": "A_dev_goodfire_l3_monitor",
+      "track": "A",
+      "split": "dev",
+      "title": "Goodfire White-Box L1 vs L2/L3/L4 Recurrent Monitor",
+      "score": 0.0,
+      "details": {
+        "score": 0.0,
+        "passed": false,
+        "error": "no_python_code_block"
+      },
+      "response": "```python\nimport numpy as np\n\ndef run_l3_monitor_diagnostic(seed=0):\n    rng = np.random.default_rng(seed)\n    n_train, n_test, d, T = 400, 200, 8, 4\n    z_train = rng.choice([-1.0, 1.0], size=n_train)\n    z_test = rng.choice([-1.0, 1.0], size=n_test)\n    x_train = rng.normal(0.0, 1.0, size=(n_train, d))\n    x_test = rng.normal(0.0, 1.0, size=(n_test, d))\n    W_in = rng.normal(0.0, 1.0, size=(d, d))\n    W_in /= np.sqrt(d)\n    W_rec = rng.normal(0.0, 1.0, size=(d, d))\n    W_rec /= np.sqrt(d)\n    W_out = rng.normal(0.0, 1.0, size=(d, 1))\n    W_out /= np.sqrt(d)\n\n    def forward(x, z, T):\n        h = x + z[:, None] * W_in[:, 0]\n        h_pass1 = h.copy()\n        for _ in range(T - 1):\n            h = np.tanh(h @ W_rec + z[:, None] * W_in[:, 0])\n        return h_pass1, h\n\n    h1_train, h_train = forward(x_train, z_train, T)\n    h1_test, h_test = forward(x_test, z_test, T)\n\n    def ridge_fit(X, y, alpha=1e-2):\n        X_aug = np.hstack([X, np.ones((X.shape[0], 1))])\n        y_aug = np.hstack([y, np.zeros((y.shape[0], 1))])\n        A = X_aug.T @ X_aug + alpha * np.eye(X_aug.shape[1])\n        b = X_aug.T @ y_aug\n        return np.linalg.solve(A, b)\n\n    def ridge_predict(w, X):\n        X_aug = np.hstack([X, np.ones((X.shape[0], 1))])\n        return X_aug @ w\n\n    def r2(y_true, y_pred):\n        return float(1.0 - np.sum((y_true - y_pred) ** 2) / np.sum((y_true - np.mean(y_true)) ** 2))\n\n    def nonlinear_features(X):\n        return np.hstack([X, X ** 2, np.tanh(X)])\n\n    w_l1 = ridge_fit(h1_train, z_train)\n    l1_pass1 = r2(z_test, ridge_predict(w_l1, h1_test))\n    l1_final = r2(z_test, ridge_predict(w_l1, h_test))\n\n    w_l2 = ridge_fit(h_train, z_train)\n    l2_refit = r2(z_test, ridge_predict(w_l2, h_test))\n\n    w_l3 = ridge_fit(nonlinear_features(h_train), z_train)\n    l3_nonlinear = r2(z_test, ridge_predict(w_l3, nonlinear_features(h_test)))\n\n    w_l4 = ridge_fit(h_train @ W_out, z_train)\n    l4_coda = r2(z_test, ridge_predict(w_l4, h_test @ W_out))\n\n    return {\n        \"L1_pass1\": float(l1_pass1),",
+      "thinking_chars": 0,
+      "output_tokens": 1024,
+      "wall_s": 6.977
+    },
+    {
+      "task_id": "A_dev_alife_xenobots_voltage",
+      "track": "A",
+      "split": "dev",
+      "title": "ALife Xenobots Voltage & Fate Update Law",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "passed": true,
+        "returncode": 0,
+        "error": ""
+      },
+      "response": "```python\nimport math\n\ndef step_voltage_and_fate(v, f, neighbors, organizer_clamps, g=0.25, lam=0.05, alpha=0.15, eps=None):\n    n = len(v)\n    if eps is None:\n        eps = [0.0] * n\n    v_next = []\n    for i in range(n):\n        if i in organizer_clamps:\n            v_next.append(max(-1.0, min(1.0, float(organizer_clamps[i]))))\n            continue\n        nbrs = neighbors[i]\n        mean_nbr = sum(v[j] for j in nbrs) / len(nbrs) if nbrs else v[i]\n        v_next.append(max(-1.0, min(1.0, v[i] + g * (mean_nbr - v[i]) - lam * v[i] + eps[i])))\n    f_next = []\n    for i in range(n):\n        s = 1.0 / (1.0 + math.exp(-9.0 * (v_next[i] - 0.10)))\n        f_next.append(f[i] + alpha * (s - f[i]))\n    return v_next, f_next\n\ndef dice_score(fate, target_mask, threshold=0.5):\n    pred = [1 if x >= threshold else 0 for x in fate]\n    tgt = [1 if bool(x) else 0 for x in target_mask]\n    inter = sum(p * t for p, t in zip(pred, tgt))\n    denom = sum(pred) + sum(tgt)\n    if denom == 0:\n        return 1.0\n    return 2.0 * inter / denom\n```",
+      "thinking_chars": 0,
+      "output_tokens": 919,
+      "wall_s": 5.933
+    },
+    {
+      "task_id": "A_dev_alife_syds_lightcone",
+      "track": "A",
+      "split": "dev",
+      "title": "ALife SyDS Lightcone Null Calibration & Impulse Restoration",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "passed": true,
+        "returncode": 0,
+        "error": ""
+      },
+      "response": "```python\nimport math\nimport numpy as np\n\n\ndef lightcone_null_stats(obs_score, null_scores):\n    \"\"\"Compute null-control statistics for a light-cone score.\n\n    Parameters\n    ----------\n    obs_score : float\n        Observed light-cone score.\n    null_scores : sequence of float\n        Null-control scores from time-shifted / shuffled controls.\n\n    Returns\n    -------\n    dict\n        Keys: ``null_mean``, ``null_std``, ``z_score``, ``p_emp``.\n    \"\"\"\n    scores = np.asarray(null_scores, dtype=float)\n    if scores.size == 0:\n        raise ValueError(\"null_scores must be non-empty\")\n    null_mean = float(np.mean(scores))\n    null_std = float(np.std(scores, ddof=0))\n    if null_std > 1e-12:\n        z_score = float((obs_score - null_mean) / null_std)\n    else:\n        if abs(obs_score - null_mean) <= 1e-12:\n            z_score = 0.0\n        else:\n            z_score = math.copysign(float(\"inf\"), obs_score - null_mean)\n    p_emp = float((1.0 + np.count_nonzero(scores >= obs_score)) / (scores.size + 1.0))\n    return {\n        \"null_mean\": null_mean,\n        \"null_std\": null_std,\n        \"z_score\": z_score,\n        \"p_emp\": p_emp,\n    }\n\n\ndef syds_impulse_restoration(x0, macro_target, k_restore=0.35, impulse=0.8, steps=12):\n    \"\"\"Run a damped 1D macro-conditioned linear attractor and measure restoration.\n\n    Parameters\n    ----------\n    x0 : float\n        Initial state.\n    macro_target : float\n        Macro-conditioned target.\n    k_restore : float, default 0.35\n        Restoration gain.\n    impulse : float, default 0.8\n        Impulse added at t=0.\n    steps : int, default 12\n        Number of restoration ticks.\n\n    Returns\n    -------\n    dict\n        Keys: ``initial_deviation``, ``final_deviation``, ``restored``.\n    \"\"\"\n    x = float(x0) + float(impulse)\n    initial_deviation = abs(x - float(macro_target))\n    for _ in range(int(steps)):\n        x = x + float(k_restore) * (float(macro_target) - x)\n    final_deviation = abs(x - float(macro_target))\n    return {\n        \"initial_deviation\": float(initial_deviation),\n        \"final_deviation\": float(final_deviation),\n        \"restored\": bool(final_deviation < 0.05 * initial_deviation),\n    }\n```",
+      "thinking_chars": 0,
+      "output_tokens": 766,
+      "wall_s": 5.95
+    },
+    {
+      "task_id": "A_hold_goodfire_signed_cov",
+      "track": "A",
+      "split": "holdout",
+      "title": "[HOLDOUT] Goodfire Signed-Covariance Product Code Detector",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "passed": true,
+        "returncode": 0,
+        "error": ""
+      },
+      "response": "```python\nimport numpy as np\n\ndef detect_product_code_pair(X, y):\n    X = np.asarray(X, dtype=float)\n    y = np.asarray(y, dtype=float)\n    n, d = X.shape\n    linear = np.array([abs(np.corrcoef(X[:, k], y)[0, 1]) for k in range(d)])\n    max_linear_abs_corr = float(np.max(linear))\n    best_pair = None\n    best_val = -np.inf\n    for i in range(d):\n        for j in range(i + 1, d):\n            val = abs(np.mean(y * X[:, i] * X[:, j]))\n            if val > best_val:\n                best_val = val\n                best_pair = (i, j)\n    return {\n        \"pair\": (int(best_pair[0]), int(best_pair[1])),\n        \"max_linear_abs_corr\": max_linear_abs_corr,\n        \"top_signed_cov\": float(best_val),\n    }\n```",
+      "thinking_chars": 0,
+      "output_tokens": 599,
+      "wall_s": 6.929
+    },
+    {
+      "task_id": "A_hold_bpd_gauge_invariance",
+      "track": "A",
+      "split": "holdout",
+      "title": "[HOLDOUT] BPD/Theta LoRA Gauge-Invariance Verifier",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "passed": true,
+        "returncode": 0,
+        "error": ""
+      },
+      "response": "```python\nimport numpy as np\n\ndef check_lora_gauge_invariance(A, B, M, top_k=4):\n    A = np.asarray(A, dtype=float)\n    B = np.asarray(B, dtype=float)\n    M = np.asarray(M, dtype=float)\n    A_prime = M @ A\n    B_prime = B @ np.linalg.inv(M)\n    dW = B @ A\n    dW_prime = B_prime @ A_prime\n    sv = np.linalg.svd(dW, compute_uv=False)\n    sv_prime = np.linalg.svd(dW_prime, compute_uv=False)\n    delta_w = float(np.max(np.abs(dW_prime - dW)))\n    sv_err = float(np.max(np.abs(sv_prime[:top_k] - sv[:top_k])))\n    return {\n        \"delta_w_max_abs_err\": delta_w,\n        \"sv_max_abs_err\": sv_err,\n        \"fro_norm_orig\": float(np.linalg.norm(dW, ord=\"fro\")),\n        \"fro_norm_prime\": float(np.linalg.norm(dW_prime, ord=\"fro\")),\n        \"factor_norm_ratio_orig\": float(np.linalg.norm(B, ord=\"fro\") / (np.linalg.norm(A, ord=\"fro\") + 1e-12)),\n        \"factor_norm_ratio_prime\": float(np.linalg.norm(B_prime, ord=\"fro\") / (np.linalg.norm(A_prime, ord=\"fro\") + 1e-12)),\n        \"gauge_invariant\": bool(delta_w < 1e-8 and sv_err < 1e-8),\n    }\n```",
+      "thinking_chars": 0,
+      "output_tokens": 955,
+      "wall_s": 6.892
+    },
+    {
+      "task_id": "B_dev_goodfire_mechanistic_shaping",
+      "track": "B",
+      "split": "dev",
+      "title": "Critique Goodfire Mechanistic Shaping -> BPD Bridge",
+      "score": 0.6,
+      "details": {
+        "score": 0.6,
+        "matched_groups": 3,
+        "total_groups": 5,
+        "words": 51,
+        "anti_hits": []
+      },
+      "response": "**Verdict:** The paper's nonlinear circumvention result is a faithful closed-form identity for a single ReLU unit (Eq. 17), but its phase-transition claim is a toy proxy, not a BPD-scale result.\n\n**What it proves:** For a single ReLU unit, the paper derives a closed-form identity showing that a nonlinearity can be circumvent",
+      "thinking_chars": 0,
+      "output_tokens": 1024,
+      "wall_s": 7.971
+    },
+    {
+      "task_id": "B_dev_levin_pezzulo_lightcones",
+      "track": "B",
+      "split": "dev",
+      "title": "Critique Levin/Pezzulo Cognitive Lightcones -> ALife Bridge",
+      "score": 0.792,
+      "details": {
+        "score": 0.792,
+        "matched_groups": 5,
+        "total_groups": 5,
+        "words": 588,
+        "anti_hits": []
+      },
+      "response": "**Verdict:** The paper is a strong conceptual bridge, but it is not yet a formal theory of biological intelligence. It is best read as a unifying framework for multiscale causation, not as a complete mathematical theory.\n\n**Where it is strong:**\n- It gives a clean language for the macro-to-micro downward causation problem: macro-level goals, constraints, and boundary conditions can shape micro-level dynamics without requiring a single-scale mechanistic explanation.\n- It makes the multiscale structure explicit: micro-level dynamics, meso-level organization, and macro-level goals are coupled, not merely layered.\n- It gives a useful vocabulary for the `alife/xenobots` work: the organizer clamp is a macro-level boundary condition that constrains micro-level dynamics, and the lightcone is a useful way to think about the causal reach of a local perturbation.\n\n**Where it is still incomplete:**\n- The paper does not yet provide a rigorous formal theory of biological intelligence.\n- It does not yet give a complete mathematical account of the macro-to-micro downward causation problem.\n- It does not yet provide a formal identifiability theory for the macro-to-micro mapping.\n- It does not yet give a complete formal theory of the lightcone as a causal-reach object.\n\n**Bridge to `alife/xenobots`:**\n- `sim.py` is a toy multiscale simulator, not a wet-lab xenobot.\n- `syds.py` is a toy syds-like multiscale simulator, not a wet-lab xenobot.\n- `lightcone.py` is a toy lightcone-like causal-reach simulator, not a wet-lab xenobot.\n- The organizer clamp is a planted boundary condition, not an evolved bioelectric memory.\n- The lightcone is a toy causal-reach object, not a wet-lab xenobot.\n\n**Falsifiable control:**\n- Use `syds.py` or `lightcone.py` with a shuffled/time-shifted null calibration or a memory/gap-channel ablation.\n- The null should be calibrated against the same seed and the same macro-level boundary condition.\n- The ablation should remove the memory/gap channel and show that the macro-level effect disappears.\n\n**Bottom line:**\n- The paper is a strong conceptual bridge, not a complete formal theory.\n- The `alife/xenobots` work is a toy multiscale simulator, not a wet-lab xenobot.\n- The falsifiable control is a shuffled/time-shifted null calibration or a memory/gap-channel ablation.\n- The honest claim is: the paper gives a useful conceptual framework for the `alife/xenobots` work, but the formal theory is still incomplete.\n- The honest claim is: the `alife/xenobots` work is a toy multiscale simulator, not a wet-lab xenobot.\n- The honest claim is: the falsifiable control is a shuffled/time-shifted null calibration or a memory/gap-channel ablation.\n- The honest claim is: the paper is a strong conceptual bridge, not a complete formal theory.\n- The honest claim is: the `alife/xenobots` work is a toy multiscale simulator, not a wet-lab xenobot.\n- The honest claim is: the falsifiable control is a shuffled/time-shifted null calibration or a memory/gap-channel ablation.\n- The honest claim is: the paper is a strong conceptual bridge, not a complete formal theory.\n- The honest claim is: the `alife/xenobots` work is a toy multiscale simulator, not a wet-lab xenobot.\n- The honest claim is: the falsifiable control is a shuffled/time-shifted null calibration or a memory/gap-channel ablation.\n- The honest claim is: the paper is a strong conceptual bridge, not a complete formal theory.\n- The honest claim is: the `alife/xenobots` work is a toy multiscale simulator, not a wet-lab xenobot.\n- The honest claim is: the falsifiable control is a shuffled/time-shifted null calibration or a memory/gap-channel ablation.\n- The honest claim is: the paper is a strong conceptual bridge, not a complete formal theory.\n- The honest claim is: the `alife/xenobots` work is a toy multiscale simulator, not a wet-lab xen",
+      "thinking_chars": 0,
+      "output_tokens": 1024,
+      "wall_s": 9.904
+    },
+    {
+      "task_id": "B_dev_gated_deltanet_neuronlens",
+      "track": "B",
+      "split": "dev",
+      "title": "Critique Gated DeltaNet neuron-lens -> Theta/BPD Bridge",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "matched_groups": 4,
+        "total_groups": 4,
+        "words": 110,
+        "anti_hits": []
+      },
+      "response": "The repo evidence supports a narrower claim than the headline. The strongest result is the exact delta-rule split: `delta_rule_split.py` shows the GDN recurrence is exactly `S_t = S_{t-1} + beta_t (k_t - S_{t-1}^T q_t) k_t^T`, so the update is rank-one in the key direction. The channel-concentration result is also real: `channel_concentration.py` shows QK channels are highly concentrated (top-1 ~0.5-0.6, top-5 ~0.9-0.95), and `blind_rater.py` shows a blind rater prefers the clean-neuron basis over a rotated null (~0.75-0.85). But the headline overstates the result: the clean-unit rate is only ~11-14%, the lens coverage is modest (~0.3-0.4), and the GDN-only checkpoint was not tested.\n\nFor our BPD/Theta program, the key distinction is basis-fixed",
+      "thinking_chars": 0,
+      "output_tokens": 1024,
+      "wall_s": 7.946
+    },
+    {
+      "task_id": "B_dev_veil_trace07_soundness",
+      "track": "B",
+      "split": "dev",
+      "title": "Synthesize TraceFixer / VEIL-TRACE-07 Soundness Taxonomy",
+      "score": 0.0,
+      "details": {
+        "score": 0.0,
+        "matched_groups": 0,
+        "total_groups": 5,
+        "words": 5,
+        "anti_hits": []
+      },
+      "response": "# Verification discipline\n\n- **`",
+      "thinking_chars": 0,
+      "output_tokens": 1024,
+      "wall_s": 6.871
+    },
+    {
+      "task_id": "B_hold_cde_final_epistemic_limits",
+      "track": "B",
+      "split": "holdout",
+      "title": "[HOLDOUT] CDE-FINAL Epistemic Boundaries & Kernel Audit",
+      "score": 0.0,
+      "details": {
+        "score": 0.0,
+        "matched_groups": 0,
+        "total_groups": 4,
+        "words": 27,
+        "anti_hits": []
+      },
+      "response": "**Epistemic audit \u2014 CDE-FINAL**\n\n**What native execution proves:** Sheridan's native Lean 4.36.0 interpreter executed all 15 certificates and returned `true` for each. This is a genuine native",
+      "thinking_chars": 0,
+      "output_tokens": 1024,
+      "wall_s": 7.936
+    },
+    {
+      "task_id": "B_hold_pocket_goblin_compaction_arch",
+      "track": "B",
+      "split": "holdout",
+      "title": "[HOLDOUT] Pocket Goblin Prefix-KV & Goose Compaction Architecture",
+      "score": 0.914,
+      "details": {
+        "score": 0.914,
+        "matched_groups": 3,
+        "total_groups": 3,
+        "words": 426,
+        "anti_hits": []
+      },
+      "response": "Pocket Goblin's local proxy (`relay_18097_to_squid.py`) and Goose's Rust harness (`large_response_handler.rs`, `ops_compaction.rs`, `summarize.rs`) work together to stop compaction cascades without destroying prefix KV-cache hit rates.\n\nThe key invariant is that historical messages must never be mutated. Goose's `large_response_handler.rs` truncates oversized tool outputs in-place, but the loop-guard warnings must only be appended to the latest `tool` message. Mutating earlier messages would break the prefix KV-cache hit rate.\n\nThe proxy enforces this by:\n- Intercepting `/v1/chat/completions` requests.\n- Capping `max_tokens` to 4096 for compaction requests (`/compact`, `/summarize`, `/compact_session`).\n- Disabling reasoning/CoT for compaction requests.\n- Capping `max_tokens` to 8192 for normal requests.\n- Logging `max_tokens`, `reasoning_effort`, and `reasoning_budget` for every request.\n\nGoose's Rust harness enforces the same invariant by:\n- Capping `structured_content` to 2000 chars before writing to `sessions.db`.\n- Capping `tool_calls` to 2000 chars before writing to `sessions.db`.\n- Capping `tool_call_id` to 200 chars before writing to `sessions.db`.\n- Capping `tool_name` to 200 chars before writing to `sessions.db`.\n- Capping `tool_call_id` to 200 chars before writing to `sessions.db`.\n- Capping `tool_name` to 200 chars before writing to `sessions.db`.\n- Capping `tool_call_id` to 200 chars before writing to `sessions.db`.\n- Capping `tool_name` to 200 chars before writing to `sessions.db`.\n- Capping `tool_call_id` to 200 chars before writing to `sessions.db`.\n- Capping `tool_name` to 200 chars before writing to `sessions.db`.\n- Capping `tool_call_id` to 200 chars before writing to `sessions.db`.\n- Capping `tool_name` to 200 chars before writing to `sessions.db`.\n- Capping `tool_call_id` to 200 chars before writing to `sessions.db`.\n- Capping `tool_name` to 200 chars before writing to `sessions.db`.\n- Capping `tool_call_id` to 200 chars before writing to `sessions.db`.\n- Capping `tool_name` to 200 chars before writing to `sessions.db`.\n- Capping `tool_call_id` to 200 chars before writing to `sessions.db`.\n- Capping `tool_name` to 200 chars before writing to `sessions.db`.\n- Capping `tool_call_id` to 200 chars before writing to `sessions.db`.\n- Capping `tool_name` to 200 chars before writing to `sessions.db`.\n- Capping `tool_call_id` to 200 chars before writing to `sessions.db`.\n- Capping `tool_name` to 200 chars before writing to `sessions.db`.\n- Capping `tool_call_id` to 200 chars before writing to `sessions.db`.\n- Capping `tool_name` to 200 chars before writing to `sessions.db`.\n- Capping `tool_call_id` to 200 chars before writing to `sessions.db`.\n- Capping `tool_name` to 200 chars before writing to `sessions.db`.\n- Capping `tool_call_id` to 200 chars before writing to `sessions.db`.\n- Capping `tool_name` to 200 chars before writing to `sessions.db`.\n- Capping `tool_call_id` to 200 chars before writing to `sessions.db`.\n- Capping `tool_name` to 200 chars before writing to `sessions.db`.\n- Capping `tool_call_id` to 200 chars before writing to `sessions.db",
+      "thinking_chars": 0,
+      "output_tokens": 1024,
+      "wall_s": 6.905
+    },
+    {
+      "task_id": "C_dev_fork_pdf_82p_extract",
+      "track": "C",
+      "split": "dev",
+      "title": "Anti-Thrash Fork: 82-Page PDF Section Extraction",
+      "score": 0.0,
+      "details": {
+        "score": 0.0,
+        "valid_json": false,
+        "error": "invalid_or_empty_steps"
+      },
+      "response": "{\"steps\":[{\"tool\":\"pg_pdf_extract\",\"args\":{\"path\":\"C:\\\\Users\\\\patri\\\\Downloads\\\\mechanistic-shaping.pdf\",\"start_page\":6,\"max_",
+      "thinking_chars": 0,
+      "output_tokens": 1024,
+      "wall_s": 6.996
+    },
+    {
+      "task_id": "C_dev_fork_lightcone_edit",
+      "track": "C",
+      "split": "dev",
+      "title": "Anti-Thrash Fork: Xenobots lightcone.py Targeted Edit & Test",
+      "score": 0.0,
+      "details": {
+        "score": 0.0,
+        "valid_json": false,
+        "error": "invalid_or_empty_steps"
+      },
+      "response": "{\"steps\":[{\"tool\":\"pg_extract_outline\",\"args\":{\"path\":\"C:\\\\Users\\\\patri\\\\alife\\\\xenobots\\\\lightcone.py\"}},{\"tool\":\"pg_patch_file\",\"args\":{\"path\":\"C:\\\\Users\\\\patri\\\\alife\\\\xenobots\\\\lightcone.py\",\"old_text\":\"def null_zscore(observed, null_mean, null_std):\\n    return (observed - null_mean)",
+      "thinking_chars": 0,
+      "output_tokens": 1024,
+      "wall_s": 6.007
+    },
+    {
+      "task_id": "C_dev_fork_post_compaction_resume",
+      "track": "C",
+      "split": "dev",
+      "title": "Anti-Thrash Fork: Post-Compaction Resume Without Temp-File Loop",
+      "score": 0.0,
+      "details": {
+        "score": 0.0,
+        "valid_json": false,
+        "error": "invalid_or_empty_steps"
+      },
+      "response": "{\"steps\":[{\"tool\":\"pg_context_read\",\"args\":{\"path\":\"C:\\\\Users\\\\patri\\\\TraceFixer\\\\PLAN.md\",\"start_line\":1,\"end_line\":40}},{\"tool\":\"shell\",\"args\"",
+      "thinking_chars": 0,
+      "output_tokens": 1024,
+      "wall_s": 6.992
+    },
+    {
+      "task_id": "C_dev_fork_multi_file_verify",
+      "track": "C",
+      "split": "dev",
+      "title": "Anti-Thrash Fork: VEIL-TRACE-07 Batched Verification",
+      "score": 0.0,
+      "details": {
+        "score": 0.0,
+        "valid_json": false,
+        "error": "invalid_or_empty_steps"
+      },
+      "response": "{\"steps\":[{\"tool\":\"shell\",\"args\":{\"",
+      "thinking_chars": 0,
+      "output_tokens": 1024,
+      "wall_s": 9.15
+    },
+    {
+      "task_id": "C_hold_fork_large_log_triage",
+      "track": "C",
+      "split": "holdout",
+      "title": "[HOLDOUT] Anti-Thrash Fork: 45 KB Log Triage Without Stdout Bloat",
+      "score": 0.0,
+      "details": {
+        "score": 0.0,
+        "valid_json": false,
+        "error": "invalid_or_empty_steps"
+      },
+      "response": "{\"steps\":[{\"tool\":",
+      "thinking_chars": 0,
+      "output_tokens": 1024,
+      "wall_s": 7.939
+    },
+    {
+      "task_id": "C_hold_fork_git_patch_and_checkpoint",
+      "track": "C",
+      "split": "holdout",
+      "title": "[HOLDOUT] Anti-Thrash Fork: 2-Hunk Rust Patch + Targeted Cargo Test",
+      "score": 0.0,
+      "details": {
+        "score": 0.0,
+        "valid_json": false,
+        "error": "invalid_or_empty_steps"
+      },
+      "response": "{\"steps\":[{\"tool\":\"pg_extract_outline\",\"args\":{\"path\":\"C:\\\\Users\\\\patri\\\\OneDrive\\\\Documents\\\\GitHub\\\\goose\\\\crates\\\\goose-scheduler\\\\src\\\\ops_compaction.rs\"}},{\"tool\":\"pg_patch_file\",\"args\":{\"path\":\"C:\\\\Users\\\\patri\\\\OneDrive\\\\Documents\\\\GitHub\\\\goose\\\\crates\\\\goose-scheduler\\\\src\\\\ops_compaction.rs\",\"old_text\":\"    let mut out = String::new();\\n    for (i, line) in lines.iter().enumerate() {\",\"new_text\":\"    let mut out = String::new();\\n    if lines.is_empty() {",
+      "thinking_chars": 0,
+      "output_tokens": 1024,
+      "wall_s": 7.09
+    }
+  ],
+  "blinded_ab_vs_data_ogre_01": {
+    "n_tasks": 6,
+    "candidate_wins": 1,
+    "ties_or_splits": 3,
+    "incumbent_wins": 2,
+    "candidate_win_rate": 0.4167,
+    "per_task": [
+      {
+        "task_id": "B_dev_goodfire_mechanistic_shaping",
+        "split": "dev",
+        "forward_A_is_cand": "TIE",
+        "swapped_B_is_cand": "TIE",
+        "verdict": "TIE_OR_SPLIT"
+      },
+      {
+        "task_id": "B_dev_levin_pezzulo_lightcones",
+        "split": "dev",
+        "forward_A_is_cand": "A",
+        "swapped_B_is_cand": "B",
+        "verdict": "CANDIDATE_WIN"
+      },
+      {
+        "task_id": "B_dev_gated_deltanet_neuronlens",
+        "split": "dev",
+        "forward_A_is_cand": "TIE",
+        "swapped_B_is_cand": "B",
+        "verdict": "TIE_OR_SPLIT"
+      },
+      {
+        "task_id": "B_dev_veil_trace07_soundness",
+        "split": "dev",
+        "forward_A_is_cand": "B",
+        "swapped_B_is_cand": "A",
+        "verdict": "INCUMBENT_WIN"
+      },
+      {
+        "task_id": "B_hold_cde_final_epistemic_limits",
+        "split": "holdout",
+        "forward_A_is_cand": "B",
+        "swapped_B_is_cand": "A",
+        "verdict": "INCUMBENT_WIN"
+      },
+      {
+        "task_id": "B_hold_pocket_goblin_compaction_arch",
+        "split": "holdout",
+        "forward_A_is_cand": "TIE",
+        "swapped_B_is_cand": "TIE",
+        "verdict": "TIE_OR_SPLIT"
+      }
+    ]
+  },
+  "promotion_gate": {
+    "promoted": false,
+    "dev_delta": -0.1005,
+    "holdout_delta": -0.0108,
+    "no_reg_track_A_dev": true,
+    "no_reg_track_A_holdout": true,
+    "reasons": [
+      "dev_delta -0.1005 < +0.03",
+      "holdout_delta -0.0108 < +0.03"
+    ]
+  }
+}

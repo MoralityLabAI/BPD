@@ -1,0 +1,248 @@
+{
+  "experiment": "DATA-OGRE-02-hillclimb",
+  "timestamp_utc": "2026-12-16T16:37:34Z",
+  "free_model": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+  "spend_before_usd": 0.0,
+  "spend_after_usd": 0.0,
+  "zero_spend_verified": true,
+  "untuned_control": {
+    "name": "inkling-2-mini-untuned",
+    "dev": {
+      "n": 12,
+      "track_A": 0.5,
+      "track_B": 0.75,
+      "track_C": 0.75,
+      "composite": 0.625,
+      "track_A_passed": 2,
+      "track_A_total": 4
+    },
+    "holdout": {
+      "n": 6,
+      "track_A": 0.5,
+      "track_B": 0.5,
+      "track_C": 1.0,
+      "composite": 0.625,
+      "track_A_passed": 1,
+      "track_A_total": 2
+    }
+  },
+  "candidates": [
+    {
+      "candidate": "data-ogre-02-r8-sft",
+      "rank": 8,
+      "method": "balanced_sft_2ep",
+      "dev": {
+        "n": 12,
+        "track_A": 0.75,
+        "track_B": 0.9375,
+        "track_C": 1.0,
+        "composite": 0.8594,
+        "track_A_passed": 3,
+        "track_A_total": 4
+      },
+      "holdout": {
+        "n": 6,
+        "track_A": 1.0,
+        "track_B": 1.0,
+        "track_C": 1.0,
+        "composite": 1.0,
+        "track_A_passed": 2,
+        "track_A_total": 2
+      },
+      "blinded_ab": {
+        "n_tasks": 6,
+        "candidate_wins": 1,
+        "ties_or_splits": 5,
+        "incumbent_wins": 0,
+        "candidate_win_rate": 0.5833,
+        "per_task": [
+          {
+            "task_id": "B_dev_goodfire_mechanistic_shaping",
+            "split": "dev",
+            "forward_A_is_cand": "TIE",
+            "swapped_B_is_cand": "TIE",
+            "verdict": "TIE_OR_SPLIT"
+          },
+          {
+            "task_id": "B_dev_levin_pezzulo_lightcones",
+            "split": "dev",
+            "forward_A_is_cand": "A",
+            "swapped_B_is_cand": "B",
+            "verdict": "CANDIDATE_WIN"
+          },
+          {
+            "task_id": "B_dev_gated_deltanet_neuronlens",
+            "split": "dev",
+            "forward_A_is_cand": "TIE",
+            "swapped_B_is_cand": "TIE",
+            "verdict": "TIE_OR_SPLIT"
+          },
+          {
+            "task_id": "B_dev_veil_trace07_soundness",
+            "split": "dev",
+            "forward_A_is_cand": "TIE",
+            "swapped_B_is_cand": "A",
+            "verdict": "TIE_OR_SPLIT"
+          },
+          {
+            "task_id": "B_hold_cde_final_epistemic_limits",
+            "split": "holdout",
+            "forward_A_is_cand": "TIE",
+            "swapped_B_is_cand": "TIE",
+            "verdict": "TIE_OR_SPLIT"
+          },
+          {
+            "task_id": "B_hold_pocket_goblin_compaction_arch",
+            "split": "holdout",
+            "forward_A_is_cand": "A",
+            "swapped_B_is_cand": "TIE",
+            "verdict": "TIE_OR_SPLIT"
+          }
+        ]
+      },
+      "gate": {
+        "promoted": true,
+        "dev_delta": 0.2344,
+        "holdout_delta": 0.375,
+        "no_reg_track_A_dev": true,
+        "no_reg_track_A_holdout": true,
+        "reasons": [
+          "PASSED_ALL_GATES"
+        ]
+      }
+    },
+    {
+      "candidate": "data-ogre-02-r32-sft-grpo",
+      "rank": 32,
+      "method": "balanced_sft_2ep_plus_dev_grpo_2rd",
+      "train_logs": {
+        "sft": [
+          {
+            "epoch": 1,
+            "steps": 10,
+            "n_examples": 76,
+            "wall_s": 632.8
+          },
+          {
+            "epoch": 2,
+            "steps": 10,
+            "n_examples": 76,
+            "wall_s": 106.95
+          }
+        ],
+        "grpo": [
+          {
+            "round": 1,
+            "n_datums": 32,
+            "mean_reward": 0.7134,
+            "wall_s": 95.5
+          },
+          {
+            "round": 2,
+            "n_datums": 32,
+            "mean_reward": 0.8438,
+            "wall_s": 54.43
+          }
+        ]
+      },
+      "dev": {
+        "n": 12,
+        "track_A": 0.75,
+        "track_B": 1.0,
+        "track_C": 1.0,
+        "composite": 0.875,
+        "track_A_passed": 3,
+        "track_A_total": 4
+      },
+      "holdout": {
+        "n": 6,
+        "track_A": 1.0,
+        "track_B": 1.0,
+        "track_C": 1.0,
+        "composite": 1.0,
+        "track_A_passed": 2,
+        "track_A_total": 2
+      },
+      "blinded_ab": {
+        "n_tasks": 6,
+        "candidate_wins": 1,
+        "ties_or_splits": 5,
+        "incumbent_wins": 0,
+        "candidate_win_rate": 0.5833,
+        "per_task": [
+          {
+            "task_id": "B_dev_goodfire_mechanistic_shaping",
+            "split": "dev",
+            "forward_A_is_cand": "TIE",
+            "swapped_B_is_cand": "TIE",
+            "verdict": "TIE_OR_SPLIT"
+          },
+          {
+            "task_id": "B_dev_levin_pezzulo_lightcones",
+            "split": "dev",
+            "forward_A_is_cand": "A",
+            "swapped_B_is_cand": "B",
+            "verdict": "CANDIDATE_WIN"
+          },
+          {
+            "task_id": "B_dev_gated_deltanet_neuronlens",
+            "split": "dev",
+            "forward_A_is_cand": "TIE",
+            "swapped_B_is_cand": "TIE",
+            "verdict": "TIE_OR_SPLIT"
+          },
+          {
+            "task_id": "B_dev_veil_trace07_soundness",
+            "split": "dev",
+            "forward_A_is_cand": "TIE",
+            "swapped_B_is_cand": "A",
+            "verdict": "TIE_OR_SPLIT"
+          },
+          {
+            "task_id": "B_hold_cde_final_epistemic_limits",
+            "split": "holdout",
+            "forward_A_is_cand": "TIE",
+            "swapped_B_is_cand": "TIE",
+            "verdict": "TIE_OR_SPLIT"
+          },
+          {
+            "task_id": "B_hold_pocket_goblin_compaction_arch",
+            "split": "holdout",
+            "forward_A_is_cand": "TIE",
+            "swapped_B_is_cand": "B",
+            "verdict": "TIE_OR_SPLIT"
+          }
+        ]
+      },
+      "gate": {
+        "promoted": true,
+        "dev_delta": 0.25,
+        "holdout_delta": 0.375,
+        "no_reg_track_A_dev": true,
+        "no_reg_track_A_holdout": true,
+        "reasons": [
+          "PASSED_ALL_GATES"
+        ]
+      }
+    }
+  ],
+  "champion_export": {
+    "exported": true,
+    "tinker_uri": "tinker://d575fff7-f684-5d53-a201-09c37fb184f3:train:1/external_weights/data-ogre-02-r32-sft-grpo-ext",
+    "export_dir": "<USER_HOME>\\tools\\data_ogre_02_exports\\data-ogre-02-r32-sft-grpo",
+    "adapter_bytes": 1484522693,
+    "adapter_sha256": "da40864e5fc54244d40e23722dc1c5a40b8ddd19d1a5eba444ebcd253599d666",
+    "has_config": true,
+    "files": {
+      "adapter_config.json": {
+        "bytes": 934,
+        "sha256": "7c4821f8f443de1d52d092093c5bdb57bafcfe431bd83b0c28b51852283a86bd"
+      },
+      "adapter_model.safetensors": {
+        "bytes": 1484522693,
+        "sha256": "da40864e5fc54244d40e23722dc1c5a40b8ddd19d1a5eba444ebcd253599d666"
+      }
+    },
+    "champion": "data-ogre-02-r32-sft-grpo"
+  }
+}

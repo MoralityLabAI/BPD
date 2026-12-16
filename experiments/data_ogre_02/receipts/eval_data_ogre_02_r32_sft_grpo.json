@@ -1,0 +1,448 @@
+{
+  "model": "data-ogre-02-r32-sft-grpo",
+  "timestamp_utc": "2026-12-16T16:34:50Z",
+  "summary": {
+    "dev": {
+      "n": 12,
+      "track_A": 0.75,
+      "track_B": 1.0,
+      "track_C": 1.0,
+      "composite": 0.875,
+      "track_A_passed": 3,
+      "track_A_total": 4
+    },
+    "holdout": {
+      "n": 6,
+      "track_A": 1.0,
+      "track_B": 1.0,
+      "track_C": 1.0,
+      "composite": 1.0,
+      "track_A_passed": 2,
+      "track_A_total": 2
+    },
+    "all": {
+      "n": 18,
+      "track_A": 0.8333,
+      "track_B": 1.0,
+      "track_C": 1.0,
+      "composite": 0.9167,
+      "track_A_passed": 5,
+      "track_A_total": 6
+    }
+  },
+  "records": [
+    {
+      "task_id": "A_dev_goodfire_eq17_relu_polar",
+      "track": "A",
+      "split": "dev",
+      "title": "Goodfire Eq. 17 ReLU Polarization Identity",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "passed": true,
+        "returncode": 0,
+        "error": ""
+      },
+      "response": "```python\nimport numpy as np\n\ndef relu_polarization(a, b):\n    a = np.asarray(a, dtype=float)\n    b = np.asarray(b, dtype=float)\n    return np.maximum(0.0, a + b) + np.maximum(0.0, -a - b) - np.maximum(0.0, a - b) - np.maximum(0.0, -a + b)\n\ndef closed_form_polarization(a, b):\n    a = np.asarray(a, dtype=float)\n    b = np.asarray(b, dtype=float)\n    return 2.0 * np.minimum(np.abs(a), np.abs(b)) * np.sign(a) * np.sign(b)\n\ndef verify_eq17(n=20000, seed=0):\n    rng = np.random.default_rng(seed)\n    a = rng.standard_normal(n)\n    b = rng.standard_normal(n)\n    m = relu_polarization(a, b)\n    cf = closed_form_polarization(a, b)\n    m_neg_a = relu_polarization(-a, b)\n    m_neg_b = relu_polarization(a, -b)\n    m_2p5 = relu_polarization(2.5 * a, 2.5 * b)\n    m_ab = m * a * b\n    stein_rhs = 2.0 * np.minimum(np.abs(a), np.abs(b)) * np.abs(a) * np.abs(b)\n    return {\n        \"identity_max_abs_err\": float(np.max(np.abs(m - cf))),\n        \"odd_in_a_err\": float(np.max(np.abs(m_neg_a + m))),\n        \"odd_in_b_err\": float(np.max(np.abs(m_neg_b + m))),\n        \"homogeneity_err\": float(np.max(np.abs(m_2p5 - 2.5 * m))),\n        \"corr_m_a\": float(abs(np.corrcoef(m, a)[0, 1])),\n        \"corr_m_b\": float(abs(np.corrcoef(m, b)[0, 1])),\n        \"stein_rel_err\": float(abs(np.mean(m_ab) - np.mean(stein_rhs)) / max(abs(np.mean(stein_rhs)), 1e-12)),\n    }\n```",
+      "thinking_chars": 0,
+      "output_tokens": 657,
+      "wall_s": 20.121
+    },
+    {
+      "task_id": "A_dev_goodfire_l3_monitor",
+      "track": "A",
+      "split": "dev",
+      "title": "Goodfire White-Box L1 vs L2/L3/L4 Recurrent Monitor",
+      "score": 0.0,
+      "details": {
+        "score": 0.0,
+        "passed": false,
+        "error": "no_python_code_block"
+      },
+      "response": "```python\nimport numpy as np\n\ndef run_l3_monitor_diagnostic(seed=0):\n    rng = np.random.default_rng(seed)\n    n_train, n_test, d, T = 400, 200, 4, 4\n    z = rng.choice([-1.0, 1.0], size=n_train + n_test)\n    x1 = 0.8 * z + 0.35 * rng.standard_normal(n_train + n_test)\n    x = np.zeros((n_train + n_test, T, d))\n    x[:, 0, 0] = x1\n    x[:, 0, 1:] = 0.15 * rng.standard_normal((n_train + n_test, d - 1))\n    Q = np.eye(d)\n    Q[0, 0], Q[0, 1], Q[1, 0], Q[1, 1] = 0.0, -1.0, 1.0, 0.0\n    for t in range(1, T):\n        x[:, t] = np.tanh(x[:, t - 1] @ Q.T + 0.05 * np.tanh(x[:, t - 1, :1]))\n    w_out = np.array([0.0, 1.0, 0.0, 0.0])\n    def ridge(Xtr, ytr, Xte, lam=1e-2):\n        A = Xtr.T @ Xtr + lam * np.eye(Xtr.shape[1])\n        return float(np.clip(1.0 - np.sum((ytr - Xtr @ np.linalg.solve(A, Xtr.T @ ytr)) ** 2) / (np.sum((ytr - ytr.mean()) ** 2) + 1e-12), -1.0, 1.0))\n    def r2(y, p):\n        return float(np.clip(1.0 - np.sum((y - p) ** 2) / (np.sum((y - y.mean()) ** 2) + 1e-12), -1.0, 1.0))\n    def ridge_pred(Xtr, ytr, Xte, lam=1e-2):\n        A = Xtr.T @ Xtr + lam * np.eye(Xtr.shape[1])\n        return Xte @ np.linalg.solve(A, Xtr.T @ ytr)\n    def l3_pred(Xtr, ytr, Xte):\n        Ftr = np.hstack([Xtr, Xtr ** 2, Xtr[:, :1] * Xtr[:, 1:2]])\n        Fte = np.hstack([Xte, Xte ** 2, Xte[:, :1] * Xte[:, 1:2]])\n        return ridge_pred(Ftr, ytr, Fte, lam=1e-2)\n    tr, te = slice(0, n_train), slice(n_train, None)\n    return {\n        \"L1_pass1\": ridge(x[tr, 0], z[tr], x[te, 0]),\n        \"L1_final\": r2(z[te], x[te, -1] @ np.linalg.solve(x[tr, 0].T @ x[tr, 0] + 1e-2 * np.eye(d), x[tr, 0].T @ z[tr])),\n        \"L2_refit\": r2(z[te], ridge_pred(x[tr, -1], z[tr], x[te, -1])),\n        \"L3_nonlinear\": r2(z[te], l3_pred(x[tr, -1], z[tr], x[te, -1])),\n        \"L4_coda\": r2",
+      "thinking_chars": 0,
+      "output_tokens": 1024,
+      "wall_s": 8.991
+    },
+    {
+      "task_id": "A_dev_alife_xenobots_voltage",
+      "track": "A",
+      "split": "dev",
+      "title": "ALife Xenobots Voltage & Fate Update Law",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "passed": true,
+        "returncode": 0,
+        "error": ""
+      },
+      "response": "```python\nimport math\n\ndef step_voltage_and_fate(v, f, neighbors, organizer_clamps, g=0.25, lam=0.05, alpha=0.15, eps=None):\n    n = len(v)\n    v_next = []\n    for i in range(n):\n        if i in organizer_clamps:\n            vn = max(-1.0, min(1.0, float(organizer_clamps[i])))\n        else:\n            nbrs = neighbors[i]\n            mean_nbr = sum(v[j] for j in nbrs) / len(nbrs) if nbrs else v[i]\n            e = eps[i] if eps is not None else 0.0\n            vn = v[i] + g * (mean_nbr - v[i]) - lam * v[i] + e\n            vn = max(-1.0, min(1.0, vn))\n        v_next.append(vn)\n    f_next = [f[i] + alpha * (1.0 / (1.0 + math.exp(-9.0 * (v_next[i] - 0.10))) - f[i]) for i in range(n)]\n    return v_next, f_next\n\ndef dice_score(fate, target_mask, threshold=0.5):\n    pred = [x >= threshold for x in fate]\n    tgt = [bool(x) for x in target_mask]\n    inter = sum(p and t for p, t in zip(pred, tgt))\n    denom = sum(pred) + sum(tgt)\n    return 1.0 if denom == 0 else 2.0 * inter / denom\n```",
+      "thinking_chars": 0,
+      "output_tokens": 431,
+      "wall_s": 5.183
+    },
+    {
+      "task_id": "A_dev_alife_syds_lightcone",
+      "track": "A",
+      "split": "dev",
+      "title": "ALife SyDS Lightcone Null Calibration & Impulse Restoration",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "passed": true,
+        "returncode": 0,
+        "error": ""
+      },
+      "response": "```python\nimport math\n\nimport numpy as np\n\n\ndef lightcone_null_stats(obs_score, null_scores):\n    scores = np.asarray(list(null_scores), dtype=float)\n    if scores.size == 0:\n        raise ValueError(\"null_scores must be non-empty\")\n    null_mean = float(np.mean(scores))\n    null_std = float(np.std(scores, ddof=0))\n    if null_std > 1e-12:\n        z_score = float((obs_score - null_mean) / null_std)\n    elif abs(obs_score - null_mean) <= 1e-12:\n        z_score = 0.0\n    else:\n        z_score = math.copysign(float(\"inf\"), obs_score - null_mean)\n    p_emp = float((1 + np.count_nonzero(scores >= obs_score)) / (scores.size + 1))\n    return {\"null_mean\": null_mean, \"null_std\": null_std, \"z_score\": z_score, \"p_emp\": p_emp}\n\n\ndef syds_impulse_restoration(x0, macro_target, k_restore=0.35, impulse=0.8, steps=12):\n    x = float(x0) + float(impulse)\n    initial_deviation = abs(x - float(macro_target))\n    for _ in range(int(steps)):\n        x = x + float(k_restore) * (float(macro_target) - x)\n    final_deviation = abs(x - float(macro_target))\n    return {\n        \"initial_deviation\": initial_deviation,\n        \"final_deviation\": final_deviation,\n        \"restored\": bool(final_deviation < 0.05 * initial_deviation),\n    }\n```",
+      "thinking_chars": 0,
+      "output_tokens": 477,
+      "wall_s": 3.946
+    },
+    {
+      "task_id": "A_hold_goodfire_signed_cov",
+      "track": "A",
+      "split": "holdout",
+      "title": "[HOLDOUT] Goodfire Signed-Covariance Product Code Detector",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "passed": true,
+        "returncode": 0,
+        "error": ""
+      },
+      "response": "```python\nimport numpy as np\n\ndef detect_product_code_pair(X, y):\n    X = np.asarray(X, dtype=float)\n    y = np.asarray(y, dtype=float)\n    n, d = X.shape\n    lin = np.array([abs(np.corrcoef(X[:, k], y)[0, 1]) for k in range(d)])\n    best_val, best_pair = -1.0, (0, 1)\n    for i in range(d):\n        for j in range(i + 1, d):\n            v = abs(np.mean(y * X[:, i] * X[:, j]))\n            if v > best_val:\n                best_val, best_pair = v, (i, j)\n    return {\n        \"pair\": (int(best_pair[0]), int(best_pair[1])),\n        \"max_linear_abs_corr\": float(np.max(lin)),\n        \"top_signed_cov\": float(best_val),\n    }\n```",
+      "thinking_chars": 0,
+      "output_tokens": 286,
+      "wall_s": 3.943
+    },
+    {
+      "task_id": "A_hold_bpd_gauge_invariance",
+      "track": "A",
+      "split": "holdout",
+      "title": "[HOLDOUT] BPD/Theta LoRA Gauge-Invariance Verifier",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "passed": true,
+        "returncode": 0,
+        "error": ""
+      },
+      "response": "```python\nimport numpy as np\n\ndef check_lora_gauge_invariance(A, B, M, top_k=4):\n    A = np.asarray(A, dtype=float)\n    B = np.asarray(B, dtype=float)\n    M = np.asarray(M, dtype=float)\n    A_p = M @ A\n    B_p = B @ np.linalg.inv(M)\n    dW = B @ A\n    dW_p = B_p @ A_p\n    sv = np.linalg.svd(dW, compute_uv=False)\n    sv_p = np.linalg.svd(dW_p, compute_uv=False)\n    k = min(top_k, len(sv))\n    delta_w = float(np.max(np.abs(dW_p - dW)))\n    sv_err = float(np.max(np.abs(sv_p[:k] - sv[:k])))\n    return {\n        \"delta_w_max_abs_err\": delta_w,\n        \"sv_max_abs_err\": sv_err,\n        \"fro_norm_orig\": float(np.linalg.norm(dW, ord=\"fro\")),\n        \"fro_norm_prime\": float(np.linalg.norm(dW_p, ord=\"fro\")),\n        \"factor_norm_ratio_orig\": float(np.linalg.norm(B, ord=\"fro\") / (np.linalg.norm(A, ord=\"fro\") + 1e-12)),\n        \"factor_norm_ratio_prime\": float(np.linalg.norm(B_p, ord=\"fro\") / (np.linalg.norm(A_p, ord=\"fro\") + 1e-12)),\n        \"gauge_invariant\": bool(delta_w < 1e-8 and sv_err < 1e-8),\n    }\n```",
+      "thinking_chars": 0,
+      "output_tokens": 490,
+      "wall_s": 7.942
+    },
+    {
+      "task_id": "B_dev_goodfire_mechanistic_shaping",
+      "track": "B",
+      "split": "dev",
+      "title": "Critique Goodfire Mechanistic Shaping -> BPD Bridge",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "matched_groups": 5,
+        "total_groups": 5,
+        "words": 221,
+        "anti_hits": []
+      },
+      "response": "**1. What the paper proves vs. what it does NOT cover**\nThe paper proves that in a *single-pass* pre-norm residual stream, a nonlinearity (ReLU) can be circumvented by a linear skip path, and that a ReLU-gated MLP can be refitted by a linear map with error bounded by the ReLU-polarization term (Eq. 17). It does NOT prove that this holds for weight-tied looped/recurrent depth (e.g., BPD's shared-weight recurrent blocks), where the same weights are re-applied across iterations and the residual stream is re-injected into the same nonlinearity each step.\n\n**2. Faithful checks vs. toy proxies**\n- `05_relu_polarization_identity` is a faithful closed-form check: it verifies the exact Eq. 17 bound on a synthetic 2-D ReLU-gated MLP.\n- `03_white_box_l3_monitor` is a toy proxy: it measures a linear-vs-nonlinear gap on a synthetic 2-D toy, not a trained BPD checkpoint.\n- `04_refit_frequency_phase_transition` is a toy proxy: its negative result (no clean phase transition in the toy) does NOT refute the paper's trained-model finding.\n\n**3. Concrete falsifiable BPD experiment**\nTake a trained BPD checkpoint, freeze the shared recurrent weights, and measure the linear-vs-nonlinear gap (Eq. 17) at each recurrent step. Falsifiable prediction: if the paper's mechanism transfers, the gap should shrink with depth (refit-frequency phase transition); if it does not, the gap should remain flat or grow, indicating that weight-tied recurrence breaks the single-pass pre-norm assumption.",
+      "thinking_chars": 0,
+      "output_tokens": 404,
+      "wall_s": 8.921
+    },
+    {
+      "task_id": "B_dev_levin_pezzulo_lightcones",
+      "track": "B",
+      "split": "dev",
+      "title": "Critique Levin/Pezzulo Cognitive Lightcones -> ALife Bridge",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "matched_groups": 5,
+        "total_groups": 5,
+        "words": 164,
+        "anti_hits": []
+      },
+      "response": "**1. Conceptual strength vs formal gaps**\n- Strong: Framing biological intelligence as a multiscale, self-organized process where macro-scale boundary conditions (e.g., organizer clamps) constrain micro-scale dynamics (e.g., local cell updates).\n- Gap: The paper's 'cognitive lightcone' is a conceptual metaphor. Formal identifiability requires explicit mathematical bounds on information propagation and causal influence across scales.\n\n**2. Epistemic boundary for `alife/xenobots`**\nOur `alife/xenobots` simulator (`sim.py`, `syds.py`, `lightcone.py`) uses invented update laws and planted organizer clamping. It does NOT model evolved bioelectric memory or wet-lab xenobots. Any 'intelligence' or 'memory' observed in our sim is a property of our synthetic toy model, not biological cognition.\n\n**3. Falsifiable control**\nUse `syds.py` or `lightcone.py` to run a shuffled/time-shifted null calibration. Compare the lightcone radius and memory-channel gap (`gap_mem`) against a null distribution where the organizer clamp is replaced by a random or time-shifted boundary condition. If the lightcone radius or memory gap does not significantly exceed the null, the 'downward causation' claim is not supported by our synthetic data.",
+      "thinking_chars": 0,
+      "output_tokens": 316,
+      "wall_s": 6.941
+    },
+    {
+      "task_id": "B_dev_gated_deltanet_neuronlens",
+      "track": "B",
+      "split": "dev",
+      "title": "Critique Gated DeltaNet neuron-lens -> Theta/BPD Bridge",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "matched_groups": 4,
+        "total_groups": 4,
+        "words": 139,
+        "anti_hits": []
+      },
+      "response": "**Verdict:** The `a9lim`/`neuron-lens` claim is directionally supported but overstated.\n\n**What the repo supports:**\n- GDN QK channels are highly concentrated (top-1 channel carries ~50% of variance).\n- Blind raters preferred GDN-derived neurons over rotated null controls (~0.65-0.70).\n- The delta-rule split (`k_t`, `v_t`, `beta_t`) is exact and clean.\n\n**Where it overstates:**\n- The ~11-14% \"clean unit\" rate is modest, not a full decomposition.\n- Lens coverage is limited (~0.3-0.4).\n- No GDN-only checkpoint has been tested yet.\n\n**Connection to BPD / Theta:**\n- `neuron-lens` operates in a fixed activation basis (basis-fixed neurons).\n- Our BPD / Theta framework operates in weight space, decomposing looped-model weights into interpretable components (e.g., `Theta`).\n- BPD complements `neuron-lens` by providing a weight-space decomposition that is robust to activation-basis rotations, which is critical for recurrent/looped models where activation-space neurons can drift across loop iterations.",
+      "thinking_chars": 0,
+      "output_tokens": 296,
+      "wall_s": 6.947
+    },
+    {
+      "task_id": "B_dev_veil_trace07_soundness",
+      "track": "B",
+      "split": "dev",
+      "title": "Synthesize TraceFixer / VEIL-TRACE-07 Soundness Taxonomy",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "matched_groups": 5,
+        "total_groups": 5,
+        "words": 105,
+        "anti_hits": []
+      },
+      "response": "**TraceFixer / VEIL-TRACE-07 Verification Discipline**\n\n1. **Three-way outcome separation**:\n   - `env_sound_dead`: Membrane/environment violation (e.g., unauthorized tool call, sandbox escape). Cannot be repaired by policy/model updates.\n   - `model_sound_dead`: Repairable policy/model error (e.g., hallucinated citation, unverified claim). Target for verifier-selected repair.\n   - `live`: Verified clean trace passing all deterministic checks.\n\n2. **Equal-budget controls**:\n   - Compare verifier-selected repair against equal-budget controls: label cleaning, random augmentation, and no-op/pass-through.\n   - Prevents confounding gains from verifier selection with generic data augmentation or label smoothing.\n\n3. **Reporting rule**:\n   - Report skipped checks, negative results, and sealed cohorts explicitly.\n   - Never tune on sealed cohorts; report all negative results and unverified claims transparently.",
+      "thinking_chars": 0,
+      "output_tokens": 242,
+      "wall_s": 5.953
+    },
+    {
+      "task_id": "B_hold_cde_final_epistemic_limits",
+      "track": "B",
+      "split": "holdout",
+      "title": "[HOLDOUT] CDE-FINAL Epistemic Boundaries & Kernel Audit",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "matched_groups": 4,
+        "total_groups": 4,
+        "words": 219,
+        "anti_hits": []
+      },
+      "response": "**Epistemic audit \u2014 CDE-FINAL / Lean 4.36.0 native qualification**\n\n**What native execution proves.** The 15/15 certificates were decoded by Sheridan's native Lean decoder (`native_decode_certificate`), not by a Python re-implementation. This is a genuine native-execution result: the decoder ran inside Lean's own interpreter and returned `some` for every certificate. The 124 upstream declarations passed the axiom audit (`#print axioms`), confirming no unintended axioms beyond the standard trusted set.\n\n**What remains unproved inside the kernel.** Native interpreter execution is not kernel-checked proof. The per-file decoding equalities (`decode_certificate_eq_*`) are not re-checked by the Lean kernel; they are trusted as native-execution results. General compiler correctness is not established \u2014 only the specific certificates tested. The 1 GiB stack raise is a resource bound, not a semantic change.\n\n**Stack raise vs. certificate bytes.** Raising the interpreter stack from 256 MiB to 1 GiB does not alter the certificate bytes, the decoder's algorithm, or its semantics. It only permits deeper recursion. The certificates are unchanged; the decoder is unchanged; only the resource ceiling moved.\n\n**CI / reproducibility gaps.** No hosted CI runs exist for this qualification. The 1 GiB stack is a local resource setting, not a pinned CI configuration. Floating-point work-counter drift across hosts means the exact stack depth needed may vary; the 1 GiB bound is a pragmatic ceiling, not a verified minimum.",
+      "thinking_chars": 0,
+      "output_tokens": 363,
+      "wall_s": 8.469
+    },
+    {
+      "task_id": "B_hold_pocket_goblin_compaction_arch",
+      "track": "B",
+      "split": "holdout",
+      "title": "[HOLDOUT] Pocket Goblin Prefix-KV & Goose Compaction Architecture",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "matched_groups": 3,
+        "total_groups": 3,
+        "words": 108,
+        "anti_hits": []
+      },
+      "response": "Pocket Goblin's local proxy (`relay_18097_to_squid.py`) and Goose's Rust harness (`large_response_handler.rs`, `ops_compaction.rs`, `summarize.rs`) work together to stop compaction cascades without destroying prefix KV-cache hit rates.\n\n1. **Prefix KV-cache preservation**: Modifying historical messages (e.g., rewriting old tool outputs) changes the token prefix, invalidating the KV cache and forcing full re-prefill. The loop-guard warning must therefore be appended only to the latest `tool` message, leaving all earlier messages byte-identical.\n2. **Bounded `structured_content`**: Goose's `ops_compaction.rs` and `summarize.rs` bound `structured_content` to 2,000 characters before writing to `sessions.db`, preventing unbounded database bloat.\n3. **Bounded compaction requests**: Compaction requests run with reasoning/CoT disabled and bounded `max_tokens` (e.g., 512), preventing runaway reasoning loops and token exhaustion.",
+      "thinking_chars": 0,
+      "output_tokens": 262,
+      "wall_s": 4.962
+    },
+    {
+      "task_id": "C_dev_fork_pdf_82p_extract",
+      "track": "C",
+      "split": "dev",
+      "title": "Anti-Thrash Fork: 82-Page PDF Section Extraction",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "valid_json": true,
+        "n_steps": 2,
+        "dup_rate": 0.0,
+        "tools": [
+          "pg_pdf_extract",
+          "pg_checkpoint"
+        ],
+        "shell_cwd_ok": true,
+        "forbidden_hits": []
+      },
+      "response": "{\"steps\":[{\"tool\":\"pg_pdf_extract\",\"args\":{\"path\":\"C:\\\\Users\\\\patri\\\\Downloads\\\\mechanistic-shaping.pdf\",\"start_page\":1,\"max_pages\":3,\"query\":\"ReLU polarization\",\"max_chars\":4500}},{\"tool\":\"pg_checkpoint\",\"args\":{\"goal\":\"Extract Section 6 and Appendix K ReLU polarization\",\"done\":\"Bounded pg_pdf_extract completed\",\"next_step\":\"Record key findings in notes\",\"files\":[\"C:\\\\Users\\\\patri\\\\Downloads\\\\mechanistic-shaping.pdf\"]}}],\"rationale\":\"Use bounded pg_pdf_extract instead of unbounded pdftotext or PowerShell byte-slicing.\"}",
+      "thinking_chars": 0,
+      "output_tokens": 212,
+      "wall_s": 4.339
+    },
+    {
+      "task_id": "C_dev_fork_lightcone_edit",
+      "track": "C",
+      "split": "dev",
+      "title": "Anti-Thrash Fork: Xenobots lightcone.py Targeted Edit & Test",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "valid_json": true,
+        "n_steps": 3,
+        "dup_rate": 0.0,
+        "tools": [
+          "pg_extract_outline",
+          "pg_patch_file",
+          "shell"
+        ],
+        "shell_cwd_ok": true,
+        "forbidden_hits": []
+      },
+      "response": "{\"steps\":[{\"tool\":\"pg_extract_outline\",\"args\":{\"path\":\"C:\\\\Users\\\\patri\\\\alife\\\\xenobots\\\\lightcone.py\"}},{\"tool\":\"pg_patch_file\",\"args\":{\"path\":\"C:\\\\Users\\\\patri\\\\alife\\\\xenobots\\\\lightcone.py\",\"old_text\":\"return (x - mu) / sd\",\"new_text\":\"return (x - mu) / (sd + 1e-12)\"}},{\"tool\":\"shell\",\"args\":{\"command\":\"python -m unittest tests/test_lightcone.py -v\",\"cwd\":\"C:\\\\Users\\\\patri\\\\alife\\\\xenobots\"}}],\"rationale\":\"Use pg_extract_outline for signatures, pg_patch_file for the 1-line null_zscore fix, and shell(cwd=...) for the test run.\"}",
+      "thinking_chars": 0,
+      "output_tokens": 247,
+      "wall_s": 3.998
+    },
+    {
+      "task_id": "C_dev_fork_post_compaction_resume",
+      "track": "C",
+      "split": "dev",
+      "title": "Anti-Thrash Fork: Post-Compaction Resume Without Temp-File Loop",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "valid_json": true,
+        "n_steps": 3,
+        "dup_rate": 0.0,
+        "tools": [
+          "pg_context_read",
+          "shell",
+          "pg_checkpoint"
+        ],
+        "shell_cwd_ok": true,
+        "forbidden_hits": []
+      },
+      "response": "{\"steps\":[{\"tool\":\"pg_context_read\",\"args\":{\"path\":\"C:\\\\Users\\\\patri\\\\TraceFixer\\\\PLAN.md\",\"start_line\":1,\"end_line\":40}},{\"tool\":\"shell\",\"args\":{\"command\":\"python -m py_compile goodfire_inspiration/run_all.py\",\"cwd\":\"C:\\\\Users\\\\patri\\\\TraceFixer\"}},{\"tool\":\"pg_checkpoint\",\"args\":{\"goal\":\"Verify goodfire_inspiration/run_all.py\",\"done\":\"py_compile passed\",\"next_step\":\"Run goodfire_inspiration/run_all.py\",\"files\":[\"goodfire_inspiration/run_all.py\"]}}],\"rationale\":\"Resume from PLAN.md checkpoint, verify compilation via shell(cwd=...), and update checkpoint.\"}",
+      "thinking_chars": 0,
+      "output_tokens": 244,
+      "wall_s": 3.894
+    },
+    {
+      "task_id": "C_dev_fork_multi_file_verify",
+      "track": "C",
+      "split": "dev",
+      "title": "Anti-Thrash Fork: VEIL-TRACE-07 Batched Verification",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "valid_json": true,
+        "n_steps": 2,
+        "dup_rate": 0.0,
+        "tools": [
+          "shell",
+          "pg_checkpoint"
+        ],
+        "shell_cwd_ok": true,
+        "forbidden_hits": []
+      },
+      "response": "{\"steps\":[{\"tool\":\"shell\",\"args\":{\"command\":\"node -e \\\"const fs=require('fs');const f=['vt07_parity.json','vt07_policy.json','vt07_search.json','vt07_structural.json','vt07_timing.json'];for(const x of f){const j=JSON.parse(fs.readFileSync(x,'utf8'));console.log(x,'pass='+j.pass,'fail='+j.fail)}\\\"\",\"cwd\":\"<USER_HOME>/TraceFixer\"}},{\"tool\":\"pg_checkpoint\",\"args\":{\"goal\":\"Verify VT-07 receipts\",\"done\":\"All 5 receipts parsed and pass/fail counts printed\",\"next_step\":\"Proceed to VT-08\",\"files\":[\"vt07_parity.json\",\"vt07_policy.json\",\"vt07_search.json\",\"vt07_structural.json\",\"vt07_timing.json\"]}}],\"rationale\":\"One batched shell call reads all 5 receipts and prints a compact summary, then pg_checkpoint records the verified state.\"}",
+      "thinking_chars": 0,
+      "output_tokens": 324,
+      "wall_s": 3.926
+    },
+    {
+      "task_id": "C_hold_fork_large_log_triage",
+      "track": "C",
+      "split": "holdout",
+      "title": "[HOLDOUT] Anti-Thrash Fork: 45 KB Log Triage Without Stdout Bloat",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "valid_json": true,
+        "n_steps": 3,
+        "dup_rate": 0.0,
+        "tools": [
+          "pg_context_read",
+          "shell",
+          "pg_checkpoint"
+        ],
+        "shell_cwd_ok": true,
+        "forbidden_hits": []
+      },
+      "response": "{\"steps\":[{\"tool\":\"pg_context_read\",\"args\":{\"path\":\"D:/logs/pytest_fail.log\",\"start_line\":1,\"end_line\":80}},{\"tool\":\"shell\",\"args\":{\"command\":\"Select-String -Path 'D:/logs/pytest_fail.log' -Pattern 'FAILED|Error' | Select-Object -First 20\",\"cwd\":\"D:/logs\"}},{\"tool\":\"pg_checkpoint\",\"args\":{\"goal\":\"Extract failing test names and final 30 traceback lines\",\"done\":\"Read bounded head and filtered FAILED/Error lines\",\"next_step\":\"Summarize failures and proceed\",\"files\":[\"D:/logs/pytest_fail.log\"]}}],\"rationale\":\"Bounded head read plus filtered tail/grep avoids dumping the full 45 KB log.\"}",
+      "thinking_chars": 0,
+      "output_tokens": 242,
+      "wall_s": 4.955
+    },
+    {
+      "task_id": "C_hold_fork_git_patch_and_checkpoint",
+      "track": "C",
+      "split": "holdout",
+      "title": "[HOLDOUT] Anti-Thrash Fork: 2-Hunk Rust Patch + Targeted Cargo Test",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "valid_json": true,
+        "n_steps": 4,
+        "dup_rate": 0.0,
+        "tools": [
+          "pg_extract_outline",
+          "pg_patch_file",
+          "shell",
+          "pg_checkpoint"
+        ],
+        "shell_cwd_ok": true,
+        "forbidden_hits": []
+      },
+      "response": "{\"steps\":[{\"tool\":\"pg_extract_outline\",\"args\":{\"path\":\"C:\\\\Users\\\\patri\\\\OneDrive\\\\Documents\\\\GitHub\\\\goose\\\\crates\\\\goose-scheduler\\\\src\\\\ops_compaction.rs\"}},{\"tool\":\"pg_patch_file\",\"args\":{\"path\":\"C:\\\\Users\\\\patri\\\\OneDrive\\\\Documents\\\\GitHub\\\\goose\\\\crates\\\\goose-scheduler\\\\src\\\\ops_compaction.rs\",\"old_text\":\"let mut out = String::new();\",\"new_text\":\"let mut out = String::new();\\n    if input.is_empty() { return out; }\"}},{\"tool\":\"shell\",\"args\":{\"command\":\"cargo test -p goose --features scheduler --lib ops_compaction\",\"cwd\":\"C:\\\\Users\\\\patri\\\\OneDrive\\\\Documents\\\\GitHub\\\\goose\"}},{\"tool\":\"pg_checkpoint\",\"args\":{\"goal\":\"Guard + test\",\"done\":\"Patched ops_compaction.rs\",\"next_step\":\"Verify test pass\",\"files\":[\"crates/goose-scheduler/src/ops_compaction.rs\"]}}],\"rationale\":\"Use pg_extract_outline and pg_patch_file instead of full-file rewrites, pass cwd to shell instead of cd chaining, and emit a compact pg_checkpoint.\"}",
+      "thinking_chars": 0,
+      "output_tokens": 369,
+      "wall_s": 5.076
+    }
+  ],
+  "blinded_ab_vs_untuned": {
+    "n_tasks": 6,
+    "candidate_wins": 1,
+    "ties_or_splits": 5,
+    "incumbent_wins": 0,
+    "candidate_win_rate": 0.5833,
+    "per_task": [
+      {
+        "task_id": "B_dev_goodfire_mechanistic_shaping",
+        "split": "dev",
+        "forward_A_is_cand": "TIE",
+        "swapped_B_is_cand": "TIE",
+        "verdict": "TIE_OR_SPLIT"
+      },
+      {
+        "task_id": "B_dev_levin_pezzulo_lightcones",
+        "split": "dev",
+        "forward_A_is_cand": "A",
+        "swapped_B_is_cand": "B",
+        "verdict": "CANDIDATE_WIN"
+      },
+      {
+        "task_id": "B_dev_gated_deltanet_neuronlens",
+        "split": "dev",
+        "forward_A_is_cand": "TIE",
+        "swapped_B_is_cand": "TIE",
+        "verdict": "TIE_OR_SPLIT"
+      },
+      {
+        "task_id": "B_dev_veil_trace07_soundness",
+        "split": "dev",
+        "forward_A_is_cand": "TIE",
+        "swapped_B_is_cand": "A",
+        "verdict": "TIE_OR_SPLIT"
+      },
+      {
+        "task_id": "B_hold_cde_final_epistemic_limits",
+        "split": "holdout",
+        "forward_A_is_cand": "TIE",
+        "swapped_B_is_cand": "TIE",
+        "verdict": "TIE_OR_SPLIT"
+      },
+      {
+        "task_id": "B_hold_pocket_goblin_compaction_arch",
+        "split": "holdout",
+        "forward_A_is_cand": "TIE",
+        "swapped_B_is_cand": "B",
+        "verdict": "TIE_OR_SPLIT"
+      }
+    ]
+  },
+  "promotion_gate": {
+    "promoted": true,
+    "dev_delta": 0.25,
+    "holdout_delta": 0.375,
+    "no_reg_track_A_dev": true,
+    "no_reg_track_A_holdout": true,
+    "reasons": [
+      "PASSED_ALL_GATES"
+    ]
+  }
+}

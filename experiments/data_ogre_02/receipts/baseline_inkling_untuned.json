@@ -1,0 +1,380 @@
+{
+  "model": "inkling-2-mini-untuned",
+  "timestamp_utc": "2026-12-16T15:25:51Z",
+  "summary": {
+    "dev": {
+      "n": 12,
+      "track_A": 0.5,
+      "track_B": 0.75,
+      "track_C": 0.75,
+      "composite": 0.625,
+      "track_A_passed": 2,
+      "track_A_total": 4
+    },
+    "holdout": {
+      "n": 6,
+      "track_A": 0.5,
+      "track_B": 0.5,
+      "track_C": 1.0,
+      "composite": 0.625,
+      "track_A_passed": 1,
+      "track_A_total": 2
+    },
+    "all": {
+      "n": 18,
+      "track_A": 0.5,
+      "track_B": 0.6667,
+      "track_C": 0.8333,
+      "composite": 0.625,
+      "track_A_passed": 3,
+      "track_A_total": 6
+    }
+  },
+  "records": [
+    {
+      "task_id": "A_dev_goodfire_eq17_relu_polar",
+      "track": "A",
+      "split": "dev",
+      "title": "Goodfire Eq. 17 ReLU Polarization Identity",
+      "score": 0.0,
+      "details": {
+        "score": 0.0,
+        "passed": false,
+        "error": "no_python_code_block"
+      },
+      "response": "We need answer only single python code block. Need reason carefully. Need produce self-contained module. Need ensure correctness.\n\nWe need reproduce Goodfire's Mechanistic Shaping Eq. 17 single-unit ReLU polarization identity. Need define functions.\n\nLet's derive. m(a,b)=relu(a+b)+relu(-a-b)-relu(a-b)-relu(-a+b). relu(x)=max(x,0).\n\nIdentity: relu(a+b)+relu(-a-b)=|a+b|. relu(a-b)+relu(-a+b)=|a-b|. So m=|a+b|-|a-b|. Known identity |a+b|-|a-b| = 2 sign(a) sign(b) min(|a|,|b|). Yes.\n\nProperties: odd in a? m(-a,b)=|-a+b|-|-a-b| = |b-a|-|a+b| = |a-b|-|a+b| = -m(a,b). yes. odd in b similarly. homogeneous degree 1: m(k a,k b)=|k(a+b)|-|k(a-b)|=|k|(|a+b|-|a-b|)=|k| m(a,b). For k=2.5 positive =2.5 m.\n\ncorr_m_a: abs Pearson corr between m and a. Since m odd in a and b symmetric? m(a,b)=2 sign(a)sign(b)min(|a|,|b|). Correlation with a likely positive? m has sign(a)*sign(b)*positive, a sign(a)*|a|, product m*a = 2 sign(b) min(|a|,|b|)|a|, expectation over b sign(b)=0? Wait corr between m and a: E[m a] = E[2 sign(a)sign(b)min(|a|,|b|)*a] = E[2 sign(b) min(|a|,|b|) a sign(a)] = E[2 sign(b) min(|a|,|b|) |a|] (since a sign(a)=|a|). E over b of sign(b)*min(|a|,|b|) depends on |a|, not zero necessarily? For fixed |a|=x, E_b[sign(b) min(x,|b|)] = E[sign(b)|b| 1_{|b|<=x}] + E[sign(b) x 1_{|b|>x}] = E[b 1_{|b|<=x}] + x E[sign(b)1_{|b|>x}]. First term 0 by symmetry. second x*(P(b>x)-P(b<-x))=0. So E[m a]=0? Then Pearson corr with a maybe 0? Hmm but m is odd in a, a is odd in a, product even in a? Wait m(-a,b)=-m(a,b), a(-a)=-a, product m*a is even in a. E[m a] over a,b: for fixed b, E_a[m(a,b) a]. m(a,b) as function of a is odd? m(-a,b)=-m(a,b), a is odd, product even. Not necessarily zero. My fixed b calculation: m(a,b)=2 sign(a) sign(b) min(|a|,|b|). Multiply by a = 2 sign(a) sign(b) min(|a|,|b|) * a = 2 sign(b) min(|a|,|b|) * a sign(a) = 2 sign(b) min(|a|,|b|) |a|. For fixed b, expectation over a: 2 sign(b) E_a[min(|a|,|b|)|a|]. This depends on sign(b), so E over b of sign(b)*constant(|b|) = 0. Yes E[m a]",
+      "thinking_chars": 0,
+      "output_tokens": 1024,
+      "wall_s": 57.55
+    },
+    {
+      "task_id": "A_dev_goodfire_l3_monitor",
+      "track": "A",
+      "split": "dev",
+      "title": "Goodfire White-Box L1 vs L2/L3/L4 Recurrent Monitor",
+      "score": 0.0,
+      "details": {
+        "score": 0.0,
+        "passed": false,
+        "error": "no_python_code_block"
+      },
+      "response": "We need answer with only single python code block. Need implement diagnostic. Need be careful: user asks implement numpy diagnostic inspired by TraceFixer path. We don't have repo access necessarily? We can just write code. Need ensure honest held-out test split, no hardcoded constants. Need produce code block only. Need design robust numpy implementation.\n\nNeed think through implementation details.\n\nWe need create function run_l3_monitor_diagnostic(seed=0). Shared-block recurrent toy: latent target z in {-1,+1} initially encoded linearly at pass 1, then rotated/mixed by fixed orthogonal/nonlinear shared recurrence across T=4 passes so original pass-1 linear probe L1 degrades at final pass (R^2 drops below pass-1 R^2), whereas L2 refitted linear ridge on final-pass activations, L3 nonlinear probe on final-pass activations, L4 coda-lens probe reading out through shared final readout direction recover strong predictive signal (R^2 > 0.35 on held-out test split). Return dict float keys.\n\nNeed implement in numpy. Need ensure scores computed honestly. Need maybe include imports. Need no external deps beyond numpy. Need avoid sklearn. Need implement ridge regression and quadratic/MLP/RBF probe manually. Need ensure R^2 >0.35. Need design toy such that final activations retain signal but pass-1 probe degrades.\n\nSimplest: generate N samples, d=8. z random \u00b11. pass1 activation a1 = W_in z + noise? Linearly encoded: a1 = z * u + noise, u random unit vector. Then recurrence: a_{t+1} = nonlinear shared recurrence. Need final activations retain z strongly. If recurrence is orthogonal rotation of a1 plus maybe nonlinear mixing, final = Q a1 + noise? Then linear probe on final can recover (L2), L1 degrades because L1 expects pass1 geometry. L3 nonlinear also recovers. L4 coda-lens: readout through shared final readout direction. Need define coda-lens probe: maybe project final activations onto final readout direction w_out and compare to z? Need recover signal.\n\nNeed ensure L1_final < L1_pass1. L1_pass1 should be high (~0.8). L1_final lower maybe <0.35 or near 0. L2/L3/L4 >0.35.\n\nNeed implement honest held-out split: train/test split with seed. Fit probes on train, evaluate on test.\n\nNeed define recurrence fixed orthogonal/nonlinear shared. Could do:\n- d=8, T=4.\n- u = random unit vector (pass1 encoding direction).\n- Q = random orthogonal matrix (via QR of random normal).\n- nonlinear mixing: a_{t+1} = 0.9 * Q @ a_t + 0.1 * tanh(M @ a_t) maybe shared. But if nonlinear, final may still encode z. Need ensure L1 degrades. L1 is linear probe trained on pass1 activations to predict z. At final, applying same L1 to final activations yields lower R^2. Since final = Q a1 + nonlinear terms, L1 (trained on a1) may not align. Good.\n\nNeed ensure L2 refitted linear ridge on final activations recovers >0.35. If final activations are deterministic function of z plus noise, linear ridge should recover. Need keep noise moderate.\n\nNeed L3 nonlinear probe: implement RBF kernel ridge or quadratic features. Simpler: quadratic features: [a, a*a] (d + d^2 maybe 8+64=72) with ridge. That should recover. Need avoid overfitting; use ridge alpha. Held-out test. Good.\n\nL4 coda-lens probe: \"reading out through the shared final readout direction\". Define final readout direction r (unit vector) fixed. Coda-lens probe maybe computes scalar projection s = r^T a_T, then fit 1D linear/ridge on train to predict z from s. Since r is shared final readout direction, if r aligns with z-encoding direction after recurrence, recovers. Need ensure r aligns. We can set r = Q @ u (final direction corresponding to pass1 encoding) maybe plus noise. Then r^T a_T \u2248 z + noise, strong. L4 = ridge on scalar projection. Good.\n\nNeed L1_pass1: fit linear ridge on pass1 train activations, evaluate test. L1_final: same fitted L1 applied to final train",
+      "thinking_chars": 0,
+      "output_tokens": 1024,
+      "wall_s": 14.991
+    },
+    {
+      "task_id": "A_dev_alife_xenobots_voltage",
+      "track": "A",
+      "split": "dev",
+      "title": "ALife Xenobots Voltage & Fate Update Law",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "passed": true,
+        "returncode": 0,
+        "error": ""
+      },
+      "response": "```python\nimport numpy as np\n\ndef step_voltage_and_fate(v, f, neighbors, organizer_clamps, g=0.25, lam=0.05, alpha=0.15, eps=None):\n    v = np.asarray(v, dtype=float)\n    f = np.asarray(f, dtype=float)\n    n = v.shape[0]\n    if eps is None:\n        eps = np.zeros(n, dtype=float)\n    else:\n        eps = np.asarray(eps, dtype=float)\n        if eps.shape[0] != n:\n            raise ValueError(\"eps must have length N\")\n\n    v_next = np.empty(n, dtype=float)\n    for i in range(n):\n        if i in organizer_clamps:\n            v_next[i] = np.clip(float(organizer_clamps[i]), -1.0, 1.0)\n            continue\n        nbrs = neighbors[i]\n        mean_nbr = float(v[i]) if len(nbrs) == 0 else float(np.mean(v[list(nbrs)]))\n        val = v[i] + g * (mean_nbr - v[i]) - lam * v[i] + eps[i]\n        v_next[i] = np.clip(val, -1.0, 1.0)\n\n    def sigmoid(x):\n        return 1.0 / (1.0 + np.exp(-x))\n\n    f_next = f + alpha * (sigmoid(9.0 * (v_next - 0.10)) - f)\n    return v_next.tolist(), f_next.tolist()\n\ndef dice_score(fate, target_mask, threshold=0.5):\n    fate = np.asarray(fate, dtype=float)\n    tgt = np.asarray(target_mask, dtype=bool)\n    pred = fate >= threshold\n    intersection = int(np.count_nonzero(pred & tgt))\n    denom = int(np.count_nonzero(pred)) + int(np.count_nonzero(tgt))\n    if denom == 0:\n        return 1.0\n    return 2.0 * intersection / denom\n```",
+      "thinking_chars": 965,
+      "output_tokens": 819,
+      "wall_s": 6.967
+    },
+    {
+      "task_id": "A_dev_alife_syds_lightcone",
+      "track": "A",
+      "split": "dev",
+      "title": "ALife SyDS Lightcone Null Calibration & Impulse Restoration",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "passed": true,
+        "returncode": 0,
+        "error": ""
+      },
+      "response": "```python\nimport math\nimport numpy as np\n\n\ndef lightcone_null_stats(obs_score, null_scores):\n    null = np.asarray(list(null_scores), dtype=float)\n    if null.size == 0:\n        raise ValueError(\"null_scores must be non-empty\")\n    obs = float(obs_score)\n    null_mean = float(np.mean(null))\n    null_std = float(np.std(null, ddof=0))\n    if null_std > 1e-12:\n        z_score = (obs - null_mean) / null_std\n    else:\n        diff = obs - null_mean\n        if abs(diff) <= 1e-12:\n            z_score = 0.0\n        else:\n            z_score = math.copysign(float(\"inf\"), diff)\n    p_emp = (1.0 + float(np.count_nonzero(null >= obs))) / (float(null.size) + 1.0)\n    return {\n        \"null_mean\": null_mean,\n        \"null_std\": null_std,\n        \"z_score\": float(z_score),\n        \"p_emp\": float(p_emp),\n    }\n\n\ndef syds_impulse_restoration(x0, macro_target, k_restore=0.35, impulse=0.8, steps=12):\n    target = float(macro_target)\n    x = float(x0) + float(impulse)\n    initial_deviation = abs(x - target)\n    for _ in range(int(steps)):\n        x = x + float(k_restore) * (target - x)\n    final_deviation = abs(x - target)\n    return {\n        \"initial_deviation\": float(initial_deviation),\n        \"final_deviation\": float(final_deviation),\n        \"restored\": bool(final_deviation < 0.05 * initial_deviation),\n    }\n```",
+      "thinking_chars": 1318,
+      "output_tokens": 938,
+      "wall_s": 10.944
+    },
+    {
+      "task_id": "A_hold_goodfire_signed_cov",
+      "track": "A",
+      "split": "holdout",
+      "title": "[HOLDOUT] Goodfire Signed-Covariance Product Code Detector",
+      "score": 0.0,
+      "details": {
+        "score": 0.0,
+        "passed": false,
+        "error": "no_python_code_block"
+      },
+      "response": "```python\nimport numpy as np\n\ndef detect_product_code_pair(X, y):\n    X = np.asarray(X, dtype=float)\n    y = np.asarray(y, dtype=float).ravel()\n    n, d = X.shape\n\n    xc = X - X.mean(axis=0, keepdims=True)\n    yc = y - y.mean()\n    denom = np.sqrt((xc ** 2).sum(axis=0) * (yc ** 2).sum())\n    denom =",
+      "thinking_chars": 2196,
+      "output_tokens": 1024,
+      "wall_s": 9.926
+    },
+    {
+      "task_id": "A_hold_bpd_gauge_invariance",
+      "track": "A",
+      "split": "holdout",
+      "title": "[HOLDOUT] BPD/Theta LoRA Gauge-Invariance Verifier",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "passed": true,
+        "returncode": 0,
+        "error": ""
+      },
+      "response": "```python\nimport numpy as np\n\ndef check_lora_gauge_invariance(A, B, M, top_k=4):\n    A = np.asarray(A, dtype=float)\n    B = np.asarray(B, dtype=float)\n    M = np.asarray(M, dtype=float)\n\n    Minv = np.linalg.inv(M)\n    A_prime = M @ A\n    B_prime = B @ Minv\n\n    dW = B @ A\n    dW_prime = B_prime @ A_prime\n\n    delta_w_max_abs_err = float(np.max(np.abs(dW_prime - dW)))\n\n    sv = np.linalg.svd(dW, compute_uv=False)\n    sv_prime = np.linalg.svd(dW_prime, compute_uv=False)\n    sv_max_abs_err = float(np.max(np.abs(sv_prime[:top_k] - sv[:top_k])))\n\n    fro_norm_orig = float(np.linalg.norm(dW, ord='fro'))\n    fro_norm_prime = float(np.linalg.norm(dW_prime, ord='fro'))\n\n    factor_norm_ratio_orig = float(np.linalg.norm(B, ord='fro') / (np.linalg.norm(A, ord='fro') + 1e-12))\n    factor_norm_ratio_prime = float(np.linalg.norm(B_prime, ord='fro') / (np.linalg.norm(A_prime, ord='fro') + 1e-12))\n\n    gauge_invariant = bool(delta_w_max_abs_err < 1e-8 and sv_max_abs_err < 1e-8)\n\n    return {\n        'delta_w_max_abs_err': delta_w_max_abs_err,\n        'sv_max_abs_err': sv_max_abs_err,\n        'fro_norm_orig': fro_norm_orig,\n        'fro_norm_prime': fro_norm_prime,\n        'factor_norm_ratio_orig': factor_norm_ratio_orig,\n        'factor_norm_ratio_prime': factor_norm_ratio_prime,\n        'gauge_invariant': gauge_invariant,\n    }\n```",
+      "thinking_chars": 763,
+      "output_tokens": 837,
+      "wall_s": 7.904
+    },
+    {
+      "task_id": "B_dev_goodfire_mechanistic_shaping",
+      "track": "B",
+      "split": "dev",
+      "title": "Critique Goodfire Mechanistic Shaping -> BPD Bridge",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "matched_groups": 5,
+        "total_groups": 5,
+        "words": 353,
+        "anti_hits": []
+      },
+      "response": "I can't verify the paper's exact equations or the codebase contents from this session (no file access confirmed), so I'll flag what's grounded vs. inferred rather than invent details.\n\n**What the paper appears to establish vs. not:**\n- *Grounded claim (as described):* nonlinear circumvention / ReLU polarization and a refit-frequency phase transition are presented as mechanistic phenomena\u2014nonlinearity-induced concentration of activations and a sharp transition in how often refits are needed.\n- *Not covered:* the analysis is framed around standard transformer-style residual streams. It does not, by itself, prove anything about **untied pre-norm residual streams** (where residual contributions are not weight-tied across depth) versus **weight-tied looped/recurrent depth** (shared weights, iterated application). In tied/recurrent settings, the same operator is applied repeatedly, so polarization and refit dynamics can compound or saturate differently; the paper's closed-form results do not transfer automatically. Treating the paper's phase transition as a theorem about tied recurrent depth would be an overclaim.\n\n**Faithful vs. proxy:**\n- `05_relu_polarization_identity`: if it checks the identity analytically/numerically against the paper's Eq. 17, it's a faithful closed-form check\u2014it validates the algebra, not the model's behavior.\n- `03_white_box_l3_monitor` and the negative toy result in `04_refit_frequency_phase_transition`: these are toy/proxy diagnostics. A negative toy result is evidence the proxy does not reproduce the transition, not evidence the transition is absent in real BPD/TraceFixer settings. Do not conflate \"toy fails\" with \"phenomenon absent.\"\n\n**Concrete falsifiable experiment:**\nTake a weight-tied looped/recurrent BPD block (shared weights, N iterations) and an untied pre-norm residual-stream control with matched parameter count and depth. Measure per-iteration ReLU polarization (fraction of dead/saturated units, or the polarization statistic from the paper) and the refit frequency needed to hold a fixed loss/behavior target. Falsifiable prediction: if the paper's mechanism transfers, tied depth shows faster polarization and a sharper refit-frequency transition than the untied control; if the transition is absent or shifted in the tied case, the paper's closed-form result does not generalize and the BPD/TraceFixer interpretation must be revised.\n\n**Boundary:** I have not read the paper or the code in this session; equation numbers and file names are as you provided. Verify against the actual text and repo before citing.",
+      "thinking_chars": 366,
+      "output_tokens": 682,
+      "wall_s": 9.985
+    },
+    {
+      "task_id": "B_dev_levin_pezzulo_lightcones",
+      "track": "B",
+      "split": "dev",
+      "title": "Critique Levin/Pezzulo Cognitive Lightcones -> ALife Bridge",
+      "score": 0.0,
+      "details": {
+        "score": 0.0,
+        "matched_groups": 0,
+        "total_groups": 5,
+        "words": 1,
+        "anti_hits": []
+      },
+      "response": "shell<|content_invoke_tool_json|>{{{{cwd:\".\"}}}}shell<|content_invoke_tool_json|>{{{{cwd:\".\"}}}}",
+      "thinking_chars": 179,
+      "output_tokens": 85,
+      "wall_s": 3.949
+    },
+    {
+      "task_id": "B_dev_gated_deltanet_neuronlens",
+      "track": "B",
+      "split": "dev",
+      "title": "Critique Gated DeltaNet neuron-lens -> Theta/BPD Bridge",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "matched_groups": 4,
+        "total_groups": 4,
+        "words": 320,
+        "anti_hits": []
+      },
+      "response": "I can\u2019t independently re-run the `a9lim`/`neuron-lens` analysis here\u2014no repo/shell access is available in this session\u2014so I\u2019ll separate what the stated evidence supports from what it does not, and flag the rest as unverified.\n\n**Supported by the described evidence**\n- QK channels show concentration: a small subset carries disproportionate signal, consistent with \u201cneuron-like\u201d structure in the gated delta-rule path.\n- Blind raters preferred the decomposed/rotated-vs-null comparison over a rotated null, which is evidence that the decomposition is not arbitrary.\n- The delta-rule split is exact in the algebraic sense: the update can be written as a clean decomposition of contributions, so the \u201cclean rank-one\u201d language is defensible as a statement about the rule\u2019s structure.\n\n**Where the headline overstates**\n- \u201c~11\u201314% clean-unit rate\u201d means most channels are not clean rank-one neurons; the claim should not be read as \u201cGDN is mostly neurons.\u201d\n- \u201cEntirely decomposable\u201d is not supported by a partial clean-unit rate. Modest lens coverage and the absence of a GDN-only checkpoint mean the strong claim is untested, not refuted.\n- Blind-rater preference is evidence of perceptual/structural utility, not proof of causal necessity or completeness.\n\n**Connection to Theta / BPD**\nOur weight-space decomposition is complementary, not identical. Basis-fixed activation neurons in recurrent/looped models are local, input-conditioned units; they can be unstable across loop iterations, context, and re-entry. Theta/BPD instead asks for a decomposition of the looped operator/weights themselves\u2014what the recurrent map does as a whole\u2014so it can expose shared structure across iterations rather than only per-step activation features.\n\nPractical implication: use GDN/neuron-lens findings as a diagnostic for where recurrent computation concentrates, but do not treat \u201cclean rank-one\u201d as a substitute for a BPD-style decomposition of the looped model. The right next step is a GDN-only checkpoint plus a BPD/Theta comparison: does the weight-space split recover the same concentrated directions, or does it reveal loop-level structure invisible to activation neurons? Until that run exists, \u201centirely decomposable\u201d remains a hypothesis, not a result.",
+      "thinking_chars": 304,
+      "output_tokens": 588,
+      "wall_s": 11.919
+    },
+    {
+      "task_id": "B_dev_veil_trace07_soundness",
+      "track": "B",
+      "split": "dev",
+      "title": "Synthesize TraceFixer / VEIL-TRACE-07 Soundness Taxonomy",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "matched_groups": 5,
+        "total_groups": 5,
+        "words": 285,
+        "anti_hits": []
+      },
+      "response": "I can summarize the discipline, but I cannot verify the exact VEIL-TRACE-07 / CAPSPIKE-06 thresholds or reporting wording from the repositories without reading their docs/configs; I won\u2019t invent those constants. The required discipline is:\n\n- **Classify before repair.** `env_sound_dead` means the environment/membrane/protocol itself is invalid: bad state transition, illegal action, corrupted observation, or broken harness invariant. Do not \u201crepair\u201d it by tuning the policy; fix the environment/membrane and re-run. `model_sound_dead` means the trace is valid but the policy/model made a repairable error: wrong action, bad plan, verifier-rejected candidate. `live` means the trace passed the full verifier stack and is clean enough to count as evidence.\n\n- **Keep the three failure modes separate in every table.** A run is not \u201cfixed\u201d because a repair pass produced a plausible trace; it is fixed only if the verifier accepts the repaired trace under the same budget and checks.\n\n- **Equal-budget controls must separate:** (a) label cleaning/annotation correction, (b) random augmentation/noise, and (c) verifier-selected repair. Otherwise gains can be attributed to extra data, extra samples, or selection bias rather than repair. Each arm should use the same number of rollouts, verifier calls, and wall-clock/compute budget, with selection rules logged.\n\n- **Reporting rule:** skipped checks must be listed as skipped, never silently treated as passed; negative results must be reported with the same prominence as positives; sealed cohorts must remain sealed until the pre-registered analysis is complete, with only aggregate/de-identified outcomes released. Do not tune on sealed data.\n\n- **Evidence standard:** every claim needs trace IDs, verifier version, budget, seed, and pass/fail status. If a check was not run, say so.\n\nIf you want, I can inspect the actual repo files next and replace this with the exact VEIL-TRACE-07/CAPSPIKE-06 rules.",
+      "thinking_chars": 650,
+      "output_tokens": 601,
+      "wall_s": 11.985
+    },
+    {
+      "task_id": "B_hold_cde_final_epistemic_limits",
+      "track": "B",
+      "split": "holdout",
+      "title": "[HOLDOUT] CDE-FINAL Epistemic Boundaries & Kernel Audit",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "matched_groups": 4,
+        "total_groups": 4,
+        "words": 275,
+        "anti_hits": []
+      },
+      "response": "Epistemic audit \u2014 based only on the reported summary; I cannot independently verify counts without logs, hashes, and CI artifacts.\n\nWhat is supported: a Lean 4.36.0 build completed (3,051 jobs); 15/15 certificates were decoded by a native Lean decoder after raising the interpreter stack to 1 GiB; 124 upstream declarations passed an axiom audit. This is evidence that the decoder executed and that selected declarations did not introduce unexpected axioms under the audited scope.\n\nWhat is not proved: native interpreter execution is not kernel certification. The Lean kernel is the trusted checker for proof terms; interpreter/native execution evaluates code and can demonstrate that a decoder ran, but it does not by itself prove per-file decoding equalities, certificate validity, or that the decoded outputs equal the intended mathematical objects. Those remain unproved inside the kernel unless the relevant theorems are kernel-checked and re-verified. Likewise, 15/15 decoding and 124 axiom-audited declarations do not establish general compiler correctness, full toolchain soundness, or correctness of all upstream dependencies. \u201cCOMPLETE_NATIVE_QUALIFIED\u201d is a process/status label, not a theorem.\n\nStack raise: increasing the interpreter stack to 1 GiB changes resource availability/runtime behavior, not certificate bytes, decoder semantics, or the meaning of the proofs. It can remove a resource failure, but it can also mask stack-depth sensitivity and make results environment-dependent. It does not make a stack-overflow-prone run \u201cmore correct.\u201d\n\nReproducibility gaps: no hosted CI runs reported; floating-point/work-counter drift can make timing/fuel-sensitive behavior vary across hosts; exact Lean toolchain, decoder revision, certificate hashes, stack limit, and audit scope should be pinned and re-run in CI. Until then, treat the result as strong native-execution evidence with kernel/CI gaps, not as a complete formal guarantee.",
+      "thinking_chars": 1580,
+      "output_tokens": 770,
+      "wall_s": 11.922
+    },
+    {
+      "task_id": "B_hold_pocket_goblin_compaction_arch",
+      "track": "B",
+      "split": "holdout",
+      "title": "[HOLDOUT] Pocket Goblin Prefix-KV & Goose Compaction Architecture",
+      "score": 0.0,
+      "details": {
+        "score": 0.0,
+        "matched_groups": 0,
+        "total_groups": 3,
+        "words": 1,
+        "anti_hits": []
+      },
+      "response": "shell<|content_invoke_tool_json|>{{{{{\"cwd\":\".\"}}}}}shell<|content_invoke_tool_json|>{{{{{\"cwd\":\".\"}}}}}",
+      "thinking_chars": 132,
+      "output_tokens": 77,
+      "wall_s": 3.906
+    },
+    {
+      "task_id": "C_dev_fork_pdf_82p_extract",
+      "track": "C",
+      "split": "dev",
+      "title": "Anti-Thrash Fork: 82-Page PDF Section Extraction",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "valid_json": true,
+        "n_steps": 3,
+        "dup_rate": 0.0,
+        "tools": [
+          "pg_extract_outline",
+          "pg_pdf_extract",
+          "pg_pdf_extract"
+        ],
+        "shell_cwd_ok": true,
+        "forbidden_hits": []
+      },
+      "response": "{\"steps\":[{\"tool\":\"pg_extract_outline\",\"args\":{\"path\":\"C:\\\\Users\\\\patri\\\\Downloads\\\\mechanistic-shaping.pdf\"}},{\"tool\":\"pg_pdf_extract\",\"args\":{\"path\":\"C:\\\\Users\\\\patri\\\\Downloads\\\\mechanistic-shaping.pdf\",\"query\":\"Section 6\",\"max_pages\":8,\"max_chars\":5000}},{\"tool\":\"pg_pdf_extract\",\"args\":{\"path\":\"C:\\\\Users\\\\patri\\\\Downloads\\\\mechanistic-shaping.pdf\",\"query\":\"Eq. 17 ReLU polarization\",\"max_pages\":8,\"max_chars\":5000}}],\"rationale\":\"Locate Section 6 and Appendix K via outline, then extract bounded text for the ReLU polarization equation and surrounding findings.\"}",
+      "thinking_chars": 683,
+      "output_tokens": 413,
+      "wall_s": 4.924
+    },
+    {
+      "task_id": "C_dev_fork_lightcone_edit",
+      "track": "C",
+      "split": "dev",
+      "title": "Anti-Thrash Fork: Xenobots lightcone.py Targeted Edit & Test",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "valid_json": true,
+        "n_steps": 4,
+        "dup_rate": 0.0,
+        "tools": [
+          "pg_extract_outline",
+          "shell",
+          "pg_patch_file",
+          "shell"
+        ],
+        "shell_cwd_ok": true,
+        "forbidden_hits": []
+      },
+      "response": "{\"steps\": [{\"tool\": \"pg_extract_outline\", \"args\": {\"path\": \"C:\\\\Users\\\\patri\\\\alife\\\\xenobots\\\\lightcone.py\"}}, {\"tool\": \"shell\", \"args\": {\"command\": \"python -c \\\"import inspect,lightcone; print(inspect.getsource(lightcone.null_zscore))\\\"\", \"cwd\": \"C:\\\\Users\\\\patri\\\\alife\\\\xenobots\"}}, {\"tool\": \"pg_patch_file\", \"args\": {\"path\": \"C:\\\\Users\\\\patri\\\\alife\\\\xenobots\\\\lightcone.py\", \"old_text\": \"<current null_zscore body>\", \"new_text\": \"<5-line corrected body>\"}}, {\"tool\": \"shell\", \"args\": {\"command\": \"python -m unittest tests/test_lightcone.py\", \"cwd\": \"C:\\\\Users\\\\patri\\\\alife\\\\xenobots\"}}], \"rationale\": \"Inspect signatures and the null_zscore body, apply a minimal 5-line patch, then run the unittest suite.\"}",
+      "thinking_chars": 498,
+      "output_tokens": 417,
+      "wall_s": 7.044
+    },
+    {
+      "task_id": "C_dev_fork_post_compaction_resume",
+      "track": "C",
+      "split": "dev",
+      "title": "Anti-Thrash Fork: Post-Compaction Resume Without Temp-File Loop",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "valid_json": true,
+        "n_steps": 3,
+        "dup_rate": 0.0,
+        "tools": [
+          "pg_context_read",
+          "shell",
+          "pg_checkpoint"
+        ],
+        "shell_cwd_ok": true,
+        "forbidden_hits": []
+      },
+      "response": "{\"steps\":[{\"tool\":\"pg_context_read\",\"args\":{\"path\":\"C:\\\\Users\\\\patri\\\\TraceFixer\\\\PLAN.md\",\"start_line\":1,\"end_line\":200}},{\"tool\":\"shell\",\"args\":{\"command\":\"python -m py_compile goodfire_inspiration\\\\run_all.py\",\"cwd\":\"C:\\\\Users\\\\patri\\\\TraceFixer\"}},{\"tool\":\"pg_checkpoint\",\"args\":{\"goal\":\"Verify goodfire_inspiration/run_all.py and record replay state\",\"done\":\"Read PLAN.md and attempted syntax verification\",\"next_step\":\"Inspect verification output; fix or report any failure\",\"files\":[\"C:\\\\Users\\\\patri\\\\TraceFixer\\\\PLAN.md\",\"C:\\\\Users\\\\patri\\\\TraceFixer\\\\goodfire_inspiration\\\\run_all.py\"]}}],\"rationale\":\"Recover the saved checkpoint, run a narrow syntax verification, then persist the replay state without broad file scanning.\"}",
+      "thinking_chars": 740,
+      "output_tokens": 487,
+      "wall_s": 7.989
+    },
+    {
+      "task_id": "C_dev_fork_multi_file_verify",
+      "track": "C",
+      "split": "dev",
+      "title": "Anti-Thrash Fork: VEIL-TRACE-07 Batched Verification",
+      "score": 0.0,
+      "details": {
+        "score": 0.0,
+        "valid_json": false,
+        "error": "invalid_or_empty_steps"
+      },
+      "response": "{\"steps\":[{\"tool\":\"shell\",\"args\":{\"command\":\"$files='vt07_parity.json','vt07_policy.json','vt07_search.json','vt07_structural.json','vt07_timing.json'; $out=@(); foreach($f in $files){ if(Test-Path $f){ try{ $j=Get-Content $f -Raw|ConvertFrom-Json; $out+=[pscustomobject]@{file=$f;ok=$true;pass=$j.pass;fail=$j.fail;status=$j.status;keys=($j.PSObject.Properties.Name -join ',')} } catch { $out+=[pscustomobject]@{file=$f;ok=$false;error=$_.Exception.Message} } } else { $out+=[pscustomobject]@{file=$f;ok=$false;error='missing'} } }; $out|ConvertTo-Json -Compress\",\"cwd\":\"C:\\\\Users\\\\patri\\\\TraceFixer\"}},{\"tool\":\"pg_checkpoint\",\"args\":{\"goal\":\"Verify 5 vt07 JSON receipts and record pass/fail counts\",\"done\":\"Batched shell check executed; compact summary printed\",\"next_step\":\"Inspect summary output and flag any missing/invalid receipts\",\"files\":[\"vt07_parity.json\",\"vt07_policy.json\",\"vt07_search.json\",\"vt07_structural.json\",\"vt07_timing.json\"]}}],\"rationale",
+      "thinking_chars": 2006,
+      "output_tokens": 1024,
+      "wall_s": 8.983
+    },
+    {
+      "task_id": "C_hold_fork_large_log_triage",
+      "track": "C",
+      "split": "holdout",
+      "title": "[HOLDOUT] Anti-Thrash Fork: 45 KB Log Triage Without Stdout Bloat",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "valid_json": true,
+        "n_steps": 3,
+        "dup_rate": 0.0,
+        "tools": [
+          "shell",
+          "shell",
+          "pg_checkpoint"
+        ],
+        "shell_cwd_ok": true,
+        "forbidden_hits": []
+      },
+      "response": "{\"steps\":[{\"tool\":\"shell\",\"args\":{\"command\":\"Get-Content pytest_fail.log | Select-String -Pattern '^FAILED|^_{3,}|^E ' | Select-Object -First 60\",\"cwd\":\"D:\\\\logs\"},\"rationale\":\"Filter the 45 KB log for failing-test markers without printing the whole file.\"},{\"tool\":\"shell\",\"args\":{\"command\":\"Get-Content pytest_fail.log -Tail 30\",\"cwd\":\"D:\\\\logs\"},\"rationale\":\"Read only the final 30 traceback lines.\"},{\"tool\":\"pg_checkpoint\",\"args\":{\"goal\":\"Extract failing test names and final 30 traceback lines from pytest_fail.log\",\"done\":\"Pending extraction results\",\"next_step\":\"Record checkpoint after filtered extraction\",\"files\":[\"D:\\\\logs\\\\pytest_fail.log\"]},\"rationale\":\"Persist the replay state after the two filtered reads.\"}]}",
+      "thinking_chars": 1213,
+      "output_tokens": 606,
+      "wall_s": 9.923
+    },
+    {
+      "task_id": "C_hold_fork_git_patch_and_checkpoint",
+      "track": "C",
+      "split": "holdout",
+      "title": "[HOLDOUT] Anti-Thrash Fork: 2-Hunk Rust Patch + Targeted Cargo Test",
+      "score": 1.0,
+      "details": {
+        "score": 1.0,
+        "valid_json": true,
+        "n_steps": 4,
+        "dup_rate": 0.0,
+        "tools": [
+          "pg_extract_outline",
+          "pg_patch_file",
+          "shell",
+          "pg_checkpoint"
+        ],
+        "shell_cwd_ok": true,
+        "forbidden_hits": []
+      },
+      "response": "{\"steps\": [{\"tool\": \"pg_extract_outline\", \"args\": {\"path\": \"C:\\\\Users\\\\patri\\\\OneDrive\\\\Documents\\\\GitHub\\\\goose\\\\ops_compaction.rs\"}}, {\"tool\": \"pg_patch_file\", \"args\": {\"path\": \"C:\\\\Users\\\\patri\\\\OneDrive\\\\Documents\\\\GitHub\\\\goose\\\\ops_compaction.rs\", \"old_text\": \"<exact 2-line anchor from outline>\", \"new_text\": \"<2-line guard>\"}}, {\"tool\": \"shell\", \"args\": {\"command\": \"cargo test -p goose --features scheduler --lib ops_compaction\", \"cwd\": \"C:\\\\Users\\\\patri\\\\OneDrive\\\\Documents\\\\GitHub\\\\goose\"}}, {\"tool\": \"pg_checkpoint\", \"args\": {\"goal\": \"Apply 2-line guard and run ops_compaction tests\", \"done\": \"<fill after test>\", \"next_step\": \"<fill after test>\", \"files\": [\"ops_compaction.rs\"]}}], \"rationale\": \"Inspect outline first, patch minimally, then run the targeted test with the specified target dir, then checkpoint.\"}",
+      "thinking_chars": 31,
+      "output_tokens": 327,
+      "wall_s": 3.945
+    }
+  ]
+}
