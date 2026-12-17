@@ -33,3 +33,21 @@ Start here for reusable methods and the evidence that limits them. [Archive inde
 ## Goose applications
 
 The [dedicated Goose directory](../Goose/README.md) stages BPD Kit for a future repository split. Its research archive remains under [PR #213](research-tooling/PR%23213/).
+
+## Cross-visit interventions and convincing nulls
+
+| Direction | Utility | Evidence boundary |
+| --- | --- | --- |
+| causal-quotients | [#90](causal-quotients/PR%2390/): Future-output Gramian and original-receipt audit | Terminal output sensitivity fell; the next-state commutator stayed nonzero. |
+| causal-quotients | [#99](causal-quotients/PR%2399/): 64-root, spectrum-matched nearby-rotation null | A 0.20-radian rotation preserved nearly all the PCA advantage. The registered effect failed the calibrated floor. |
+| causal-quotients | [#109](causal-quotients/PR%23109/): Exact gauge checks and nonlinear next-state quotient closure | Static joint closure missed its registered engineering minimum. |
+| causal-quotients | [#115](causal-quotients/PR%23115/): Clock-indexed projector fit and post-fit permutation controls | Point estimate cleared the engineering threshold, but its interval and sham calibration did not establish confirmation. |
+| causal-quotients | [#119](causal-quotients/PR%23119/): Independently fitted wrong-clock bundles with matched optimization | The optimized wrong-clock null recovered 92.9% of the apparent aligned advantage. |
+| causal-quotients | [#123](causal-quotients/PR%23123/): Exact depth-barrier oracle and strongest independently fitted clock null | Five of eight SUB-07 roots failed source competence. Eligible closure effect was below threshold; SUB-08 artifacts remain development-only. Original PR retained for independent review. |
+| control-fixtures | [#266](control-fixtures/PR%23266/): Dependency-free finite-world constraint controller and synthetic receipts | 1,536 synthetic receipts; no native model or empirical power claim. |
+| control-fixtures | [#327](control-fixtures/PR%23327/): Exact grader-belief oracle and standalone exam fixtures | Constructed policies only; zero independently trained roots, no native causal conclusion. |
+| state-transport | [#342](state-transport/PR%23342/): Unary calibration, matched spherical shams and suffix-cache cuts | Seven of 12 fresh fits passed clean fidelity. Token replacement recovered 58/64 donor states at suffix4, limiting attribution. |
+| state-transport | [#343](state-transport/PR%23343/): Matched reversible suffixes and per-state donor controls | Lexical replacement recovered 0/64; U-MoLT transport improved, but three roots per arm and an uncalibrated sham envelope preclude confirmation. |
+| pocket-app-adapters | [#349](pocket-app-adapters/PR%23349/): PocketTl0n dual-loop and action-readout BPD adapters | Strong readout/logit effects did not flip actions in PTL-05. This is a BPD adapter, not the distributable PocketTl0n app. Cross-repo draft remains open. |
+
+For a three-visit extension, use the independently fitted wrong-clock control before attributing an aligned-patch gain to the clock. Match both donor and recipient suffixes and exclude trivial token replacement before judging state transport. The [PocketTl0n adapter](pocket-app-adapters/PR%23349/) is reusable alongside the app work, but this archive does not stage or publish that app.
