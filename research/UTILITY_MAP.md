@@ -29,3 +29,7 @@ Start here for reusable methods and the evidence that limits them. [Archive inde
 | state-transport | [#267](state-transport/PR%23267/): CPU allocation and native clean/hidden/input restoration factorial | Native CV-08 makes clean X restoration kind of effect measurable (+3.49 pp); state-only arms missed +2 pp. Privileged inputs and full tensors are diagnostics, not learned causal repair. |
 | recurrent-geometry | [#322](recurrent-geometry/PR%23322/): Synthetic Theta tangent geometry and matched controls | Synthetic geometry self-test only; no native gradient export, Theta integration, or new training results. |
 | recurrent-lenses | [#362](recurrent-lenses/PR%23362/): Circuit-local delta runner, exact-dose controls and independent receipt audit | CPU engineering smoke only; no scientific roots, CUDA qualification, native parity, or confirmation. |
+
+## Goose applications
+
+The [dedicated Goose directory](../Goose/README.md) stages BPD Kit for a future repository split. Its research archive remains under [PR #213](research-tooling/PR%23213/).
