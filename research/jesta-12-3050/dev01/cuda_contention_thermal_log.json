@@ -1,0 +1,118 @@
+{
+  "status": "DEFERRED_ON_3050_CONTENTION_AND_THERMAL_LIMIT",
+  "protocol_clause": "research/jesta-12-3050/PROTOCOL.md section '3050 execution constraints and worker handoff' (defer on contention, do not kill unrelated processes; free >= 2300 MiB; hard stop at >= 82 C; do not silently substitute CPU for a blocked CUDA campaign)",
+  "target_gpu": {
+    "index": 0,
+    "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "uuid": "GPU-113d2889-9c86-faac-ad21-8db35f945b89",
+    "driver_version": "610.62",
+    "memory_total_mib": 4096,
+    "other_gpus_attached": false,
+    "rtx_5080_touched": false
+  },
+  "host_environment": {
+    "os": "Microsoft Windows 11 Home Single Language (10.0.26300)",
+    "host_ram_total_kib": 24923448,
+    "host_ram_free_kib": 12083420,
+    "wsl2_platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+    "wsl2_python": "3.10.12 (main, Aug 31 2026, 10:18:17) [GCC 11.4.0]",
+    "wsl2_torch": "2.5.1+cu121",
+    "wsl2_numpy": "2.2.6",
+    "windows_python_stage_b": "3.13.5",
+    "windows_numpy_stage_b": "2.3.5"
+  },
+  "determinism_pins": {
+    "CUDA_VISIBLE_DEVICES": "GPU-113d2889-9c86-faac-ad21-8db35f945b89",
+    "CUBLAS_WORKSPACE_CONFIG": ":4096:8",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "deferral_events": [
+    {
+      "event_id": 1,
+      "timestamp_local": "2026-12-14T14:56:30+08:00",
+      "action_attempted": "Stage A CUDA smoke qualification preflight #1",
+      "guard_triggered": "THERMAL_STOP: GPU temp 85 C >= 82 C (rising to 87 C); VRAM used 2425 / 4096 MiB (free < 2300 MiB)",
+      "gpu_temp_c": 87,
+      "gpu_mem_used_mib": 2425,
+      "gpu_mem_free_mib": 1538,
+      "competing_process": {
+        "pid": 4932,
+        "started_local": "2026-12-14T14:56:27+08:00",
+        "command_summary": "external workspace LoopedTransformers-ink-coda-01 running train_mini.py on cuda",
+        "killed_or_modified": false
+      }
+    },
+    {
+      "event_id": 2,
+      "timestamp_local": "2026-12-14T15:07:05+08:00",
+      "action_attempted": "Stage A CUDA smoke qualification preflight #2 (after PID 4932 exited)",
+      "guard_triggered": "CONTENTION: free VRAM 12 MiB < 2300 MiB; GPU temp 86-87 C >= 82 C",
+      "gpu_temp_c": 86,
+      "gpu_mem_used_mib": 3947,
+      "gpu_mem_free_mib": 12,
+      "gpu_util_pct": 100,
+      "competing_process": {
+        "pid": 21272,
+        "started_local": "2026-12-14T15:06:57+08:00",
+        "command_summary": "external workspace LoopedTransformers-ink-coda-01 running train_mini.py on cuda",
+        "killed_or_modified": false
+      }
+    },
+    {
+      "event_id": 3,
+      "timestamp_local": "2026-12-14T15:10:56+08:00",
+      "action_attempted": "RTX 3050 availability re-check (after PID 21272 exited)",
+      "guard_triggered": "CONTENTION_AND_THERMAL_STOP: free VRAM 1730 MiB < 2300 MiB; GPU temp 86-88 C >= 82 C",
+      "gpu_temp_c": 88,
+      "gpu_mem_used_mib": 2237,
+      "gpu_mem_free_mib": 1726,
+      "gpu_util_pct": 63,
+      "competing_process": {
+        "pid": 22880,
+        "started_local": "2026-12-14T15:10:14+08:00",
+        "command_summary": "external workspace LoopedTransformers-ink-coda-01 running train_mini.py (steps=1000, batch_size=64) on cuda",
+        "killed_or_modified": false
+      }
+    },
+    {
+      "event_id": 4,
+      "timestamp_local": "2026-12-14T15:16:58+08:00",
+      "action_attempted": "Stage A CUDA qualification + development attempt #3 (launched when PID 22880 exited at 84 C / 0 MiB)",
+      "guard_triggered": "THERMAL_WAIT_THEN_CONTENTION: GPU stayed 85-86 C (> 80 C target) before new job claimed VRAM -> free 1740 MiB < 2300 MiB, temp 87 C",
+      "gpu_temp_c": 87,
+      "gpu_mem_used_mib": 2225,
+      "gpu_mem_free_mib": 1738,
+      "gpu_util_pct": 23,
+      "gpu_power_w": 27.20,
+      "competing_process": {
+        "pid": 9944,
+        "started_local": "2026-12-14T15:15:27+08:00",
+        "command_summary": "external workspace LoopedTransformers-ink-coda-01 running diag_train.py on cuda",
+        "killed_or_modified": false
+      }
+    },
+    {
+      "event_id": 5,
+      "timestamp_local": "2026-12-14T15:19:14+08:00",
+      "action_attempted": "Stage A CUDA qualification + development attempt #4 (launched when PID 9944 exited at 83 C / 0 MiB)",
+      "guard_triggered": "THERMAL_WAIT_THEN_CONTENTION: GPU stayed 86-87 C (> 80 C target) before new job claimed VRAM -> free 928 MiB < 2300 MiB, temp 88-89 C",
+      "gpu_temp_c": 89,
+      "gpu_mem_used_mib": 3035,
+      "gpu_mem_free_mib": 928,
+      "gpu_util_pct": 69,
+      "gpu_power_w": 26.50,
+      "competing_process": {
+        "pid": 17952,
+        "started_local": "2026-12-14T15:17:51+08:00",
+        "command_summary": "external workspace LoopedTransformers-ink-coda-01 running diag_fp32.py on cuda",
+        "killed_or_modified": false
+      }
+    }
+  ],
+  "stage_a_development_scores_opened": false,
+  "cpu_substituted_for_cuda_dev": false,
+  "stage_b_neural_training_run": false,
+  "confirmation_accessed": false
+}
