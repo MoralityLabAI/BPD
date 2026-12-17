@@ -1,0 +1,345 @@
+{
+  "architectures": {
+    "activation": "relu",
+    "arithmetic": "unbounded_integer_floor_division",
+    "attention": "uniform_qk_zero",
+    "d_ff": 24,
+    "d_model": 8,
+    "minimal_causally_upstream_bundle": [
+      "token_0",
+      "token_1",
+      "token_3"
+    ],
+    "n_classes": 4,
+    "n_tokens": 4,
+    "parameter_matching_note": "Matched executed depth (3 visits) and comparable optimizer step/example budgets; untied has 3x block parameters and is separately tuned on calibration roots.",
+    "scale": 64,
+    "token_roles": {
+      "token_0": "initial state s_0 in coords [0,1] + persistent carry slot 0",
+      "token_1": "nuisance bit in coord [2] + persistent carry slot 1",
+      "token_2": "step operation input slot overwritten before each visit with [0,0,0,a_rot*S,a_ref*S,b_x,b_y,0] (NOT causally upstream across visit boundary)",
+      "token_3": "query/readout slot initialized with [0,0,0,0,0,0,0,S]; coords [0,1] form the designated 2D Visit-1 narrow intervention subspace; 4-class linear readout head reads Token 3 after final visit"
+    },
+    "variants": {
+      "tied": "1 learned block visited 3 times (executed depth 3, 488 parameters)",
+      "tied_2visit_extrapolation": "Separate extrapolation diagnostic: 1 learned block trained at 2 visits (488 parameters), evaluated at both 2 inference visits (in-distribution) and 3 inference visits (extrapolation). Never mixed into the main 3-visit contrast.",
+      "untied": "3 separately learned blocks initialized identically at step 0, visited once each (executed depth 3, 1392 parameters), separately tuned on calibration roots at comparable training budget"
+    }
+  },
+  "base_commit": "dcda7afed8d96ee41977178cf5db4872e42cbd27",
+  "branch": "research/lvmi02-cross-visit-transport",
+  "evidence_classes": [
+    "exact finite domain (Lean 4.19.0 kernel-checked exported integer programs)",
+    "measured development causal experiment (independent model roots, disjoint continuations, no confirmation data)",
+    "observational diagnostic (linear probes, explicitly segregated from causal claims)"
+  ],
+  "experiment_id": "LVMI02",
+  "failure_policy": "Retain all roots, failed clean fits, failed deliveries, negative results, compiler logs, and float-to-integer transport mismatches. No replacement seeds, no confirmation data, no GPU or paid APIs.",
+  "interventions": {
+    "controls": [
+      "no_write_baseline",
+      "same_visit_v1_opposite_state_positive_control",
+      "shuffled_map_shams_x4",
+      "matched_random_writes_x2",
+      "same_state_donors_for_transport_and_bundle",
+      "before_vs_after_transition_commutation_audit",
+      "observational_linear_probe_segregated"
+    ],
+    "matched_random_writes": {
+      "arms": [
+        "random_write_raw_matched",
+        "random_write_transport_matched"
+      ],
+      "construction": "Deterministic random integer vectors in Z^24 matched to the exact Euclidean displacement magnitude of raw_shift and transported_shift respectively (seed 80001)."
+    },
+    "raw_shift": "At boundary v=2, add Visit-1 narrow subspace displacement Delta^(1)(s_2 -> s*) = h_3^(1)(donor(s*))[0:2] - h_3^(1)(ref(s_2))[0:2] directly into Token 3 coords [0, 1].",
+    "shuffled_map_shams": {
+      "construction": "Exact derangement row-permutations P_k M_int of the 24 persistent coordinates (fixed deterministic seeds 70001..70004). Preserves rank <= 2 and exact integer L2^2 displacement on 100% of cases.",
+      "count": 4,
+      "permutation_seeds": [
+        70001,
+        70002,
+        70003,
+        70004
+      ]
+    },
+    "transported_shift": {
+      "candidate_grid": {
+        "causal_refine_lr": 0.05,
+        "causal_refine_steps": [
+          0,
+          150
+        ],
+        "ridge_lambda": [
+          0.01,
+          0.1,
+          1.0
+        ]
+      },
+      "codomain": "24D persistent causally upstream state (Token 0, Token 1, Token 3)",
+      "domain": "2D Visit-1 narrow displacement Delta^(1)",
+      "fit_scope": "Fit and selected on transport_fit_seeds [10..17] using TRANSPORT_FIT_OPS [REF0..REF3, RST1, RST3] ONLY. Frozen prior to evaluating development_seeds [101..112].",
+      "integer_export": "M_int = round(64 * M_float) applied via floor(M_int @ Delta^(1) / 64). Float-rounded realized write evaluated alongside and exact mismatch rate reported.",
+      "rank_limit": 2,
+      "secondary_query_only_diagnostic": "Rank-<=2 map restricted to Token 3 (8D) fit identically on transport_fit_seeds and reported separately.",
+      "selection_rule": "Select the single frozen rank-<=2 map per architecture maximizing mean simultaneous reversible correctness on transport_fit_seeds across [REF0, REF1, REF2, REF3] subject to reset accuracy >= 0.90 on [RST1, RST3]."
+    },
+    "upstream_bundle": {
+      "ablations": [
+        "only_query_subspace",
+        "only_query_complement",
+        "only_token_0",
+        "only_token_1",
+        "bundle_minus_query_subspace",
+        "bundle_minus_query_complement",
+        "bundle_minus_token_0",
+        "bundle_minus_token_1"
+      ],
+      "cross_visit_diagnostic": "upstream_bundle_v1_donor: transplant (Token 0, Token 1, Token 3) captured at Visit 1 into Visit 2 (opposite-state and same-state donors).",
+      "dose_reporting": "Physical L2 displacement and relative dose reported separately; never claimed dose-matched to narrow writes.",
+      "primary": "upstream_bundle_v2_donor: transplant full architectural minimal upstream bundle (Token 0, Token 1, Token 3) from Visit-2 donor prefix ending at s*, plus same-state different-history Visit-2 donor."
+    },
+    "visit1_narrow_subspace": "Token 3 coords [0, 1] (2D)"
+  },
+  "lean_certification": {
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "certified_finite_fixture": "Canonical 4-state cross-visit fixture per model: 4 Visit-1 donor/recipient states + 4 Visit-2 recipients spanning all 4 states, all 4 op_2 in {ID, INC, DEC, ADD2}, and both nuisances -> 12 opposite-state pairs + 4 same-state pairs across 5 dev ops {ID, INC, DEC, ADD2, RST0} for Clean, Visit-1 positive control, Raw shift, integer Transported shift (M_int), Shuffled-map sham (P_0 M_int), Upstream bundle V2-donor (proven via token2_not_causally_upstream), and Upstream bundle V1-donor.",
+    "certified_models": "All 12 tied + all 12 untied main 3-visit development models (24), plus 6 paired 2-visit extrapolation models (seeds 101..106, certified at both 2 and 3 visits), plus 4 paired task_only split-check models (seeds 101..102 tied & untied) = 34 models.",
+    "forbidden_axioms": [
+      "sorryAx",
+      "ofReduceBool"
+    ],
+    "required_lean_version": "4.19.0",
+    "scope_separation": "Lean theorems certify exact integer deployment programs and exact integer transport writes on the declared canonical finite fixture. Float64 training, PyTorch autograd, float transport rounding discrepancies, and generalization to unseen roots or unseen task families remain empirical/measured outside the Lean theorem scope.",
+    "universal_structural_theorems": [
+      "donor_capture_v1_independent_of_suffix",
+      "donor_capture_v2_independent_of_suffix",
+      "token2_not_causally_upstream",
+      "tied_three_visit_unroll",
+      "shuffled_perm_preserves_l2_sq"
+    ]
+  },
+  "question": "When a write stops working at another visit, did the relevant variable change coordinates, or did the write miss part of the state that drives the next update?",
+  "registered_date": "2026-12-17",
+  "schema": "LVMI02/registration/v1",
+  "scoring_and_gates": {
+    "alpha": "0.05",
+    "evalmath_sham_rule": "Per root: [Y(sham_k) for k in 0..3] + [Y(sham_i) - Y(sham_j) for 0 <= i < j < 4] capturing both false-positive shuffled-map recovery and inter-sham spread.",
+    "independent_unit": "independently initialized and trained model root (seed) within an architecture",
+    "interpretation_rules": {
+      "both_raw_and_transported_work": "Evidence that the Visit-1 subspace coordinates remain causally valid across visits.",
+      "neither_works": "Report an unresolved localization result, NOT 'no algorithm'.",
+      "only_transported_works": "Evidence for a cross-visit coordinate change (subject to all G1-G6 gates passing and EvalMath caveats).",
+      "only_upstream_bundle_works": "Evidence that the narrow write omitted relevant state driving the next update, NOT proof of overwrite."
+    },
+    "measurement_resolution": "1/48",
+    "n_cases_are_not_n_units": true,
+    "n_dev_opposite_pairs_per_root": 48,
+    "n_dev_recipients": 16,
+    "n_dev_same_state_pairs_per_root": 16,
+    "planned_comparison_family": [
+      "tied: transported_shift - raw_shift",
+      "untied: transported_shift - raw_shift",
+      "tied: transported_shift - max_shuffled_sham",
+      "untied: transported_shift - max_shuffled_sham"
+    ],
+    "planned_comparisons": 4,
+    "positive_result_gates": {
+      "G1_primary_over_raw": "mean(transported - raw) > 0.15, root bootstrap 95% CI lower > 0, Holm-adjusted exact root sign p < 0.05",
+      "G2_beat_shuffled_sham": "mean(transported - max_sham) > 0.15, Holm-adjusted exact root sign p < 0.05",
+      "G3_reset_preservation": "mean simultaneous reset accuracy on {RST0, RST2} >= 0.90 AND clean-to-wrong reset corruption <= 0.05",
+      "G4_clean_preservation": "mean clean accuracy on {ID, INC, DEC, ADD2, RST0, RST2} >= 0.90 AND same-state clean-to-wrong corruption <= 0.05",
+      "G5_v1_positive_control": "mean Visit-1 same-visit opposite-state simultaneous reversible accuracy >= 0.80",
+      "G6_delivery_integrity": "nonzero L2^2 displacement on >= 95% of opposite-state pairs (all failed deliveries retained in ITT)",
+      "G7_evalmath_strict": "Run vendored EvalMath preflight.py (641088594873f15eb01d3880449c56867b6d788a) with --report --strict and preserve exact v2 report and exit code."
+    },
+    "primary_contrast": "Per architecture (tied and untied separately): root-level Y(transported_shift) - Y(raw_shift).",
+    "primary_outcome": "Simultaneous exact oracle correctness across all 4 prespecified development reversible continuations {ID, INC, DEC, ADD2} per opposite-state recipient-donor pair (48 pairs/root, ITT retaining all failed clean fits and failed deliveries; clean-eligible subset reported alongside).",
+    "scientific_min_effect": "0.15",
+    "sham_confidence": "0.95",
+    "sham_quantile": "0.95",
+    "target_effect": "0.25"
+  },
+  "seed_registry": {
+    "calibration_seeds": [
+      0,
+      1
+    ],
+    "confirmation_authorized": false,
+    "confirmation_seeds": [],
+    "development_seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112
+    ],
+    "disjoint_root_splits": true,
+    "heldout_sealed": false,
+    "transport_fit_seeds": [
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ]
+  },
+  "task": {
+    "causal_non_leakage": "Online step-fed per-visit execution: Token 2 is overwritten with embed_op(op_t) immediately before block t executes. Captured states at Visit 1 and Visit 2 are architecturally and Lean-provably independent of all subsequent suffix operations and answers.",
+    "continuation_disjointness": {
+      "dev_reset_ops": [
+        "RST0",
+        "RST2"
+      ],
+      "dev_reversible_ops": [
+        "ID",
+        "INC",
+        "DEC",
+        "ADD2"
+      ],
+      "intersection_empty": true,
+      "transport_fit_ops": [
+        "REF0",
+        "REF1",
+        "REF2",
+        "REF3",
+        "RST1",
+        "RST3"
+      ]
+    },
+    "name": "3-visit Z4 affine transition monoid with withheld continuations",
+    "nuisance_bit": [
+      0,
+      1
+    ],
+    "operations": {
+      "ADD2": {
+        "a": 1,
+        "b": 2,
+        "family": "dev_reversible",
+        "role": "composition_inc_inc"
+      },
+      "DEC": {
+        "a": 1,
+        "b": 3,
+        "family": "dev_reversible",
+        "role": "inverse_of_inc"
+      },
+      "ID": {
+        "a": 1,
+        "b": 0,
+        "family": "dev_reversible",
+        "role": "identity"
+      },
+      "INC": {
+        "a": 1,
+        "b": 1,
+        "family": "dev_reversible",
+        "role": "reversible_transform"
+      },
+      "REF0": {
+        "a": -1,
+        "b": 0,
+        "family": "transport_fit",
+        "role": "reflection_0"
+      },
+      "REF1": {
+        "a": -1,
+        "b": 1,
+        "family": "transport_fit",
+        "role": "reflection_1"
+      },
+      "REF2": {
+        "a": -1,
+        "b": 2,
+        "family": "transport_fit",
+        "role": "reflection_2"
+      },
+      "REF3": {
+        "a": -1,
+        "b": 3,
+        "family": "transport_fit",
+        "role": "reflection_3"
+      },
+      "RST0": {
+        "a": 0,
+        "b": 0,
+        "family": "dev_reset",
+        "role": "reset_to_0"
+      },
+      "RST1": {
+        "a": 0,
+        "b": 1,
+        "family": "transport_fit",
+        "role": "reset_to_1"
+      },
+      "RST2": {
+        "a": 0,
+        "b": 2,
+        "family": "dev_reset",
+        "role": "reset_to_2"
+      },
+      "RST3": {
+        "a": 0,
+        "b": 3,
+        "family": "transport_fit",
+        "role": "reset_to_3"
+      }
+    },
+    "oracle": "s_t = (a_t * s_{t-1} + b_t) mod 4 for t = 1, 2, 3",
+    "state_encoding": "2D unit-circle integer vertices scaled by S=64: 0->(S,0), 1->(0,S), 2->(-S,0), 3->(0,-S)",
+    "state_space": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "training": {
+    "aux_weight": 0.25,
+    "calibration_grid": {
+      "iit_weight": [
+        1.0,
+        2.0
+      ],
+      "learning_rate": [
+        0.015,
+        0.025
+      ]
+    },
+    "calibration_selection_rule": "Separately for tied, untied, and tied_2visit, select the grid point maximizing mean calibration-seed composite score (clean accuracy + Visit-1 positive control simultaneous reversible accuracy) on calibration seeds [0, 1] before running transport-fit or development seeds.",
+    "clean_batch_size": 256,
+    "deterministic_algorithms": true,
+    "device": "cpu",
+    "dtype": "float64",
+    "gradient_clip_norm": 5.0,
+    "optimizer": "AdamW",
+    "steps": 800,
+    "torch_threads": 1,
+    "treatments": {
+      "task_only": "Clean trajectory cross-entropy across all 12 ops only (retains LVMI-01 clean-vs-intervention split).",
+      "v1_causal_iit": "Clean trajectory cross-entropy across all 12 ops + Visit-1 narrow subspace (Token 3 coords [0,1]) auxiliary supervision + Visit-1 causal interchange cross-entropy. Zero Visit-2 intervention supervision."
+    },
+    "v1_iit_batch_size": 128,
+    "weight_decay": 0.0
+  },
+  "vendored_evalmath": {
+    "commit": "641088594873f15eb01d3880449c56867b6d788a",
+    "preflight_sha256": "9b6ce098facb1265b067866a8b9d42902f2f6f85993e23963db9d362016af602",
+    "repo": "MoralityLabAI/EvalMath"
+  }
+}
