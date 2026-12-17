@@ -1,0 +1,78 @@
+name: BPD CV-06 pretrained TRM CPU engineering
+
+on:
+  push:
+    branches: [research/bpd-cv03-cpu-gym]
+    paths:
+      - "mechinterp/bpd/experiments/cv03_cpu_gym/cv06.py"
+      - "mechinterp/bpd/experiments/cv03_cpu_gym/test_cv06.py"
+      - ".github/workflows/bpd-cv06-native-cpu.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cv06-native-cpu-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CUDA_VISIBLE_DEVICES: ""
+      HF_HUB_DISABLE_XET: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      GYM: mechinterp/bpd/experiments/cv03_cpu_gym
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: MoralityLabAI/EvalMath
+          ref: f59c001152e37aad5e09095cc0a340b0089f53f1
+          path: .cv06-evalmath
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU runtime
+        run: |
+          python -m pip install "torch==2.5.1+cpu" --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install "numpy==2.3.5" "huggingface_hub>=0.24,<1"
+      - name: Verify pinned allocator and test native architecture
+        run: |
+          set -eu
+          echo '5221fe5e7420c8f69ce20f53c138a9625da097d4fa227f9310c89bea5f40d4dd  .cv06-evalmath/src/spiral_ln/evaluation_cv.py' | sha256sum -c -
+          echo '14ebbcb987110b11d694a64e78131a027dd1d9dfbf32362762b286ffa2a23227  .cv06-evalmath/src/spiral_ln/evaluation_cv02.py' | sha256sum -c -
+          export PYTHONPATH="$PWD:$PWD/.cv06-evalmath/src"
+          mkdir -p runs/cv06
+          python -m unittest discover -s "$GYM" -p test_cv06.py -v
+          mv fixture_receipt.json runs/cv06/
+      - name: Download and verify pretrained checkpoint
+        run: |
+          mkdir -p runs/cv06
+          python - <<'PY'
+          from huggingface_hub import hf_hub_download
+          from pathlib import Path
+          import hashlib
+          p=Path(hf_hub_download(repo_id="gaoxin492/TinyRecursiveModels-Sudoku-Extreme-att", filename="step_21700"))
+          h=hashlib.file_digest(p.open("rb"),"sha256").hexdigest()
+          assert h=="932b5e0df4e90021c21a064d4e716154086c46fda7afa676ea294484a30e38c3", h
+          Path("runs/cv06/checkpoint_path.txt").write_text(str(p))
+          PY
+      - name: Native FP32 development pilot and counterfactual extensions
+        run: |
+          set -eu
+          export PYTHONPATH="$PWD:$PWD/.cv06-evalmath/src"
+          timeout --signal=TERM --kill-after=15s 900s python "$GYM/cv06.py" --checkpoint "$(cat runs/cv06/checkpoint_path.txt)" --extensions --out runs/cv06/native_receipt.json
+      - name: Retain evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bpd-cv06-cpu-receipts
+          path: runs/cv06/*.json
+          if-no-files-found: warn

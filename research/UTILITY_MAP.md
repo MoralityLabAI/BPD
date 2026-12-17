@@ -19,3 +19,13 @@ Start here for reusable methods and the evidence that limits them. [Archive inde
 2. **Testing whether a write transports state:** qualify the full-head replay and physical shams first with LT-08. Use a different visit and independent development roots before making a transport claim. A random-weight fixture verifies mechanics only.
 3. **Testing a lens against intervention controls:** use the Storyworld SAE atlas for coordinates and matched writes. Use LensCat's admission contracts before native work; hosted task answers cannot stand in for gradient parity.
 4. **Selecting a late gradient window:** use the SGD-03 source as a starting design. Run derivative parity and compare to the full-site direction under equal exposure before interpreting margin protection.
+
+## Qualification and replay tools
+
+| Direction | Reusable source | Evidence boundary |
+| --- | --- | --- |
+| research-tooling | [#213](research-tooling/PR%23213/): Goose GDK research console and CPU evidence bridge | Read-only evidence, operator-triggered exact replays, and a constructed schedule fixture. No trained-model or provider qualification claim. |
+| fiber-certificates | [#229](fiber-certificates/PR%23229/): Exact interval, quotient, and hidden-to-readout leakage audits | BigInt tests verify the finite constructed cases, not a native BPD claim. Preserve the matched-displacement leakage counterexamples. |
+| state-transport | [#267](state-transport/PR%23267/): CPU allocation and native clean/hidden/input restoration factorial | Native CV-08 makes clean X restoration kind of effect measurable (+3.49 pp); state-only arms missed +2 pp. Privileged inputs and full tensors are diagnostics, not learned causal repair. |
+| recurrent-geometry | [#322](recurrent-geometry/PR%23322/): Synthetic Theta tangent geometry and matched controls | Synthetic geometry self-test only; no native gradient export, Theta integration, or new training results. |
+| recurrent-lenses | [#362](recurrent-lenses/PR%23362/): Circuit-local delta runner, exact-dose controls and independent receipt audit | CPU engineering smoke only; no scientific roots, CUDA qualification, native parity, or confirmation. |

@@ -1,0 +1,73 @@
+{
+  "schema": "BPD/CV-06/native-hosted-audit/v1",
+  "evidence": "native_pretrained_development_engineering",
+  "workflow": {
+    "run_id": 47743860623,
+    "job_id": 146381067429,
+    "head_sha": "bd2f6a16a0132a3544f45f3db2487aa02609632e",
+    "conclusion": "success",
+    "artifact_id": 16026414398,
+    "artifact_zip_sha256": "aa122fc6ac054b6a3798e7306dc58d727101ac737c94a50f1f4dbe390ac63875",
+    "native_receipt_sha256": "1fb6c504712b9b59f7ec4821fc909228450ed0fc660f5c54a5e38c201b5d6a96"
+  },
+  "checkpoint_sha256": "932b5e0df4e90021c21a064d4e716154086c46fda7afa676ea294484a30e38c3",
+  "tests": "5/5 hosted",
+  "counts": {
+    "acquired_roots": 16,
+    "scored_distinct_roots": 14,
+    "pilot_scored_distinct_roots": 10,
+    "paired_fits": 19,
+    "pilot_rows": 40,
+    "all_rows": 116,
+    "zero_edit_whole_exact": 16,
+    "repair_whole_exact": 116,
+    "sham_whole_exact": 116
+  },
+  "zero_edit_max_logit_difference": 0,
+  "max_signed_vector_relative_error": 2.814675781337428e-7,
+  "max_pair_norm_relative_error": 3.161025149959033e-7,
+  "metrics": {
+    "pilot_paired_blank_accuracy_effect": 0,
+    "all_paired_blank_accuracy_effect": 0,
+    "pilot_row_mean_target_margin_repair_minus_sham": -0.044632244110107425,
+    "all_row_mean_target_margin_repair_minus_sham": 0.007868635243382948,
+    "pilot_margin_wins": 18,
+    "all_margin_wins": 71
+  },
+  "measured_pilot_median_cpu_seconds": {
+    "capture": 0.431183029,
+    "fit": 0.0009364405000003018,
+    "score": 0.4220022804999992
+  },
+  "extensions": {
+    "ADD_FRESH_ROOTS": {
+      "projected_cpu_seconds": 18.604823335999967,
+      "measured_cpu_seconds": 18.710482609999996
+    },
+    "ADD_FIT_SEEDS": {
+      "projected_cpu_seconds": 8.444727812499986,
+      "measured_cpu_seconds": 8.907903963000038
+    },
+    "RESAMPLE_SPLITS": {
+      "projected_cpu_seconds": 6.755782249999989,
+      "measured_cpu_seconds": 6.925609030999993
+    }
+  },
+  "resources": {
+    "cpu_seconds_total": 57.318591733,
+    "peak_rss_kib": 370836,
+    "address_space_cap_bytes": 3221225472
+  },
+  "independent_receipt_checks": {
+    "zip_digest": true,
+    "checkpoint_identity": true,
+    "unique_score_keys_equal_union_of_candidate_designs": true,
+    "group_train_validation_disjoint": true,
+    "score_prediction_replay": true,
+    "blank_accuracy_and_target_replay": true,
+    "delivery_and_pair_norm_checks": true,
+    "zero_and_intervention_exact_outcomes": true
+  },
+  "verdict": "REDESIGN_INTERVENTION",
+  "limits": "All corrupted zero-edit boards already solved; no accuracy headroom. Row-mean margins descriptive only. No scientific confirmation, no matched-budget policy comparison, no proof of causal repair."
+}
