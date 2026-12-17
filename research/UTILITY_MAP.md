@@ -71,3 +71,9 @@ The [top-level research summary](../RESEARCH_SUMMARY.md) tracks LVMI-02's design
 | [CPU quantization transfer and training-overlap audit](quantization-transfer/PR%23363/) | Weighted rank-2 was +2.95 pp overall versus SVD; the gain missed the gate and tested affine tables overlapped training. |
 | [Exact lattice intervention dose and disjoint map fitting](quantization-transfer/PR%23365/) | Jacobian rank-2 was −10.04 pp against covariance rank-2 at depth 16. Negative pilot with replayed exact counts. |
 | [Receiver-only residual controls and failed donor advantage](quantization-transfer/PR%23367/) | Donor versus residual-only linear missed the primary gate (−2.653 pp); nonlinear receiver-only repair was a positive secondary versus simple PTQ, not donor validation. This PR stays open as the QV follow-up entry point. |
+
+## Native transfer and stopping
+
+- [PF-BPD-01](state-transport/PR%23262/): use fused-primal/native-tangent parity and a compute-matched extra-depth baseline before claiming local backward-credit benefit.
+- [Horizon-conditioned diagnostics](recurrent-geometry/PR%23191/): one-step leakage and closure do not certify multistep transport.
+- [Basil, Theta, and Voltron native evidence](native-models/README.md): pinned control outcomes and where each claim stops.
