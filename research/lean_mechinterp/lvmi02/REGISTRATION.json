@@ -1,4 +1,5 @@
 {
+  "amendment_document": "AMENDMENT_PRE_DEV_CALIBRATION.md",
   "architectures": {
     "activation": "relu",
     "arithmetic": "unbounded_integer_floor_division",
@@ -21,9 +22,9 @@
       "token_3": "query/readout slot initialized with [0,0,0,0,0,0,0,S]; coords [0,1] form the designated 2D Visit-1 narrow intervention subspace; 4-class linear readout head reads Token 3 after final visit"
     },
     "variants": {
-      "tied": "1 learned block visited 3 times (executed depth 3, 488 parameters)",
-      "tied_2visit_extrapolation": "Separate extrapolation diagnostic: 1 learned block trained at 2 visits (488 parameters), evaluated at both 2 inference visits (in-distribution) and 3 inference visits (extrapolation). Never mixed into the main 3-visit contrast.",
-      "untied": "3 separately learned blocks initialized identically at step 0, visited once each (executed depth 3, 1392 parameters), separately tuned on calibration roots at comparable training budget"
+      "tied": "1 learned block visited 3 times (executed depth 3, 524 parameters)",
+      "tied_2visit_extrapolation": "Separate extrapolation diagnostic: 1 learned block trained at 2 visits (524 parameters), evaluated at both 2 inference visits (in-distribution) and 3 inference visits (extrapolation). Never mixed into the main 3-visit contrast.",
+      "untied": "3 separately learned blocks initialized identically at step 0, visited once each (executed depth 3, 1500 parameters), separately tuned on calibration roots at comparable training budget"
     }
   },
   "base_commit": "dcda7afed8d96ee41977178cf5db4872e42cbd27",
@@ -123,8 +124,11 @@
       "shuffled_perm_preserves_l2_sq"
     ]
   },
+  "original_registration_commit": "69f2c5f8dd9641c0211f1bd69be63860ae3206ce",
+  "original_registration_sha256": "84ba92d4e0999fd76f9f8ec9a737dcf7a3bca97a80368df2df7427f391f8e0e5",
   "question": "When a write stops working at another visit, did the relevant variable change coordinates, or did the write miss part of the state that drives the next update?",
   "registered_date": "2026-12-17",
+  "registration_revision": "v1.1-pre-dev-calibration-amendment",
   "schema": "LVMI02/registration/v1",
   "scoring_and_gates": {
     "alpha": "0.05",
@@ -310,31 +314,39 @@
     ]
   },
   "training": {
-    "aux_weight": 0.25,
-    "calibration_grid": {
-      "iit_weight": [
-        1.0,
-        2.0
+    "aux_weight": 1.0,
+    "calibration_lr_grid_by_variant": {
+      "tied": [
+        0.015,
+        0.02
       ],
-      "learning_rate": [
+      "tied_2visit": [
         0.015,
         0.025
+      ],
+      "untied": [
+        0.006,
+        0.008,
+        0.01
       ]
     },
-    "calibration_selection_rule": "Separately for tied, untied, and tied_2visit, select the grid point maximizing mean calibration-seed composite score (clean accuracy + Visit-1 positive control simultaneous reversible accuracy) on calibration seeds [0, 1] before running transport-fit or development seeds.",
-    "clean_batch_size": 256,
+    "calibration_selection_rule": "Separately for tied, untied, and tied_2visit, select the learning rate from calibration_lr_grid_by_variant maximizing mean calibration-seed composite score (clean accuracy + Visit-1 positive control simultaneous reversible accuracy) on calibration seeds [0, 1] before running transport-fit or development seeds.",
+    "clean_batch_size": 128,
     "deterministic_algorithms": true,
     "device": "cpu",
     "dtype": "float64",
-    "gradient_clip_norm": 5.0,
+    "gradient_clip_norm": 2.0,
+    "iit_weight": 2.0,
+    "lr_schedule": "cosine_to_0p05_lr",
     "optimizer": "AdamW",
-    "steps": 800,
+    "reversible_sample_prob": 0.85,
+    "steps": 2400,
     "torch_threads": 1,
     "treatments": {
       "task_only": "Clean trajectory cross-entropy across all 12 ops only (retains LVMI-01 clean-vs-intervention split).",
       "v1_causal_iit": "Clean trajectory cross-entropy across all 12 ops + Visit-1 narrow subspace (Token 3 coords [0,1]) auxiliary supervision + Visit-1 causal interchange cross-entropy. Zero Visit-2 intervention supervision."
     },
-    "v1_iit_batch_size": 128,
+    "v1_iit_batch_size": 96,
     "weight_decay": 0.0
   },
   "vendored_evalmath": {
