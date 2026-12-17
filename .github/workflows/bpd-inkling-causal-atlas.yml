@@ -1,0 +1,27 @@
+name: BPD Inkling read-edge atlas engineering
+on:
+  pull_request:
+    paths:
+      - 'mechinterp/bpd/experiments/inkling_routing/causal_atlas_native.py'
+      - 'mechinterp/bpd/experiments/inkling_routing/test_causal_atlas_native.py'
+      - 'mechinterp/bpd/experiments/inkling_routing/INK_ATLAS01.md'
+      - '.github/workflows/bpd-inkling-causal-atlas.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5
+      - run: python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - working-directory: mechinterp/bpd/experiments/inkling_routing
+        run: python -m unittest test_causal_atlas_native -v
