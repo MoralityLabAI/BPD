@@ -62,3 +62,12 @@ The [top-level research summary](../RESEARCH_SUMMARY.md) tracks LVMI-02's design
 | [Checkpoint-bound causal credit and stale-bank rejection checks](recurrent-training/PR%23212/) | Seven of eight seeds qualified in the pointer-chase replication; both all-eight promotion gates failed. Synthetic accuracy was not evidence for mechanism-specific or hardware advantage. |
 | [CPU feedback × optimizer factorial, paired roots and exact audit](causal-optimizers/PR%23319/) | Rectified Muon plus AdamW lost 54 pp to rectified AdamW on all-six correctness at 64 updates. CPU development only; no Prime RL parity or lens-optimizer inference. |
 | [Jinn Village frozen-weight readout and recurrence diagnostics](control-fixtures/PR%23353/) | Internal readout and control evidence remain separate from authorization success. Development only; no confirmed model-level safety claim. |
+
+## Quantization and trajectory-protection controls
+
+| Utility | Evidence boundary |
+| --- | --- |
+| [All-visit trajectory protection, random control and causal patching](recurrent-training/PR%23357/) | BPD plus KL scored 0.8504 joint versus 0.8423 all-visit random protection in five seeds; the contrast does not isolate BPD from KL. Multi-visit flips incurred 20% clean corruption, exceeding the 15% veto. |
+| [CPU quantization transfer and training-overlap audit](quantization-transfer/PR%23363/) | Weighted rank-2 was +2.95 pp overall versus SVD; the gain missed the gate and tested affine tables overlapped training. |
+| [Exact lattice intervention dose and disjoint map fitting](quantization-transfer/PR%23365/) | Jacobian rank-2 was −10.04 pp against covariance rank-2 at depth 16. Negative pilot with replayed exact counts. |
+| [Receiver-only residual controls and failed donor advantage](quantization-transfer/PR%23367/) | Donor versus residual-only linear missed the primary gate (−2.653 pp); nonlinear receiver-only repair was a positive secondary versus simple PTQ, not donor validation. This PR stays open as the QV follow-up entry point. |
