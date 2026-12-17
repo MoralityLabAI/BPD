@@ -1,0 +1,1191 @@
+{
+  "teacher_dev_reference": {
+    "n": 96,
+    "correct": 72,
+    "accuracy": 0.75
+  },
+  "untuned_student_baselines": [
+    {
+      "student": "SmolLM2-135M",
+      "quant_mode": "nf4",
+      "base_dev_correct": 0,
+      "base_transfer_correct": 0,
+      "n": 96,
+      "peak_vram_mib": 2532.0,
+      "gen_tps": 576.0
+    },
+    {
+      "student": "SmolLM2-135M-1bit",
+      "quant_mode": "ternary_1bit",
+      "base_dev_correct": 0,
+      "base_transfer_correct": 0,
+      "n": 96,
+      "peak_vram_mib": 1934.4,
+      "base_effective_158bit_mib": 20.36,
+      "gen_tps": 541.2
+    },
+    {
+      "student": "Qwen3-0.6B",
+      "quant_mode": "nf4",
+      "base_dev_correct": 0,
+      "base_transfer_correct": 0,
+      "n": 96,
+      "peak_vram_mib": 7782.0,
+      "gen_tps": 206.5
+    },
+    {
+      "student": "Qwen3-0.6B-1bit",
+      "quant_mode": "ternary_1bit",
+      "base_dev_correct": 0,
+      "base_transfer_correct": 0,
+      "n": 96,
+      "peak_vram_mib": 5477.5,
+      "base_effective_158bit_mib": 83.87,
+      "gen_tps": 297.6
+    },
+    {
+      "student": "Aleph-1.6B-DG",
+      "quant_mode": "nf4",
+      "base_dev_correct": 0,
+      "base_transfer_correct": 0,
+      "n": 96,
+      "peak_vram_mib": 3299.0,
+      "gen_tps": 263.5
+    },
+    {
+      "student": "Aleph-1.6B-DG-1bit",
+      "quant_mode": "ternary_1bit",
+      "base_dev_correct": 0,
+      "base_transfer_correct": 0,
+      "n": 96,
+      "peak_vram_mib": 3152.2,
+      "base_effective_158bit_mib": 298.34,
+      "gen_tps": 208.9
+    },
+    {
+      "student": "Dory-3.8B",
+      "quant_mode": "nf4",
+      "base_dev_correct": 0,
+      "base_transfer_correct": 0,
+      "n": 96,
+      "peak_vram_mib": 8406.6,
+      "gen_tps": 39.0
+    },
+    {
+      "student": "Dory-3.8B-1bit",
+      "quant_mode": "ternary_1bit",
+      "base_dev_correct": 0,
+      "base_transfer_correct": 0,
+      "n": 96,
+      "peak_vram_mib": 6879.7,
+      "base_effective_158bit_mib": 626.13,
+      "gen_tps": 23.3
+    }
+  ],
+  "distillation_runs": {
+    "Aleph-1.6B-DG_nf4_on_policy": {
+      "student_name": "Aleph-1.6B-DG",
+      "quant_mode": "nf4",
+      "objective": "on_policy",
+      "corpus_mode": "verified_trace",
+      "corpus_size": 751,
+      "load_info": {
+        "quant_mode": "nf4_qlora",
+        "trainable_params": 35586048,
+        "total_params": 922781696,
+        "grad_checkpoint": false
+      },
+      "train_metrics": {
+        "stage1_sft": {
+          "objective": "sft",
+          "mode": "verified_trace",
+          "n_examples": 751,
+          "epochs": 4,
+          "opt_steps": 188,
+          "total_tokens": 811240,
+          "train_tokens_per_s": 403.7,
+          "elapsed_s": 2009.73,
+          "peak_vram_mib": 7914.8,
+          "start_loss": 2.3366,
+          "end_loss": 0.3661
+        },
+        "stage1_dev_correct": 12,
+        "stage1_dev_accuracy": 0.125,
+        "on_policy_train_probe_acc": 0.1562,
+        "on_policy_failures_corrected": 45,
+        "stage2_correction": {
+          "objective": "on_policy",
+          "mode": "verified_trace",
+          "n_examples": 841,
+          "epochs": 2,
+          "opt_steps": 106,
+          "total_tokens": 453176,
+          "train_tokens_per_s": 977.1,
+          "elapsed_s": 463.78,
+          "peak_vram_mib": 7905.6,
+          "start_loss": 0.337,
+          "end_loss": 0.3287
+        },
+        "peak_vram_mib": 7914.8,
+        "elapsed_s": 2473.51
+      },
+      "base_dev": {
+        "split": "dev",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "skipped_using_baseline_receipt": true
+      },
+      "tuned_dev": {
+        "split": "dev",
+        "n": 96,
+        "correct": 14,
+        "accuracy": 0.14583333333333334,
+        "elapsed_s": 11.97,
+        "gen_tokens_per_s": 477.2,
+        "mean_output_tokens": 59.5
+      },
+      "dev_gain_pp": 14.58,
+      "base_transfer": {
+        "split": "transfer",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "skipped_using_baseline_receipt": true
+      },
+      "tuned_transfer": {
+        "split": "transfer",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "elapsed_s": 26.99,
+        "gen_tokens_per_s": 544.2,
+        "mean_output_tokens": 153.0
+      },
+      "transfer_gain_pp": 0.0,
+      "routing": {
+        "n_roots": 96,
+        "student_only_accuracy": 0.1458,
+        "teacher_only_accuracy": 0.75,
+        "verifier_gated": {
+          "accuracy": 0.7708,
+          "escalation_rate": 0.8542,
+          "compute_ratio_vs_teacher": 0.8805,
+          "compute_saved_pct": 11.9
+        },
+        "confidence_gated": {
+          "threshold": 0.85,
+          "accuracy": 0.75,
+          "escalation_rate": 1.0,
+          "compute_ratio_vs_teacher": 1.006,
+          "compute_saved_pct": -0.6
+        }
+      }
+    },
+    "Aleph-1.6B-DG_nf4_sft": {
+      "student_name": "Aleph-1.6B-DG",
+      "quant_mode": "nf4",
+      "objective": "sft",
+      "corpus_mode": "verified_trace",
+      "corpus_size": 751,
+      "load_info": {
+        "quant_mode": "nf4_qlora",
+        "trainable_params": 35586048,
+        "total_params": 922781696,
+        "grad_checkpoint": false
+      },
+      "train_metrics": {
+        "objective": "sft",
+        "mode": "verified_trace",
+        "n_examples": 751,
+        "epochs": 5,
+        "opt_steps": 235,
+        "total_tokens": 1014050,
+        "train_tokens_per_s": 741.2,
+        "elapsed_s": 1368.2,
+        "peak_vram_mib": 7914.8,
+        "start_loss": 2.3366,
+        "end_loss": 0.3806
+      },
+      "base_dev": {
+        "split": "dev",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "skipped_using_baseline_receipt": true
+      },
+      "tuned_dev": {
+        "split": "dev",
+        "n": 96,
+        "correct": 14,
+        "accuracy": 0.14583333333333334,
+        "elapsed_s": 11.8,
+        "gen_tokens_per_s": 484.1,
+        "mean_output_tokens": 59.5
+      },
+      "dev_gain_pp": 14.58,
+      "base_transfer": {
+        "split": "transfer",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "skipped_using_baseline_receipt": true
+      },
+      "tuned_transfer": {
+        "split": "transfer",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "elapsed_s": 191.03,
+        "gen_tokens_per_s": 77.5,
+        "mean_output_tokens": 154.2
+      },
+      "transfer_gain_pp": 0.0,
+      "routing": {
+        "n_roots": 96,
+        "student_only_accuracy": 0.1458,
+        "teacher_only_accuracy": 0.75,
+        "verifier_gated": {
+          "accuracy": 0.7604,
+          "escalation_rate": 0.8542,
+          "compute_ratio_vs_teacher": 0.8717,
+          "compute_saved_pct": 12.8
+        },
+        "confidence_gated": {
+          "threshold": 0.85,
+          "accuracy": 0.75,
+          "escalation_rate": 1.0,
+          "compute_ratio_vs_teacher": 1.006,
+          "compute_saved_pct": -0.6
+        }
+      }
+    },
+    "Aleph-1.6B-DG_nf4_vw_sft": {
+      "student_name": "Aleph-1.6B-DG",
+      "quant_mode": "nf4",
+      "objective": "vw_sft",
+      "corpus_mode": "verified_trace",
+      "corpus_size": 751,
+      "load_info": {
+        "quant_mode": "nf4_qlora",
+        "trainable_params": 35586048,
+        "total_params": 922781696,
+        "grad_checkpoint": false
+      },
+      "train_metrics": {
+        "objective": "vw_sft",
+        "mode": "verified_trace",
+        "n_examples": 751,
+        "epochs": 5,
+        "opt_steps": 235,
+        "total_tokens": 1014050,
+        "train_tokens_per_s": 715.3,
+        "elapsed_s": 1417.67,
+        "peak_vram_mib": 7914.8,
+        "start_loss": 2.3334,
+        "end_loss": 0.3809
+      },
+      "base_dev": {
+        "split": "dev",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "skipped_using_baseline_receipt": true
+      },
+      "tuned_dev": {
+        "split": "dev",
+        "n": 96,
+        "correct": 14,
+        "accuracy": 0.14583333333333334,
+        "elapsed_s": 11.87,
+        "gen_tokens_per_s": 481.2,
+        "mean_output_tokens": 59.5
+      },
+      "dev_gain_pp": 14.58,
+      "base_transfer": {
+        "split": "transfer",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "skipped_using_baseline_receipt": true
+      },
+      "tuned_transfer": {
+        "split": "transfer",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "elapsed_s": 28.92,
+        "gen_tokens_per_s": 519.8,
+        "mean_output_tokens": 156.6
+      },
+      "transfer_gain_pp": 0.0,
+      "routing": {
+        "n_roots": 96,
+        "student_only_accuracy": 0.1458,
+        "teacher_only_accuracy": 0.75,
+        "verifier_gated": {
+          "accuracy": 0.7604,
+          "escalation_rate": 0.8542,
+          "compute_ratio_vs_teacher": 0.8761,
+          "compute_saved_pct": 12.4
+        },
+        "confidence_gated": {
+          "threshold": 0.85,
+          "accuracy": 0.75,
+          "escalation_rate": 1.0,
+          "compute_ratio_vs_teacher": 1.006,
+          "compute_saved_pct": -0.6
+        }
+      }
+    },
+    "Aleph-1.6B-DG_ternary_1bit_vw_sft": {
+      "student_name": "Aleph-1.6B-DG",
+      "quant_mode": "ternary_1bit",
+      "objective": "vw_sft",
+      "corpus_mode": "verified_trace",
+      "corpus_size": 751,
+      "load_info": {
+        "quant_mode": "ternary_1.58bit_base_fp32_lora",
+        "replaced_linears": 168,
+        "base_effective_158bit_mib": 298.34,
+        "trainable_params": 35586048,
+        "trainable_adapter_mib": 135.75
+      },
+      "train_metrics": {
+        "objective": "vw_sft",
+        "mode": "verified_trace",
+        "n_examples": 751,
+        "epochs": 5,
+        "opt_steps": 235,
+        "total_tokens": 1014050,
+        "train_tokens_per_s": 1093.8,
+        "elapsed_s": 927.08,
+        "peak_vram_mib": 9375.6,
+        "start_loss": 4.0913,
+        "end_loss": 0.3899
+      },
+      "base_dev": {
+        "split": "dev",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "skipped_using_baseline_receipt": true
+      },
+      "tuned_dev": {
+        "split": "dev",
+        "n": 96,
+        "correct": 15,
+        "accuracy": 0.15625,
+        "elapsed_s": 14.1,
+        "gen_tokens_per_s": 405.1,
+        "mean_output_tokens": 59.5
+      },
+      "dev_gain_pp": 15.62,
+      "base_transfer": {
+        "split": "transfer",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "skipped_using_baseline_receipt": true
+      },
+      "tuned_transfer": {
+        "split": "transfer",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "elapsed_s": 76.2,
+        "gen_tokens_per_s": 200.3,
+        "mean_output_tokens": 159.0
+      },
+      "transfer_gain_pp": 0.0,
+      "routing": {
+        "n_roots": 96,
+        "student_only_accuracy": 0.1562,
+        "teacher_only_accuracy": 0.75,
+        "verifier_gated": {
+          "accuracy": 0.7604,
+          "escalation_rate": 0.8438,
+          "compute_ratio_vs_teacher": 0.8723,
+          "compute_saved_pct": 12.8
+        },
+        "confidence_gated": {
+          "threshold": 0.85,
+          "accuracy": 0.75,
+          "escalation_rate": 1.0,
+          "compute_ratio_vs_teacher": 1.006,
+          "compute_saved_pct": -0.6
+        }
+      }
+    },
+    "nf4_onpolicy_trace": {
+      "student_name": "SmolLM2-135M-nf4_onpolicy_trace",
+      "quant_mode": "nf4",
+      "objective": "on_policy",
+      "corpus_mode": "verified_trace",
+      "corpus_size": 751,
+      "load_info": {
+        "quant_mode": "nf4_qlora",
+        "trainable_params": 9768960,
+        "total_params": 91199808
+      },
+      "train_metrics": {
+        "stage1_sft": {
+          "objective": "sft",
+          "mode": "verified_trace",
+          "n_examples": 751,
+          "epochs": 4,
+          "opt_steps": 188,
+          "total_tokens": 808236,
+          "train_tokens_per_s": 8608.3,
+          "elapsed_s": 93.89,
+          "peak_vram_mib": 5363.1,
+          "start_loss": 2.0569,
+          "end_loss": 0.3759
+        },
+        "on_policy_train_probe_acc": 0.125,
+        "on_policy_failures_corrected": 46,
+        "stage2_correction": {
+          "objective": "on_policy",
+          "mode": "verified_trace",
+          "n_examples": 843,
+          "epochs": 2,
+          "opt_steps": 106,
+          "total_tokens": 452398,
+          "train_tokens_per_s": 8545.5,
+          "elapsed_s": 52.94,
+          "peak_vram_mib": 5359.8,
+          "start_loss": 0.3966,
+          "end_loss": 0.3542
+        },
+        "peak_vram_mib": 5363.1,
+        "elapsed_s": 146.83
+      },
+      "base_dev": {
+        "split": "dev",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "skipped_using_baseline_receipt": true
+      },
+      "tuned_dev": {
+        "split": "dev",
+        "n": 96,
+        "correct": 17,
+        "accuracy": 0.17708333333333334,
+        "elapsed_s": 8.35,
+        "gen_tokens_per_s": 672.6,
+        "mean_output_tokens": 58.5
+      },
+      "dev_gain_pp": 17.71,
+      "base_transfer": {
+        "split": "transfer",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "skipped_using_baseline_receipt": true
+      },
+      "tuned_transfer": {
+        "split": "transfer",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "elapsed_s": 12.83,
+        "gen_tokens_per_s": 588.1,
+        "mean_output_tokens": 78.6
+      },
+      "transfer_gain_pp": 0.0,
+      "routing": {
+        "n_roots": 96,
+        "student_only_accuracy": 0.1771,
+        "teacher_only_accuracy": 0.75,
+        "verifier_gated": {
+          "accuracy": 0.7604,
+          "escalation_rate": 0.8229,
+          "compute_ratio_vs_teacher": 0.8614,
+          "compute_saved_pct": 13.9
+        },
+        "confidence_gated": {
+          "threshold": 0.85,
+          "accuracy": 0.75,
+          "escalation_rate": 1.0,
+          "compute_ratio_vs_teacher": 1.0059,
+          "compute_saved_pct": -0.6
+        }
+      }
+    },
+    "nf4_sft_canonical": {
+      "student_name": "SmolLM2-135M-nf4_sft_canonical",
+      "quant_mode": "nf4",
+      "objective": "sft",
+      "corpus_mode": "canonical_answer",
+      "corpus_size": 751,
+      "load_info": {
+        "quant_mode": "nf4_qlora",
+        "trainable_params": 9768960,
+        "total_params": 91199808
+      },
+      "train_metrics": {
+        "objective": "sft",
+        "mode": "canonical_answer",
+        "n_examples": 751,
+        "epochs": 5,
+        "opt_steps": 235,
+        "total_tokens": 698215,
+        "train_tokens_per_s": 7629.1,
+        "elapsed_s": 91.52,
+        "peak_vram_mib": 3804.6,
+        "start_loss": 4.5338,
+        "end_loss": 0.2656
+      },
+      "base_dev": {
+        "split": "dev",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "skipped_using_baseline_receipt": true
+      },
+      "tuned_dev": {
+        "split": "dev",
+        "n": 96,
+        "correct": 15,
+        "accuracy": 0.15625,
+        "elapsed_s": 1.27,
+        "gen_tokens_per_s": 491.3,
+        "mean_output_tokens": 6.5
+      },
+      "dev_gain_pp": 15.62,
+      "base_transfer": {
+        "split": "transfer",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "skipped_using_baseline_receipt": true
+      },
+      "tuned_transfer": {
+        "split": "transfer",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "elapsed_s": 0.6,
+        "gen_tokens_per_s": 160.0,
+        "mean_output_tokens": 1.0
+      },
+      "transfer_gain_pp": 0.0,
+      "routing": {
+        "n_roots": 96,
+        "student_only_accuracy": 0.1562,
+        "teacher_only_accuracy": 0.75,
+        "verifier_gated": {
+          "accuracy": 0.7812,
+          "escalation_rate": 0.8438,
+          "compute_ratio_vs_teacher": 0.8736,
+          "compute_saved_pct": 12.6
+        },
+        "confidence_gated": {
+          "threshold": 0.85,
+          "accuracy": 0.75,
+          "escalation_rate": 1.0,
+          "compute_ratio_vs_teacher": 1.0007,
+          "compute_saved_pct": -0.1
+        }
+      }
+    },
+    "nf4_sft_trace": {
+      "student_name": "SmolLM2-135M-nf4_sft_trace",
+      "quant_mode": "nf4",
+      "objective": "sft",
+      "corpus_mode": "verified_trace",
+      "corpus_size": 751,
+      "load_info": {
+        "quant_mode": "nf4_qlora",
+        "trainable_params": 9768960,
+        "total_params": 91199808
+      },
+      "train_metrics": {
+        "objective": "sft",
+        "mode": "verified_trace",
+        "n_examples": 751,
+        "epochs": 5,
+        "opt_steps": 235,
+        "total_tokens": 1010295,
+        "train_tokens_per_s": 6238.3,
+        "elapsed_s": 161.95,
+        "peak_vram_mib": 5363.1,
+        "start_loss": 2.0569,
+        "end_loss": 0.3613
+      },
+      "base_dev": {
+        "split": "dev",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "skipped_using_baseline_receipt": true
+      },
+      "tuned_dev": {
+        "split": "dev",
+        "n": 96,
+        "correct": 13,
+        "accuracy": 0.13541666666666666,
+        "elapsed_s": 9.88,
+        "gen_tokens_per_s": 568.4,
+        "mean_output_tokens": 58.5
+      },
+      "dev_gain_pp": 13.54,
+      "base_transfer": {
+        "split": "transfer",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "skipped_using_baseline_receipt": true
+      },
+      "tuned_transfer": {
+        "split": "transfer",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "elapsed_s": 13.28,
+        "gen_tokens_per_s": 518.2,
+        "mean_output_tokens": 71.7
+      },
+      "transfer_gain_pp": 0.0,
+      "routing": {
+        "n_roots": 96,
+        "student_only_accuracy": 0.1354,
+        "teacher_only_accuracy": 0.75,
+        "verifier_gated": {
+          "accuracy": 0.7708,
+          "escalation_rate": 0.8646,
+          "compute_ratio_vs_teacher": 0.8893,
+          "compute_saved_pct": 11.1
+        },
+        "confidence_gated": {
+          "threshold": 0.85,
+          "accuracy": 0.75,
+          "escalation_rate": 1.0,
+          "compute_ratio_vs_teacher": 1.0059,
+          "compute_saved_pct": -0.6
+        }
+      }
+    },
+    "nf4_vwsft_trace": {
+      "student_name": "SmolLM2-135M-nf4_vwsft_trace",
+      "quant_mode": "nf4",
+      "objective": "vw_sft",
+      "corpus_mode": "verified_trace",
+      "corpus_size": 751,
+      "load_info": {
+        "quant_mode": "nf4_qlora",
+        "trainable_params": 9768960,
+        "total_params": 91199808
+      },
+      "train_metrics": {
+        "objective": "vw_sft",
+        "mode": "verified_trace",
+        "n_examples": 751,
+        "epochs": 5,
+        "opt_steps": 235,
+        "total_tokens": 1010295,
+        "train_tokens_per_s": 6006.2,
+        "elapsed_s": 168.21,
+        "peak_vram_mib": 5363.1,
+        "start_loss": 2.0434,
+        "end_loss": 0.3567
+      },
+      "base_dev": {
+        "split": "dev",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "skipped_using_baseline_receipt": true
+      },
+      "tuned_dev": {
+        "split": "dev",
+        "n": 96,
+        "correct": 16,
+        "accuracy": 0.16666666666666666,
+        "elapsed_s": 9.33,
+        "gen_tokens_per_s": 601.9,
+        "mean_output_tokens": 58.5
+      },
+      "dev_gain_pp": 16.67,
+      "base_transfer": {
+        "split": "transfer",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "skipped_using_baseline_receipt": true
+      },
+      "tuned_transfer": {
+        "split": "transfer",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "elapsed_s": 11.28,
+        "gen_tokens_per_s": 628.1,
+        "mean_output_tokens": 73.8
+      },
+      "transfer_gain_pp": 0.0,
+      "routing": {
+        "n_roots": 96,
+        "student_only_accuracy": 0.1667,
+        "teacher_only_accuracy": 0.75,
+        "verifier_gated": {
+          "accuracy": 0.7604,
+          "escalation_rate": 0.8333,
+          "compute_ratio_vs_teacher": 0.8657,
+          "compute_saved_pct": 13.4
+        },
+        "confidence_gated": {
+          "threshold": 0.85,
+          "accuracy": 0.75,
+          "escalation_rate": 1.0,
+          "compute_ratio_vs_teacher": 1.0059,
+          "compute_saved_pct": -0.6
+        }
+      }
+    },
+    "Qwen3-0.6B_nf4_sft": {
+      "student_name": "Qwen3-0.6B",
+      "quant_mode": "nf4",
+      "objective": "sft",
+      "corpus_mode": "verified_trace",
+      "corpus_size": 751,
+      "load_info": {
+        "quant_mode": "nf4_qlora",
+        "trainable_params": 20185088,
+        "total_params": 395760640,
+        "grad_checkpoint": false
+      },
+      "train_metrics": {
+        "objective": "sft",
+        "mode": "verified_trace",
+        "n_examples": 751,
+        "epochs": 5,
+        "opt_steps": 235,
+        "total_tokens": 935195,
+        "train_tokens_per_s": 1712.7,
+        "elapsed_s": 546.02,
+        "peak_vram_mib": 5644.2,
+        "start_loss": 4.228,
+        "end_loss": 0.4727
+      },
+      "base_dev": {
+        "split": "dev",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "skipped_using_baseline_receipt": true
+      },
+      "tuned_dev": {
+        "split": "dev",
+        "n": 96,
+        "correct": 12,
+        "accuracy": 0.125,
+        "elapsed_s": 74.06,
+        "gen_tokens_per_s": 207.4,
+        "mean_output_tokens": 160.0
+      },
+      "dev_gain_pp": 12.5,
+      "base_transfer": {
+        "split": "transfer",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "skipped_using_baseline_receipt": true
+      },
+      "tuned_transfer": {
+        "split": "transfer",
+        "n": 96,
+        "correct": 1,
+        "accuracy": 0.010416666666666666,
+        "elapsed_s": 43.1,
+        "gen_tokens_per_s": 356.4,
+        "mean_output_tokens": 160.0
+      },
+      "transfer_gain_pp": 1.04,
+      "routing": {
+        "n_roots": 96,
+        "student_only_accuracy": 0.125,
+        "teacher_only_accuracy": 0.75,
+        "verifier_gated": {
+          "accuracy": 0.7812,
+          "escalation_rate": 0.875,
+          "compute_ratio_vs_teacher": 0.9134,
+          "compute_saved_pct": 8.7
+        },
+        "confidence_gated": {
+          "threshold": 0.85,
+          "accuracy": 0.75,
+          "escalation_rate": 1.0,
+          "compute_ratio_vs_teacher": 1.0161,
+          "compute_saved_pct": -1.6
+        }
+      }
+    },
+    "ternary1bit_vwsft_trace": {
+      "student_name": "SmolLM2-135M-ternary1bit_vwsft_trace",
+      "quant_mode": "ternary_1bit",
+      "objective": "vw_sft",
+      "corpus_mode": "verified_trace",
+      "corpus_size": 751,
+      "load_info": {
+        "quant_mode": "ternary_1.58bit_base_fp32_lora",
+        "replaced_linears": 210,
+        "base_effective_158bit_mib": 20.36,
+        "trainable_params": 9768960,
+        "trainable_adapter_mib": 37.27
+      },
+      "train_metrics": {
+        "objective": "vw_sft",
+        "mode": "verified_trace",
+        "n_examples": 751,
+        "epochs": 5,
+        "opt_steps": 235,
+        "total_tokens": 1010295,
+        "train_tokens_per_s": 11575.3,
+        "elapsed_s": 87.28,
+        "peak_vram_mib": 4530.7,
+        "start_loss": 37.0332,
+        "end_loss": 0.4572
+      },
+      "base_dev": {
+        "split": "dev",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "skipped_using_baseline_receipt": true
+      },
+      "tuned_dev": {
+        "split": "dev",
+        "n": 96,
+        "correct": 14,
+        "accuracy": 0.14583333333333334,
+        "elapsed_s": 6.45,
+        "gen_tokens_per_s": 870.7,
+        "mean_output_tokens": 58.5
+      },
+      "dev_gain_pp": 14.58,
+      "base_transfer": {
+        "split": "transfer",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "skipped_using_baseline_receipt": true
+      },
+      "tuned_transfer": {
+        "split": "transfer",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "elapsed_s": 1.78,
+        "gen_tokens_per_s": 334.3,
+        "mean_output_tokens": 6.2
+      },
+      "transfer_gain_pp": 0.0,
+      "routing": {
+        "n_roots": 96,
+        "student_only_accuracy": 0.1458,
+        "teacher_only_accuracy": 0.75,
+        "verifier_gated": {
+          "accuracy": 0.7708,
+          "escalation_rate": 0.8542,
+          "compute_ratio_vs_teacher": 0.8787,
+          "compute_saved_pct": 12.1
+        },
+        "confidence_gated": {
+          "threshold": 0.85,
+          "accuracy": 0.75,
+          "escalation_rate": 1.0,
+          "compute_ratio_vs_teacher": 1.0059,
+          "compute_saved_pct": -0.6
+        }
+      }
+    },
+    "Dory-3.8B_nf4_vw_sft": {
+      "student_name": "Dory-3.8B",
+      "quant_mode": "nf4",
+      "objective": "vw_sft",
+      "corpus_mode": "verified_trace",
+      "corpus_size": 751,
+      "load_info": {
+        "quant_mode": "nf4_qlora",
+        "trainable_params": 32440320,
+        "total_params": 2356162560,
+        "grad_checkpoint": true
+      },
+      "train_metrics": {
+        "objective": "vw_sft",
+        "mode": "verified_trace",
+        "n_examples": 751,
+        "epochs": 3,
+        "opt_steps": 141,
+        "total_tokens": 576888,
+        "train_tokens_per_s": 114.7,
+        "elapsed_s": 5029.82,
+        "peak_vram_mib": 6670.3,
+        "start_loss": 1.7304,
+        "end_loss": 0.2875
+      },
+      "base_dev": {
+        "split": "dev",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "skipped_using_baseline_receipt": true
+      },
+      "tuned_dev": {
+        "split": "dev",
+        "n": 96,
+        "correct": 17,
+        "accuracy": 0.17708333333333334,
+        "elapsed_s": 322.67,
+        "gen_tokens_per_s": 16.8,
+        "mean_output_tokens": 56.5
+      },
+      "dev_gain_pp": 17.71,
+      "base_transfer": {
+        "split": "transfer",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "skipped_using_baseline_receipt": true
+      },
+      "tuned_transfer": {
+        "split": "transfer",
+        "n": 96,
+        "correct": 4,
+        "accuracy": 0.041666666666666664,
+        "elapsed_s": 413.92,
+        "gen_tokens_per_s": 20.8,
+        "mean_output_tokens": 89.6
+      },
+      "transfer_gain_pp": 4.17,
+      "routing": {
+        "n_roots": 96,
+        "student_only_accuracy": 0.1771,
+        "teacher_only_accuracy": 0.75,
+        "verifier_gated": {
+          "accuracy": 0.7604,
+          "escalation_rate": 0.8229,
+          "compute_ratio_vs_teacher": 0.8714,
+          "compute_saved_pct": 12.9
+        },
+        "confidence_gated": {
+          "threshold": 0.85,
+          "accuracy": 0.75,
+          "escalation_rate": 1.0,
+          "compute_ratio_vs_teacher": 1.0057,
+          "compute_saved_pct": -0.6
+        }
+      }
+    },
+    "Qwen3-0.6B_ternary_1bit_vw_sft": {
+      "student_name": "Qwen3-0.6B",
+      "quant_mode": "ternary_1bit",
+      "objective": "vw_sft",
+      "corpus_mode": "verified_trace",
+      "corpus_size": 751,
+      "load_info": {
+        "quant_mode": "ternary_1.58bit_base_fp32_lora",
+        "replaced_linears": 196,
+        "base_effective_158bit_mib": 83.87,
+        "trainable_params": 20185088,
+        "trainable_adapter_mib": 77.0
+      },
+      "train_metrics": {
+        "objective": "vw_sft",
+        "mode": "verified_trace",
+        "n_examples": 751,
+        "epochs": 4,
+        "opt_steps": 188,
+        "total_tokens": 748156,
+        "train_tokens_per_s": 393.5,
+        "elapsed_s": 1901.15,
+        "peak_vram_mib": 5278.1,
+        "start_loss": 21.1389,
+        "end_loss": 0.6224
+      },
+      "base_dev": {
+        "split": "dev",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "skipped_using_baseline_receipt": true
+      },
+      "tuned_dev": {
+        "split": "dev",
+        "n": 96,
+        "correct": 13,
+        "accuracy": 0.13541666666666666,
+        "elapsed_s": 43.76,
+        "gen_tokens_per_s": 351.0,
+        "mean_output_tokens": 160.0
+      },
+      "dev_gain_pp": 13.54,
+      "base_transfer": {
+        "split": "transfer",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "skipped_using_baseline_receipt": true
+      },
+      "tuned_transfer": {
+        "split": "transfer",
+        "n": 96,
+        "correct": 1,
+        "accuracy": 0.010416666666666666,
+        "elapsed_s": 36.67,
+        "gen_tokens_per_s": 418.9,
+        "mean_output_tokens": 160.0
+      },
+      "transfer_gain_pp": 1.04,
+      "routing": {
+        "n_roots": 96,
+        "student_only_accuracy": 0.1354,
+        "teacher_only_accuracy": 0.75,
+        "verifier_gated": {
+          "accuracy": 0.7708,
+          "escalation_rate": 0.8646,
+          "compute_ratio_vs_teacher": 0.9099,
+          "compute_saved_pct": 9.0
+        },
+        "confidence_gated": {
+          "threshold": 0.85,
+          "accuracy": 0.75,
+          "escalation_rate": 1.0,
+          "compute_ratio_vs_teacher": 1.0161,
+          "compute_saved_pct": -1.6
+        }
+      }
+    },
+    "SmolLM2-135M_local_pg_only_nf4_vwsft": {
+      "student_name": "SmolLM2-135M",
+      "quant_mode": "nf4",
+      "objective": "vw_sft",
+      "corpus_mode": "verified_trace",
+      "corpus_size": 24,
+      "load_info": {
+        "quant_mode": "nf4_qlora",
+        "trainable_params": 9768960,
+        "total_params": 91199808,
+        "grad_checkpoint": false
+      },
+      "train_metrics": {
+        "objective": "vw_sft",
+        "mode": "verified_trace",
+        "n_examples": 24,
+        "epochs": 15,
+        "opt_steps": 45,
+        "total_tokens": 97995,
+        "train_tokens_per_s": 1009.0,
+        "elapsed_s": 97.12,
+        "peak_vram_mib": 2325.5,
+        "start_loss": 2.1107,
+        "end_loss": 0.2913
+      },
+      "base_dev": {
+        "split": "dev",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "skipped_using_baseline_receipt": true
+      },
+      "tuned_dev": {
+        "split": "dev",
+        "n": 96,
+        "correct": 4,
+        "accuracy": 0.041666666666666664,
+        "elapsed_s": 34.62,
+        "gen_tokens_per_s": 165.1,
+        "mean_output_tokens": 59.5
+      },
+      "dev_gain_pp": 4.17,
+      "base_transfer": {
+        "split": "transfer",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "skipped_using_baseline_receipt": true
+      },
+      "tuned_transfer": {
+        "split": "transfer",
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0,
+        "elapsed_s": 11.47,
+        "gen_tokens_per_s": 648.7,
+        "mean_output_tokens": 77.5
+      },
+      "transfer_gain_pp": 0.0,
+      "routing": {
+        "n_roots": 96,
+        "student_only_accuracy": 0.0417,
+        "teacher_only_accuracy": 0.75,
+        "verifier_gated": {
+          "accuracy": 0.7604,
+          "escalation_rate": 0.9583,
+          "compute_ratio_vs_teacher": 0.9664,
+          "compute_saved_pct": 3.4
+        },
+        "confidence_gated": {
+          "threshold": 0.85,
+          "accuracy": 0.625,
+          "escalation_rate": 0.8438,
+          "compute_ratio_vs_teacher": 0.8917,
+          "compute_saved_pct": 10.8
+        }
+      }
+    },
+    "Qwen3-0.6B_nf4_vw_sft_stdout_verified": {
+      "student_name": "Qwen3-0.6B",
+      "quant_mode": "nf4",
+      "objective": "vw_sft",
+      "corpus_mode": "verified_trace",
+      "corpus_size": 751,
+      "train_metrics": {
+        "epochs": 5,
+        "end_loss": 0.471,
+        "elapsed_s": 2365.8,
+        "peak_vram_mib": 5644.2
+      },
+      "tuned_dev": {
+        "n": 96,
+        "correct": 12,
+        "accuracy": 0.125
+      },
+      "tuned_transfer": {
+        "n": 96,
+        "correct": 0,
+        "accuracy": 0.0
+      },
+      "dev_gain_pp": 12.5,
+      "transfer_gain_pp": 0.0,
+      "note": "Completed all 5 epochs and dev/transfer evaluation; summary.json write failed only due to transient WSL2 ext4 read-only remount when host drive D: reached 20 MB free."
+    }
+  },
+  "diagnostics_and_negative_results": {
+    "Dory-3.8B_ternary_1bit_vw_sft_partial": {
+      "student_name": "Dory-3.8B",
+      "quant_mode": "ternary_1bit",
+      "objective": "vw_sft",
+      "corpus_size": 751,
+      "epoch1_loss": 1.9815,
+      "epoch2_loss": 0.4773,
+      "peak_vram_mib": 6186.2,
+      "vram_savings_vs_nf4_mib": 484.1,
+      "status": "interrupted_epoch3_cudaErrorUnknown",
+      "note": "Converged smoothly across epochs 1-2 with -484.1 MiB lower VRAM than 4-bit NF4, then encountered transient WSL2 WDDM TDR cudaErrorUnknown during epoch 3 backward pass."
+    },
+    "Qwen3-0.6B_nf4_sft_pre_newline_fix_negative": {
+      "student_name": "Qwen3-0.6B",
+      "quant_mode": "nf4",
+      "objective": "sft",
+      "strict_graded_dev": 0,
+      "exact_mask_prefix_dev": 7,
+      "note": "Before adding explicit '\\n' + [eos_token_id] target termination in distill.py, frozen-lm_head Qwen3 glued trailing tokens onto the 'Answer: <mask>' line (0/96 strict vs 7/96 prefix); fixed and re-run cleanly to 12/96 strict (+12.5 pp) and 13/96 (+13.5 pp) in ternary_1bit."
+    },
+    "Qwen3-4B_local_cache_incomplete": {
+      "note": "Local HF cache contained config.json only without model-00001-of-00003.safetensors; Dory-3.8B (3.98B recurrent) was used as the ~3B-4B student tier."
+    }
+  }
+}
