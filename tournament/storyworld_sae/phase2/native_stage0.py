@@ -83,7 +83,8 @@ def main(a):
     tok=Tokenizer.from_file(str(a.tokenizer))
     # A tiny engineering prefix: no use of previously scored task labels,
     # and no assertion that next-token competence follows from the smoke.
-    prefix="1 +";answer=" 2"
+    # The pinned tokenizer emits the space before 2 as its own token.
+    prefix="1 + ";answer="2"
     ids=tok.encode(prefix,add_special_tokens=False).ids
     joined=tok.encode(prefix+answer,add_special_tokens=False).ids
     if joined[:-1]!=ids or not 1<=len(ids)<=4:raise ValueError("tiny engineering prefix/token boundary invalid")

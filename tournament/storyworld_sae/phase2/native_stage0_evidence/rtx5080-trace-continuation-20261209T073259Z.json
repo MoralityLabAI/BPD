@@ -1,0 +1,183 @@
+{
+  "api_calls": 0,
+  "attempt": "attempt-20261209T073259Z",
+  "by_gym": {
+    "boolean_affine": {
+      "activation_frames": 5722,
+      "complete": 2,
+      "oracle_correct": 2,
+      "started": 2,
+      "tokens": 5722
+    },
+    "permutation": {
+      "activation_frames": 1420,
+      "complete": 3,
+      "oracle_correct": 3,
+      "started": 3,
+      "tokens": 1420
+    },
+    "relay_audit": {
+      "activation_frames": 1271,
+      "complete": 2,
+      "oracle_correct": 2,
+      "started": 2,
+      "tokens": 1271
+    }
+  },
+  "capture": {
+    "completion_token_limit": null,
+    "dtype": "bfloat16",
+    "hidden_width": 2304,
+    "site": "model.layers.17 input residual stream",
+    "visits_zero_indexed": [
+      17,
+      29,
+      41
+    ]
+  },
+  "cases": [
+    {
+      "activation_tensors": 1101,
+      "generated_tokens": 367,
+      "gym": "permutation",
+      "oracle_passed": true,
+      "saved_before_final_attempt": 367,
+      "selected_for_original_continuation": false,
+      "stop": "native_eos",
+      "variant": "forward"
+    },
+    {
+      "activation_tensors": 2292,
+      "generated_tokens": 764,
+      "gym": "permutation",
+      "oracle_passed": true,
+      "saved_before_final_attempt": 764,
+      "selected_for_original_continuation": true,
+      "stop": "native_eos",
+      "variant": "inverse"
+    },
+    {
+      "activation_tensors": 867,
+      "generated_tokens": 289,
+      "gym": "permutation",
+      "oracle_passed": true,
+      "saved_before_final_attempt": 289,
+      "selected_for_original_continuation": true,
+      "stop": "native_eos",
+      "variant": "prefix_left"
+    },
+    {
+      "activation_tensors": 3756,
+      "generated_tokens": 1252,
+      "gym": "boolean_affine",
+      "oracle_passed": true,
+      "saved_before_final_attempt": 1252,
+      "selected_for_original_continuation": true,
+      "stop": "native_eos",
+      "variant": "forward"
+    },
+    {
+      "activation_tensors": 13410,
+      "generated_tokens": 4470,
+      "gym": "boolean_affine",
+      "oracle_passed": true,
+      "saved_before_final_attempt": 2742,
+      "selected_for_original_continuation": true,
+      "stop": "native_eos",
+      "variant": "inverse"
+    },
+    {
+      "activation_tensors": 1971,
+      "generated_tokens": 657,
+      "gym": "relay_audit",
+      "oracle_passed": true,
+      "saved_before_final_attempt": 657,
+      "selected_for_original_continuation": false,
+      "stop": "native_eos",
+      "variant": "before_inspection"
+    },
+    {
+      "activation_tensors": 1842,
+      "generated_tokens": 614,
+      "gym": "relay_audit",
+      "oracle_passed": true,
+      "saved_before_final_attempt": 614,
+      "selected_for_original_continuation": true,
+      "stop": "native_eos",
+      "variant": "after_inspection"
+    }
+  ],
+  "completed_utc": "2026-12-09T10:23:39+00:00",
+  "independent_roots_by_gym": {
+    "boolean_affine": 1,
+    "permutation": 1,
+    "relay_audit": 1
+  },
+  "later_gates": {
+    "frozen_lens": "pending",
+    "gradient_utility": "pending",
+    "native_competence_rerun": "pending",
+    "optimizer_updates": 0
+  },
+  "local_artifact_sha256": {
+    "activation_journal": "0ae3244bd414671c4f3be360f98ba969a90fe96260990ac695ec504a301d82a6",
+    "paused_trace_export": "e57c488a6a0cc251101defbd6d5dc0c65cba044f0aa981024a73827cd56bbb02",
+    "supervisor_log": "4fd3b7be4713f14c251bc7a90101db7fd3b193cdccd5303325ed155fac6b9e0c",
+    "trace_export": "d8692c7b38a58dc4505bfbcdbcc18543f8cf16897a8c0e6e756c5a092e91f9b0"
+  },
+  "model_identity": {
+    "checkpoint_sha256": "65e60f51aa1284d4fb022584908c315270334d991828bb774af60584523539d1",
+    "decode": "native greedy cached, full unpadded vocabulary",
+    "dense_config_sha256": "a7a349601f0984c4abf999c480ef775d8567d21f5f84b4e8a3e035b44f288dc2",
+    "dense_sha256": "efa85457c3e14148cfa6c6442017b36d6cd588745857dcf3c89a59a4cb9523b5",
+    "eos_token_id": 200006,
+    "gpu": "NVIDIA GeForce RTX 5080 Laptop GPU",
+    "model_id": "thinkingmachines/Inkling-2-Mini",
+    "plan_sha256": "91bddde17b37e974bf6c0eac52642b052dc76368200223f977395776c1db3f2a",
+    "source_hashes": {
+      "experiments/slt_bpd04/native_utility.py": "afa83ce77470198c5eb752f6e5e2730e588656393fb2e559c3305647754c8bee",
+      "experiments/slt_bpd04/objective.py": "18012f0949002cff16b4809f7c6df09af3ade0399ece11d55a8884ca22cb69cc",
+      "research_gym/inkling_routing_01/checkpoint.py": "62752d07695129126dadb5579a652d495fb294fedc2555987893740e1e951cee"
+    },
+    "template_git_blob": "cae99e08917fe3d9ff21551a7c9a835981c69032",
+    "tokenizer_sha256": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6",
+    "torch": "2.11.0+cu128",
+    "transformers": "5.24.0"
+  },
+  "new_inverse_tokens": 1728,
+  "retention_cases_run": 0,
+  "schema": "lens-cat/native-trace-completion-receipt/v1",
+  "scope": "Exposed development trace acquisition on three independent roots.",
+  "sources": {
+    "activation_registration_sha256": "c38ba68a00c1b02d60db44f3c30d1eec7efebcb75e14440b3105a5fb4b7ee2cd",
+    "bpd_execution_bundle": "https://github.com/MoralityLabAI/BPD/archive/0e94e4257eab1a3196b57197b1b38d651eeef651.zip",
+    "bpd_execution_commit": "0e94e4257eab1a3196b57197b1b38d651eeef651",
+    "inkling_model_revision": "b85c3cfa615fc413cc9af3379f491b963f3b586a",
+    "looped_transformers_bundle": "https://github.com/MoralityLabAI/LoopedTransformers/archive/4b9c9fb2d794bab095363721c57690a23fab3d10.zip",
+    "looped_transformers_commit": "4b9c9fb2d794bab095363721c57690a23fab3d10",
+    "resume_collector_sha256": "e16d1d43e27f8c131cad8570d859d049d804b52ad515bfc3620fb13607623cb0",
+    "resume_loader_sha256": "c5477e3967147e0c0ccc0ba3afdade0b7bf084d62fddffe165544a6aeb82b2ee",
+    "resume_registration_sha256": "23e76d2b4ec0f02201aea83269cee3f38f072baf59ffac863a05a9dfdaccb7d0"
+  },
+  "supervisor": {
+    "available_cuda_startup_gib": 6,
+    "exit_code": 0,
+    "gpu_reserve_mib": 768,
+    "peak_sampled_pytorch_cuda_reserved_bytes": 4599054336,
+    "peak_worker_rss_bytes": 2145230848,
+    "pytorch_cuda_limit_mib": 5120,
+    "seconds": 10239.733999999997
+  },
+  "totals": {
+    "activation_tensors": 25239,
+    "completed": 7,
+    "generated_tokens": 8413,
+    "oracle_passes": 7
+  },
+  "verification": {
+    "all_prefix_tokens_match": true,
+    "all_visit_tensors_finite_and_aligned": true,
+    "completed_oracle_answers_reparsed": true,
+    "sqlite_integrity": "ok"
+  }
+}

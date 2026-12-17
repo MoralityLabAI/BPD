@@ -1,0 +1,174 @@
+{
+  "schema": "lens-cat/native-stage0-admission-receipt/v1",
+  "run_id": "device-reference-20261206T125521Z",
+  "status": "blocked_stage0",
+  "failure_stage": "resource_admission_before_model_load",
+  "source_commits": {
+    "bpd": "e1df5497cb27b09ead8ecc4b7f67660b50a02716",
+    "looped_transformers": "4b9c9fb2d794bab095363721c57690a23fab3d10"
+  },
+  "worker_and_supervisor_sha256": {
+    "native_stage0.py": "3f697295cdb4dacfea5133c060a9fe47bc2d05b9bf5a1180dd6dc8de4df560a7",
+    "trn08_supervisor.py": "0c209507eb1b3b68cf74ded2e34f6f0c4ace4376d23b3bdc59675b582166c389"
+  },
+  "trn08_input_sha256_verified_separately_on_host": {
+    "packed_model_shard": "65e60f51aa1284d4fb022584908c315270334d991828bb774af60584523539d1",
+    "dense_snapshot_model": "efa85457c3e14148cfa6c6442017b36d6cd588745857dcf3c89a59a4cb9523b5",
+    "tokenizer": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6"
+  },
+  "protocol": {
+    "reference_cpu_tape_mib": 0,
+    "min_cuda_free_bytes": 15032385536,
+    "min_host_available_bytes": 8589934592,
+    "supervisor_progress_timeout_seconds": 1200
+  },
+  "launcher_probe": {
+    "torch": "2.11.0+cu128",
+    "transformers": "5.24.0",
+    "cuda": "12.8",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 5080 Laptop GPU",
+    "cuda_free_total_bytes": [
+      15685648384,
+      17094475776
+    ],
+    "host_available_bytes": 7422717952
+  },
+  "supervisor_samples": [
+    {
+      "seconds": 0.28099999998812564,
+      "rss_bytes": 7090176,
+      "peak_rss_bytes": 7090176,
+      "available_bytes": 8082616320,
+      "gpu_memory_mib": "13418, 2498",
+      "gpu_query_exit": 0,
+      "progress": {}
+    },
+    {
+      "seconds": 2.5939999999827705,
+      "rss_bytes": 74002432,
+      "peak_rss_bytes": 74002432,
+      "available_bytes": 8013541376,
+      "gpu_memory_mib": "13418, 2498",
+      "gpu_query_exit": 0,
+      "progress": {}
+    },
+    {
+      "seconds": 4.937999999994645,
+      "rss_bytes": 379207680,
+      "peak_rss_bytes": 379207680,
+      "available_bytes": 7781294080,
+      "gpu_memory_mib": "13418, 2498",
+      "gpu_query_exit": 0,
+      "progress": {}
+    },
+    {
+      "seconds": 7.265999999974156,
+      "rss_bytes": 448901120,
+      "peak_rss_bytes": 448901120,
+      "available_bytes": 7717937152,
+      "gpu_memory_mib": "13418, 2498",
+      "gpu_query_exit": 0,
+      "progress": {}
+    },
+    {
+      "seconds": 9.5,
+      "rss_bytes": 464793600,
+      "peak_rss_bytes": 464793600,
+      "available_bytes": 7780593664,
+      "gpu_memory_mib": "13418, 2498",
+      "gpu_query_exit": 0,
+      "progress": {}
+    },
+    {
+      "seconds": 11.73499999998603,
+      "rss_bytes": 478076928,
+      "peak_rss_bytes": 478076928,
+      "available_bytes": 7820447744,
+      "gpu_memory_mib": "13418, 2498",
+      "gpu_query_exit": 0,
+      "progress": {}
+    },
+    {
+      "seconds": 14.09399999998277,
+      "rss_bytes": 487784448,
+      "peak_rss_bytes": 487784448,
+      "available_bytes": 7706603520,
+      "gpu_memory_mib": "13418, 2498",
+      "gpu_query_exit": 0,
+      "progress": {}
+    },
+    {
+      "seconds": 16.390999999974156,
+      "rss_bytes": 495759360,
+      "peak_rss_bytes": 495759360,
+      "available_bytes": 7596908544,
+      "gpu_memory_mib": "13418, 2498",
+      "gpu_query_exit": 0,
+      "progress": {}
+    },
+    {
+      "seconds": 18.687999999994645,
+      "rss_bytes": 509546496,
+      "peak_rss_bytes": 509546496,
+      "available_bytes": 7433007104,
+      "gpu_memory_mib": "13418, 2498",
+      "gpu_query_exit": 0,
+      "progress": {}
+    },
+    {
+      "seconds": 21.015999999974156,
+      "rss_bytes": 534093824,
+      "peak_rss_bytes": 534093824,
+      "available_bytes": 7343443968,
+      "gpu_memory_mib": "13426, 2490",
+      "gpu_query_exit": 0,
+      "progress": {}
+    },
+    {
+      "seconds": 23.32799999997951,
+      "rss_bytes": 597467136,
+      "peak_rss_bytes": 597467136,
+      "available_bytes": 7332134912,
+      "gpu_memory_mib": "13609, 2307",
+      "gpu_query_exit": 0,
+      "progress": {}
+    },
+    {
+      "final": true,
+      "exit_code": 1,
+      "reason": null,
+      "peak_rss_bytes": 597467136,
+      "seconds": 25.48499999998603,
+      "gpu_memory_mib_after_exit": "13418, 2498",
+      "gpu_query_exit": 0
+    }
+  ],
+  "worker_failure": {
+    "message": "insufficient starting resources",
+    "native_training_executed": false,
+    "status": "blocked_stage0",
+    "traceback": "Traceback (most recent call last):\n  File \"phase2/native_stage0.py\", line 132, in cli\n    try:return main(a)\n               ^^^^^^^\n  File \"phase2/native_stage0.py\", line 70, in main\n    if torch.cuda.mem_get_info()[0]<a.min_free_gib*1024**3 or psutil.virtual_memory().available<8*1024**3:raise RuntimeError(\"insufficient starting resources\")\n                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: insufficient starting resources\n",
+    "type": "RuntimeError"
+  },
+  "worker_log": "Traceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"phase2/native_stage0.py\", line 137, in <module>\n    if __name__==\"__main__\":raise SystemExit(cli())\n                                             ^^^^^\n  File \"phase2/native_stage0.py\", line 132, in cli\n    try:return main(a)\n               ^^^^^^^\n  File \"phase2/native_stage0.py\", line 70, in main\n    if torch.cuda.mem_get_info()[0]<a.min_free_gib*1024**3 or psutil.virtual_memory().available<8*1024**3:raise RuntimeError(\"insufficient starting resources\")\n                                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: insufficient starting resources\n",
+  "receipt_redaction": "Absolute local source paths in the worker traceback and log were made package-relative.",
+  "raw_receipt_sha256": {
+    "resources-before.json": "cab8cd584b06a69830729c487f6b4d45cb11ff28c7149ea280d57cd5587e08f8",
+    "supervisor.jsonl": "debf31309d45fdc16d929d80d20675ab284cac1143b95d5922fe913fc64728ae",
+    "supervisor.worker.log": "1342f6f09ca80cc88834bd58004d593a759008d4d1d9e59936cf1b056aa991e7",
+    "worker/failure.json": "00c27a1941b19d70cd9161fc080ca89be572099442d482ead4ed9204cbf7441c"
+  },
+  "observed": {
+    "native_forwards": 0,
+    "native_backwards": 0,
+    "api_calls": 0,
+    "ndif_calls": 0,
+    "expert_checkpoint_replay": "unmeasured",
+    "shared_adapter_gradient_parity": "unmeasured",
+    "finite_parameter_perturbations": "unmeasured",
+    "full_generation_retention": "unmeasured",
+    "lens_and_gradient_utility_gates": "not_started",
+    "cpu_tape_retry": "not_triggered_before_model_load"
+  }
+}

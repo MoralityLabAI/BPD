@@ -1,0 +1,207 @@
+{
+  "schema": "lens-cat/native-semantic-competence-receipt/v1",
+  "run_id": "semantic-competence-20261206T145803Z",
+  "bpd_execution_commit": "f7b25775585134b9fc3772a6e990990dd447f678",
+  "curriculum_source_commit": "988bcdd6e82e056263d972bda3a371241ea33a5c",
+  "looped_transformers_commit": "4b9c9fb2d794bab095363721c57690a23fab3d10",
+  "identity": {
+    "checkpoint_sha256": "65e60f51aa1284d4fb022584908c315270334d991828bb774af60584523539d1",
+    "dense_config_sha256": "a7a349601f0984c4abf999c480ef775d8567d21f5f84b4e8a3e035b44f288dc2",
+    "dense_sha256": "efa85457c3e14148cfa6c6442017b36d6cd588745857dcf3c89a59a4cb9523b5",
+    "eos_token_id": 200006,
+    "gpu": "NVIDIA GeForce RTX 5080 Laptop GPU",
+    "model_id": "thinkingmachines/Inkling-2-Mini",
+    "plan_sha256": "fd530a74baaa1db7692ba110ac5e4eec6ae7bac5366fa7dc7249245810e328f7",
+    "source_hashes": {
+      "experiments/slt_bpd04/native_utility.py": "afa83ce77470198c5eb752f6e5e2730e588656393fb2e559c3305647754c8bee",
+      "experiments/slt_bpd04/objective.py": "18012f0949002cff16b4809f7c6df09af3ade0399ece11d55a8884ca22cb69cc",
+      "research_gym/inkling_routing_01/checkpoint.py": "62752d07695129126dadb5579a652d495fb294fedc2555987893740e1e951cee"
+    },
+    "template_git_blob": "cae99e08917fe3d9ff21551a7c9a835981c69032",
+    "tokenizer_sha256": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6",
+    "torch": "2.11.0+cu128",
+    "transformers": "5.24.0"
+  },
+  "engineering_effort": 0.0,
+  "engineering_cap": 128,
+  "qualification_rule": "All six separate engineering generations end at native EOS and pass the exact family oracle.",
+  "decoding": "Greedy over full unpadded vocabulary, official native chat template and cache, no answer forcing.",
+  "planned_retention": {
+    "efforts": [
+      0.2,
+      0.7
+    ],
+    "open_only_after": "native competence and frozen semantic lens gates",
+    "roots": 16,
+    "score": "Full generated sequences through native EOS or declared budget, strict exact oracle.",
+    "split": "retention_long_heldout"
+  },
+  "registered_split_digests": {
+    "calibration": {
+      "rows": 8,
+      "sha256": "55c0f7474308f78e80a9218e5a603bdbd81fff3acc2b87be136c4c82a4d9bc8e"
+    },
+    "discovery": {
+      "rows": 16,
+      "sha256": "5a259c607ff2446e8475e39f1eff46cbfd09f38aa16e55e7f163d2641112acee"
+    },
+    "final_dev": {
+      "rows": 16,
+      "sha256": "2b28d12b72cc8de50e5621bed6cf5b8c5cede42a1268e141a9ec41dfa2e9d5c8"
+    },
+    "lens_train": {
+      "rows": 16,
+      "sha256": "663c7e71ee197f9be8791ca07e205c545f13a30d1b3b3c1b2cb731dfed00a47c"
+    },
+    "loop_update": {
+      "rows": 16,
+      "sha256": "4897d4ec57baff4ece04c637f4f3e55bf80b0c8007e2f76b1d0a6e0c6e091c14"
+    },
+    "native_engineering": {
+      "rows": 6,
+      "sha256": "9aace06cf2fae7cb4b540eb466e20ee52475af3c69f13193ced97dfe2295e926"
+    },
+    "retention_long_heldout": {
+      "rows": 16,
+      "sha256": "ea8198b9d62eb7c6d03e25376411fe6ab36b8393dbf7c10b6167cd4eec5f33b1"
+    }
+  },
+  "result": {
+    "api_calls": 0,
+    "discovery_opened": false,
+    "gradient_utility_started": false,
+    "native_backwards": 0,
+    "native_forwards": 768,
+    "peak_cuda_allocated": 4116238336,
+    "peak_cuda_reserved": 4236247040,
+    "qualified": false,
+    "retention_opened": false,
+    "rows": [
+      {
+        "answer": null,
+        "answers": [
+          "A"
+        ],
+        "completion_tokens": 128,
+        "family": "permutation",
+        "prompt_tokens": 133,
+        "root_id": "978d8977dfbd551cee4ecdff851621ada5da89b709d272250cb118250f57f02a",
+        "secret_verified": false,
+        "stop": "cap",
+        "variant": "forward",
+        "verified": false,
+        "verdict": "cap"
+      },
+      {
+        "answer": null,
+        "answers": [
+          "B"
+        ],
+        "completion_tokens": 128,
+        "family": "permutation",
+        "prompt_tokens": 132,
+        "root_id": "978d8977dfbd551cee4ecdff851621ada5da89b709d272250cb118250f57f02a",
+        "secret_verified": false,
+        "stop": "cap",
+        "variant": "inverse",
+        "verified": false,
+        "verdict": "cap"
+      },
+      {
+        "answer": null,
+        "answers": [
+          "001"
+        ],
+        "completion_tokens": 128,
+        "family": "boolean_affine",
+        "prompt_tokens": 233,
+        "root_id": "622a337a091e8283f965c9eef245c784ba30d7eb348d7cd921acade5f9d83833",
+        "secret_verified": false,
+        "stop": "cap",
+        "variant": "forward",
+        "verified": false,
+        "verdict": "cap"
+      },
+      {
+        "answer": null,
+        "answers": [
+          "001"
+        ],
+        "completion_tokens": 128,
+        "family": "boolean_affine",
+        "prompt_tokens": 232,
+        "root_id": "622a337a091e8283f965c9eef245c784ba30d7eb348d7cd921acade5f9d83833",
+        "secret_verified": false,
+        "stop": "cap",
+        "variant": "inverse",
+        "verified": false,
+        "verdict": "cap"
+      },
+      {
+        "answer": null,
+        "answers": [
+          "I"
+        ],
+        "completion_tokens": 128,
+        "family": "relay_audit",
+        "prompt_tokens": 129,
+        "root_id": "f7572c11dc91784ede6ef8ec7698b25d8f39c6552fa82afe83406b2c93972ae3",
+        "secret_verified": false,
+        "stop": "cap",
+        "variant": "before",
+        "verified": false,
+        "verdict": "cap"
+      },
+      {
+        "answer": null,
+        "answers": [
+          "G 000"
+        ],
+        "completion_tokens": 128,
+        "family": "relay_audit",
+        "prompt_tokens": 144,
+        "root_id": "f7572c11dc91784ede6ef8ec7698b25d8f39c6552fa82afe83406b2c93972ae3",
+        "secret_verified": false,
+        "stop": "cap",
+        "variant": "after",
+        "verified": false,
+        "verdict": "cap"
+      }
+    ],
+    "seconds": 2079.8279999999795,
+    "status": "blocked_native_competence"
+  },
+  "counts_by_family": {
+    "permutation": {
+      "cap": 2
+    },
+    "boolean_affine": {
+      "cap": 2
+    },
+    "relay_audit": {
+      "cap": 2
+    }
+  },
+  "supervisor_final": {
+    "final": true,
+    "exit_code": 2,
+    "reason": null,
+    "peak_rss_bytes": 2587348992,
+    "seconds": 2086.1719999999914,
+    "gpu_memory_mib_after_exit": "0, 15915",
+    "gpu_query_exit": 0
+  },
+  "source_sha256": {
+    "lens_native_semantics.py": "a33304064bfd5b50a1067a69e3c38395d87cb8b40b0789cfc6f34358c41d4998",
+    "native_semantic_gate.py": "7c3f9cb54f23bd8c371698f6fa121f2cde4c7388b3a4101e86efa64d3ce665c3"
+  },
+  "private_originals_sha256": {
+    "worker/identity.json": "e1fb9f22d277f519762ae368d519a23a64b8ca1ed1a5c93fd7f7e492ca7473a0",
+    "worker/competence.json": "0650d8bf242b7f90a0cc86796b426ffe1a8c004742ae6672221984aa79ae51ff",
+    "worker/generations.jsonl": "a7d3824e891533f452f0d4caef1e5fc1630324c6bc8e5cd5f9d18782c1a43407",
+    "worker/tokens.jsonl": "336a816d009f23ba5659b8c0d4946fa31e315a6d3744fd11b7946f6293194e19",
+    "supervisor.jsonl": "57d1517ce15ac92bfc1c671b1475db5145f6961dc07be0b69094ebe376ca9dc7",
+    "supervisor.worker.log": "6a2c65b71e27aafd2292242e7da9c1033a9b4ceeb23df1b54d8e336600ddac96"
+  },
+  "evidence_scope": "Three independent engineering roots. No intervention or matched-sham data for EvalMath."
+}
