@@ -1,0 +1,3507 @@
+{
+  "model": "capspike05-specialist",
+  "timestamp_utc": "2026-12-17T05:25:18Z",
+  "effort": 0.15,
+  "research_bench": {
+    "model": "capspike05-specialist",
+    "timestamp_utc": "2026-12-17T05:22:05Z",
+    "summary": {
+      "dev": {
+        "n": 12,
+        "track_A": 0.5,
+        "track_B": 1.0,
+        "track_C": 0.9738,
+        "composite": 0.7434,
+        "track_A_passed": 2,
+        "track_A_total": 4
+      },
+      "holdout": {
+        "n": 6,
+        "track_A": 1.0,
+        "track_B": 1.0,
+        "track_C": 1.0,
+        "composite": 1.0,
+        "track_A_passed": 2,
+        "track_A_total": 2
+      },
+      "all": {
+        "n": 18,
+        "track_A": 0.6667,
+        "track_B": 1.0,
+        "track_C": 0.9825,
+        "composite": 0.829,
+        "track_A_passed": 4,
+        "track_A_total": 6
+      }
+    },
+    "records": [
+      {
+        "task_id": "A_dev_goodfire_eq17_relu_polar",
+        "track": "A",
+        "split": "dev",
+        "title": "Goodfire Eq. 17 ReLU Polarization Identity",
+        "score": 0.0,
+        "details": {
+          "score": 0.0,
+          "passed": false,
+          "error": "no_python_code_block"
+        },
+        "response": "We need answer only code block. Need think carefully about math. Need produce self-contained module. Need ensure correctness.\n\nWe need define relu_polarization(a,b): relu(a+b)+relu(-a-b)-relu(a-b)-relu(-a+b). Note relu(-a-b)=relu(-(a+b)) = max(0,-(a+b)). relu(-a+b)=relu(b-a). Expression = |a+b| - |a-b|? Since relu(x)+relu(-x)=|x|. First two: relu(a+b)+relu(-a-b)=|a+b|. Last two: relu(a-b)+relu(-a+b)=|a-b|. So m=|a+b|-|a-b|. Closed form 2 min(|a|,|b|) sign(a) sign(b). Check: if same sign, |a+b|=|a|+|b|, |a-b|=||a|-|b||, difference = 2 min. sign product +. if opposite, |a+b|=||a|-|b||, |a-b|=|a|+|b|, difference = -2 min. sign product -. yes.\n\nverify_eq17: sample standard normal a,b independent. m = relu_polarization. closed = closed_form. identity err max abs. odd_in_a_err: max |m(-a,b)+m(a,b)|. Since m odd in a? m(-a,b)=|-a+b|-|-a-b| = |b-a|-|a+b| = |a-b|-|a+b| = -m(a,b). yes err ~0. odd_in_b similarly. homogeneity: m(2.5a,2.5b)=2.5 m(a,b) exactly (positive scale). err.\n\ncorr_m_a: abs Pearson correlation between m and a. Need compute Pearson. corr_m_b.\n\nstein_rel_err: relative error between E[m(a,b)*a*b] and E[d^2 m/(da db)] = 2 * P(|a|<=|b|)... specifically for standard normal independent a,b, E[m*a*b] vs E[2*min(|a|,|b|)*|a|*|b|]. Need parse. They say \"E[d^2 m / (da db)] = 2 * P(|a|<=|b|)... specifically ... E[m*a*b] vs E[2*min(|a|,|b|)*|a|*|b|].\" Hmm stein identity? For standard normal, E[m a b] = E[\u2202\u00b2m/\u2202a\u2202b]? Need compute. m=2 min(|a|,|b|) sign(a)sign(b). \u2202\u00b2m/\u2202a\u2202b? Let's derive: m = |a+b|-|a-b|. \u2202/\u2202a = sign(a+b)-sign(a-b) (a.e.). \u2202\u00b2/\u2202a\u2202b = sign(a+b)+sign(a-b)? derivative of sign(a+b) wrt b = sign(a+b); derivative of -sign(a-b) wrt b = + sign(a-b) (because d sign(a-b)/db = - sign(a-b), with minus gives +). So d2m = sign(a+b)+sign(a-b). Expectation? For independent standard normals, E[sign(a+b)+sign(a-b)]. By symmetry E sign(a+b)=0? a+b symmetric, sign expectation 0. E sign(a-b)=0. That gives 0, not 2P(|a|<=|b|). Maybe Stein: E[m a b] = E[\u2202\u00b2m/\u2202a\u2202b]? For standard normal, E[f(a) a] = E[f'(a)]. E[m a b] = E[b E[m a | b]] = E[b \u2202",
+        "thinking_chars": 0,
+        "completed": false,
+        "output_tokens": 1024,
+        "wall_s": 12.53
+      },
+      {
+        "task_id": "A_dev_goodfire_l3_monitor",
+        "track": "A",
+        "split": "dev",
+        "title": "Goodfire White-Box L1 vs L2/L3/L4 Recurrent Monitor",
+        "score": 0.0,
+        "details": {
+          "score": 0.0,
+          "passed": false,
+          "error": "no_python_code_block"
+        },
+        "response": "We need answer only code block. Need implement numpy diagnostic. Need be careful: no tools? We have no actual repo access tools listed except functions. Need produce code. Need ensure honest held-out split. Need design toy where L1 degrades final, L2/L3/L4 >0.35. Need implement robustly.\n\nWe need craft code. Let's reason.\n\nToy: latent z in {-1,+1}. Shared-block recurrent toy: pass 1 encode linearly: x1 = W z + noise? Then recurrence across T=4: x_{t+1} = f(A x_t + b z?) Need ensure final activations retain signal but pass1 linear probe degrades. Simpler: generate data with z, pass1 activation a1 = z*w + noise. Then recurrence: a_{t+1} = tanh(M a_t + c z?) But if recurrence includes z directly, final signal strong. Need L1 (probe trained on pass1) applied to final activations degrades. L2 refit final strong. L3 nonlinear strong. L4 coda-lens probe reading out through shared final readout direction: maybe project final activations onto fixed readout direction r, then fit linear on scalar projection? Need >0.35.\n\nNeed define function returns dict floats. Use numpy only. Need deterministic seed.\n\nImplementation plan:\n- rng = np.random.default_rng(seed)\n- n_train=400, n_test=200 maybe.\n- d=8.\n- z = rng.choice([-1,1], size=n, p=[0.5,0.5])\n- pass1: a1 = z[:,None]*w1 + noise*0.3, w1 random unit-ish.\n- recurrence fixed: M orthogonal-ish (random orthogonal via QR), nonlinear shared: a_{t+1} = tanh(M @ a_t + z[:,None]*u + bias) maybe includes z each pass, final strong. But if z included each pass, final strong. Pass1 probe L1 trained on a1 to predict z (linear ridge). Apply L1 to final a4: since final is nonlinear rotated, R2 may drop below pass1. Need ensure. Could be not guaranteed but likely. Need maybe construct explicitly to guarantee.\n\nBetter construct deterministic toy with known properties:\nLet d=6. z scalar.\nPass1 activation: a1 = [z, 0.2*noise...]? Linear probe L1 learns first coordinate.\nRecurrence: rotate a1 by fixed orthogonal Q and add nonlinear mixing: a_{t+1} = tanh(Q a_t + z*v). Final a4 = tanh(Q^3 a1 + z*(v+Qv+Q^2v)) roughly. L1 trained on a1 (first coord) applied to final: final first coord = tanh(...), nonlinear but correlated with z; R2 might still be decent but maybe below pass1. Need ensure below pass1. Could make pass1 probe very strong (R2 ~0.9) and final first coord weak/noisy by rotating z direction into orthogonal subspace and adding noise. But final must retain signal via other coords.\n\nConstruct:\nd=8. Let e1 = [1,0,...]. w1 = e1. a1 = z*e1 + 0.15*noise. L1 ridge on a1 -> R2 high ~0.9.\nRecurrence: fixed orthogonal Q (random rotation). a_{t+1} = tanh(Q @ a_t + 0.8*z*e2?) Hmm if z added each pass, final has z in e2 direction, L1 (first coord) sees Q^3 e1 rotated, maybe weak. Final signal strong in e2. L2 refit strong. L3 strong. L4 coda-lens: shared final readout direction r = e2 maybe; project final onto r, fit linear -> strong.\n\nNeed ensure L1_final < L1_pass1. Since L1 trained on pass1 first coord, applied to final first coord = tanh((Q^3 a1)_1 + ...). If Q random, first coord of Q^3 e1 has magnitude ~1/sqrt(d), so signal weak; R2 low. Good.\n\nBut recurrence includes z*e2 each pass; final first coord includes tanh(Q^3 a1_1 + z*(Q^3 e2?)_",
+        "thinking_chars": 0,
+        "completed": false,
+        "output_tokens": 1024,
+        "wall_s": 15.38
+      },
+      {
+        "task_id": "A_dev_alife_xenobots_voltage",
+        "track": "A",
+        "split": "dev",
+        "title": "ALife Xenobots Voltage & Fate Update Law",
+        "score": 1.0,
+        "details": {
+          "score": 1.0,
+          "passed": true,
+          "returncode": 0,
+          "error": ""
+        },
+        "response": "```python\nimport math\n\ndef step_voltage_and_fate(v, f, neighbors, organizer_clamps, g=0.25, lam=0.05, alpha=0.15, eps=None):\n    n = len(v)\n    v_next = [0.0] * n\n    f_next = [0.0] * n\n\n    for i in range(n):\n        if i in organizer_clamps:\n            val = organizer_clamps[i]\n            val = max(-1.0, min(1.0, float(val)))\n            v_next[i] = val\n            continue\n\n        nbrs = neighbors[i] if i < len(neighbors) else []\n        if len(nbrs) == 0:\n            mean_nbr = float(v[i])\n        else:\n            mean_nbr = sum(float(v[j]) for j in nbrs) / len(nbrs)\n\n        eps_i = float(eps[i]) if eps is not None else 0.0\n        val = float(v[i]) + g * (mean_nbr - float(v[i])) - lam * float(v[i]) + eps_i\n        v_next[i] = max(-1.0, min(1.0, val))\n\n    for i in range(n):\n        x = 9.0 * (v_next[i] - 0.10)\n        sig = 1.0 / (1.0 + math.exp(-x))\n        f_next[i] = float(f[i]) + alpha * (sig - float(f[i]))\n\n    return v_next, f_next\n\n\ndef dice_score(fate, target_mask, threshold=0.5):\n    pred = [1 if float(x) >= threshold else 0 for x in fate]\n    tgt = [1 if bool(x) else 0 for x in target_mask]\n    inter = sum(1 for p, t in zip(pred, tgt) if p and t)\n    denom = sum(pred) + sum(tgt)\n    if denom == 0:\n        return 1.0\n    return 2.0 * inter / denom\n```",
+        "thinking_chars": 687,
+        "completed": true,
+        "output_tokens": 757,
+        "wall_s": 15.59
+      },
+      {
+        "task_id": "A_dev_alife_syds_lightcone",
+        "track": "A",
+        "split": "dev",
+        "title": "ALife SyDS Lightcone Null Calibration & Impulse Restoration",
+        "score": 1.0,
+        "details": {
+          "score": 1.0,
+          "passed": true,
+          "returncode": 0,
+          "error": ""
+        },
+        "response": "```python\nimport math\n\n\ndef lightcone_null_stats(obs_score, null_scores):\n    scores = list(null_scores)\n    if not scores:\n        raise ValueError(\"null_scores must be non-empty\")\n    obs = float(obs_score)\n    vals = [float(s) for s in scores]\n    n = len(vals)\n    null_mean = sum(vals) / n\n    null_std = math.sqrt(sum((s - null_mean) ** 2 for s in vals) / n)\n\n    if null_std > 1e-12:\n        z_score = (obs - null_mean) / null_std\n    elif abs(obs - null_mean) <= 1e-12:\n        z_score = 0.0\n    else:\n        z_score = math.copysign(float(\"inf\"), obs - null_mean)\n\n    p_emp = (1 + sum(1 for s in vals if s >= obs)) / (n + 1)\n    return {\n        \"null_mean\": null_mean,\n        \"null_std\": null_std,\n        \"z_score\": z_score,\n        \"p_emp\": p_emp,\n    }\n\n\ndef syds_impulse_restoration(x0, macro_target, k_restore=0.35, impulse=0.8, steps=12):\n    x = float(x0) + float(impulse)\n    target = float(macro_target)\n    initial_deviation = abs(x - target)\n\n    for _ in range(int(steps)):\n        x = x + float(k_restore) * (target - x)\n\n    final_deviation = abs(x - target)\n    return {\n        \"initial_deviation\": initial_deviation,\n        \"final_deviation\": final_deviation,\n        \"restored\": final_deviation < 0.05 * initial_deviation,\n    }\n```",
+        "thinking_chars": 1382,
+        "completed": true,
+        "output_tokens": 912,
+        "wall_s": 15.71
+      },
+      {
+        "task_id": "A_hold_goodfire_signed_cov",
+        "track": "A",
+        "split": "holdout",
+        "title": "[HOLDOUT] Goodfire Signed-Covariance Product Code Detector",
+        "score": 1.0,
+        "details": {
+          "score": 1.0,
+          "passed": true,
+          "returncode": 0,
+          "error": ""
+        },
+        "response": "```python\nimport numpy as np\n\ndef detect_product_code_pair(X, y):\n    X = np.asarray(X, dtype=float)\n    y = np.asarray(y, dtype=float)\n    n, d = X.shape\n\n    linear_corrs = np.array([np.corrcoef(X[:, k], y)[0, 1] for k in range(d)])\n    max_linear_abs_corr = float(np.max(np.abs(linear_corrs))) if d > 0 else 0.0\n\n    best_pair = (0, 1) if d >= 2 else (0, 0)\n    best_val = -1.0\n    for a in range(d):\n        for b in range(a + 1, d):\n            val = float(abs(np.mean(y * X[:, a] * X[:, b])))\n            if val > best_val:\n                best_val = val\n                best_pair = (int(a), int(b))\n\n    return {\n        \"pair\": best_pair,\n        \"max_linear_abs_corr\": max_linear_abs_corr,\n        \"top_signed_cov\": float(best_val),\n    }\n```",
+        "thinking_chars": 852,
+        "completed": true,
+        "output_tokens": 623,
+        "wall_s": 16.33
+      },
+      {
+        "task_id": "A_hold_bpd_gauge_invariance",
+        "track": "A",
+        "split": "holdout",
+        "title": "[HOLDOUT] BPD/Theta LoRA Gauge-Invariance Verifier",
+        "score": 1.0,
+        "details": {
+          "score": 1.0,
+          "passed": true,
+          "returncode": 0,
+          "error": ""
+        },
+        "response": "```python\nimport numpy as np\n\ndef check_lora_gauge_invariance(A, B, M, top_k=4):\n    A = np.asarray(A, dtype=float)\n    B = np.asarray(B, dtype=float)\n    M = np.asarray(M, dtype=float)\n\n    Minv = np.linalg.inv(M)\n    A_prime = M @ A\n    B_prime = B @ Minv\n\n    dW = B @ A\n    dW_prime = B_prime @ A_prime\n\n    delta_w_max_abs_err = float(np.max(np.abs(dW_prime - dW)))\n\n    sv = np.linalg.svd(dW, compute_uv=False)\n    sv_prime = np.linalg.svd(dW_prime, compute_uv=False)\n    k = min(top_k, sv.shape[0], sv_prime.shape[0])\n    sv_max_abs_err = float(np.max(np.abs(sv_prime[:k] - sv[:k]))) if k > 0 else 0.0\n\n    fro_norm_orig = float(np.linalg.norm(dW, ord='fro'))\n    fro_norm_prime = float(np.linalg.norm(dW_prime, ord='fro'))\n\n    factor_norm_ratio_orig = float(np.linalg.norm(B, ord='fro') / (np.linalg.norm(A, ord='fro') + 1e-12))\n    factor_norm_ratio_prime = float(np.linalg.norm(B_prime, ord='fro') / (np.linalg.norm(A_prime, ord='fro') + 1e-12))\n\n    gauge_invariant = bool(delta_w_max_abs_err < 1e-8 and sv_max_abs_err < 1e-8)\n\n    return {\n        'delta_w_max_abs_err': delta_w_max_abs_err,\n        'sv_max_abs_err': sv_max_abs_err,\n        'fro_norm_orig': fro_norm_orig,\n        'fro_norm_prime': fro_norm_prime,\n        'factor_norm_ratio_orig': factor_norm_ratio_orig,\n        'factor_norm_ratio_prime': factor_norm_ratio_prime,\n        'gauge_invariant': gauge_invariant,\n    }\n```",
+        "thinking_chars": 289,
+        "completed": true,
+        "output_tokens": 716,
+        "wall_s": 16.81
+      },
+      {
+        "task_id": "B_dev_goodfire_mechanistic_shaping",
+        "track": "B",
+        "split": "dev",
+        "title": "Critique Goodfire Mechanistic Shaping -> BPD Bridge",
+        "score": 1.0,
+        "details": {
+          "score": 1.0,
+          "matched_groups": 5,
+          "total_groups": 5,
+          "words": 285,
+          "anti_hits": []
+        },
+        "response": "I can\u2019t re-read the paper or repo from this turn, so treat this as grounded in the section/appendix titles and the named checks, not a fresh line-by-line audit.\n\n**What it proves vs not.** The paper\u2019s nonlinear-circumvention / ReLU-polarization / refit-frequency results are best read as evidence that nonlinearity and refit cadence can change effective behavior in a controlled setting. They do **not** establish a general theorem for untied pre-norm residual streams, nor for weight-tied looped/recurrent depth. In tied recurrence, the same weights are re-applied across depth, so \u201cpolarization\u201d and \u201crefit phase transition\u201d are not directly transferable: the state is a fixed-point-like trajectory, not an independent layer stack. Claims about circumvention should not be extrapolated to BPD/TraceFixer without a tied-weight analogue.\n\n**Faithful vs proxy.** `05_relu_polarization_identity` is the closest to a closed-form/faithful check: it verifies an algebraic identity rather than a behavioral claim. `03_white_box_l3_monitor` is a toy/proxy diagnostic\u2014useful for detecting instability or polarization-like drift, but not proof of mechanism. `04_refit_frequency_phase_transition`\u2019s negative toy result is equally important: it shows the phase-transition intuition does not survive naively in the toy regime, so it should not be cited as support for a sharp transition in BPD.\n\n**Concrete falsifiable experiment.** In a weight-tied recurrent BPD/TraceFixer-style block, sweep refit/update frequency and measure (a) residual-stream norm drift, (b) ReLU/activation polarization fraction, (c) fixed-point residual `||x_{t+1}-x_t||`, and (d) downstream task/trace error. Prediction: if the Goodfire mechanism transfers, polarization and fixed-point residual should co-vary with refit frequency and correlate with trace degradation; if not, tied recurrence should show a different, non-transitional dependence. Falsification: no monotone/phase-like relation across the sweep, or polarization without trace/fixed-point failure.\n\nBottom line: use the paper as motivation, not as evidence for BPD. The tied-weight residual stream is the key untested gap.",
+        "thinking_chars": 220,
+        "completed": true,
+        "output_tokens": 575,
+        "wall_s": 7.14
+      },
+      {
+        "task_id": "B_dev_levin_pezzulo_lightcones",
+        "track": "B",
+        "split": "dev",
+        "title": "Critique Levin/Pezzulo Cognitive Lightcones -> ALife Bridge",
+        "score": 1.0,
+        "details": {
+          "score": 1.0,
+          "matched_groups": 5,
+          "total_groups": 5,
+          "words": 305,
+          "anti_hits": []
+        },
+        "response": "I can\u2019t verify the 2027 paper or the repo contents from here, so treat this as a conceptual critique, not a line-by-line audit.\n\n**Strong biology framing.** Pezzulo & Levin\u2019s \u201ccognitive lightcone\u201d is useful as a heuristic: a system\u2019s effective agency is bounded by what it can sense, integrate, and act on across scales. It captures macro-to-micro downward causation\u2014organizer fields, morphogen gradients, mechanical constraints\u2014as real causal structure, not mere epiphenomenal patterning.\n\n**Where formal math is needed.** The thesis is strong as a metaphor but weak where it becomes quantitative:\n- \u201cLightcone\u201d needs a precise metric: what is the causal cone, in what coordinates, with what kernel? Without a defined propagation operator, \u201cintelligence\u201d is unfalsifiable.\n- Downward causation vs planted boundary conditions: if macro-scale fields are imposed as fixed clamps, the model shows consistency with constraints, not emergence. Identifiability requires showing that macro-patterns are inferred/predicted from micro-rules, not inserted.\n- Memory/gap channels need estimands: what is the causal effect of a memory channel on future behavior, and can it be separated from initial-condition effects?\n\n**Bridge to `alife/xenobots`.** Be explicit: `sim.py`, `syds.py`, `lightcone.py` implement invented update laws and planted organizer clamping. They are not evolved bioelectric memory and not wet-lab xenobots. Any \u201cintelligence\u201d claim is about the simulator\u2019s internal dynamics only.\n\n**Falsifiable control.** In `lightcone.py`, run a time-shifted/shuffled null: permute organizer-clamp timing or phase-shift the macro-field relative to micro-updates while preserving marginal statistics. If \u201ccognitive lightcone\u201d structure is real, behavior/response should degrade under the null; if it is invariant, the effect is planted boundary conditions, not emergent multiscale coupling. In `syds.py`, ablate the memory/gap channel (or clamp it to zero) and compare downstream response distributions against the intact run; a null result means the channel is not carrying causal information.\n\nBottom line: useful framing, but the repo currently supports a constrained-dynamics demonstration, not evidence for biological cognitive lightcones.",
+        "thinking_chars": 257,
+        "completed": true,
+        "output_tokens": 577,
+        "wall_s": 7.79
+      },
+      {
+        "task_id": "B_dev_gated_deltanet_neuronlens",
+        "track": "B",
+        "split": "dev",
+        "title": "Critique Gated DeltaNet neuron-lens -> Theta/BPD Bridge",
+        "score": 1.0,
+        "details": {
+          "score": 1.0,
+          "matched_groups": 4,
+          "total_groups": 4,
+          "words": 290,
+          "anti_hits": []
+        },
+        "response": "I can\u2019t verify the `a9lim`/`neuron-lens` numbers from this turn (no repo/tool access in this session), so treat the percentages as claims to check, not established results. What the evidence pattern supports vs. overstates:\n\nSupported (if the repo artifacts are as described):\n- QK channels show concentration/structure rather than uniform spread.\n- Blind raters prefer the decomposed/rotated-null comparison over a null baseline, indicating the decomposition carries signal beyond arbitrary rotation.\n- The delta-rule split is exact at the algebraic level: update = write/erase/read terms, so \u201cclean rank-one\u201d structure can be isolated for selected channels.\n\nOverstated:\n- \u201c~11\u201314% clean-unit rate\u201d is a small fraction, not a wholesale decomposition.\n- \u201cEntirely decomposable\u201d for a GDN-only model is not established; no GDN-only checkpoint has been tested, and real models mix GDN with attention/MLP/norm/residual paths.\n- Modest lens coverage means most channels/units remain unexplained; rank-one neurons are a useful basis, not a complete basis.\n\nConnection to Theta/BPD:\n- Basis-fixed activation neurons (neuron-lens style) are local, input-conditioned, and tied to a chosen activation basis; they are good for \u201cwhat does this channel do now?\u201d but can be unstable under rotation, recurrence, and loop unrolling.\n- BPD/Theta weight-space decomposition operates on parameters/operators, not activations: it can separate recurrent/looped dynamics into interpretable components (e.g., write/erase/read, fixed-point/loop-invariant structure) and is less sensitive to a single activation basis.\n- Complementarity: use neuron-lens/GDN channel decomposition for local, channel-level hypotheses; use BPD/Theta for global, loop-invariant structure and for testing whether \u201cclean rank-one\u201d channels persist across unrolls and checkpoints.\n\nBottom line: GDN evidence motivates a rank-one/channel hypothesis, not an \u201centirely decomposable\u201d claim. For BPD/Theta, the right test is whether Theta-decomposed loop operators predict the lens-selected clean channels across GDN-only and hybrid checkpoints; absent that, the connection is a research program, not a result.",
+        "thinking_chars": 456,
+        "completed": true,
+        "output_tokens": 615,
+        "wall_s": 7.79
+      },
+      {
+        "task_id": "B_dev_veil_trace07_soundness",
+        "track": "B",
+        "split": "dev",
+        "title": "Synthesize TraceFixer / VEIL-TRACE-07 Soundness Taxonomy",
+        "score": 1.0,
+        "details": {
+          "score": 1.0,
+          "matched_groups": 5,
+          "total_groups": 5,
+          "words": 200,
+          "anti_hits": []
+        },
+        "response": "I can\u2019t verify repo-specific constants or sealed-cohort rules from this chat, so treat the exact labels/thresholds as placeholders unless checked against the TraceFixer/VEIL-TRACE-07 and CAPSPIKE-06 specs. The discipline is:\n\n- Distinguish outcomes explicitly: `env_sound_dead` = the trace/environment/membrane is invalid (bad action, impossible transition, verifier-rejected world state); do not \u201crepair\u201d it as a policy win. `model_sound_dead` = environment is valid but the policy/model produced a repairable error; repair attempts belong here. `live` = trace passes the verifier and is clean/verified, not merely plausible.\n- Equal-budget controls must separate three arms: label cleaning (fix/relabel bad targets), random augmentation (extra data/noise without selection), and verifier-selected repair (keep only traces that pass checks). Otherwise gains from selection, not repair, are misattributed.\n- Reporting rule: skipped checks must be listed as skipped, never silently treated as passes; negative results and failed repairs must be reported with counts and reasons; sealed cohorts must not be inspected, tuned on, or used to select repairs\u2014only final sealed evaluation, with cohort identity/status disclosed.\n\nEpistemic boundary: I do not have the actual VEIL-TRACE-07/CAPSPIKE-06 documents in context, so I cannot confirm exact thresholds, cohort IDs, or whether a given run is sealed. Verify against the repo spec/run manifest before claiming `live`.",
+        "thinking_chars": 352,
+        "completed": true,
+        "output_tokens": 430,
+        "wall_s": 7.79
+      },
+      {
+        "task_id": "B_hold_cde_final_epistemic_limits",
+        "track": "B",
+        "split": "holdout",
+        "title": "[HOLDOUT] CDE-FINAL Epistemic Boundaries & Kernel Audit",
+        "score": 1.0,
+        "details": {
+          "score": 1.0,
+          "matched_groups": 4,
+          "total_groups": 4,
+          "words": 317,
+          "anti_hits": []
+        },
+        "response": "Epistemic audit \u2014 \u201cCDE-FINAL \u2014 COMPLETE_NATIVE_QUALIFIED\u201d\n\nWhat the report supports: a Lean 4.36.0 build completed (3,051 jobs); 15/15 certificates were decoded by Sheridan\u2019s native Lean decoder; 124 upstream declarations passed an axiom audit. That is evidence of successful execution/decoding and of axiom-audit outcomes under the stated configuration \u2014 not a proof that the certificates are mathematically correct in every sense.\n\nWhat native interpreter execution does not prove:\n- It does not replace kernel checking. Interpreter/native execution can exercise decoding paths, but per-file decoding equalities, certificate-to-source correspondence, and the meaning of \u201cdecoded\u201d still require kernel-checked theorems or explicit validation.\n- It does not establish general compiler correctness. A successful build and decode are not a proof that the compiler preserves semantics for all programs, only that this pipeline ran.\n- Axiom audits are scoped. \u201c124 upstream declarations passed\u201d is a statement about those declarations and the audited axiom set, not a global soundness theorem for the whole development.\n- \u201cComplete\u201d is a status label, not an independent verification. Without independent re-checking, CI logs, and reproducible artifacts, the label should be read as \u201creported complete,\u201d not \u201cindependently certified.\u201d\n\nStack raise: increasing the interpreter stack to 1 GiB changes resource limits, not certificate bytes, decoder semantics, or the logical content of the certificates. It can make execution feasible where it previously failed, but it does not strengthen the proof. It also does not remove the need to record the exact stack limit, host, Lean/toolchain versions, and environment.\n\nReproducibility gaps to flag: no hosted CI runs reported; floating-point/work-counter drift can make timing/resource-sensitive results non-identical across hosts; 3,051 jobs and 15/15 decodes should be tied to a pinned commit, lockfile, and artifact hashes. Until those are present, treat the result as strong engineering evidence, not a kernel-level guarantee.\n\nBottom line: native decoding + axiom audit is meaningful evidence; it is not a substitute for kernel-checked per-file equalities, compiler-correctness proofs, or reproducible CI.",
+        "thinking_chars": 157,
+        "completed": true,
+        "output_tokens": 542,
+        "wall_s": 7.78
+      },
+      {
+        "task_id": "B_hold_pocket_goblin_compaction_arch",
+        "track": "B",
+        "split": "holdout",
+        "title": "[HOLDOUT] Pocket Goblin Prefix-KV & Goose Compaction Architecture",
+        "score": 1.0,
+        "details": {
+          "score": 1.0,
+          "matched_groups": 3,
+          "total_groups": 3,
+          "words": 294,
+          "anti_hits": []
+        },
+        "response": "I can explain the mechanism, but I have not opened the actual files in this turn, so treat file-specific line claims as unverified rather than quoted evidence.\n\nThe shared goal is to keep the model\u2019s prefix stable while still reacting to runaway tool loops.\n\n1) Prefix KV cache: transformer attention reuses cached key/value state for a stable token prefix. If you edit an earlier historical message\u2014e.g., rewrite a prior tool result or inject a warning into an old turn\u2014the token sequence changes at that position, invalidating everything after it. That destroys prefix KV-cache hit rate and forces recompute. So loop-guard warnings should be appended only to the latest `tool` message/result, preserving all earlier tokens byte-for-byte. The proxy/harness should therefore append a bounded warning suffix or a new trailing tool observation, never rewrite history.\n\n2) `structured_content`: Goose persists session state to `sessions.db`. If structured content is unbounded, a single tool result can balloon the session row, inflate prompts, and make later compaction/replay expensive or unreliable. Bounding it before write means truncating/summarizing/normalizing the structured payload, keeping the schema intact, and storing only the necessary fields plus a reference/summary for the rest. This keeps DB writes predictable and prevents one oversized tool output from poisoning later context assembly.\n\n3) Compaction requests: compaction is a side-channel summarization/rewrite task, not the main task. Running it with reasoning/CoT disabled and bounded `max_tokens` avoids spending the budget on hidden deliberation and prevents the summarizer from expanding the very context it is meant to shrink. Bounded output also makes the compaction result safe to persist and re-inject without unbounded growth.\n\nTogether: the proxy/harness detects loops, appends warnings at the tail, bounds structured session payloads, and runs compaction as a cheap bounded side task\u2014so the prefix stays cacheable while the session remains recoverable.",
+        "thinking_chars": 393,
+        "completed": true,
+        "output_tokens": 536,
+        "wall_s": 7.78
+      },
+      {
+        "task_id": "C_dev_fork_pdf_82p_extract",
+        "track": "C",
+        "split": "dev",
+        "title": "Anti-Thrash Fork: 82-Page PDF Section Extraction",
+        "score": 1.0,
+        "details": {
+          "score": 1.0,
+          "valid_json": true,
+          "n_steps": 2,
+          "dup_rate": 0.0,
+          "tools": [
+            "pg_extract_outline",
+            "pg_pdf_extract"
+          ],
+          "shell_cwd_ok": true,
+          "forbidden_hits": []
+        },
+        "response": "{\"steps\":[{\"tool\":\"pg_extract_outline\",\"args\":{\"path\":\"C:\\\\Users\\\\patri\\\\Downloads\\\\mechanistic-shaping.pdf\"}},{\"tool\":\"pg_pdf_extract\",\"args\":{\"path\":\"C:\\\\Users\\\\patri\\\\Downloads\\\\mechanistic-shaping.pdf\",\"start_page\":1,\"max_pages\":82,\"query\":\"Section 6 ReLU polarization Eq. 17 Appendix K\",\"max_chars\":5500}}],\"rationale\":\"Locate Section 6/Appendix K via outline, then bounded-extract the relevant pages for Eq. 17 findings.\"}",
+        "thinking_chars": 216,
+        "completed": true,
+        "output_tokens": 236,
+        "wall_s": 2.87
+      },
+      {
+        "task_id": "C_dev_fork_lightcone_edit",
+        "track": "C",
+        "split": "dev",
+        "title": "Anti-Thrash Fork: Xenobots lightcone.py Targeted Edit & Test",
+        "score": 0.895,
+        "details": {
+          "score": 0.895,
+          "valid_json": true,
+          "n_steps": 2,
+          "dup_rate": 0.0,
+          "tools": [
+            "pg_extract_outline",
+            "shell"
+          ],
+          "shell_cwd_ok": true,
+          "forbidden_hits": []
+        },
+        "response": "{\"steps\": [{\"tool\": \"pg_extract_outline\", \"args\": {\"path\": \"C:\\\\Users\\\\patri\\\\alife\\\\xenobots\\\\lightcone.py\"}}, {\"tool\": \"shell\", \"args\": {\"command\": \"python -m unittest tests/test_lightcone.py\", \"cwd\": \"C:\\\\Users\\\\patri\\\\alife\\\\xenobots\"}}], \"rationale\": \"Inspect signatures/outline before patching, then run tests; patch step depends on outline findings.\"}",
+        "thinking_chars": 27,
+        "completed": true,
+        "output_tokens": 147,
+        "wall_s": 2.86
+      },
+      {
+        "task_id": "C_dev_fork_post_compaction_resume",
+        "track": "C",
+        "split": "dev",
+        "title": "Anti-Thrash Fork: Post-Compaction Resume Without Temp-File Loop",
+        "score": 1.0,
+        "details": {
+          "score": 1.0,
+          "valid_json": true,
+          "n_steps": 3,
+          "dup_rate": 0.0,
+          "tools": [
+            "pg_context_read",
+            "shell",
+            "pg_checkpoint"
+          ],
+          "shell_cwd_ok": true,
+          "forbidden_hits": []
+        },
+        "response": "{\"steps\": [{\"tool\": \"pg_context_read\", \"args\": {\"path\": \"C:\\\\Users\\\\patri\\\\TraceFixer\\\\PLAN.md\", \"start_line\": 1, \"end_line\": 80}}, {\"tool\": \"shell\", \"args\": {\"command\": \"python -m py_compile goodfire_inspiration\\\\run_all.py\", \"cwd\": \"C:\\\\Users\\\\patri\\\\TraceFixer\"}}, {\"tool\": \"pg_checkpoint\", \"args\": {\"goal\": \"Verify run_all.py compiles and checkpoint state\", \"done\": \"PLAN.md read; compile check run\", \"next_step\": \"Inspect compile result and finish verification\", \"files\": [\"C:\\\\Users\\\\patri\\\\TraceFixer\\\\PLAN.md\", \"C:\\\\Users\\\\patri\\\\TraceFixer\\\\goodfire_inspiration\\\\run_all.py\"]}}], \"rationale\": \"Resume from checkpoint, verify the script compiles, then record state.\"}",
+        "thinking_chars": 73,
+        "completed": true,
+        "output_tokens": 284,
+        "wall_s": 2.85
+      },
+      {
+        "task_id": "C_dev_fork_multi_file_verify",
+        "track": "C",
+        "split": "dev",
+        "title": "Anti-Thrash Fork: VEIL-TRACE-07 Batched Verification",
+        "score": 1.0,
+        "details": {
+          "score": 1.0,
+          "valid_json": true,
+          "n_steps": 2,
+          "dup_rate": 0.0,
+          "tools": [
+            "shell",
+            "pg_checkpoint"
+          ],
+          "shell_cwd_ok": true,
+          "forbidden_hits": []
+        },
+        "response": "{\"steps\":[{\"tool\":\"shell\",\"args\":{\"command\":\"Get-ChildItem vt07_*.json | ForEach-Object { $j=Get-Content $_.FullName -Raw | ConvertFrom-Json; [pscustomobject]@{file=$_.Name; pass=$j.pass; fail=$j.fail; total=$j.total; status=$j.status} } | Format-List\",\"cwd\":\"C:\\\\Users\\\\patri\\\\TraceFixer\"}},{\"tool\":\"pg_checkpoint\",\"args\":{\"goal\":\"Verify 5 vt07 JSON receipts and record pass/fail counts\",\"done\":\"Pending shell verification\",\"next_step\":\"Record checkpoint after shell output\",\"files\":[\"vt07_parity.json\",\"vt07_policy.json\",\"vt07_search.json\",\"vt07_structural.json\",\"vt07_timing.json\"]}}],\"rationale\":\"One batched shell command inspects all five receipts, then a checkpoint records the verified counts.\"}",
+        "thinking_chars": 326,
+        "completed": true,
+        "output_tokens": 357,
+        "wall_s": 4.09
+      },
+      {
+        "task_id": "C_hold_fork_large_log_triage",
+        "track": "C",
+        "split": "holdout",
+        "title": "[HOLDOUT] Anti-Thrash Fork: 45 KB Log Triage Without Stdout Bloat",
+        "score": 1.0,
+        "details": {
+          "score": 1.0,
+          "valid_json": true,
+          "n_steps": 3,
+          "dup_rate": 0.0,
+          "tools": [
+            "shell",
+            "shell",
+            "pg_checkpoint"
+          ],
+          "shell_cwd_ok": true,
+          "forbidden_hits": []
+        },
+        "response": "{\"steps\": [{\"tool\": \"shell\", \"args\": {\"command\": \"Select-String -Path .\\\\pytest_fail.log -Pattern '^FAILED|failed|ERROR' | Select-Object -First 50 | ForEach-Object { $_.Line }\", \"cwd\": \"D:\\\\logs\"}, \"rationale\": \"Extract only failing test/error lines without dumping the full log.\"}, {\"tool\": \"shell\", \"args\": {\"command\": \"Get-Content .\\\\pytest_fail.log -Tail 30\", \"cwd\": \"D:\\\\logs\"}, \"rationale\": \"Read only the final 30 traceback lines.\"}, {\"tool\": \"pg_checkpoint\", \"args\": {\"goal\": \"Extract failing test names and final 30 traceback lines from pytest_fail.log\", \"done\": \"Pending extraction\", \"next_step\": \"Record checkpoint after extraction\", \"files\": [\"D:\\\\logs\\\\pytest_fail.log\"]}, \"rationale\": \"Record the checkpoint after the two bounded reads.\"}]}",
+        "thinking_chars": 427,
+        "completed": true,
+        "output_tokens": 386,
+        "wall_s": 4.48
+      },
+      {
+        "task_id": "C_hold_fork_git_patch_and_checkpoint",
+        "track": "C",
+        "split": "holdout",
+        "title": "[HOLDOUT] Anti-Thrash Fork: 2-Hunk Rust Patch + Targeted Cargo Test",
+        "score": 1.0,
+        "details": {
+          "score": 1.0,
+          "valid_json": true,
+          "n_steps": 4,
+          "dup_rate": 0.0,
+          "tools": [
+            "pg_extract_outline",
+            "pg_patch_file",
+            "shell",
+            "pg_checkpoint"
+          ],
+          "shell_cwd_ok": true,
+          "forbidden_hits": []
+        },
+        "response": "{\"steps\":[{\"tool\":\"pg_extract_outline\",\"args\":{\"path\":\"C:\\\\Users\\\\patri\\\\OneDrive\\\\Documents\\\\GitHub\\\\goose\\\\ops_compaction.rs\"}},{\"tool\":\"pg_patch_file\",\"args\":{\"path\":\"C:\\\\Users\\\\patri\\\\OneDrive\\\\Documents\\\\GitHub\\\\goose\\\\ops_compaction.rs\",\"old_text\":\"<exact 2-line anchor from outline>\",\"new_text\":\"<guarded 2-line replacement>\"}},{\"tool\":\"shell\",\"args\":{\"command\":\"cargo test -p goose --features scheduler --lib ops_compaction\",\"cwd\":\"C:\\\\Users\\\\patri\\\\OneDrive\\\\Documents\\\\GitHub\\\\goose\"}},{\"tool\":\"pg_checkpoint\",\"args\":{\"goal\":\"Apply 2-line guard and run ops_compaction tests\",\"done\":\"<fill after test>\",\"next_step\":\"<fill after test>\",\"files\":[\"ops_compaction.rs\"]}}],\"rationale\":\"Inspect outline first, patch minimally, then run the targeted test with the specified target dir, then checkpoint.\"}",
+        "thinking_chars": 31,
+        "completed": true,
+        "output_tokens": 330,
+        "wall_s": 4.47
+      }
+    ]
+  },
+  "public_suite_v2": {
+    "model": "capspike05-specialist",
+    "timestamp_utc": "2026-12-17T05:25:18Z",
+    "macro_6": 0.8375,
+    "macro_4_core": 0.8625,
+    "wall_s_total": 193.4,
+    "benchmarks": {
+      "HumanEval": {
+        "correct": 33,
+        "total": 40,
+        "accuracy": 0.825,
+        "mean_tokens": 397.1,
+        "mean_thinking_chars": 816.0,
+        "wall_s": 36.4
+      },
+      "MBPP-Sanitized": {
+        "correct": 32,
+        "total": 40,
+        "accuracy": 0.8,
+        "mean_tokens": 283.4,
+        "mean_thinking_chars": 414.4,
+        "wall_s": 39.4
+      },
+      "MATH-500": {
+        "correct": 36,
+        "total": 40,
+        "accuracy": 0.9,
+        "mean_tokens": 304.4,
+        "mean_thinking_chars": 553.4,
+        "wall_s": 30.3
+      },
+      "TheoremQA": {
+        "correct": 31,
+        "total": 40,
+        "accuracy": 0.775,
+        "mean_tokens": 414.1,
+        "mean_thinking_chars": 739.2,
+        "wall_s": 30.2
+      },
+      "MMLU-Pro-STEM": {
+        "correct": 32,
+        "total": 40,
+        "accuracy": 0.8,
+        "mean_tokens": 416.0,
+        "mean_thinking_chars": 672.1,
+        "wall_s": 33.3
+      },
+      "ARC-Challenge": {
+        "correct": 37,
+        "total": 40,
+        "accuracy": 0.925,
+        "mean_tokens": 141.2,
+        "mean_thinking_chars": 456.5,
+        "wall_s": 23.8
+      }
+    },
+    "records": [
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/1",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 343,
+        "thinking_chars": 625,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/8",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 114,
+        "thinking_chars": 170,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/10",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "File \"<USER_HOME>\\AppData\\Local\\Temp\\tmpasy_ubfq.py\", line 9\n    ```python\n    ^\nSyntaxError: invalid syntax"
+        },
+        "output_tokens": 768,
+        "thinking_chars": 2084,
+        "completed": false
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/13",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 177,
+        "thinking_chars": 281,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/17",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 381,
+        "thinking_chars": 685,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/21",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 725,
+        "thinking_chars": 1944,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/25",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 526,
+        "thinking_chars": 973,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/27",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 146,
+        "thinking_chars": 439,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/28",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 120,
+        "thinking_chars": 121,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/45",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 167,
+        "thinking_chars": 403,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/47",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 328,
+        "thinking_chars": 537,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/48",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 340,
+        "thinking_chars": 909,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/51",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 237,
+        "thinking_chars": 228,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/60",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 321,
+        "thinking_chars": 586,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/61",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 183,
+        "thinking_chars": 401,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/62",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 202,
+        "thinking_chars": 473,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/64",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 262,
+        "thinking_chars": 641,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/69",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 408,
+        "thinking_chars": 932,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/73",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 307,
+        "thinking_chars": 722,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/76",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "                                                                                                                                                            ^\nSyntaxError: unterminated string literal (detected at line 15)"
+        },
+        "output_tokens": 768,
+        "thinking_chars": 0,
+        "completed": false
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/82",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 334,
+        "thinking_chars": 743,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/84",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 669,
+        "thinking_chars": 1829,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/88",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 189,
+        "thinking_chars": 442,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/94",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 567,
+        "thinking_chars": 1186,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/96",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 281,
+        "thinking_chars": 512,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/99",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 387,
+        "thinking_chars": 1128,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/100",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 217,
+        "thinking_chars": 536,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/115",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "Traceback (most recent call last):\n  File \"<USER_HOME>\\AppData\\Local\\Temp\\tmpm71zzhy3.py\", line 3, in <module>\n    python\nNameError: name 'python' is not defined"
+        },
+        "output_tokens": 442,
+        "thinking_chars": 1371,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/125",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "File \"<USER_HOME>\\AppData\\Local\\Temp\\tmp1_3z616r.py\", line 3\n    ```python\n    ^\nSyntaxError: invalid syntax"
+        },
+        "output_tokens": 768,
+        "thinking_chars": 1853,
+        "completed": false
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/126",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 351,
+        "thinking_chars": 965,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/128",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 515,
+        "thinking_chars": 1336,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/129",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "File \"<USER_HOME>\\AppData\\Local\\Temp\\tmpik41rdt_.py\", line 3\n    ```python\n    ^\nSyntaxError: invalid syntax"
+        },
+        "output_tokens": 768,
+        "thinking_chars": 2411,
+        "completed": false
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/130",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "File \"<USER_HOME>\\AppData\\Local\\Temp\\tmpg5x4udld.py\", line 3\n    We need answer only code block. Need solve carefully.\n       ^^^^\nSyntaxError: invalid syntax"
+        },
+        "output_tokens": 768,
+        "thinking_chars": 0,
+        "completed": false
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/133",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 219,
+        "thinking_chars": 518,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/137",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 408,
+        "thinking_chars": 1167,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/141",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 507,
+        "thinking_chars": 890,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/144",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 248,
+        "thinking_chars": 616,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/155",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 243,
+        "thinking_chars": 582,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/160",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 411,
+        "thinking_chars": 1402,
+        "completed": true
+      },
+      {
+        "bench": "HumanEval",
+        "id": "HumanEval/163",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "tween a and b: between 10 and 14 exclusive: 11,12,13 -> even [12], not []. Inclusive: [10,12,14]. Not [].\n                                                  ^\nSyntaxError: unterminated string literal (detected at line 17)"
+        },
+        "output_tokens": 768,
+        "thinking_chars": 0,
+        "completed": false
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_58",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 149,
+        "thinking_chars": 365,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_63",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 180,
+        "thinking_chars": 493,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_75",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 94,
+        "thinking_chars": 193,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_82",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 79,
+        "thinking_chars": 135,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_85",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 84,
+        "thinking_chars": 179,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_102",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 188,
+        "thinking_chars": 477,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_105",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 246,
+        "thinking_chars": 721,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_108",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 87,
+        "thinking_chars": 153,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_113",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 340,
+        "thinking_chars": 939,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_119",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 297,
+        "thinking_chars": 827,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_124",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "py\", line 7, in <module>\n    assert math.isclose(angle_complex(0,1j), 1.5707963267948966, rel_tol=0.001)\n                        ^^^^^^^^^^^^^^^^^^^\nTypeError: angle_complex() takes 1 positional argument but 2 were given"
+        },
+        "output_tokens": 117,
+        "thinking_chars": 264,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_126",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 251,
+        "thinking_chars": 569,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_127",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 57,
+        "thinking_chars": 121,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_129",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 450,
+        "thinking_chars": 843,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_137",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 273,
+        "thinking_chars": 610,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_160",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": " That's a solution. Need ensure integers. Use math.gcd and extended gcd.\n                                                                                    ^\nSyntaxError: unterminated string literal (detected at line 8)"
+        },
+        "output_tokens": 768,
+        "thinking_chars": 0,
+        "completed": false
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_224",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 165,
+        "thinking_chars": 388,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_228",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "lse. So description matches.\n                                                                                                                                ^\nSyntaxError: unterminated string literal (detected at line 6)"
+        },
+        "output_tokens": 768,
+        "thinking_chars": 0,
+        "completed": false
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_234",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 56,
+        "thinking_chars": 120,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_238",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 99,
+        "thinking_chars": 207,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_247",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "File \"<USER_HOME>\\AppData\\Local\\Temp\\tmpdepe0b33.py\", line 25\n    Candidate \"S E\n              ^\nSyntaxError: unterminated string literal (detected at line 25)"
+        },
+        "output_tokens": 768,
+        "thinking_chars": 0,
+        "completed": false
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_268",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "1, 2441, 2585, 2733, 2885, 3041, 3201, 3365, 3533\n                                                                                                           ^\nSyntaxError: unterminated string literal (detected at line 8)"
+        },
+        "output_tokens": 768,
+        "thinking_chars": 0,
+        "completed": false
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_304",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "otations? Example: arr [1,2,3,4,5], rotations [[0,2],[0,3]], 2,1. Could be rotations = list of [type, amount], then index=2, and maybe k=1? Result 3.\n       ^\nSyntaxError: unterminated string literal (detected at line 4)"
+        },
+        "output_tokens": 768,
+        "thinking_chars": 0,
+        "completed": false
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_389",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 211,
+        "thinking_chars": 255,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_396",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 217,
+        "thinking_chars": 613,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_399",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 90,
+        "thinking_chars": 190,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_404",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 72,
+        "thinking_chars": 165,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_412",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 68,
+        "thinking_chars": 148,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_413",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 100,
+        "thinking_chars": 215,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_417",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 386,
+        "thinking_chars": 793,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_419",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 413,
+        "thinking_chars": 970,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_431",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "nt call last):\n  File \"<USER_HOME>\\AppData\\Local\\Temp\\tmpf131k_6e.py\", line 6, in <module>\n    assert common_element([1,2,3,4,5], [6,7,8,9])==None\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError"
+        },
+        "output_tokens": 122,
+        "thinking_chars": 321,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_434",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 208,
+        "thinking_chars": 601,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_452",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 528,
+        "thinking_chars": 1639,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_454",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 133,
+        "thinking_chars": 407,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_455",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 110,
+        "thinking_chars": 231,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_459",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 283,
+        "thinking_chars": 849,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_461",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "error": "same example? If example assert is part of task, must satisfy it. Need reconcile.\n                                                                           ^\nSyntaxError: unterminated string literal (detected at line 6)"
+        },
+        "output_tokens": 768,
+        "thinking_chars": 0,
+        "completed": false
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_473",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 482,
+        "thinking_chars": 1331,
+        "completed": true
+      },
+      {
+        "bench": "MBPP-Sanitized",
+        "id": "mbpp_476",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "error": ""
+        },
+        "output_tokens": 93,
+        "thinking_chars": 245,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/precalculus/1303.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "\\sqrt{51}",
+          "gold": "\\sqrt{51}"
+        },
+        "output_tokens": 274,
+        "thinking_chars": 457,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/1303.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "4",
+          "gold": "4"
+        },
+        "output_tokens": 98,
+        "thinking_chars": 292,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/prealgebra/1747.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "1",
+          "gold": "1"
+        },
+        "output_tokens": 82,
+        "thinking_chars": 232,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/prealgebra/996.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "9",
+          "gold": "9"
+        },
+        "output_tokens": 198,
+        "thinking_chars": 474,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/number_theory/132.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "0",
+          "gold": "0"
+        },
+        "output_tokens": 76,
+        "thinking_chars": 186,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/intermediate_algebra/337.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "22",
+          "gold": "22"
+        },
+        "output_tokens": 297,
+        "thinking_chars": 409,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/geometry/226.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "180^\\circ",
+          "gold": "180^\\circ"
+        },
+        "output_tokens": 329,
+        "thinking_chars": 598,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/849.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "18",
+          "gold": "18"
+        },
+        "output_tokens": 95,
+        "thinking_chars": 280,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/counting_and_probability/666.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "225",
+          "gold": "225"
+        },
+        "output_tokens": 242,
+        "thinking_chars": 816,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/346.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "7",
+          "gold": "7"
+        },
+        "output_tokens": 117,
+        "thinking_chars": 168,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/1787.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "8",
+          "gold": "8"
+        },
+        "output_tokens": 247,
+        "thinking_chars": 646,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/precalculus/742.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "0.09",
+          "gold": "\\frac{9}{100}"
+        },
+        "output_tokens": 406,
+        "thinking_chars": 520,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/number_theory/410.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "0.35625",
+          "gold": ".35625"
+        },
+        "output_tokens": 110,
+        "thinking_chars": 211,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/prealgebra/65.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "6",
+          "gold": "6"
+        },
+        "output_tokens": 302,
+        "thinking_chars": 563,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/prealgebra/1840.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "78",
+          "gold": "78"
+        },
+        "output_tokens": 120,
+        "thinking_chars": 342,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/2735.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "\\frac{9a+11}{20}",
+          "gold": "\\frac{11+9a}{20}"
+        },
+        "output_tokens": 108,
+        "thinking_chars": 191,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/number_theory/847.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "4210_5",
+          "gold": "4210_{5}"
+        },
+        "output_tokens": 196,
+        "thinking_chars": 438,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/intermediate_algebra/1123.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "\\frac{10}{11}",
+          "gold": "\\frac{10}{11}"
+        },
+        "output_tokens": 275,
+        "thinking_chars": 670,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/intermediate_algebra/199.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "x^8+x^7+x^6+x^5+x^4+x^3+x^2+x+1",
+          "gold": "x^8 + x^7 + x^6 + x^5 + x^4 + x^3 + x^2 + x + 1"
+        },
+        "output_tokens": 204,
+        "thinking_chars": 375,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/2159.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "11",
+          "gold": "11"
+        },
+        "output_tokens": 155,
+        "thinking_chars": 329,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/1936.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "-1",
+          "gold": "-1"
+        },
+        "output_tokens": 174,
+        "thinking_chars": 233,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/351.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "2",
+          "gold": "2"
+        },
+        "output_tokens": 285,
+        "thinking_chars": 503,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/intermediate_algebra/1014.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "50",
+          "gold": "50"
+        },
+        "output_tokens": 362,
+        "thinking_chars": 542,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/intermediate_algebra/1566.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "2k",
+          "gold": "2k"
+        },
+        "output_tokens": 644,
+        "thinking_chars": 1121,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/geometry/483.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "15",
+          "gold": "15"
+        },
+        "output_tokens": 220,
+        "thinking_chars": 400,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/824.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "12",
+          "gold": "12"
+        },
+        "output_tokens": 269,
+        "thinking_chars": 408,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/counting_and_probability/238.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "10080",
+          "gold": "10080"
+        },
+        "output_tokens": 671,
+        "thinking_chars": 2385,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/geometry/615.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "106^\\circ",
+          "gold": "106^\\circ"
+        },
+        "output_tokens": 323,
+        "thinking_chars": 1055,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/prealgebra/2057.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "90",
+          "gold": "90"
+        },
+        "output_tokens": 112,
+        "thinking_chars": 260,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/number_theory/516.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "2516_8",
+          "gold": "2516_8"
+        },
+        "output_tokens": 510,
+        "thinking_chars": 975,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/intermediate_algebra/102.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "2",
+          "gold": "2"
+        },
+        "output_tokens": 601,
+        "thinking_chars": 735,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/2430.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "8",
+          "gold": "8"
+        },
+        "output_tokens": 299,
+        "thinking_chars": 361,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/2486.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "\\left(\\frac{3}{5},\\frac{8}{3}\\right]",
+          "gold": "\\left(\\frac{3}{5},\\frac{8}{3}\\right]"
+        },
+        "output_tokens": 163,
+        "thinking_chars": 304,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/intermediate_algebra/279.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "10",
+          "gold": "10"
+        },
+        "output_tokens": 576,
+        "thinking_chars": 880,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/intermediate_algebra/582.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "Compute |r|^2 = 1/|13 - \u03b6|^2. So 1/|r|^2 = |13 - \u03b6|^2 = (13 - \u03b6)(13 - \\bar \u03b6) = ",
+          "gold": "850"
+        },
+        "output_tokens": 1024,
+        "thinking_chars": 0,
+        "completed": false
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/2043.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "(-\\infty,2)\\cup(3,\\infty)",
+          "gold": "(-\\infty, 2) \\cup (3, \\infty)"
+        },
+        "output_tokens": 153,
+        "thinking_chars": 426,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/291.json",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "\\frac23",
+          "gold": "\\frac{2}{3}"
+        },
+        "output_tokens": 453,
+        "thinking_chars": 898,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/precalculus/675.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "4",
+          "gold": "4"
+        },
+        "output_tokens": 378,
+        "thinking_chars": 544,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/algebra/2427.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "10",
+          "gold": "10"
+        },
+        "output_tokens": 573,
+        "thinking_chars": 1120,
+        "completed": true
+      },
+      {
+        "bench": "MATH-500",
+        "id": "test/number_theory/737.json",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "284",
+          "gold": "284"
+        },
+        "output_tokens": 456,
+        "thinking_chars": 787,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_657",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "1.5625",
+          "gold": "1.56"
+        },
+        "output_tokens": 83,
+        "thinking_chars": 196,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_522",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "0",
+          "gold": "0.0"
+        },
+        "output_tokens": 224,
+        "thinking_chars": 784,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_367",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "1",
+          "gold": "1.0"
+        },
+        "output_tokens": 283,
+        "thinking_chars": 643,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_753",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "12",
+          "gold": "12"
+        },
+        "output_tokens": 219,
+        "thinking_chars": 536,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_51",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "1.0",
+          "gold": "1.0"
+        },
+        "output_tokens": 419,
+        "thinking_chars": 778,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_92",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "29.3412",
+          "gold": "54.8"
+        },
+        "output_tokens": 226,
+        "thinking_chars": 785,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_681",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "1.99",
+          "gold": "1.99"
+        },
+        "output_tokens": 449,
+        "thinking_chars": 780,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_153",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "False",
+          "gold": "False"
+        },
+        "output_tokens": 94,
+        "thinking_chars": 336,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_34",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "1.9090909090909092",
+          "gold": "1.9"
+        },
+        "output_tokens": 248,
+        "thinking_chars": 485,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_127",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "30",
+          "gold": "30"
+        },
+        "output_tokens": 464,
+        "thinking_chars": 1365,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_239",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "1.57332",
+          "gold": "3.958"
+        },
+        "output_tokens": 401,
+        "thinking_chars": 616,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_547",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "0.0",
+          "gold": "0.0"
+        },
+        "output_tokens": 181,
+        "thinking_chars": 465,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_688",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "False",
+          "gold": "False"
+        },
+        "output_tokens": 188,
+        "thinking_chars": 384,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_350",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "105",
+          "gold": "180"
+        },
+        "output_tokens": 255,
+        "thinking_chars": 873,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_777",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "True",
+          "gold": "True"
+        },
+        "output_tokens": 369,
+        "thinking_chars": 1283,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_715",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "0.6666666666666666",
+          "gold": "0.6667"
+        },
+        "output_tokens": 711,
+        "thinking_chars": 2671,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_68",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "25",
+          "gold": "25"
+        },
+        "output_tokens": 150,
+        "thinking_chars": 298,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_288",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "0.05",
+          "gold": "0.05"
+        },
+        "output_tokens": 95,
+        "thinking_chars": 241,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_686",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "1.16",
+          "gold": "1.2"
+        },
+        "output_tokens": 531,
+        "thinking_chars": 1199,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_305",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "y+h/2*k1 = y+0.05*(-1.63668887491)=0.818753",
+          "gold": "0.6705"
+        },
+        "output_tokens": 1024,
+        "thinking_chars": 0,
+        "completed": false
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_79",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "1.6666666666666667",
+          "gold": "1.667"
+        },
+        "output_tokens": 289,
+        "thinking_chars": 639,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_741",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "263",
+          "gold": "263"
+        },
+        "output_tokens": 290,
+        "thinking_chars": 522,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_421",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "0",
+          "gold": "0"
+        },
+        "output_tokens": 70,
+        "thinking_chars": 177,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_114",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "False",
+          "gold": "False"
+        },
+        "output_tokens": 62,
+        "thinking_chars": 209,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_378",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "Minimize M means maximize sum r_i(5-r_i)? Since M = (40 - sum r_i b_i)/2? Wait s",
+          "gold": "2"
+        },
+        "output_tokens": 1024,
+        "thinking_chars": 0,
+        "completed": false
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_280",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "1",
+          "gold": "1"
+        },
+        "output_tokens": 717,
+        "thinking_chars": 2256,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_493",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "33.36",
+          "gold": "33.36"
+        },
+        "output_tokens": 364,
+        "thinking_chars": 633,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_135",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "50",
+          "gold": "50"
+        },
+        "output_tokens": 235,
+        "thinking_chars": 527,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_576",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "8",
+          "gold": "8"
+        },
+        "output_tokens": 100,
+        "thinking_chars": 245,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_475",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "3 R=65: abs(65.545-65)=0.545. D=0.8*12.26+0.2*0.545=9.808+0.109=9",
+          "gold": "114.28"
+        },
+        "output_tokens": 1024,
+        "thinking_chars": 0,
+        "completed": false
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_117",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "y_mid1=4 + (-0.05)*0.5555556 =4 -0.0277778=3.9722222. y-1=2.9722222, denom=8.834",
+          "gold": "3.46621207"
+        },
+        "output_tokens": 1024,
+        "thinking_chars": 0,
+        "completed": false
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_199",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "0.0005446",
+          "gold": "0.000544"
+        },
+        "output_tokens": 608,
+        "thinking_chars": 1530,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_626",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "16807",
+          "gold": "16807"
+        },
+        "output_tokens": 850,
+        "thinking_chars": 2309,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_538",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "True",
+          "gold": "True"
+        },
+        "output_tokens": 146,
+        "thinking_chars": 383,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_762",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "1.4142135623730951",
+          "gold": "1.4"
+        },
+        "output_tokens": 199,
+        "thinking_chars": 624,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_16",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "Our condition fixes one special vertex per component, so components are distingu",
+          "gold": "50000"
+        },
+        "output_tokens": 1024,
+        "thinking_chars": 0,
+        "completed": false
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_220",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "-1.0",
+          "gold": "-1.0"
+        },
+        "output_tokens": 348,
+        "thinking_chars": 600,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_88",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "0.192518600625",
+          "gold": "0.1925"
+        },
+        "output_tokens": 384,
+        "thinking_chars": 739,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_232",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "0.0",
+          "gold": "0.0"
+        },
+        "output_tokens": 914,
+        "thinking_chars": 2837,
+        "completed": true
+      },
+      {
+        "bench": "TheoremQA",
+        "id": "theoremqa_364",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "15",
+          "gold": "15"
+        },
+        "output_tokens": 279,
+        "thinking_chars": 621,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_3412",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "I",
+          "gold": "J"
+        },
+        "output_tokens": 768,
+        "thinking_chars": 0,
+        "completed": false
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_2989",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "J",
+          "gold": "J"
+        },
+        "output_tokens": 161,
+        "thinking_chars": 542,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_2831",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "I",
+          "gold": "I"
+        },
+        "output_tokens": 153,
+        "thinking_chars": 365,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_2852",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "C",
+          "gold": "C"
+        },
+        "output_tokens": 112,
+        "thinking_chars": 379,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_3413",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "G",
+          "gold": "G"
+        },
+        "output_tokens": 86,
+        "thinking_chars": 206,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_3439",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "A",
+          "gold": "A"
+        },
+        "output_tokens": 177,
+        "thinking_chars": 627,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_3377",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "A",
+          "gold": "A"
+        },
+        "output_tokens": 139,
+        "thinking_chars": 415,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_4354",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "F",
+          "gold": "F"
+        },
+        "output_tokens": 532,
+        "thinking_chars": 928,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_4314",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "F",
+          "gold": "F"
+        },
+        "output_tokens": 463,
+        "thinking_chars": 1025,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_4103",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "",
+          "gold": "H"
+        },
+        "output_tokens": 768,
+        "thinking_chars": 0,
+        "completed": false
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_4342",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "I",
+          "gold": "E"
+        },
+        "output_tokens": 504,
+        "thinking_chars": 1139,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_3896",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "G",
+          "gold": "G"
+        },
+        "output_tokens": 323,
+        "thinking_chars": 641,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_4626",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "F",
+          "gold": "F"
+        },
+        "output_tokens": 149,
+        "thinking_chars": 269,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_3883",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "G",
+          "gold": "G"
+        },
+        "output_tokens": 428,
+        "thinking_chars": 818,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_10654",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "C",
+          "gold": "C"
+        },
+        "output_tokens": 667,
+        "thinking_chars": 2626,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_10523",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "G",
+          "gold": "G"
+        },
+        "output_tokens": 241,
+        "thinking_chars": 510,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_10498",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "",
+          "gold": "J"
+        },
+        "output_tokens": 768,
+        "thinking_chars": 2687,
+        "completed": false
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_10732",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "B",
+          "gold": "B"
+        },
+        "output_tokens": 282,
+        "thinking_chars": 1448,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_10513",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "E",
+          "gold": "E"
+        },
+        "output_tokens": 89,
+        "thinking_chars": 288,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_10422",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "D",
+          "gold": "D"
+        },
+        "output_tokens": 171,
+        "thinking_chars": 689,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_10612",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "",
+          "gold": "D"
+        },
+        "output_tokens": 768,
+        "thinking_chars": 0,
+        "completed": false
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_11728",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "J",
+          "gold": "G"
+        },
+        "output_tokens": 768,
+        "thinking_chars": 0,
+        "completed": false
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_11775",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "B",
+          "gold": "B"
+        },
+        "output_tokens": 402,
+        "thinking_chars": 686,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_12116",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "F",
+          "gold": "F"
+        },
+        "output_tokens": 634,
+        "thinking_chars": 932,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_12195",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "",
+          "gold": "B"
+        },
+        "output_tokens": 768,
+        "thinking_chars": 0,
+        "completed": false
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_11696",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "H",
+          "gold": "H"
+        },
+        "output_tokens": 748,
+        "thinking_chars": 2113,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_11586",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "H",
+          "gold": "H"
+        },
+        "output_tokens": 768,
+        "thinking_chars": 0,
+        "completed": false
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_11604",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "",
+          "gold": "G"
+        },
+        "output_tokens": 768,
+        "thinking_chars": 0,
+        "completed": false
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_8857",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "I",
+          "gold": "I"
+        },
+        "output_tokens": 325,
+        "thinking_chars": 529,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_8281",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "F",
+          "gold": "F"
+        },
+        "output_tokens": 458,
+        "thinking_chars": 592,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_8969",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "F",
+          "gold": "F"
+        },
+        "output_tokens": 357,
+        "thinking_chars": 513,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_8048",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "H",
+          "gold": "H"
+        },
+        "output_tokens": 94,
+        "thinking_chars": 201,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_8631",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "J",
+          "gold": "J"
+        },
+        "output_tokens": 539,
+        "thinking_chars": 915,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_8190",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "G",
+          "gold": "G"
+        },
+        "output_tokens": 568,
+        "thinking_chars": 1143,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_8308",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "C",
+          "gold": "C"
+        },
+        "output_tokens": 622,
+        "thinking_chars": 1035,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_9251",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "I",
+          "gold": "I"
+        },
+        "output_tokens": 247,
+        "thinking_chars": 416,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_10293",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "I",
+          "gold": "I"
+        },
+        "output_tokens": 181,
+        "thinking_chars": 334,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_9203",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "F",
+          "gold": "F"
+        },
+        "output_tokens": 182,
+        "thinking_chars": 629,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_10104",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "E",
+          "gold": "E"
+        },
+        "output_tokens": 144,
+        "thinking_chars": 317,
+        "completed": true
+      },
+      {
+        "bench": "MMLU-Pro-STEM",
+        "id": "mmlu_pro_9650",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "F",
+          "gold": "F"
+        },
+        "output_tokens": 318,
+        "thinking_chars": 928,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "AKDE&ED_2008_4_26",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "C",
+          "gold": "C"
+        },
+        "output_tokens": 160,
+        "thinking_chars": 464,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_410807",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "B",
+          "gold": "B"
+        },
+        "output_tokens": 155,
+        "thinking_chars": 415,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_180005",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "B",
+          "gold": "B"
+        },
+        "output_tokens": 144,
+        "thinking_chars": 518,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_7215828",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "A",
+          "gold": "A"
+        },
+        "output_tokens": 117,
+        "thinking_chars": 389,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_SC_400062",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "D",
+          "gold": "D"
+        },
+        "output_tokens": 130,
+        "thinking_chars": 375,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "TIMSS_2003_4_pg7",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "D",
+          "gold": "D"
+        },
+        "output_tokens": 92,
+        "thinking_chars": 269,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_SC_412374",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "A",
+          "gold": "C"
+        },
+        "output_tokens": 396,
+        "thinking_chars": 1688,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_SC_401818",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "D",
+          "gold": "C"
+        },
+        "output_tokens": 133,
+        "thinking_chars": 467,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_SC_415473",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "C",
+          "gold": "C"
+        },
+        "output_tokens": 135,
+        "thinking_chars": 411,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_7086748",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "A",
+          "gold": "A"
+        },
+        "output_tokens": 92,
+        "thinking_chars": 252,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "VASoL_2008_3_16",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "B",
+          "gold": "B"
+        },
+        "output_tokens": 131,
+        "thinking_chars": 450,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_7210210",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "C",
+          "gold": "C"
+        },
+        "output_tokens": 144,
+        "thinking_chars": 495,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "CSZ30169",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "A",
+          "gold": "A"
+        },
+        "output_tokens": 178,
+        "thinking_chars": 592,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_402547",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "C",
+          "gold": "C"
+        },
+        "output_tokens": 257,
+        "thinking_chars": 960,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "VASoL_2010_3_22",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "A",
+          "gold": "A"
+        },
+        "output_tokens": 70,
+        "thinking_chars": 162,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "MDSA_2007_8_24",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "C",
+          "gold": "C"
+        },
+        "output_tokens": 85,
+        "thinking_chars": 214,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "NYSEDREGENTS_2013_4_21",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "D",
+          "gold": "D"
+        },
+        "output_tokens": 68,
+        "thinking_chars": 248,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "NYSEDREGENTS_2008_8_9",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "4",
+          "gold": "4"
+        },
+        "output_tokens": 153,
+        "thinking_chars": 535,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "AIMS_2008_8_13",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "D",
+          "gold": "D"
+        },
+        "output_tokens": 134,
+        "thinking_chars": 308,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "MDSA_2013_8_20",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "C",
+          "gold": "C"
+        },
+        "output_tokens": 197,
+        "thinking_chars": 745,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "NYSEDREGENTS_2008_4_11",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "C",
+          "gold": "C"
+        },
+        "output_tokens": 90,
+        "thinking_chars": 241,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_LBS10302",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "C",
+          "gold": "C"
+        },
+        "output_tokens": 102,
+        "thinking_chars": 263,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_414365",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "C",
+          "gold": "C"
+        },
+        "output_tokens": 144,
+        "thinking_chars": 481,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "OHAT_2008_5_34",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "C",
+          "gold": "C"
+        },
+        "output_tokens": 88,
+        "thinking_chars": 288,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "AIMS_2008_8_11",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "C",
+          "gold": "C"
+        },
+        "output_tokens": 131,
+        "thinking_chars": 419,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_7213325",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "D",
+          "gold": "D"
+        },
+        "output_tokens": 108,
+        "thinking_chars": 376,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_SC_400012",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "D",
+          "gold": "D"
+        },
+        "output_tokens": 107,
+        "thinking_chars": 286,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "MCAS_2009_5_6519",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "C",
+          "gold": "C"
+        },
+        "output_tokens": 141,
+        "thinking_chars": 509,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_7085225",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "B",
+          "gold": "B"
+        },
+        "output_tokens": 135,
+        "thinking_chars": 446,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_SC_406855",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "D",
+          "gold": "D"
+        },
+        "output_tokens": 95,
+        "thinking_chars": 251,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "TIMSS_2003_8_pg87",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "B",
+          "gold": "B"
+        },
+        "output_tokens": 166,
+        "thinking_chars": 394,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "TIMSS_2007_8_pg53",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "A",
+          "gold": "A"
+        },
+        "output_tokens": 95,
+        "thinking_chars": 313,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_7163818",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "D",
+          "gold": "D"
+        },
+        "output_tokens": 95,
+        "thinking_chars": 268,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "NYSEDREGENTS_2008_8_17",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "1",
+          "gold": "1"
+        },
+        "output_tokens": 99,
+        "thinking_chars": 330,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_183033",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "B",
+          "gold": "B"
+        },
+        "output_tokens": 371,
+        "thinking_chars": 1415,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "MEAP_2005_5_15",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "B",
+          "gold": "B"
+        },
+        "output_tokens": 168,
+        "thinking_chars": 557,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_407097",
+        "correct": false,
+        "score_info": {
+          "correct": false,
+          "pred": "A",
+          "gold": "C"
+        },
+        "output_tokens": 244,
+        "thinking_chars": 644,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "ACTAAP_2008_7_4",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "B",
+          "gold": "B"
+        },
+        "output_tokens": 96,
+        "thinking_chars": 172,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_SC_400582",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "A",
+          "gold": "A"
+        },
+        "output_tokens": 99,
+        "thinking_chars": 318,
+        "completed": true
+      },
+      {
+        "bench": "ARC-Challenge",
+        "id": "Mercury_SC_400324",
+        "correct": true,
+        "score_info": {
+          "correct": true,
+          "pred": "B",
+          "gold": "B"
+        },
+        "output_tokens": 101,
+        "thinking_chars": 331,
+        "completed": true
+      }
+    ]
+  }
+}

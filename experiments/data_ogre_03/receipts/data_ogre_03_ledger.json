@@ -1,0 +1,278 @@
+{
+  "experiment": "DATA-OGRE-03-dual-suite-hillclimb",
+  "timestamp_utc": "2026-12-17T07:22:27Z",
+  "free_model": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+  "spend_before_usd": 0.0,
+  "spend_after_usd": 0.0,
+  "zero_spend_verified": true,
+  "disjoint_split_proof": {
+    "eval_item_count": 240,
+    "train_item_count": 256,
+    "overlap_count": 0,
+    "disjoint_verified": true,
+    "pool_counts": {
+      "mbpp_train": 64,
+      "math_disjoint": 64,
+      "stem_mc_disjoint": 64,
+      "theoremqa_disjoint": 64
+    }
+  },
+  "summary_table": [
+    {
+      "model": "inkling-2-mini-untuned",
+      "dev_comp": 0.625,
+      "hold_comp": 0.625,
+      "dev_A": "2/4",
+      "hold_A": "1/2",
+      "pub_macro_6": 0.7792,
+      "pub_macro_4_core": 0.8063,
+      "benchmarks": {
+        "HumanEval": 0.75,
+        "MBPP-Sanitized": 0.775,
+        "MATH-500": 0.825,
+        "TheoremQA": 0.675,
+        "MMLU-Pro-STEM": 0.725,
+        "ARC-Challenge": 0.925
+      },
+      "mean_math_think_chars": 616.6,
+      "gate": null
+    },
+    {
+      "model": "data-ogre-01-response",
+      "dev_comp": 0.6525,
+      "hold_comp": 0.875,
+      "dev_A": "2/4",
+      "hold_A": "2/2",
+      "pub_macro_6": 0.7875,
+      "pub_macro_4_core": 0.825,
+      "benchmarks": {
+        "HumanEval": 0.8,
+        "MBPP-Sanitized": 0.75,
+        "MATH-500": 0.8,
+        "TheoremQA": 0.675,
+        "MMLU-Pro-STEM": 0.8,
+        "ARC-Challenge": 0.9
+      },
+      "mean_math_think_chars": 640.9,
+      "gate": null
+    },
+    {
+      "model": "data-ogre-02-r8-sft",
+      "dev_comp": 0.7345,
+      "hold_comp": 0.75,
+      "dev_A": "2/4",
+      "hold_A": "1/2",
+      "pub_macro_6": 0.6708,
+      "pub_macro_4_core": 0.7562,
+      "benchmarks": {
+        "HumanEval": 0.75,
+        "MBPP-Sanitized": 0.65,
+        "MATH-500": 0.575,
+        "TheoremQA": 0.35,
+        "MMLU-Pro-STEM": 0.75,
+        "ARC-Challenge": 0.95
+      },
+      "mean_math_think_chars": 44.1,
+      "gate": null
+    },
+    {
+      "model": "capspike05-specialist",
+      "dev_comp": 0.7434,
+      "hold_comp": 1.0,
+      "dev_A": "2/4",
+      "hold_A": "2/2",
+      "pub_macro_6": 0.8375,
+      "pub_macro_4_core": 0.8625,
+      "benchmarks": {
+        "HumanEval": 0.825,
+        "MBPP-Sanitized": 0.8,
+        "MATH-500": 0.9,
+        "TheoremQA": 0.775,
+        "MMLU-Pro-STEM": 0.8,
+        "ARC-Challenge": 0.925
+      },
+      "mean_math_think_chars": 553.4,
+      "gate": null
+    },
+    {
+      "model": "data-ogre-03-grpo-pure-r32",
+      "dev_comp": 0.5625,
+      "hold_comp": 0.75,
+      "dev_A": "1/4",
+      "hold_A": "1/2",
+      "pub_macro_6": 0.8292,
+      "pub_macro_4_core": 0.875,
+      "benchmarks": {
+        "HumanEval": 0.875,
+        "MBPP-Sanitized": 0.775,
+        "MATH-500": 0.875,
+        "TheoremQA": 0.7,
+        "MMLU-Pro-STEM": 0.825,
+        "ARC-Challenge": 0.925
+      },
+      "mean_math_think_chars": 602.5,
+      "gate": {
+        "promoted": false,
+        "dev_delta": -0.0625,
+        "holdout_delta": 0.125,
+        "pub6_delta": 0.05,
+        "math500_acc": 0.875,
+        "reasons": [
+          "dev_delta -0.0625 < +0.15",
+          "hold_delta +0.1250 < +0.25",
+          "track_A_regression"
+        ]
+      }
+    },
+    {
+      "model": "data-ogre-03-think-star-grpo-r32",
+      "dev_comp": 0.625,
+      "hold_comp": 0.625,
+      "dev_A": "1/4",
+      "hold_A": "1/2",
+      "pub_macro_6": 0.8042,
+      "pub_macro_4_core": 0.8438,
+      "benchmarks": {
+        "HumanEval": 0.85,
+        "MBPP-Sanitized": 0.8,
+        "MATH-500": 0.85,
+        "TheoremQA": 0.65,
+        "MMLU-Pro-STEM": 0.75,
+        "ARC-Challenge": 0.925
+      },
+      "mean_math_think_chars": 623.4,
+      "gate": {
+        "promoted": false,
+        "dev_delta": 0.0,
+        "holdout_delta": 0.0,
+        "pub6_delta": 0.025,
+        "math500_acc": 0.85,
+        "reasons": [
+          "dev_delta +0.0000 < +0.15",
+          "hold_delta +0.0000 < +0.25",
+          "track_A_regression"
+        ]
+      }
+    },
+    {
+      "model": "data-ogre-03-budgeted-grpo-r32",
+      "dev_comp": 0.75,
+      "hold_comp": 1.0,
+      "dev_A": "2/4",
+      "hold_A": "2/2",
+      "pub_macro_6": 0.8167,
+      "pub_macro_4_core": 0.85,
+      "benchmarks": {
+        "HumanEval": 0.825,
+        "MBPP-Sanitized": 0.775,
+        "MATH-500": 0.875,
+        "TheoremQA": 0.725,
+        "MMLU-Pro-STEM": 0.775,
+        "ARC-Challenge": 0.925
+      },
+      "mean_math_think_chars": 601.1,
+      "gate": {
+        "promoted": false,
+        "dev_delta": 0.125,
+        "holdout_delta": 0.375,
+        "pub6_delta": 0.0375,
+        "math500_acc": 0.875,
+        "reasons": [
+          "dev_delta +0.1250 < +0.15"
+        ]
+      }
+    },
+    {
+      "model": "data-ogre-03-polished-r32",
+      "dev_comp": 0.625,
+      "hold_comp": 0.75,
+      "dev_A": "1/4",
+      "hold_A": "1/2",
+      "pub_macro_6": 0.8167,
+      "pub_macro_4_core": 0.8625,
+      "benchmarks": {
+        "HumanEval": 0.85,
+        "MBPP-Sanitized": 0.775,
+        "MATH-500": 0.9,
+        "TheoremQA": 0.675,
+        "MMLU-Pro-STEM": 0.75,
+        "ARC-Challenge": 0.95
+      },
+      "mean_math_think_chars": 664.9,
+      "gate": {
+        "promoted": false,
+        "dev_delta": 0.0,
+        "holdout_delta": 0.125,
+        "pub6_delta": 0.0375,
+        "math500_acc": 0.9,
+        "reasons": [
+          "dev_delta +0.0000 < +0.15",
+          "hold_delta +0.1250 < +0.25",
+          "track_A_regression"
+        ]
+      }
+    }
+  ],
+  "champion_export": {
+    "exported": true,
+    "tinker_uri": "tinker://9d4fa2ec-6ce3-5980-8f92-9f52ae6ae739:train:2/external_weights/data-ogre-03-grpo-pure-r32-diag-ext",
+    "export_dir": "<USER_HOME>\\tools\\data_ogre_03_exports\\data-ogre-03-grpo-pure-r32",
+    "adapter_bytes": 1484522693,
+    "adapter_sha256": "eed252f7c6b5492c87a4b84d9e4b06e81bdd1492f7f40f6ddada8e20e6727951",
+    "has_config": true,
+    "files": {
+      "adapter_config.json": {
+        "bytes": 934,
+        "sha256": "7c4821f8f443de1d52d092093c5bdb57bafcfe431bd83b0c28b51852283a86bd"
+      },
+      "adapter_model.safetensors": {
+        "bytes": 1484522693,
+        "sha256": "eed252f7c6b5492c87a4b84d9e4b06e81bdd1492f7f40f6ddada8e20e6727951"
+      }
+    },
+    "champion": null,
+    "best_unpromoted": "data-ogre-03-grpo-pure-r32"
+  },
+  "arm3_diagnostic_export": {
+    "exported": true,
+    "tinker_uri": "tinker://5ce9043c-592a-5266-8d62-16c6794a7271:train:0/external_weights/data-ogre-03-budgeted-grpo-r32-ext",
+    "export_dir": "<USER_HOME>\\tools\\data_ogre_03_exports\\data-ogre-03-budgeted-grpo-r32",
+    "adapter_bytes": 1484522693,
+    "adapter_sha256": "4017b44c7bb2ae8bedb55f18709d113fb77fe6c621ae0830e718f7ef5b7da4bf",
+    "has_config": true,
+    "files": {
+      "adapter_config.json": {
+        "bytes": 934,
+        "sha256": "7c4821f8f443de1d52d092093c5bdb57bafcfe431bd83b0c28b51852283a86bd"
+      },
+      "adapter_model.safetensors": {
+        "bytes": 1484522693,
+        "sha256": "4017b44c7bb2ae8bedb55f18709d113fb77fe6c621ae0830e718f7ef5b7da4bf"
+      }
+    },
+    "champion": null,
+    "tinker_sampler_path": "tinker://5ce9043c-592a-5266-8d62-16c6794a7271:train:0/sampler_weights/data-ogre-03-budgeted-grpo-r32-final",
+    "tinker_state_path": "tinker://5ce9043c-592a-5266-8d62-16c6794a7271:train:0/weights/data-ogre-03-budgeted-grpo-r32-state"
+  },
+  "arm4_diagnostic_export": {
+    "exported": true,
+    "tinker_uri": "tinker://8983c4d6-2624-55fa-a363-99d6bdd23a5c:train:1/external_weights/data-ogre-03-polished-r32-ext",
+    "export_dir": "<USER_HOME>\\tools\\data_ogre_03_exports\\data-ogre-03-polished-r32",
+    "adapter_bytes": 1484522693,
+    "adapter_sha256": "4af47044f726838a9c60832ffd1bb059056f9c165f657b527a12fbf565dfe823",
+    "has_config": true,
+    "files": {
+      "adapter_config.json": {
+        "bytes": 934,
+        "sha256": "7c4821f8f443de1d52d092093c5bdb57bafcfe431bd83b0c28b51852283a86bd"
+      },
+      "adapter_model.safetensors": {
+        "bytes": 1484522693,
+        "sha256": "4af47044f726838a9c60832ffd1bb059056f9c165f657b527a12fbf565dfe823"
+      }
+    },
+    "champion": null,
+    "tinker_sampler_path": "tinker://1acc6a57-6712-5ddc-a89d-0da7b0f8b4e0:train:1/sampler_weights/data-ogre-03-polished-champion-r32-final",
+    "tinker_state_path": "tinker://1acc6a57-6712-5ddc-a89d-0da7b0f8b4e0:train:1/weights/data-ogre-03-polished-champion-r32-state"
+  }
+}
