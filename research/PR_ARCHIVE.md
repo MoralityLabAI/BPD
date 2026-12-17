@@ -19,5 +19,14 @@ Each entry keeps the original PR and commit beside its preserved experiment file
 | continual-learning | [#392](https://github.com/MoralityLabAI/BPD/pull/392) | [Contents](continual-learning/PR%23392/contents/) | Full PR-specific subtree |
 | continual-learning | [#395](https://github.com/MoralityLabAI/BPD/pull/395) | [Contents](continual-learning/PR%23395/contents/) | Full PR-specific subtree |
 | continual-learning | [#397](https://github.com/MoralityLabAI/BPD/pull/397) | [Contents](continual-learning/PR%23397/contents/) | Full PR-specific subtree |
+| continual-learning | [#389](https://github.com/MoralityLabAI/BPD/pull/389) | [Contents](continual-learning/PR%23389/contents/) | Partial; raw archive remains at source |
+| continual-learning | [#393](https://github.com/MoralityLabAI/BPD/pull/393) | [Contents](continual-learning/PR%23393/contents/) | Partial; raw archive remains at source |
+| continual-learning | [#373](https://github.com/MoralityLabAI/BPD/pull/373) | [Contents](continual-learning/PR%23373/contents/) | Full PR-specific subtree |
+| continual-learning | [#378](https://github.com/MoralityLabAI/BPD/pull/378) | [Contents](continual-learning/PR%23378/contents/) | Full PR-specific subtree |
+| continual-learning | [#380](https://github.com/MoralityLabAI/BPD/pull/380) | [Contents](continual-learning/PR%23380/contents/) | Full PR-specific subtree |
+| continual-learning | [#383](https://github.com/MoralityLabAI/BPD/pull/383) | [Contents](continual-learning/PR%23383/contents/) | Full PR-specific subtree |
+| continual-learning | [#384](https://github.com/MoralityLabAI/BPD/pull/384) | [Contents](continual-learning/PR%23384/contents/) | Full PR-specific subtree |
+| continual-learning | [#385](https://github.com/MoralityLabAI/BPD/pull/385) | [Contents](continual-learning/PR%23385/contents/) | Full PR-specific subtree |
+| jesta | [#370](https://github.com/MoralityLabAI/BPD/pull/370) | [Contents](jesta/PR%23370/contents/) | Full PR-specific subtree |
 
 For subsequent intake, use `research/<theme>/PR#<number>/contents/`. Pull only the contribution-specific files, pin the original Git commit, leave package imports and workflows unchanged, and keep large or restricted raw evidence at the approved source. Close an original open PR as superseded only after the main-branch copy accounts for the contribution and its scope; open scientific or integration gates remain open.
