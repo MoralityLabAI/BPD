@@ -1,0 +1,44 @@
+{
+  "schema": "q4-balanced-cross-family-transfer-v1",
+  "seed": 826422,
+  "source_registration_sha256": "af5f6b5cf7d8556ea1489f9498f3c3e21dce96830b4c808203a95818f2b0f6b7",
+  "readout_plan_sha256": "1852d528a43d5ce32fcd66b628175ecf313cbd4b807254c4c0927b4dc4a59207",
+  "directions": [
+    "Boolean-4bit\u2192AGN-02",
+    "AGN-02\u2192Boolean-4bit"
+  ],
+  "target_support_roots": {
+    "Boolean-4bit": [
+      "bool4-ddac1adafbe8e51ba1fafa57",
+      "bool4-402b072f3f014e51eda01617",
+      "bool4-8e68976620124ae4b8fb8a74",
+      "bool4-a50cb769b5a098b842e61f83"
+    ],
+    "AGN-02": [
+      "agn02-10dcd44bd03f02eaa0ccf3ef",
+      "agn02-bae6329ca8b9c8545ff91030",
+      "agn02-dfd57283c8f3d9627f16539e",
+      "agn02-4119b2bcca20192cefa526ab"
+    ]
+  },
+  "source_roots_per_direction": 8,
+  "target_support_roots_per_direction": 4,
+  "target_development_roots_per_direction": 4,
+  "pretrain_steps": 512,
+  "adapt_steps": 256,
+  "batch": 16,
+  "checkpoint_interval": 64,
+  "learning_rate": 0.001,
+  "gradient_clip": 1.0,
+  "architecture": "2566\u219216 GELU\u21922, all parameters adapted; reset output head identically before target adaptation",
+  "arms": [
+    "target_only",
+    "source_true",
+    "source_sham"
+  ],
+  "preprocessing": "per-site mean and scalar RMS fitted on source training roots plus target support only; shared identically by all arms",
+  "sham": "source-family root flips from readout plan; same initialization, source schedule and source compute as source_true",
+  "contrast": "equal target support and target adaptation budget; source-pretrained arms have extra source pretraining compute, explicitly reported",
+  "metric": "target-family per-root conditional A/B accuracy; all positions and six sites repeat within root",
+  "scope": "Small developmental transfer diagnostic, not zero-shot, confirmation, causal evidence, or BF16 transfer."
+}

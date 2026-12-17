@@ -1,0 +1,9 @@
+# Balanced Boolean and AGN-02 Q4 pilot
+
+Read [results](results/RESULTS.md), [registered plan](results/PLAN.md), and [score reconciliation](results/result-audit.json). The study is a small development-only observational readout, not a sealed confirmation, native-model optimization, causal result, or BF16 transfer test. Each family has eight training roots and four development roots; prompt variants and six sites repeat within a root.
+
+The public bundle includes the exact cases, root descriptions, per-row scores, plans, audit summaries, resource logs, and historical source scripts. It excludes model weights, trained checkpoints, captured activation matrices, and full-vocabulary native logits; their hashes are recorded in [the D: evidence inventory](results/D-evidence-inventory.json), which is not a backup. The omitted files are on the original machine at the path in the report. Scripts include machine-specific Windows/WSL paths and external dependencies and are not a turnkey pipeline.
+
+The CPU head replay passed three training-site parity checks, but the prior straight-through gradient gate remained failed. The derivative-free vocabulary lens did not beat its matched label-flipped sham. The later same-site raw-head baseline was post-hoc. Source-pretrained transfer arms include extra source-training compute and did not beat the matched source sham in either direction.
+
+The AGN fixture was sourced from the local Data Goblin checkout at commit `955cf0fecee2881c0f6fbc0d089f0f8e630b3a0b`; the specific `Agonist/agn02.py` SHA-256 is in the registration. EvalMath preflight came from the local checkout at `3c9afc089d4e3ef57b876d19952a270fe44944dc`; see its preflight receipt for limitations. The captured four-bit Boolean case uses a simplified final-bit query, not the earlier full-state Boolean task.

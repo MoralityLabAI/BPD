@@ -1,0 +1,36 @@
+{
+  "schema": "q4-balanced-derivative-free-v1",
+  "readout_plan_sha256": "1852d528a43d5ce32fcd66b628175ecf313cbd4b807254c4c0927b4dc4a59207",
+  "registration_sha256": "af5f6b5cf7d8556ea1489f9498f3c3e21dce96830b4c808203a95818f2b0f6b7",
+  "seed": 826422,
+  "steps": 512,
+  "checkpoint_interval": 32,
+  "epsilon": 0.015,
+  "learning_rate": 0.003,
+  "displacement_bound": 0.2,
+  "directions": "two fixed normalized output-head directions for A/B",
+  "features": "two native-reconstructed A/B scores, six-site onehot, two-family onehot, bias",
+  "arms": [
+    "forward",
+    "sham"
+  ],
+  "training": "full-vocabulary cross-entropy; symmetric finite-difference SPSA; no differentiation through Q4 head or model",
+  "selection": [
+    {
+      "id": "bool4-dbd589c9796cc0af8bb8e6b4:0:0",
+      "site": "l_out-25"
+    },
+    {
+      "id": "agn02-4119b2bcca20192cefa526ab:0:0",
+      "site": "l_out-25"
+    },
+    {
+      "id": "bool4-dbd589c9796cc0af8bb8e6b4:0:0",
+      "site": "l_out-85"
+    }
+  ],
+  "full_vocab_parity": "all three selected train-site states must match native Q8_K full logits with max abs <= 1e-4 and RMS <= 1e-5",
+  "feasibility": "on each of the same three training states, eight fixed symmetric directions; repeated base loss difference <= 1e-7 and at least two states with improvement >= 1e-4",
+  "sham": "reuse the preregistered within-family root label flips",
+  "scope": "Small development-only observational Q4 vocabulary residual. Failed STE gate remains failed; no native model updates, causal or BF16 claims."
+}
