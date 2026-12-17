@@ -1,0 +1,42 @@
+name: Phase2 TRN06 constrained loop lens
+on:
+  push:
+    paths:
+      - 'tournament/storyworld_sae/phase2/constrained*.py'
+      - 'tournament/storyworld_sae/phase2/test_constrained_lens.py'
+      - '.github/workflows/bpd-phase2-constrained.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  lens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: phase2-loop-lens-fixture
+          run-id: 47527967420
+          github-token: ${{ github.token }}
+          path: /tmp/trn05-source
+      - run: python -m pip install numpy==2.3.5
+      - run: python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - run: PYTHONPATH="$PWD:$GITHUB_WORKSPACE" python -m unittest phase2.test_constrained_lens -v
+        working-directory: tournament/storyworld_sae
+      - run: PYTHONPATH="$PWD:$GITHUB_WORKSPACE" python -m phase2.constrained_fixture --teacher /tmp/trn05-source/teacher.pt --out runs/trn06
+        working-directory: tournament/storyworld_sae
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase2-constrained-loop-lens
+          path: tournament/storyworld_sae/runs/trn06
+          if-no-files-found: warn
