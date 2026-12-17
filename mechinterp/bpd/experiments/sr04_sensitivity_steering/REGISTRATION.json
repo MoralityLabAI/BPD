@@ -1,0 +1,49 @@
+{
+  "id": "SR-04",
+  "parent": "cb004fff416e4e3c2bb77fa9b456f7b676239fb1",
+  "scope": "synthetic fixed-model development only",
+  "unit": "independent generator world conditional on one fixed synthetic system",
+  "worlds_per_fixture": 80,
+  "cases_per_world": 64,
+  "fixtures": [
+    "coupled",
+    "decoupled"
+  ],
+  "seeds": [
+    202612085,
+    202612086
+  ],
+  "dimension": 24,
+  "nuisance_rank": 4,
+  "dose_fraction": 0.01,
+  "primary": "sensitivity-weighted nuisance removal minus signed projected-gradient correction, final binary oracle accuracy",
+  "baseline_info": "same exact synthetic nuisance basis, current nuisance estimates, downstream margin and gradient and model-derived clean-proxy margin",
+  "arms": [
+    "noop",
+    "unweighted",
+    "weighted",
+    "projected_gradient",
+    "reverse_weighted",
+    "full_gradient",
+    "sham_0",
+    "sham_1",
+    "sham_2",
+    "sham_3",
+    "sham_4",
+    "sham_5",
+    "sham_6",
+    "sham_7"
+  ],
+  "planned_comparisons": 26,
+  "comparison_family": "weighted versus all 13 alternatives in each of two fixtures; full-gradient is a diagnostic with a larger admissible subspace",
+  "sham_definition": "absolute root accuracy differences between pairs of equal-dose rank-four-subspace random arms (0–3 vs 4–7)",
+  "min_effect": 0.08,
+  "target_effect": 0.12,
+  "sham_quantile": 0.95,
+  "sham_confidence": 0.95,
+  "confirmation_planned": 128,
+  "confirmation_authorized": false,
+  "native_roots": 0,
+  "selection": "one fixed dose, model and candidate, no development tuning",
+  "headroom": "margin reachability certificate for rank-four subspace using Lipschitz bound; full_gradient outside certificate scope"
+}
