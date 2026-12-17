@@ -1,0 +1,53 @@
+{
+  "schema": "sda-bpd-06-planning-crosscheck-v1",
+  "source": "independent JS arithmetic crosscheck of EvalMath formula; upstream Python not executed",
+  "receipt_blob": "ff77be3adcdbfa8ecf7642d49c374b7150bb531b",
+  "decision": "REDESIGN_OR_PILOT_ONLY",
+  "reasons": [
+    "heldout_unsealed",
+    "sham_quantile_uncalibrated",
+    "pilot_effect_not_above_mechanistic_variation_floor"
+  ],
+  "mean_pilot_effect": 0.008143859900371165,
+  "pilot_world_sigma": 0.008564023747668069,
+  "observed_worst_control": 0.017437770976311454,
+  "upper_control_quantile": null,
+  "order_statistic_rank": null,
+  "maximum_possible_95_quantile_coverage": 0.33657956871093775,
+  "mechanistic_variation_floor": 0.02,
+  "target_effect": 0.05,
+  "minimum_exact_sign_test_roots": 5,
+  "approx_worlds_for_80pct_power": 5,
+  "approx_resolvable_effect": 0.02299910529237941,
+  "positive": 7,
+  "negative": 1,
+  "ties": 0,
+  "checks": {
+    "compact_budget_violations": 0,
+    "lazy_audit_mismatches": 0,
+    "cluster_mismatches": 0,
+    "train_unique": 128,
+    "dev_unique": 64,
+    "primary_observations": 48,
+    "feature2_gap_vs_full": 0.015826226834635655,
+    "feature2_gap_vs_full_by_fit": [
+      0.05526289121030002,
+      0.0025565138745969225,
+      0.032600504921463797,
+      -0.0055472402602309845,
+      0.0008337495299288351,
+      0.010773293761365406,
+      0.020510699181624917,
+      0.009619402458036302
+    ],
+    "feature2_fit_gap_sd": 0.019929564322157017,
+    "roots_with_gap_le_002": 50,
+    "feature2_mean_gap_vs_full_by_family": {
+      "rank4_local": 0.032643288136911364,
+      "overlap_rank2": 0.030065915578820046,
+      "permutation_rank3": 0,
+      "dense_tail_heavy": 0.0005957036228111945
+    }
+  },
+  "limits": "Eight independently fitted clusters, not 64 independent fits. Controls share fitted policies within cluster. No calibrated 95/95 sham bound; nominal planning estimates conditional on uncalibrated floor. No heldout release or noninferiority claim."
+}
