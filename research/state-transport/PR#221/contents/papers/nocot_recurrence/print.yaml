@@ -1,0 +1,43 @@
+# From this directory: pandoc --defaults=print.yaml YELLOW_PAPER.md -o YELLOW_PAPER.pdf
+from: markdown
+pdf-engine: xelatex
+metadata:
+  lang: en
+  title-meta: Direct answers at the trained depth
+  subject: Trace compression and component selection in looped transformers
+variables:
+  documentclass: article
+  papersize: a4
+  fontsize: 11pt
+  mainfont: Liberation Serif
+  sansfont: Open Sans
+  monofont: Liberation Mono
+  monofontoptions: [Scale=0.86]
+  geometry: [top=22mm, bottom=22mm, left=23mm, right=23mm, headsep=6mm]
+  colorlinks: true
+  urlcolor: evidencegreen
+  linkcolor: evidencegreen
+  fig-pos: H
+  header-includes:
+    - |
+      \usepackage{titlesec,fancyhdr,caption,float,etoolbox}
+      \definecolor{ink}{HTML}{162E38}
+      \definecolor{evidencegreen}{HTML}{14596A}
+      \definecolor{gold}{HTML}{BF8A21}
+      \captionsetup{labelfont={bf,sf},font=small,justification=raggedright,singlelinecheck=false}
+      \titleformat{\section}{\sffamily\bfseries\fontsize{28}{32}\selectfont\color{ink}}{}{0pt}{}
+      \titleformat{\subsection}{\sffamily\bfseries\fontsize{17}{21}\selectfont\color{ink}}{}{0pt}{}
+      \titlespacing*{\section}{0pt}{0pt}{5pt}
+      \titlespacing*{\subsection}{0pt}{9pt}{7pt}
+      \newcounter{paperpart}
+      \pretocmd{\subsection}{\ifnum\value{paperpart}>0\clearpage\fi\stepcounter{paperpart}}{}{}
+      \pagestyle{fancy}\fancyhf{}
+      \fancyhead[L]{\sffamily\footnotesize\color{ink}Behavioral Parameter Decomposition}
+      \fancyhead[R]{\sffamily\footnotesize\color{ink}NoCoT experiments}
+      \fancyfoot[L]{\sffamily\footnotesize\color{ink}BPD yellow paper\enspace/\enspace December 2026}
+      \fancyfoot[R]{\sffamily\footnotesize\color{ink}\thepage}
+      \renewcommand{\headrule}{\color{gold}\hrule width\headwidth height 1pt}
+      \setlength{\headheight}{14pt}
+      \setlength{\emergencystretch}{2em}
+      \setlength{\parskip}{5.2pt plus 1pt minus 1pt}
+      \setlength{\parindent}{0pt}

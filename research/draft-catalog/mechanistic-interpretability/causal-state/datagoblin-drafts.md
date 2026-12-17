@@ -1,0 +1,13 @@
+# MoralityLabAI/DataGoblin drafts
+
+| PR | Title | Pinned source | Base | Evidence |
+|---|---|---|---|---|
+| [#295](https://github.com/MoralityLabAI/DataGoblin/pull/295) | DOM-RLT-05: local transition distillation and mechanism retention | [fe890f7b4e](https://github.com/MoralityLabAI/DataGoblin/tree/fe890f7b4ed57bd23c54fb27da20fb63084d99b5) | research/dom-rlt-04 | Not audited |
+| [#294](https://github.com/MoralityLabAI/DataGoblin/pull/294) | GODEL-RLT-01: quarantine intake and verified proof-state distillation protocol | [0bad953012](https://github.com/MoralityLabAI/DataGoblin/tree/0bad95301268a223c7451057b22ff92ce435db0f) | master | Not audited |
+| [#293](https://github.com/MoralityLabAI/DataGoblin/pull/293) | DOM-RLT-04: test factorized mode transport and recurrent distillation | [55ab96c917](https://github.com/MoralityLabAI/DataGoblin/tree/55ab96c91769a4fea883f1d2c3ce2cf10ac63278) | research/dom-rlt-03 | Not audited |
+| [#291](https://github.com/MoralityLabAI/DataGoblin/pull/291) | DOM-RLT: reproduce historical fits and record mechanism acquisition results | [f09b0d2c6e](https://github.com/MoralityLabAI/DataGoblin/tree/f09b0d2c6ee581f7801da5be4628884c3d6ddb84) | master | Not audited |
+| [#154](https://github.com/MoralityLabAI/DataGoblin/pull/154) | DG-RT-02: source-bound causal views and fail-closed admission preflight | [a832ffb8b2](https://github.com/MoralityLabAI/DataGoblin/tree/a832ffb8b27a7143e205fafdadfd2085668e3dd4) | feat/dg-research-taste-100m-execution | Not audited |
+| [#41](https://github.com/MoralityLabAI/DataGoblin/pull/41) | RLT-HARD-02F: live 1-bit OxiBonsai proposals with Lean kernel receipts | [bc79c08a82](https://github.com/MoralityLabAI/DataGoblin/tree/bc79c08a82ae6c7ee0171161232b4b627b999e2b) | research/rlt-hard02e-verified-list-stop-20261122 | Not audited |
+| [#35](https://github.com/MoralityLabAI/DataGoblin/pull/35) | RLT-HARD-02E: kernel-verified negative menus with trained List tactic stopping | [597d3af946](https://github.com/MoralityLabAI/DataGoblin/tree/597d3af946cb2b0aef79db0b590bbf2a1c8d6f2e) | research/rlt-hard-mathlib02-20261122 | Not audited |
+| [#28](https://github.com/MoralityLabAI/DataGoblin/pull/28) | RLT-HARD-02A: pinned Mathlib proof-state intake and trained native stopping pilot | [3bd1678846](https://github.com/MoralityLabAI/DataGoblin/tree/3bd167884681f60e0ea32a3eda3dd32824c5fd5c) | research/rlt-native-lean-stop-20261122 | Not audited |
+| [#22](https://github.com/MoralityLabAI/DataGoblin/pull/22) | RLT-LEAN-STOP-01: native Lean tactic ranker and learned continuation experiment | [4d4bca6821](https://github.com/MoralityLabAI/DataGoblin/tree/4d4bca6821aec67c83d1233126d7e1ede26de625) | master | Not audited |

@@ -460,10 +460,18 @@ def _sanitize_manifest_paths(obj):
             # Windows path syntax accepts both separators, independent of the host OS.
             key_path = PureWindowsPath(k) if isinstance(k, str) else None
             clean_k = key_path.name if key_path is not None and key_path.anchor else k
+            if clean_k in out:
+                raise ValueError("manifest path normalization collision")
             if k in ("source_csv", "source_runner") and isinstance(v, str):
                 out[clean_k] = PureWindowsPath(v).name
             elif k == "excluded_sha256" and isinstance(v, dict):
-                out[clean_k] = {PureWindowsPath(pk).name: pv for pk, pv in v.items()}
+                clean_hashes = {}
+                for path, digest in v.items():
+                    basename = PureWindowsPath(path).name
+                    if basename in clean_hashes:
+                        raise ValueError("manifest path normalization collision")
+                    clean_hashes[basename] = digest
+                out[clean_k] = clean_hashes
             else:
                 out[clean_k] = _sanitize_manifest_paths(v)
         return out

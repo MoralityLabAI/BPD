@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://moralitylab.ai/schemas/jinn_village_bpd01/weightprint_atlas_v1.schema.json",
+  "title": "JinnVillageBPD01 Weightprint Atlas v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "experiment_id",
+    "fresh_namespace",
+    "architecture_audits",
+    "models",
+    "extra_recurrence_diagnosis"
+  ],
+  "properties": {
+    "schema_version": { "const": "jinn_village_weightprint_atlas_v1" },
+    "experiment_id": { "const": "jinn_village_bpd01" },
+    "fresh_namespace": { "type": "string" },
+    "architecture_audits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "module_type",
+          "is_recurrent",
+          "recurrence_mechanism",
+          "hidden_dim",
+          "parameter_count",
+          "trained_passes",
+          "weight_sha256",
+          "weight_tied_across_loops"
+        ],
+        "properties": {
+          "name": { "type": "string" },
+          "module_type": { "type": "string" },
+          "is_recurrent": { "type": "boolean" },
+          "recurrence_mechanism": { "type": "string" },
+          "hidden_dim": { "type": "integer", "minimum": 0 },
+          "parameter_count": { "type": "integer", "minimum": 1 },
+          "trained_passes": { "type": "integer", "minimum": 0 },
+          "weight_sha256": { "type": "string", "minLength": 64, "maxLength": 64 },
+          "weight_tied_across_loops": { "type": "boolean" }
+        }
+      }
+    },
+    "models": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "weight_sha256",
+          "hook_parity_max_err",
+          "jacobian_autograd_max_err",
+          "bpd_ih_recon_rel_err",
+          "bpd_hh_recon_rel_err",
+          "characters"
+        ],
+        "properties": {
+          "weight_sha256": { "type": "string" },
+          "hook_parity_max_err": { "type": "number", "minimum": 0 },
+          "jacobian_autograd_max_err": { "type": "number", "minimum": 0 },
+          "bpd_ih_recon_rel_err": { "type": "number", "minimum": 0 },
+          "bpd_hh_recon_rel_err": { "type": "number", "minimum": 0 },
+          "characters": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": ["passes", "top_hh_components", "top_ih_components"],
+              "properties": {
+                "passes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "pass_index",
+                      "state_radius_mean",
+                      "update_norm_mean",
+                      "update_gate_mean",
+                      "reset_gate_mean",
+                      "jacobian_sigma_max",
+                      "jacobian_spectral_radius",
+                      "jacobian_effective_rank",
+                      "readout_amplification",
+                      "state_effective_rank",
+                      "subspace_angle_to_prev_deg",
+                      "ranking_margin_mean",
+                      "feasible_mae",
+                      "hh_component_energy_top8",
+                      "ih_component_energy_top8"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "extra_recurrence_diagnosis": {
+      "type": "object",
+      "required": ["summary", "by_depth"]
+    }
+  }
+}

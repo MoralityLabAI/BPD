@@ -1,0 +1,23 @@
+name: AUTH-BPD-02 trained development pilot
+on:
+  pull_request:
+    paths: ['mechinterp/bpd/experiments/auth_policy_poisoning/**', '.github/workflows/auth-bpd02-trained-pilot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  development:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python mechinterp/bpd/experiments/auth_policy_poisoning/test_trained_pilot.py
+      - run: python mechinterp/bpd/experiments/auth_policy_poisoning/trained_pilot.py --out output/auth-bpd02-development
+      - uses: actions/upload-artifact@v4
+        with:
+          name: auth-bpd02-development
+          path: output/auth-bpd02-development/
+          if-no-files-found: error

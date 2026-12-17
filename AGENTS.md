@@ -1,5 +1,33 @@
 # BPD research-agent instructions
 
+## Research handoff: push and verify before closing the run
+
+Start by naming the authorized repo and branch. For any substantive research
+run (including a negative result, a partial result, or a blocker), finish by
+committing the shareable work to that branch and pushing it to GitHub. Use a
+dedicated research branch if none is assigned. Check the existing branch head
+and ownership first; never overwrite another worker's changes or force-push.
+
+Keep the manuscript or report, source/protocol, tests, and replayable receipts
+together in a research-family subfolder. Record input hashes, environment,
+commands, scope and evidence tier, controls, failed or missing runs, and the
+next unresolved decision. Use an immutable manifest with SHA-256 and replay
+instructions for large artifacts in already-approved storage. Never upload
+credentials, protected cohorts, private raw data, or unauthorized checkpoints.
+
+Before saying the run is done, verify the exact remote commit and bundle path.
+The final reply and every downstream handoff prompt must include the
+commit-pinned GitHub tree/file URI, the commit SHA, and what was verified
+(including separate local, hosted, skipped, and never-run outcomes as relevant).
+A local path, an unpushed commit, or a branch-only link is insufficient.
+If the chat lacks GitHub write access or build artifacts cannot be shared,
+say exactly what is blocked and return a ready-to-transfer bundle and a
+bounded handoff. Never claim a push happened unless the remote ref verifies.
+The handoff requirement does not authorize merges, new compute spend, sealed
+data access, or bypassing branch checks.
+
+The [research workstream index](research/workstreams/README.md) maps PRs and bundles by family.
+
 Before conducting or interpreting a benchmark in this repository, read the
 [EvalMath mechanistic-resolution skill](https://github.com/MoralityLabAI/EvalMath/tree/main/skills/evalmath-mechinterp-power)
 and run its `scripts/preflight.py` on independent development-unit effects

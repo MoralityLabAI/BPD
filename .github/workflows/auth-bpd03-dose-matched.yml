@@ -1,0 +1,23 @@
+name: AUTH-BPD-03 calibrated dose pilot
+on:
+  pull_request:
+    paths: ['mechinterp/bpd/experiments/auth_policy_poisoning/dose_matched_pilot.py', 'mechinterp/bpd/experiments/auth_policy_poisoning/test_dose_matched_pilot.py', 'mechinterp/bpd/experiments/auth_policy_poisoning/DOSE_MATCHED_PROTOCOL.md', '.github/workflows/auth-bpd03-dose-matched.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  development:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python mechinterp/bpd/experiments/auth_policy_poisoning/test_dose_matched_pilot.py
+      - run: python mechinterp/bpd/experiments/auth_policy_poisoning/dose_matched_pilot.py --out output/auth-bpd03-development
+      - uses: actions/upload-artifact@v4
+        with:
+          name: auth-bpd03-development
+          path: output/auth-bpd03-development/
+          if-no-files-found: error

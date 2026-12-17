@@ -1,0 +1,35 @@
+name: BPD-T03 BLC CTC native development
+on:
+  push:
+    paths:
+      - 'tournament/trm_t03/**'
+      - '.github/workflows/bpd-t03-blc-ctc.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    strategy:
+      fail-fast: false
+      matrix:
+        task: [blc_permutation, ctc_absorb, ctc_periodic, sudoku4, arc_style, storyworld]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r tournament/trm_ci/requirements-ci.txt
+      - run: python -m unittest tournament.trm_t03.test_reduced -v
+      - run: python -m tournament.trm_t03.run --task ${{ matrix.task }} --output runs/t03/${{ matrix.task }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bpd-t03-${{ matrix.task }}
+          path: runs/t03/${{ matrix.task }}
+          if-no-files-found: warn

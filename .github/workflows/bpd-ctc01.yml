@@ -1,0 +1,37 @@
+name: BPD CTC-01
+
+on:
+  pull_request:
+    paths:
+      - 'experiments/ctc01/**'
+      - '.github/workflows/bpd-ctc01.yml'
+  push:
+    paths:
+      - 'experiments/ctc01/**'
+      - '.github/workflows/bpd-ctc01.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  finite-and-implicit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.3.5 scipy==1.17.0
+      - name: Numerical and provenance checks
+        run: python -m unittest discover -s experiments/ctc01 -t . -p 'test_*.py' -v
+      - name: Audit retained source and arithmetic
+        run: python -m experiments.ctc01.audit_receipts
+      - name: Fresh finite smoke
+        run: python -m experiments.ctc01.run_finite --output "$RUNNER_TEMP/ctc01-smoke" --roots-per-family 2 --dimension 16 --budget 64
+      - name: Rational and quantum witnesses
+        run: python -m experiments.ctc01.witnesses --output "$RUNNER_TEMP/ctc01-witnesses.json"

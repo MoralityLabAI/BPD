@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "md02-algebra-gym"
+version = "0.1.0"
+description = "CPU finite-group composition gym with verified traces and frozen evaluation"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26,<3"]
+
+[project.optional-dependencies]
+train = ["torch>=2.5"]
+report = ["matplotlib>=3.8"]
+
+[project.scripts]
+md02 = "algebra_gym.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["algebra_gym*"]

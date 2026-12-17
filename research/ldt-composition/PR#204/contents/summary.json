@@ -1,0 +1,154 @@
+{
+  "evidence": "synthetic finite exact and exposed neural pilots; no native BPD mechanistic claim",
+  "exact": {
+    "machines": 96,
+    "implementation_states": 1056,
+    "minimal_states": 514,
+    "mean_queries": 93.01041666666667,
+    "max_queries": 272,
+    "gate_queries": [
+      113,
+      91
+    ],
+    "mean_adaptive": 25.98046875,
+    "mean_fixed": 22.68359375,
+    "worlds": 64,
+    "prefix_nodes": 160192
+  },
+  "neural": [
+    {
+      "kind": "gru",
+      "seed": 81,
+      "params": 6657,
+      "states": 4,
+      "status": "equivalence_pass",
+      "queries": 113,
+      "neural_deep_accuracy": 1,
+      "extracted_deep_accuracy": 1,
+      "activation_accuracy": 1,
+      "transition_consistency": 1,
+      "equivalent": true
+    },
+    {
+      "kind": "looped_transformer",
+      "seed": 81,
+      "params": 8929,
+      "states": 20,
+      "status": "state_cap",
+      "queries": 1607,
+      "neural_deep_accuracy": 0.74462890625,
+      "extracted_deep_accuracy": 0.95751953125,
+      "activation_accuracy": 0.208984375,
+      "transition_consistency": 0.2802734375,
+      "equivalent": false
+    },
+    {
+      "kind": "gru",
+      "seed": 82,
+      "params": 6657,
+      "states": 4,
+      "status": "equivalence_pass",
+      "queries": 113,
+      "neural_deep_accuracy": 1,
+      "extracted_deep_accuracy": 1,
+      "activation_accuracy": 1,
+      "transition_consistency": 1,
+      "equivalent": true
+    },
+    {
+      "kind": "looped_transformer",
+      "seed": 82,
+      "params": 8929,
+      "states": 4,
+      "status": "state_cap",
+      "queries": 1167,
+      "neural_deep_accuracy": 0.72998046875,
+      "extracted_deep_accuracy": 1,
+      "activation_accuracy": 0.41748046875,
+      "transition_consistency": 0.537109375,
+      "equivalent": true
+    }
+  ],
+  "mdl": {
+    "all_four_selected_states": 4,
+    "all_equivalent_to_task": true,
+    "all_policy_value": 3.453125,
+    "fixed_value": 0.296875,
+    "transformer_fresh_neural_accuracy": [
+      0.706787109375,
+      0.729736328125
+    ],
+    "fresh_compiled_accuracy": [
+      1,
+      1
+    ],
+    "seed81_candidates": [
+      {
+        "states": 1,
+        "errors": 709,
+        "bits": 2732.8418872039615
+      },
+      {
+        "states": 3,
+        "errors": 683,
+        "bits": 2727.36346103696
+      },
+      {
+        "states": 4,
+        "errors": 598,
+        "bits": 2538.6665070005315
+      },
+      {
+        "states": 20,
+        "errors": 509,
+        "bits": 3071.27734852445
+      }
+    ]
+  },
+  "layer_audit": {
+    "layer_checks": 2282,
+    "slots": 1731,
+    "reachable_slots": 2282,
+    "full_slots": 2744,
+    "candidate_world_checks": 416
+  },
+  "overfit_candidate": {
+    "states": 20,
+    "mean_value": -1,
+    "mean_error": 0.2259521484375,
+    "mean_regret": 4.453125,
+    "mean_bound": 29.3704833984375
+  },
+  "preflight": {
+    "decision": "REDESIGN_OR_PILOT_ONLY",
+    "mean_pilot_effect": 0.03130037822420635,
+    "mechanistic_variation_floor": 0.05,
+    "observed_worst_sham": 0.04296875,
+    "pilot_worlds": 32,
+    "upper_sham_quantile": null,
+    "reasons": [
+      "heldout_unsealed",
+      "independence_unverified",
+      "sham_quantile_uncalibrated",
+      "pilot_effect_not_above_mechanistic_variation_floor"
+    ]
+  },
+  "source_blobs": {
+    "exact.py": "639915b5b729f1d5c754743097a2433d95029edb",
+    "neural.py": "78bf3cf7de15ab30ea2bd1b9538670254e5e1dd8",
+    "regularize.py": "5d47ef2b9355b833ce5adee96f8df0d5db4b4c6e",
+    "audit.py": "0fc060a60f43c3e3993b6272b0e58361ecf09dba"
+  },
+  "sha256": {
+    "exact.py": "0416276ce3b29f7a7070d948a98726df7ef2d0b19c065559ddc8f90225fb547e",
+    "neural.py": "b9ad87fe91bf7fb605a2e708c63ba2bc4b20efc5e32be26815d94bc1aa5f9a26",
+    "regularize.py": "a69a81bd72403491ed97188e96c8131412a9f157f19a9d6c4d197fdeb4baf0f8",
+    "audit.py": "b0248edc00971843fafd8b41f26a5dff2551ad848bd31ca09afb3080af029285",
+    "exact_receipt.json": "4b2e4be41626d6c600e46ff35773c5d03152bd754ddc79cc5016f334a5b6b57e",
+    "neural_receipt.json": "b9dd244841157ec17f6a0ee39acec18c89776bfbbe54f29514628710e6018eb0",
+    "regularize_receipt.json": "2ef2dead4a164f018e7fc6162ec9bec22622ed9488506d1b45f371554b3652f0",
+    "audit_receipt.json": "38ec1d9e3b80e524bb1b1412690c3e249ef54ac203785579938045088254046c",
+    "preflight_input.json": "172757180522474955f20fafad168631d26a81edd4290687979a905c75559fc5",
+    "preflight_result.json": "339e50aec035aa57e88e43f3f986d45230bcf4f3102f07fba3828850ace8c93e"
+  }
+}
