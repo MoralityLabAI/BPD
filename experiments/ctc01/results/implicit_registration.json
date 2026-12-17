@@ -1,0 +1,56 @@
+{
+  "config": {
+    "batch_size": 16,
+    "budget_policy": "equal examples, updates and requested parameter displacement; actual computation reported",
+    "confirmation_population": null,
+    "evaluation_examples_per_root": 96,
+    "evidence_class": "synthetic_development_diagnostic",
+    "experiment": "CTC-01-G",
+    "forward_max_iterations": 512,
+    "forward_tolerance": 1e-11,
+    "gmres_max_iterations": 128,
+    "gmres_relative_tolerance": 1e-10,
+    "gmres_restart": 24,
+    "hidden_dimension": 6,
+    "independent_unit": "teacher_student_initialization_root",
+    "input_dimension": 4,
+    "maximum_W_operator_norm": 0.85,
+    "methods": [
+      "unroll",
+      "implicit",
+      "restart_implicit",
+      "regularized_surrogate",
+      "matched_random_direction"
+    ],
+    "ood_examples_per_root": 96,
+    "planned_comparisons": 4,
+    "primary_contrast": "regularized_surrogate versus implicit",
+    "primary_outcome": "heldout original-equilibrium half mean squared error",
+    "restart_z": 0.1,
+    "root_seeds": [
+      62000,
+      62001,
+      62002,
+      62003,
+      62004,
+      62005,
+      62006,
+      62007
+    ],
+    "schema_version": 1,
+    "scientific_minimum": 0.01,
+    "selection_exposure": "fixed recipe; synthetic development inputs held out from training",
+    "train_examples_per_root": 64,
+    "training_updates": 48,
+    "unroll_steps": 8,
+    "update_norm": 0.05
+  },
+  "config_sha256": "607bfef149fefeb48bab64cb2056b8098eeb95035e655290b3804f64b36ec6fa",
+  "native_transfer_scope": "generic VJP kernel available; native checkpoint validation pending",
+  "preflight": "results/preflight.json; REDESIGN_OR_PILOT_ONLY; no confirmation release",
+  "source_sha256": {
+    "implicit.py": "35733dc2fb807302abeb4b4cdb1e2298578248ac3986018ed22024c92ad9c2da",
+    "run_implicit.py": "443a05552e1f546b311d28499d7ee4d82fa204a0f9ea47bae7a1ae7b8544c0c9",
+    "test_implicit.py": "140e9cb617d6a437c766fe9590c53fccb8459f6c908ccb1478263fce81252c9d"
+  }
+}

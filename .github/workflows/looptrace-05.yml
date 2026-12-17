@@ -1,0 +1,49 @@
+name: LoopTrace-05 distributed support
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'Manifold/gym/looptrace01/distributed.py'
+      - '.github/workflows/looptrace-05.yml'
+permissions:
+  contents: read
+jobs:
+  distributed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.2.6
+      - run: python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Distributed shared-coordinate audit
+        run: |
+          /usr/bin/time -v -o distributed-resource.txt python Manifold/gym/looptrace01/distributed.py > distributed-receipt.json
+          python - <<'PY'
+          import json, numpy as np
+          d=json.load(open('distributed-receipt.json'))
+          rows=d['rows']
+          print('Rows:',len(rows),'Seconds:',d['seconds'])
+          print('Models:',d['models'])
+          for k in (4,13):
+              for kind in ('edit','sham'):
+                  a=[r for r in rows if r['k']==k and r['kind']==kind]
+                  print('Behavior:',k,kind,'n',len(a),'resolved',sum(r['behavior_label']>=0 for r in a),'intended',sum(r['behavior_label']==r['behavior_target'] for r in a))
+          print('Minimum local input span ranks:',np.min([r['input_span_ranks'] for r in rows],axis=0).tolist())
+          for name,group in d['audits'].items():
+              for view,metrics in group['total'].items():
+                  print('Audit:',name,view,json.dumps(metrics))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: looptrace-05-distributed-receipt
+          path: |
+            distributed-receipt.json
+            distributed-resource.txt

@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "tournament_id": "BPD-T01",
+  "source_base_commit": "6a7eca333f635c79b0f25f74d51c46c2fab9ea38",
+  "phase": "development",
+  "status": "awaiting_native_adapters_and_preflight",
+  "evidence_class": "native_development",
+  "lane": "frozen_model",
+  "entrants": ["v1", "v2", "v2b"],
+  "identity": {
+    "checkpoint_manifest_sha256": null,
+    "dataset_manifest_sha256": null,
+    "action_set_sha256": null,
+    "dose_spec_sha256": null,
+    "training_data_manifest_sha256": null,
+    "prediction_horizons": null,
+    "intervention_family": null,
+    "independent_unit": "independently_trained_model_root",
+    "generalization_scope": null,
+    "metric_id": "bounded_probability_effect_mse",
+    "target_reference": "fixed_teacher_probability_effect"
+  },
+  "cases": null,
+  "budgets": null,
+  "execution_manifest_sha256": null,
+  "controls_sha256": null,
+  "failure_loss": 4.0,
+  "preflight": {
+    "status": "pending",
+    "artifact_sha256": null,
+    "pilot_manifest_sha256": null,
+    "planner_source_sha256": null,
+    "verdict": null,
+    "reason": "Independent development effects and matched shams have not been measured."
+  },
+  "scientific_design": {
+    "minimum_meaningful_effect": null,
+    "matched_sham_floor": null,
+    "comparison_family": "all paired entrants in one lane, checkpoint family and registered horizon set",
+    "selection_exposure": "design only; fixture exercises carry no trained-model outcomes",
+    "estimated_power": null,
+    "planned_roots": null,
+    "confirmation": "unsupported"
+  },
+  "next_requirements": [
+    "Implement and source-audit the common native adapters.",
+    "Register fresh development roots, fixed teacher checkpoints, tasks, interventions and budgets.",
+    "Measure independent development effects and matched sham variation for EvalMath.",
+    "Commit a complete development manifest and source hashes before comparative scoring."
+  ]
+}

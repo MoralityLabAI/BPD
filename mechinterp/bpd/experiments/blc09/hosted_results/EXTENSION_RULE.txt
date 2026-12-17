@@ -1,0 +1,17 @@
+Exploratory extension rule, frozen before primary inference.
+If at least eight of 64 attempts in any primary arm reach the 512-token cap,
+measure 32 of the same roots at depth 4 with cap 1024 and at depth 8 with
+caps 512 and 1024. If there is no such censoring but the indexed-search
+difference is at least 8 percentage points in magnitude, measure the same
+32 roots at depth 8 with cap 512 only. Otherwise stop after primary.
+The follow-up uses the same per-request settings and one shared request
+start per second across each sequential cell. Roots and repeated endpoints
+remain paired within depth across completion budgets.
+
+Higher-cap follow-up, registered before depth-8 inference.
+If at least eight of 32 requests in any depth-8/cap-1024 arm are capped,
+add depth 8 / cap 2048 on the first 16 of those roots (64 requests).
+Treat all depth and higher-budget contrasts as exploratory. The primary
+question remains indexed minus search at depth 4 / cap 512. Use the
+registered 8-point meaningful effect as a descriptive asymmetry scale for
+the residual indexed-minus-forward interval, without a formal equivalence claim.

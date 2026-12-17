@@ -1,0 +1,11 @@
+# MoralityLabAI/LoopedTransformers drafts
+
+| PR | Title | Pinned source | Base | Evidence |
+|---|---|---|---|---|
+| [#485](https://github.com/MoralityLabAI/LoopedTransformers/pull/485) | LT-RLENS-03: Scaling Laws and Fundamental Limits of Linear Interpretability | [505cc43c56](https://github.com/MoralityLabAI/LoopedTransformers/tree/505cc43c56a3d70f5891160687f8e9c68e823c38) | research/lt-rlens-02-3050 | Not audited |
+| [#484](https://github.com/MoralityLabAI/LoopedTransformers/pull/484) | LT-RLENS-02: recurrent relevance transport paper and partial-rule study | [57e144e9eb](https://github.com/MoralityLabAI/LoopedTransformers/tree/57e144e9eb198ea3cb339f3cf3d819bc6dd4b5ab) | research/lt-rlens-01-3050 | Not audited |
+| [#483](https://github.com/MoralityLabAI/LoopedTransformers/pull/483) | LT-RLENS-01: small-model relevance transport gym | [e3724a073e](https://github.com/MoralityLabAI/LoopedTransformers/tree/e3724a073e0343e6afcf08ba08a6a361684a3338) | main | Not audited |
+| [#196](https://github.com/MoralityLabAI/LoopedTransformers/pull/196) | LS-SAE13: numerical-stability and batch-shape audit (exploratory, stacked) | [deb6d917f7](https://github.com/MoralityLabAI/LoopedTransformers/tree/deb6d917f7aba7952e35e3f8d6553abf62959bef) | research/mechinterp-ls-sae12-active-reasoning-20261117 | Not audited |
+| [#166](https://github.com/MoralityLabAI/LoopedTransformers/pull/166) | LS-SAE12: independent Linux/Windows cloud receipts audit and Windows CPU reproduction | [3fee53e559](https://github.com/MoralityLabAI/LoopedTransformers/tree/3fee53e559c7faa086df16ec5a0647b4e0b3b599) | research/mechinterp-ls-sae12-active-reasoning-20261117 | Not audited |
+| [#164](https://github.com/MoralityLabAI/LoopedTransformers/pull/164) | LS-SAE12: mid-reasoning interventions scored by verified future deductions (registered; FAIL) | [4af25152b6](https://github.com/MoralityLabAI/LoopedTransformers/tree/4af25152b6b0cb0a5a87f86ba9a9f4b477d5a05a) | main | Not audited |
+| [#79](https://github.com/MoralityLabAI/LoopedTransformers/pull/79) | PEF-09: ungated rank-one ablation and conditional residual readout recovery | [aaf57e7ccc](https://github.com/MoralityLabAI/LoopedTransformers/tree/aaf57e7ccc555ab7bbe53a820c9fc5ce77ab64d7) | research/pef08-frozen-coalition-causality-20261115 | Not audited |

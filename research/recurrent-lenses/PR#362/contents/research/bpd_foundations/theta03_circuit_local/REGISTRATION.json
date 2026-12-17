@@ -1,0 +1,59 @@
+{
+  "id": "BPD-THETA-03",
+  "status": "prospective_development_scaffold",
+  "parent": "d5e4f666eda5a9f0ed7466fda692009ba0cf6f50",
+  "evalmath_pin": "814bc8f4bdac895f13c2811a204ba711503b8516",
+  "target": "core.inj_proj.weight",
+  "task": "unique sudoku_4x4 d48 recurrent repair",
+  "k": 16,
+  "residual_rank": 8,
+  "steps": 10,
+  "relative_dose_to_target_tensor": 0.01,
+  "dose_absolute_relative_tensor_error_max": 0.00001,
+  "primary": "BPD-weighted local nonlinear decoder vs strongest outer-fit-selected local control",
+  "minimum_gain_pp": 10,
+  "max_clean_gross_corruption_pp": 5,
+  "secondary": [
+    "BPD vs shuffled/uniform nonlinear",
+    "nonlinear vs same PCA tangent",
+    "local vs other fixed tensor (separate equal absolute core-relative dose)"
+  ],
+  "split": {
+    "namespace": "BPD-THETA-03-circuit-local-new",
+    "fit_model_roots": 12,
+    "development_model_roots": 12,
+    "sham_roots_target": 59,
+    "confirmation_authorized": false,
+    "root_ids_frozen": false,
+    "inner_support_per_root": true,
+    "independent_unit": "model/world root cluster"
+  },
+  "resource": {
+    "gpu": "Neon RTX 3050 laptop 4096 MiB",
+    "gpu_lease_mib": 3072,
+    "extra_cpu_worker_ram_bytes": 6000000000,
+    "host_headroom_gib": 2,
+    "initial_cpu_workers": 2,
+    "threads_per_worker": 2,
+    "queue_ready_roots_max": 2,
+    "soft_c": 76,
+    "resume_c": 71,
+    "hard_c": 84.5,
+    "session_hours": 6,
+    "verification_reserve_minutes": 30,
+    "gpu_execution": "local lease required",
+    "cloud": false,
+    "rtx5080": false,
+    "downloads": false
+  },
+  "evidence": {
+    "cpu_fixture": "PASS",
+    "scientific_units": 0,
+    "gpu": "not_run",
+    "native": "not_run",
+    "hosted_ci": "not_run",
+    "evalmath": "pending real pilot effects",
+    "fixture_sha256": "c36d2f649d4f537adc5417dd1ecba8f783d9f228bcb59d96178e533841c84a71",
+    "receipt_sha256": "2bac970d1d37c6854ce2a2e1c79b5dd5a59fb0f5ff66d1473da4b64e59ab1e93"
+  }
+}

@@ -1,0 +1,49 @@
+name: MRD-02 read-only coupled-state audit
+on:
+  push:
+    branches:
+      - research/mrd02-coupled-readout
+    paths:
+      - 'Manifold/gym/mrd02/**'
+      - '.github/workflows/bpd-mrd02.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mrd02-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native-readout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compile and verify MRD-01 reference replay
+        run: |
+          set -euo pipefail
+          python -m py_compile Manifold/gym/mrd02/native_readout.py Manifold/gym/mrd02/replay.py
+          mkdir -p runs/mrd02
+          node Manifold/gym/mrd01/reference.js > runs/mrd02/reference_replay.json
+          cmp runs/mrd02/reference_replay.json Manifold/gym/mrd01/reference_receipts.json
+      - name: Read-only native captures and Gram replay under hard resource limit
+        run: |
+          set -euo pipefail
+          docker run --rm --memory=6g --memory-swap=6g --cpus=2 \
+            -e OMP_NUM_THREADS=1 -e MKL_NUM_THREADS=1 -e OPENBLAS_NUM_THREADS=1 \
+            -e CUDA_VISIBLE_DEVICES='' -e HF_HUB_DISABLE_TELEMETRY=1 -e HF_HUB_DISABLE_XET=1 \
+            -v "$GITHUB_WORKSPACE:/work" -w /work python:3.11-slim \
+            sh -ec 'python -m pip install --disable-pip-version-check torch==2.5.1+cpu --index-url https://download.pytorch.org/whl/cpu
+            python -m pip install --disable-pip-version-check numpy==1.26.4 huggingface_hub==0.27.1
+            python -m Manifold.gym.mrd02.native_readout --self-test
+            python -m Manifold.gym.mrd02.native_readout --fit 128 --dev 96 --out runs/mrd02
+            python -m Manifold.gym.mrd02.replay runs/mrd02'
+      - name: Retain all development receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mrd02-coupled-readout
+          path: runs/mrd02/
+          if-no-files-found: warn
+          retention-days: 30

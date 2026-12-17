@@ -1,0 +1,12 @@
+# Useful results still supported by open branches
+
+A finder for selected open PRs. These references do not incorporate their code, private paths, raw dumps, or checkpoints. An open PR is not a failed result, and archived results are not an adoption decision.
+
+| Lane | Known result or utility | Why keep the live PR open |
+| --- | --- | --- |
+| [#396](https://github.com/MoralityLabAI/BPD/pull/396) · [pinned tree `17f9854f`](https://github.com/MoralityLabAI/BPD/tree/17f9854ff2048767e31506f63781034bb7b8b0c2) | The 64-root shifted early-return primary was −0.00006530 bounded MSE (posterior minus parameter), far below the scientific floor. Independent roots matter more than the 405,504 repeated estimates. | The branch combines multiple audit/smoke lanes plus compressed files. Verify the artifact scope before repackaging. |
+| [#155](https://github.com/MoralityLabAI/BPD/pull/155) · [pinned tree `b8a8eb1c`](https://github.com/MoralityLabAI/BPD/tree/b8a8eb1c88b8b47cdbf2ddb4874b0736cebd03c7) | Editing both GRU carry and proposal paths produced +0.12 pp over task training and −0.37 pp relative to the rotated control. Preserve that control in future training tests. | Tracked checkpoints are not copied into the archive. A source-only subset is not a complete replacement. |
+| [#156](https://github.com/MoralityLabAI/BPD/pull/156) · [pinned tree `89125dbc`](https://github.com/MoralityLabAI/BPD/tree/89125dbc47efd6872f3d4f3547a9c61fac6309d9) | Single shared-span comparison gained 8.691 pp in the stated matched-dose development contrast; the hybrid dual comparison against hybrid current span lost 20.752 pp. The independent replay and strict redesign verdict coexist. | Raw artifacts and checkpoint locks are part of the evidence chain; do not close or promote on the aggregate link alone. |
+| [#331](https://github.com/MoralityLabAI/BPD/pull/331) · [pinned tree `e738b09e`](https://github.com/MoralityLabAI/BPD/tree/e738b09ec2862f085e8b0ea93ca10c4df8860cba) | CPU wiring fixture for dyadic/triadic/anchored paths. Native input checks, baseline parity and hook parity are separate prerequisites. | Binary derivative arrays and stacked branch provenance need independent review before consolidation. |
+
+For [Dark Fibers #1](https://github.com/MoralityLabAI/BPD/pull/1), preserve the narrowly scoped public fixtures and existing audit checks. Before adopting the path sanitizer, test same-basename inputs from different directories so path scrubbing cannot silently overwrite one receipt with another. Do not read or publish protected held-out data.

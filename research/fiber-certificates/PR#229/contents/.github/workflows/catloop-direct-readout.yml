@@ -1,0 +1,52 @@
+name: BPD CATLOOP direct latent readout
+on:
+  pull_request:
+    paths:
+      - 'mechinterp/bpd/experiments/catloop_invariant/**'
+      - '.github/workflows/catloop-direct-readout.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: bpd
+      - uses: actions/checkout@v4
+        with:
+          repository: MoralityLabAI/LoopedTransformers
+          ref: faeaec306c05a2fd5bd9cbb1abc5daab86c50bf4
+          path: looped
+          sparse-checkout: research/catloop
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reconstruct fit and readout banks, replay probes
+        run: |
+          node bpd/mechinterp/bpd/experiments/catloop_invariant/direct_readout.mjs looped/research/catloop/quotient_summary.json > "$RUNNER_TEMP/direct.json"
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const a=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/direct.json'));
+          const b=JSON.parse(fs.readFileSync('bpd/mechinterp/bpd/experiments/catloop_invariant/direct_readout_summary.json'));
+          assert.equal(a.models,18);
+          assert.deepEqual(a.means,b.means);
+          for(let i=0;i<a.results.length;i++){
+            const x=a.results[i],y=b.results[i];
+            assert.equal(x.seed,y.seed); assert.equal(x.trainingArm,y.trainingArm);
+            for(let j=0;j<x.rows.length;j++){
+              const u=x.rows[j],v=y.rows[j];
+              assert.deepEqual(u.decoder,v.decoder); assert.deepEqual(u.table,v.table);
+              const {bits:tb,...t}=u.test; const {bits:lb,...l}=u.long;
+              assert.deepEqual(t,v.test); assert.deepEqual(l,v.long);
+            }
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: catloop-direct-readout
+          path: ${{ runner.temp }}/direct.json
+          retention-days: 14

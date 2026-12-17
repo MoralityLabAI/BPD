@@ -1,0 +1,919 @@
+{
+  "schema": "TRMP-GYM-11/repository-compact-v1",
+  "scope": "Transcribed root counts and rounded timings from executed raw receipts; full pass traces and exact source copies in downloadable archive",
+  "hashes": {
+    "gain_control_blob": "8b674fc0a10c962826d2088cb1a6f4475e234ff6",
+    "stalled_blob": "582db19ea9e631e8a834c268fb046ce5c7606f89",
+    "seeded_blob": "c48832e53dbca44c70f783a79f888ec3a2846dc3",
+    "gain_control_sha256": "6ed99ba3a164c76a238dca3d09ca3103516b00b3f203383ced771be262e18be2",
+    "stalled_sha256": "aa0aae91a99e145ad724d53d0f3860e0484d43a26814adf2fd15134fabd9376e",
+    "seeded_sha256": "b9a5be733645af265fbeb7c61816664cc5759995f7d92ac33fd29b76f69a6137",
+    "receipt_gain_sha256": "f407dae7169792032d52e64bed451a7403d0353d84c14c09496e99c065bfe65b",
+    "receipt_stalled_sha256": "527077c577003b46ab418245be89a12a608a076f52b0b0e747599a0af6a25978",
+    "receipt_seeded_sha256": "ee45f4d6828d571f45f095debd01d8544b5e663024d24c354846b6b1e3616573"
+  },
+  "environment": {
+    "torch": "2.10.0+cpu",
+    "python": "3.13.5",
+    "threads": 1,
+    "cpu_seconds": [
+      47.493995375,
+      8.761630626,
+      4.551139817
+    ],
+    "rss_kib": [
+      344404,
+      326364,
+      323112
+    ]
+  },
+  "A": {
+    "tune_seeds": [
+      3800000,
+      3800003
+    ],
+    "eval_seeds": [
+      3820000,
+      3820007
+    ],
+    "smoke_eval_seed": 3810000,
+    "graphs_per_root": 384,
+    "eval_runs": 1792,
+    "tuning_runs": 2048,
+    "checks": {
+      "clean_parity_cases": 192,
+      "max_clean_error": 0,
+      "max_fd_error": 0.0003135949373245239,
+      "sham_dose_cases": 1920,
+      "max_sham_dose_error": 0.00390625
+    },
+    "chosen": {
+      "base:fixed": 2.4,
+      "base:adaptive": 4.8,
+      "base:late": 4.8,
+      "base:early": 4.8,
+      "base:mean_only": 4.8,
+      "base:direct": 19.2,
+      "target:fixed": 2.4,
+      "target:adaptive": 2.4,
+      "target:late": 4.8,
+      "target:early": 4.8,
+      "target:mean_only": 4.8,
+      "source:fixed": 1.2,
+      "source:adaptive": 1.2,
+      "source:late": 2.4,
+      "source:early": 2.4,
+      "source:mean_only": 2.4
+    },
+    "arms": {
+      "base:clean": {
+        "solved_per_root": [
+          0,
+          0,
+          3,
+          0,
+          0,
+          1,
+          2,
+          0
+        ],
+        "exact": 0.001953125,
+        "forward_ms": 4.821,
+        "charged_ms": 4.823
+      },
+      "base:fixed": {
+        "solved_per_root": [
+          170,
+          140,
+          137,
+          88,
+          124,
+          143,
+          89,
+          124
+        ],
+        "exact": 0.3304036458333333,
+        "forward_ms": 4.65,
+        "charged_ms": 4.651
+      },
+      "base:adaptive": {
+        "solved_per_root": [
+          155,
+          134,
+          116,
+          87,
+          116,
+          119,
+          85,
+          119
+        ],
+        "exact": 0.3030598958333333,
+        "forward_ms": 4.649,
+        "charged_ms": 4.651
+      },
+      "base:adaptive_sham": {
+        "solved_per_root": [
+          32,
+          50,
+          44,
+          39,
+          52,
+          56,
+          51,
+          38
+        ],
+        "exact": 0.11783854166666667,
+        "forward_ms": 6.824,
+        "charged_ms": 6.826
+      },
+      "base:orthogonal": {
+        "solved_per_root": [
+          0,
+          0,
+          9,
+          0,
+          1,
+          0,
+          1,
+          1
+        ],
+        "exact": 0.00390625,
+        "forward_ms": 4.773,
+        "charged_ms": 4.775
+      },
+      "base:reverse": {
+        "solved_per_root": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "exact": 0,
+        "forward_ms": 4.747,
+        "charged_ms": 4.749
+      },
+      "base:late": {
+        "solved_per_root": [
+          90,
+          75,
+          92,
+          45,
+          63,
+          62,
+          52,
+          73
+        ],
+        "exact": 0.1796875,
+        "forward_ms": 4.741,
+        "charged_ms": 4.743
+      },
+      "base:early": {
+        "solved_per_root": [
+          17,
+          79,
+          113,
+          67,
+          68,
+          120,
+          80,
+          84
+        ],
+        "exact": 0.20442708333333334,
+        "forward_ms": 4.739,
+        "charged_ms": 4.74
+      },
+      "base:mean_only": {
+        "solved_per_root": [
+          152,
+          132,
+          123,
+          82,
+          115,
+          124,
+          88,
+          111
+        ],
+        "exact": 0.3017578125,
+        "forward_ms": 4.846,
+        "charged_ms": 4.848
+      },
+      "base:direct": {
+        "solved_per_root": [
+          358,
+          366,
+          360,
+          367,
+          362,
+          367,
+          361,
+          360
+        ],
+        "exact": 0.9443359375,
+        "forward_ms": 1.795,
+        "charged_ms": 1.797
+      },
+      "target:clean": {
+        "solved_per_root": [
+          58,
+          67,
+          58,
+          47,
+          71,
+          73,
+          38,
+          65
+        ],
+        "exact": 0.1552734375,
+        "forward_ms": 4.788,
+        "charged_ms": 17.21
+      },
+      "target:fixed": {
+        "solved_per_root": [
+          121,
+          134,
+          90,
+          94,
+          92,
+          102,
+          70,
+          95
+        ],
+        "exact": 0.259765625,
+        "forward_ms": 4.755,
+        "charged_ms": 17.177
+      },
+      "target:adaptive": {
+        "solved_per_root": [
+          110,
+          118,
+          78,
+          88,
+          86,
+          86,
+          60,
+          87
+        ],
+        "exact": 0.23209635416666666,
+        "forward_ms": 4.795,
+        "charged_ms": 17.217
+      },
+      "target:adaptive_sham": {
+        "solved_per_root": [
+          60,
+          71,
+          64,
+          63,
+          70,
+          70,
+          59,
+          67
+        ],
+        "exact": 0.17057291666666666,
+        "forward_ms": 6.645,
+        "charged_ms": 19.067
+      },
+      "target:orthogonal": {
+        "solved_per_root": [
+          45,
+          61,
+          53,
+          48,
+          66,
+          69,
+          37,
+          63
+        ],
+        "exact": 0.14388020833333334,
+        "forward_ms": 4.766,
+        "charged_ms": 17.189
+      },
+      "target:reverse": {
+        "solved_per_root": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "exact": 0,
+        "forward_ms": 4.76,
+        "charged_ms": 17.182
+      },
+      "target:late": {
+        "solved_per_root": [
+          92,
+          107,
+          65,
+          74,
+          81,
+          88,
+          52,
+          86
+        ],
+        "exact": 0.2099609375,
+        "forward_ms": 4.662,
+        "charged_ms": 17.084
+      },
+      "target:early": {
+        "solved_per_root": [
+          105,
+          128,
+          96,
+          89,
+          89,
+          103,
+          71,
+          95
+        ],
+        "exact": 0.2526041666666667,
+        "forward_ms": 4.68,
+        "charged_ms": 17.102
+      },
+      "target:mean_only": {
+        "solved_per_root": [
+          109,
+          126,
+          88,
+          88,
+          90,
+          89,
+          67,
+          92
+        ],
+        "exact": 0.24381510416666666,
+        "forward_ms": 4.764,
+        "charged_ms": 17.186
+      },
+      "source:clean": {
+        "solved_per_root": [
+          139,
+          133,
+          110,
+          77,
+          133,
+          93,
+          95,
+          113
+        ],
+        "exact": 0.2906901041666667,
+        "forward_ms": 4.85,
+        "charged_ms": 17.754
+      },
+      "source:fixed": {
+        "solved_per_root": [
+          170,
+          151,
+          112,
+          97,
+          154,
+          100,
+          106,
+          128
+        ],
+        "exact": 0.3313802083333333,
+        "forward_ms": 4.615,
+        "charged_ms": 17.519
+      },
+      "source:adaptive": {
+        "solved_per_root": [
+          164,
+          145,
+          108,
+          88,
+          150,
+          97,
+          102,
+          124
+        ],
+        "exact": 0.318359375,
+        "forward_ms": 4.706,
+        "charged_ms": 17.61
+      },
+      "source:adaptive_sham": {
+        "solved_per_root": [
+          109,
+          99,
+          93,
+          81,
+          95,
+          74,
+          88,
+          111
+        ],
+        "exact": 0.244140625,
+        "forward_ms": 6.872,
+        "charged_ms": 19.776
+      },
+      "source:orthogonal": {
+        "solved_per_root": [
+          141,
+          130,
+          111,
+          73,
+          132,
+          93,
+          93,
+          112
+        ],
+        "exact": 0.2880859375,
+        "forward_ms": 4.677,
+        "charged_ms": 17.581
+      },
+      "source:reverse": {
+        "solved_per_root": [
+          53,
+          72,
+          104,
+          40,
+          79,
+          83,
+          65,
+          51
+        ],
+        "exact": 0.17805989583333334,
+        "forward_ms": 4.882,
+        "charged_ms": 17.786
+      },
+      "source:late": {
+        "solved_per_root": [
+          162,
+          139,
+          112,
+          88,
+          144,
+          96,
+          102,
+          115
+        ],
+        "exact": 0.3118489583333333,
+        "forward_ms": 4.686,
+        "charged_ms": 17.59
+      },
+      "source:early": {
+        "solved_per_root": [
+          164,
+          149,
+          111,
+          99,
+          151,
+          103,
+          108,
+          132
+        ],
+        "exact": 0.3310546875,
+        "forward_ms": 4.775,
+        "charged_ms": 17.679
+      },
+      "source:mean_only": {
+        "solved_per_root": [
+          162,
+          143,
+          111,
+          93,
+          149,
+          99,
+          104,
+          126
+        ],
+        "exact": 0.3212890625,
+        "forward_ms": 4.831,
+        "charged_ms": 17.736
+      }
+    },
+    "propagation": {
+      "10": {
+        "counts": [
+          351,
+          351,
+          353,
+          357,
+          357,
+          359,
+          354,
+          349
+        ],
+        "mean_ms": 1.7749965,
+        "max_rounds": 10
+      },
+      "26": {
+        "counts": [
+          384,
+          384,
+          384,
+          384,
+          384,
+          384,
+          384,
+          384
+        ],
+        "mean_ms": 2.155212875,
+        "max_rounds": 16
+      }
+    },
+    "pass_diagnostics": {
+      "rounds": [
+        1,
+        5,
+        10
+      ],
+      "layout": [
+        "saturation",
+        "message_agreement",
+        "same_state_true_margin_change",
+        "local_susceptibility"
+      ],
+      "base:clean": [
+        [
+          0,
+          0.021434,
+          0,
+          0.991395
+        ],
+        [
+          0,
+          0.037169,
+          0,
+          0.985072
+        ],
+        [
+          0,
+          0.048059,
+          0,
+          0.980381
+        ]
+      ],
+      "base:fixed": [
+        [
+          0.00094,
+          0.021434,
+          0.049672,
+          0.991395
+        ],
+        [
+          0.065594,
+          0.194645,
+          0.275383,
+          0.902288
+        ],
+        [
+          0.383173,
+          0.456386,
+          0.361609,
+          0.652581
+        ]
+      ],
+      "base:adaptive": [
+        [
+          0.002601,
+          0.021434,
+          0.080717,
+          0.991395
+        ],
+        [
+          0.20109,
+          0.26883,
+          0.357143,
+          0.832783
+        ],
+        [
+          0.466949,
+          0.457462,
+          0.357031,
+          0.630132
+        ]
+      ],
+      "source:clean": [
+        [
+          0.000094,
+          0.021434,
+          0,
+          0.976644
+        ],
+        [
+          0.021543,
+          0.158666,
+          0,
+          0.759564
+        ],
+        [
+          0.197365,
+          0.392485,
+          0,
+          0.353805
+        ]
+      ],
+      "source:fixed": [
+        [
+          0.000989,
+          0.021434,
+          0.0204,
+          0.976644
+        ],
+        [
+          0.13632,
+          0.233239,
+          0.080601,
+          0.636918
+        ],
+        [
+          0.479553,
+          0.463295,
+          0.068858,
+          0.245683
+        ]
+      ]
+    }
+  },
+  "B": {
+    "eval_seeds": [
+      3830000,
+      3830007
+    ],
+    "graphs_per_root": 192,
+    "eval_runs": 320,
+    "generated_systems": 3072,
+    "generator_attempts": 3280,
+    "propagation_solved": 0,
+    "arms": {
+      "base:adaptive": {
+        "solved_per_root": [
+          67,
+          48,
+          51,
+          36,
+          62,
+          62,
+          38,
+          55
+        ],
+        "exact": 0.2727864583333333
+      },
+      "base:clean": {
+        "solved_per_root": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "exact": 0.0006510416666666666
+      },
+      "base:direct": {
+        "solved_per_root": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "exact": 0
+      },
+      "base:fixed": {
+        "solved_per_root": [
+          78,
+          58,
+          50,
+          41,
+          53,
+          65,
+          39,
+          59
+        ],
+        "exact": 0.2884114583333333
+      },
+      "source:adaptive": {
+        "solved_per_root": [
+          65,
+          49,
+          46,
+          39,
+          47,
+          34,
+          33,
+          48
+        ],
+        "exact": 0.23502604166666666
+      },
+      "source:clean": {
+        "solved_per_root": [
+          61,
+          46,
+          36,
+          35,
+          30,
+          33,
+          28,
+          44
+        ],
+        "exact": 0.20377604166666666
+      },
+      "source:fixed": {
+        "solved_per_root": [
+          65,
+          52,
+          49,
+          41,
+          48,
+          37,
+          34,
+          50
+        ],
+        "exact": 0.24479166666666666
+      },
+      "target:adaptive": {
+        "solved_per_root": [
+          49,
+          51,
+          38,
+          48,
+          38,
+          44,
+          30,
+          44
+        ],
+        "exact": 0.22265625
+      },
+      "target:clean": {
+        "solved_per_root": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          2,
+          0
+        ],
+        "exact": 0.001953125
+      },
+      "target:fixed": {
+        "solved_per_root": [
+          52,
+          62,
+          49,
+          59,
+          45,
+          52,
+          37,
+          56
+        ],
+        "exact": 0.2682291666666667
+      }
+    }
+  },
+  "C": {
+    "tune_seeds": [
+      3840000,
+      3840002
+    ],
+    "eval_seeds": [
+      3850000,
+      3850007
+    ],
+    "graphs_per_root": 192,
+    "tuning_runs": 576,
+    "eval_runs": 224,
+    "chosen": {
+      "constant": [
+        4.8,
+        0.2
+      ],
+      "random": [
+        4.8,
+        0.05
+      ],
+      "random4": [
+        4.8,
+        0.05
+      ],
+      "anchor": [
+        4.8,
+        0.05
+      ]
+    },
+    "arms": {
+      "constant": {
+        "solved_per_root": [
+          49,
+          54,
+          47,
+          43,
+          43,
+          37,
+          44,
+          45
+        ],
+        "exact": 0.23567708333333334,
+        "forward_ms": 1.180791,
+        "passes": 10
+      },
+      "random": {
+        "solved_per_root": [
+          50,
+          50,
+          57,
+          56,
+          56,
+          48,
+          46,
+          43
+        ],
+        "exact": 0.2643229166666667,
+        "forward_ms": 1.078886,
+        "passes": 10
+      },
+      "random4": {
+        "solved_per_root": [
+          127,
+          127,
+          129,
+          134,
+          136,
+          135,
+          132,
+          128
+        ],
+        "exact": 0.6822916666666666,
+        "forward_ms": 4.132878,
+        "passes": 40
+      },
+      "anchor": {
+        "solved_per_root": [
+          48,
+          49,
+          42,
+          41,
+          44,
+          41,
+          50,
+          52
+        ],
+        "exact": 0.23893229166666666,
+        "forward_ms": 1.036523,
+        "passes": 10
+      },
+      "neural_clean": {
+        "solved_per_root": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "exact": 0,
+        "forward_ms": 5.029354,
+        "passes": 10
+      },
+      "neural_fixed": {
+        "solved_per_root": [
+          50,
+          51,
+          51,
+          12,
+          35,
+          43,
+          56,
+          40
+        ],
+        "exact": 0.22005208333333334,
+        "forward_ms": 4.811186,
+        "passes": 10
+      },
+      "neural_adaptive": {
+        "solved_per_root": [
+          47,
+          47,
+          49,
+          50,
+          31,
+          44,
+          53,
+          54
+        ],
+        "exact": 0.244140625,
+        "forward_ms": 4.754222,
+        "passes": 10
+      }
+    }
+  },
+  "reserved": [
+    610000,
+    610063
+  ]
+}

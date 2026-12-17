@@ -1,0 +1,24 @@
+{
+  "schema": "PF-BPD-01/development-v1",
+  "parity_commit": "4514a146e5dd951e930e8a4db2258d725337f0d8",
+  "population": "128 new unique-solution 9x9 Sudoku puzzles, randomized MRV solved grids with 25 to 30 clues. The transfer families lack a registered checkpoint and are out of this Sudoku pilot.",
+  "root_count": 128,
+  "generator_seed": 9410427,
+  "attempt_cap": 8192,
+  "ranks": [4, 8, 16],
+  "primary": "Rank 4 backward local credit minus shuffled site credit, paired exact board accuracy. Swap two site labels without touching factor or direction. Two-sided exact McNemar at alpha 0.05, 5 percentage point practical minimum, 80% planning power and confirmation cap 1024.",
+  "secondary": "Holm across all 32 nonprimary credit-versus-comparator or observational contrasts tested for significance. Report descriptive intervals for every rank and arm, paired gains/losses, continuous finite score effect, site-ranking agreement, wrong-board detection, and measured compute. No probabilities or Brier estimates before separately fitting and validating calibration.",
+  "arms": ["credit", "shuffled_credit", "entropy", "displacement", "diagonal", "covariance", "random_site", "sign_reversed", "shuffled_direction", "random_direction", "zero_edit", "fixed_depth", "extra_depth"],
+  "method": {
+    "terminal_act_depth": 3,
+    "candidate_sites": [1, 2],
+    "score": "Mean top-two digit margin over blank cells, no solution use except scoring.",
+    "state_scope": "Full coupled z_h then z_l, all prefix and board positions, immutable encoded puzzle, frozen FP32 checkpoints and default CPU flash.",
+    "dose": "L2 2 across both states, absolute tolerance 1e-4. Matched rank, factor family and continuation from same selected site for direction controls. Log both component norms.",
+    "covariance": "Local independent unit-expected-trace innovations at sites 1 and 2. Carry rank-r factor from site 1 to site 2, concatenate the new local factor, truncate by Gram eigendecomposition and record discarded energy. Diagonal comparator uses Hutchinson diagonal of the propagated independent diagonal innovations without covariance compression. Forward traces and terminal variance on the allowed intervention sites, with terminal contraction via the score VJP.",
+    "runtime": "4 CPU threads, exact native flash replays. Share inference and selector computation within each root/rank. A single supervised 25 s deadline bounds the entire shared task and all unique intervention replays, conservatively including every arm rather than prorating. Charge selection plus its own continuation when estimating individual compute. Extra depth is a separate unedited arm with matching measured credit policy time up to 24 s including its own independent replay, integer depth 3..32. Report measured cost mismatch and unused budget.",
+    "uncertainty": "Sensitivity under the registered directions. Define a wrong stable prediction as the same wrong board at depths 2 and 3, and low sensitivity as at or below the within-rank development median of maximum delayed local credit. No asymptotic attractor assertion.",
+    "failure_policy": "No retries on assigned roots. Budget errors, degenerate edits, runtime failures and replay disagreements are assigned failures, with exact success 0 in ITT. Certificate fails if any assigned arm fails and confirmation remains forbidden. Preserve every assigned raw receipt."
+  },
+  "confirmation": "No generation unless the development effect exceeds the mechanistic/sham floor, strict EvalMath is ready, all gates pass, and selected configuration is frozen prospectively."
+}

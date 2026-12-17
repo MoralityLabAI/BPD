@@ -1,0 +1,46 @@
+name: BPD-SGD-01 CPU controls
+
+on:
+  push:
+    branches: ['research/bpd-sgd-01-20261207']
+    paths:
+      - '.github/workflows/bpd-sgd-01.yml'
+      - 'mechinterp/bpd/experiments/bpd_sgd_01/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      CUDA_VISIBLE_DEVICES: ''
+    defaults:
+      run:
+        working-directory: mechinterp/bpd/experiments/bpd_sgd_01
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.5'
+      - run: python -m pip install numpy==2.3.5
+      - name: Replay the pinned eight synthetic gates
+        run: |
+          mkdir -p ci-receipts
+          printf '%s  gym.py\n' b6a01dc9d402f4c72d6a90fa5b8a09677930e4183473bf58193ff9b1652b834a | sha256sum --check | tee ci-receipts/source.txt
+          /usr/bin/time -v -o ci-receipts/resources.txt timeout -k 1s 25s prlimit --as=6442450944:6442450944 -- python gym.py > ci-receipts/synthetic.json
+          python -c 'import json; r=json.load(open("ci-receipts/synthetic.json")); assert (r["evidence"],r["seed"],r["replicas"]) == ("SYNTHETIC_ONLY",20261207,16384); assert len(r["gates"]) == 8 and all(r["gates"].values()); print(r["gates"])'
+      - name: Check AdamW equations and paired analysis
+        run: python -m unittest discover -s . -p 'test_*.py'
+      - name: Check cancellation, expansion and nonnormal recurrence
+        run: python recurrence_fixture.py > ci-receipts/recurrence-fixtures.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bpd-sgd-01-synthetic-receipts
+          path: mechinterp/bpd/experiments/bpd_sgd_01/ci-receipts/

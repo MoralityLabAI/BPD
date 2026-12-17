@@ -1,0 +1,49 @@
+# BPD-SGD-01 continuation
+
+**Evidence class — native development pilot plus synthetic controls.** The covariance-guided arm repaired zero whole boards on either fit. Curvature leaked out of the fitted subspace and the frozen AdamW dynamics were unstable. EvalMath returned `REDESIGN_OR_PILOT_ONLY`. All existing sealed splits were preserved.
+
+## Results
+
+| Stage | Result |
+| --- | --- |
+| Synthetic replay | All eight original gates passed on Linux in the pinned Python 3.13.5 and NumPy 2.3.5 environment. Five unit tests and the additional cancellation, expansion and nonnormal covariance controls also passed. [GitHub Actions run](https://github.com/MoralityLabAI/BPD/actions/runs/47732621461) |
+| Checkpoint and parity | The local `gaoxin492` 7M Sudoku TRM and B4 Stage 4 BPD factors matched the published SHA-256 pins. Zero-edit FP32 replay matched both the repository TRM and the independent upstream implementation at all 42 visits on two fresh boards, including full digit-vocabulary and halt heads. Both maximum absolute errors were zero. |
+| Gradient covariance and curvature | Per-example Welford covariance used eight fresh fit roots per seed at `layers.0.o_proj.weight`. HVPs used three fit roots per seed. The relative Frobenius leakage for learned BPD directions was approximately 99.95–99.99% at rank four. Rank eight still leaked more than 99.9% on the two expansion probes. Shuffled-factor and rank-matched random controls were similarly open. |
+| AdamW | Implemented stationary frozen-preconditioner and finite-time changing-moment predictions using the joint first moment, second moment and gradient-square innovation covariance. Frozen limiting spectral radius exceeded one for both BPD fits at both step sizes, disabling the stationary solution. Eight independent native restart paths per fit were evaluated at each step size. The changing-moment forecast had 0.67–0.80 relative covariance error by Frobenius norm, versus 0.70–1.36 for the frozen forecast. |
+| DataGoblin | The lane experiment was skipped. The available mix files describe planned mixtures, and no matching checkpoint plus admitted, tokenized train/development shards were verified. No lane gradients or corpus payloads were read. [Admission receipt](receipts/data-goblin-admission.json) |
+| Shared recurrence | Perturbations used the same physical weight across visits 2, 4, 6, 8 and 12. Separate resampled schedules provided a comparison with identical JVP and finite-difference inputs. The median visit-12 full-logit covariance errors were below 0.002 across both seeds, noise conditions and all three amplitudes. |
+| Causal repair | Zero whole-board repairs for covariance, magnitude, curvature, random and no-op on either fit. Shuffled BPD repaired one board on the first fit. Both covariance fits recovered some confidently wrong cells on one of two affected roots and also corrupted cells on the originally incorrect boards. |
+| EvalMath | The strict preflight used 12 independent development roots, the observed discordances and matched random/shuffled shams. It returned `REDESIGN_OR_PILOT_ONLY` with an uncalibrated 95/95 sham tail and no defensible estimate of confirmation power. [Exact output](receipts/evalmath-result.json) |
+
+## Native design and interpretation
+
+The factor map starts from all 512 trained rank-one atoms at the selected site. For read vectors $V$ and write vectors $U$, component $j$ is $U_j^T V_j^T$ in the physical linear weight layout. The eigenvectors of the Hadamard product of their separate Gram matrices construct orthonormal Frobenius directions. The pilot retains the leading four and records the truncated energy, effective rank and coefficient map. Factor shuffling permutes read–write pairing before orthonormalization. The random control has the same site and projection dimension. The other three verified factor sites were inventoried for follow-up.
+
+The gradient objective is mean blank-digit cross entropy at tied-weight visit 7. The native checkpoint is a flat model state. The continuation therefore starts AdamW from zero moments over the four edit coordinates, with $eta_1=.9$, $eta_2=.95$, $epsilon=10^{-8}$ and decay $1$. The two and four update runs use learning rates $10^{-4}$ and $5\times10^{-5}$ at the same $0.0002$ clock. The restart paths use fresh roots distinct from both covariance fits and the causal cohort. Forecast errors combine local model error with substantial Monte Carlo uncertainty from eight paths per fit. The verified checkpoint config specifies a different training loss. These runs characterize a controlled local continuation of the loaded model.
+
+The JVP test propagates fitted projected-gradient covariance shape after normalizing its Frobenius RMS dose. It includes both recurrent states and the full readout. The high state and its logits are constant in this instrument until the first high update at visit 7. Shared antithetic directions reproduce the normalized coordinate covariance, and the resampled estimates use four matched antithetic schedules per root. Marginal Gaussian intervals are recorded at one representative development root per fit, with finite cubature coverage as a descriptive check. The same three fresh boards appear under both fits, and the intervals and covariance agreement characterize local weight sensitivity.
+
+The intervention ranks directions using fit roots only. Both signs receive the same forward budget and a measured 0.5% physical Frobenius dose, with zero-edit parity audited. Each of the two independent fits is assessed on the same 12 new puzzle roots in three clue-count strata. Ten boards were clean-correct and remained correct under every arm. Twenty blank cells on the other two boards shared the same wrong digit at visits 21 and 42 with confidence at least 0.9 on both reads. This is the pilot's operational definition of a confidently incorrect attractor. For both fits, the covariance arm recovered three cells and corrupted five across both signs. Magnitude recovered four and corrupted four. One shuffled-factor edit repaired an entire board. The zero covariance-minus-magnitude discordance has no resolution for a positive causal claim. [Paired outcomes and held-out uncertainty scores](receipts/analysis.json)
+
+Each uncertainty calibration fit saw zero whole-board errors in eight fit roots. The covariance-axis response and digit-confidence logistic links therefore produced the same constant forecasts. Both scored Brier 0.1408 and log loss 0.4587 on the 12 development roots, versus 0.1512 and 0.5294 for the smoothed fit-rate baseline. The score difference reflects the intercept regularization. The fit supplied no basis for ranking which roots would err.
+
+## Compute allocation
+
+**`REDESIGN_INTERVENTION`.** Allocate zero confirmation workers and zero DataGoblin workers on these results. The first follow-up should test whether adding Hessian-residual directions improves closure and whether a matched edit produces a repeatable whole-board repair contrast. Budget at most eight bounded curvature workers and 24 bounded repair workers across two fits and 12 new development roots, up to 13 minutes 20 seconds of worker deadlines. Predeclare physical doses and compare against the same matched controls on a development cohort with more hard boards. The zero primary discordance makes the observed root and fit variance components uninformative for choosing between more roots and more seeds.
+
+If the redesigned instrument clears the minimum-effect and delivery gates, plan a separate sham calibration with at least 59 independent roots for the 95/95 sample-maximum bound. Re-run EvalMath before budgeting confirmation. The present study registered no new confirmation cohort. The strict output's `heldout_unsealed` flag refers to that missing registration. The protected cohorts from other experiments, including ARG-03-N, were never accessed.
+
+## Reproduction and accounting
+
+From the BPD repository root, use Python 3.12 with CPU PyTorch, NumPy and PyYAML. Supply the SHA-locked local model and factors and the upstream source and its import dependency directory from the pinned revisions in [provenance](receipts/provenance.json). The supervisor requires Windows Job Object support. It assigns each worker before the first instruction, verifies one active process, enforces a 6 GiB process-tree commit ceiling, sets CPU threads to one and requests job termination at the 25-second deadline. Resource receipts include worker wall time, CPU time, commit peak and exit status. Timeout entries can include the short termination overhead.
+
+```powershell
+$module = 'mechinterp.bpd.experiments.bpd_sgd_01'
+python -m "$module.continue_pilot" --checkpoint $checkpoint --factors notes/data/bpd_b4_v2_stage4_weights.pt --upstream-source $upstream --upstream-dependencies $dependencies --out $freshReceiptDirectory
+python -m "$module.analysis" $freshReceiptDirectory
+python $evalmathPreflight --pilot "$freshReceiptDirectory/evalmath-input.json" --strict --out "$freshReceiptDirectory/evalmath-result.json"
+```
+
+The run recorded 1,003.86 CPU-seconds and a peak job commit of 815 MiB, including failed attempts. The longest successful worker took 23.56 seconds. Five workers reached the deadline and were terminated. Initial checkpoint-path errors and the abandoned queue are included in the ledger. Smaller workers completed the intended measurements. EvalMath strict exit status 2 is the recorded redesign decision. [Resource totals](receipts/resource-totals.json), [setup and scheduling failures](receipts/failed-launches.json)
+
+The bundle preserves per-root outputs, source and data pins, and SHA-256 checksums for the archived LF receipts. Run `python mechinterp/bpd/experiments/bpd_sgd_01/verify_archived_receipts.py` to verify the files and stage counts. [Receipt manifest](receipts/SHA256SUMS.json), [CI receipts](receipts/ci.json)

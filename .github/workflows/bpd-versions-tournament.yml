@@ -1,0 +1,73 @@
+name: BPD method families and tournament
+
+on:
+  push:
+    paths:
+      - 'v1/**'
+      - 'v2/**'
+      - 'v2b/**'
+      - 'v2c/**'
+      - 'tournament/**'
+      - 'versions.json'
+      - 'tools/check_version_layout.py'
+      - '.github/workflows/bpd-versions-tournament.yml'
+  pull_request:
+    paths:
+      - 'v1/**'
+      - 'v2/**'
+      - 'v2b/**'
+      - 'v2c/**'
+      - 'tournament/**'
+      - 'versions.json'
+      - 'tools/check_version_layout.py'
+      - '.github/workflows/bpd-versions-tournament.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reference-kernels-and-receipts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install reference dependency
+        run: python -m pip install 'numpy>=1.26'
+      - name: Check version map, baseline hashes and source tests
+        run: python tools/check_version_layout.py --test
+      - name: Check tournament fixture and write source receipt
+        run: python -m tournament self-test --output runs/bpd_t01/stage0.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bpd-t01-stage0-source-fixture
+          path: runs/bpd_t01/stage0.json
+          if-no-files-found: error
+
+  v1-import-compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU engine dependencies
+        run: |
+          python -m pip install 'numpy>=1.26' 'pytest>=8.0'
+          python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Verify original public class identities
+        run: |
+          python - <<'PY'
+          import v1
+          import mechinterp.bpd as original
+          assert v1.load_legacy() is original
+          for name in original.__all__:
+              assert getattr(v1, name) is getattr(original, name), name
+          print('v1 public API identities verified:', len(original.__all__))
+          PY
+      - name: Run existing core regression suite
+        run: python -m pytest -q mechinterp/bpd/tests/test_bpd_core.py
