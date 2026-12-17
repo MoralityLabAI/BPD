@@ -85,3 +85,5 @@ For subsequent intake, use `research/<theme>/PR#<number>/contents/`. Pull only t
 | recurrent-geometry | [#191](https://github.com/MoralityLabAI/BPD/pull/191) | [Contents](recurrent-geometry/PR%23191/contents/) | Exact original PR file set |
 | state-transport | [#262](https://github.com/MoralityLabAI/BPD/pull/262) | [Contents](state-transport/PR%23262/contents/) | Exact original PR file set |
 | causal-quotients | [#84](https://github.com/MoralityLabAI/BPD/pull/84) | [Contents](causal-quotients/PR%2384/contents/) | Exact original PR file set |
+| recurrent-geometry | [#233](https://github.com/MoralityLabAI/BPD/pull/233) | [Contents](recurrent-geometry/PR%23233/contents/) | Exact original PR file set |
+| causal-quotients | [#340](https://github.com/MoralityLabAI/BPD/pull/340) | [Contents](causal-quotients/PR%23340/contents/) | Selected source, tests and reports; original remains open |

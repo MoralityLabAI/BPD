@@ -79,3 +79,7 @@ The [top-level research summary](../RESEARCH_SUMMARY.md) tracks LVMI-02's design
 - [Basil, Theta, and Voltron native evidence](native-models/README.md): pinned control outcomes and where each claim stops.
 
 [SUB-01](causal-quotients/PR%2384/) records the original gap between good clean KL and failed causal closure. [Selected live evidence lanes](remaining-evidence/README.md) lists controls worth reusing from PRs with checkpoint, replay, or scope dependencies.
+
+- [Causal Atlas source and replay](recurrent-geometry/PR%23233/): distinguishes exact local/readout cancellation fixtures from an untested native claim.
+- [LVMI-01 factory and Lean sources](causal-quotients/PR%23340/): source-only companion for a three-visit extension.
+- [Remaining PR dispositions](../BPD_PR_CLOSEOUT.md): why drafts stay open and where to start.

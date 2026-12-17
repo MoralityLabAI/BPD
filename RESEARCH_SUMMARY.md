@@ -11,3 +11,5 @@
 **Next test:** Add a third visit. On independent development roots compare raw shifts, train-fit transported shifts, and a minimal upstream-bundle swap. Use both a shuffled-map sham and an independently fitted wrong-clock control under the same fit budget and realized physical dose. Exclude answers from donor state, include matched suffixes and reset/corruption accounting, and score the complete predicted continuation signature. Report Lean's exact finite scope separately from fresh-root generalization. A failed raw shift does not distinguish a change of coordinates from missing upstream state.
 
 See also: [BPD research utility map](research/UTILITY_MAP.md) and [the source archive](research/PR_ARCHIVE.md).
+
+[LVMI-01 source-only snapshot](research/causal-quotients/PR%23340/) includes the two-visit factory, checker and tests; use the pinned original for its generated proof artifacts. [Remaining BPD PR dispositions](BPD_PR_CLOSEOUT.md) separates the unfinished work from CI-only blockers.
