@@ -56,3 +56,8 @@ For subsequent intake, use `research/<theme>/PR#<number>/contents/`. Pull only t
 | recurrent-lenses | [#259](https://github.com/MoralityLabAI/BPD/pull/259) | [Contents](recurrent-lenses/PR%23259/contents/) | Exact original PR file set |
 | causal-optimizers | [#272](https://github.com/MoralityLabAI/BPD/pull/272) | [Contents](causal-optimizers/PR%23272/contents/) | Exact original PR file set |
 | state-transport | [#273](https://github.com/MoralityLabAI/BPD/pull/273) | [Contents](state-transport/PR%23273/contents/) | Exact original PR file set |
+| research-tooling | [#213](https://github.com/MoralityLabAI/BPD/pull/213) | [Contents](research-tooling/PR%23213/contents/) | Exact original PR file set |
+| fiber-certificates | [#229](https://github.com/MoralityLabAI/BPD/pull/229) | [Contents](fiber-certificates/PR%23229/contents/) | Exact original PR file set |
+| state-transport | [#267](https://github.com/MoralityLabAI/BPD/pull/267) | [Contents](state-transport/PR%23267/contents/) | Exact original PR file set |
+| recurrent-geometry | [#322](https://github.com/MoralityLabAI/BPD/pull/322) | [Contents](recurrent-geometry/PR%23322/contents/) | Exact original PR file set |
+| recurrent-lenses | [#362](https://github.com/MoralityLabAI/BPD/pull/362) | [Contents](recurrent-lenses/PR%23362/contents/) | Exact original PR file set |

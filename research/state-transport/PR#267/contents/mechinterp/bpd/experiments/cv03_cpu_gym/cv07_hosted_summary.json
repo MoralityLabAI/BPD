@@ -1,0 +1,89 @@
+{
+  "schema": "BPD/CV-07/hosted-opportunity-summary/v1",
+  "workflow": {
+    "run_id": 47744589539,
+    "job_id": 146383358983,
+    "head_sha": "4844e0e53cfb4574fff1828241d1f03aff5eb4d9",
+    "conclusion": "success",
+    "artifact_id": 16026753276,
+    "artifact_zip_sha256": "fd2c97342876bb25ea81890ef74477d40249627a9a0b94e1f336058f0a18d6e3",
+    "oracle_receipt_sha256": "072f54db6ffb82acc16d4f4d5b866944477172f3ce533e4776b463e3ae03bd6b"
+  },
+  "checkpoint_sha256": "932b5e0df4e90021c21a064d4e716154086c46fda7afa676ea294484a30e38c3",
+  "prior_receipt_sha256": "1fb6c504712b9b59f7ec4821fc909228450ed0fc660f5c54a5e38c201b5d6a96",
+  "tests": "3/3 hosted",
+  "counts": {
+    "roots": 16,
+    "clean_clues": 32,
+    "corrupt_clues": 29,
+    "scored_conditions_per_root": 5,
+    "learned_fits": 0
+  },
+  "source_sha256": {
+    "cv06.py": "57acd1b9f291aa57e9211004c05b145dcca266300333fb53469b1669f7bc7c08",
+    "cv07.py": "4ba7128479ed282cfc603dec0cfb7d79bdc39f2d9d9a7114028a8478b4c4cb9b",
+    "evaluation_cv.py": "5221fe5e7420c8f69ce20f53c138a9625da097d4fa227f9310c89bea5f40d4dd",
+    "evaluation_cv02.py": "14ebbcb987110b11d694a64e78131a027dd1d9dfbf32362762b286ffa2a23227",
+    "sudoku_roster.py": "e05a9679ee823f87fabef349c16d68dac9d738254bd9e5970e0f8f3f7df24f08",
+    "trm_sudoku.py": "8999c821a55659e9139f892bc6f23455c4a011c71aca2995731fc50e9d2254df"
+  },
+  "gate": {
+    "verdict": "REDESIGN_OR_PILOT_ONLY",
+    "reasons": [
+      "oracle_vs_sham_below_floor",
+      "oracle_vs_zero_below_floor"
+    ],
+    "zero_whole_failures": 9,
+    "clean_better_roots": 7,
+    "oracle_minus_sham_blank_accuracy": -0.005102042108774185,
+    "oracle_minus_zero_blank_accuracy": -0.012755099684000015,
+    "whole_exact": {
+      "clean_input": 10,
+      "zero": 7,
+      "oracle": 6,
+      "random_sham": 7,
+      "reverse": 7
+    },
+    "mean_blank_accuracy": {
+      "clean_input": 0.9604591876268387,
+      "zero": 0.9081632681190968,
+      "oracle": 0.8954081684350967,
+      "random_sham": 0.9005102105438709,
+      "reverse": 0.9081632755696774
+    }
+  },
+  "target_correct": {
+    "clean_input": 15,
+    "zero": 14,
+    "oracle": 12,
+    "random_sham": 14,
+    "reverse": 14
+  },
+  "oracle_vs_zero_root_wins_ties_losses": [
+    1,
+    8,
+    7
+  ],
+  "oracle_vs_sham_root_wins_ties_losses": [
+    4,
+    8,
+    4
+  ],
+  "max_signed_vector_relative_error": 6.913160177646205e-8,
+  "max_pair_norm_relative_error": 1.6858810747458133e-7,
+  "resources": {
+    "cpu_seconds_total": 32.666534025000004,
+    "peak_rss_kib": 357416,
+    "address_space_cap_bytes": 3221225472
+  },
+  "independent_replay": {
+    "archive_and_receipt_hashes": true,
+    "prediction_metrics": true,
+    "clue_counts_and_deletion_only": true,
+    "no_exact_overlap_with_cv06_or_cv07": true,
+    "zero_edit_parity_receipts": true,
+    "signed_delivery_and_norm_receipts": true,
+    "learned_pilot_absent": true
+  },
+  "limits": "Development-only evidence. Independent replay checks recorded outcomes and exact overlap, not model execution or full orbit audit. Site and dose are jointly changed from CV-06. One random sham per root. Failed oracle gate at the tested site/dose does not rule out other repair mechanisms."
+}
