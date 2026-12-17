@@ -61,3 +61,14 @@ For subsequent intake, use `research/<theme>/PR#<number>/contents/`. Pull only t
 | state-transport | [#267](https://github.com/MoralityLabAI/BPD/pull/267) | [Contents](state-transport/PR%23267/contents/) | Exact original PR file set |
 | recurrent-geometry | [#322](https://github.com/MoralityLabAI/BPD/pull/322) | [Contents](recurrent-geometry/PR%23322/contents/) | Exact original PR file set |
 | recurrent-lenses | [#362](https://github.com/MoralityLabAI/BPD/pull/362) | [Contents](recurrent-lenses/PR%23362/contents/) | Exact original PR file set |
+| causal-quotients | [#90](https://github.com/MoralityLabAI/BPD/pull/90) | [Contents](causal-quotients/PR%2390/contents/) | Complete PR file set |
+| causal-quotients | [#99](https://github.com/MoralityLabAI/BPD/pull/99) | [Contents](causal-quotients/PR%2399/contents/) | Complete PR file set |
+| causal-quotients | [#109](https://github.com/MoralityLabAI/BPD/pull/109) | [Contents](causal-quotients/PR%23109/contents/) | Complete PR file set |
+| causal-quotients | [#115](https://github.com/MoralityLabAI/BPD/pull/115) | [Contents](causal-quotients/PR%23115/contents/) | Complete PR file set |
+| causal-quotients | [#119](https://github.com/MoralityLabAI/BPD/pull/119) | [Contents](causal-quotients/PR%23119/contents/) | Complete PR file set |
+| causal-quotients | [#123](https://github.com/MoralityLabAI/BPD/pull/123) | [Contents](causal-quotients/PR%23123/contents/) | Complete PR file set |
+| control-fixtures | [#266](https://github.com/MoralityLabAI/BPD/pull/266) | [Contents](control-fixtures/PR%23266/contents/) | Complete PR file set |
+| control-fixtures | [#327](https://github.com/MoralityLabAI/BPD/pull/327) | [Contents](control-fixtures/PR%23327/contents/) | Complete PR file set |
+| state-transport | [#342](https://github.com/MoralityLabAI/BPD/pull/342) | [Contents](state-transport/PR%23342/contents/) | Complete PR file set |
+| state-transport | [#343](https://github.com/MoralityLabAI/BPD/pull/343) | [Contents](state-transport/PR%23343/contents/) | Complete PR file set |
+| pocket-app-adapters | [#349](https://github.com/MoralityLabAI/BPD/pull/349) | [Contents](pocket-app-adapters/PR%23349/contents/) | Complete PR file set |
