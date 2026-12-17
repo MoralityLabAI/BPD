@@ -1,0 +1,54 @@
+name: BPD MLT-01 CPU replay
+
+on:
+  pull_request:
+    paths:
+      - 'research/molt/mlt01/**'
+      - '.github/workflows/bpd-mlt01-cpu.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-and-checkpoint-replay:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    env:
+      MOLT_SOURCE: /tmp/mlt01-upstream
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r research/molt/mlt01/requirements.txt
+      - name: Verify bundle and external source
+        run: |
+          python research/molt/mlt01/verify_bundle.py
+          python research/molt/mlt01/prepare_sources.py "$MOLT_SOURCE"
+      - name: Check task, attention, cache and intervention contracts
+        run: python -m unittest discover -s research/molt/mlt01 -p 'test_*.py' -v
+      - name: Replay all saved development checkpoints
+        run: |
+          cp -a research/molt/mlt01/results/pilot /tmp/mlt01-replay
+          set +e
+          python research/molt/mlt01/run_registered.py --output /tmp/mlt01-replay --workers 2 --replay
+          replay_exit=$?
+          set -e
+          python research/molt/mlt01/audit_replays.py --results /tmp/mlt01-replay
+          test "$replay_exit" -eq 1
+      - name: Archive checkpoint replay receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mlt01-cpu-replay
+          retention-days: 30
+          if-no-files-found: warn
+          path: |
+            /tmp/mlt01-replay/*/replay_receipt.json
+            /tmp/mlt01-replay/replay_logs/
+            /tmp/mlt01-replay/REPLAY_JOBS.json
+            /tmp/mlt01-replay/REPLAY_AUDIT.json
