@@ -28,5 +28,13 @@ Each entry keeps the original PR and commit beside its preserved experiment file
 | continual-learning | [#384](https://github.com/MoralityLabAI/BPD/pull/384) | [Contents](continual-learning/PR%23384/contents/) | Full PR-specific subtree |
 | continual-learning | [#385](https://github.com/MoralityLabAI/BPD/pull/385) | [Contents](continual-learning/PR%23385/contents/) | Full PR-specific subtree |
 | jesta | [#370](https://github.com/MoralityLabAI/BPD/pull/370) | [Contents](jesta/PR%23370/contents/) | Full PR-specific subtree |
+| dqc | [#368](https://github.com/MoralityLabAI/BPD/pull/368) | [Contents](dqc/PR%23368/contents/) | Full PR-specific contribution |
+| training-synthesis | [#366](https://github.com/MoralityLabAI/BPD/pull/366) | [Contents](training-synthesis/PR%23366/contents/) | Full PR-specific contribution |
+| relative-geometry | [#358](https://github.com/MoralityLabAI/BPD/pull/358) | [Contents](relative-geometry/PR%23358/contents/) | Full PR-specific contribution |
+| key-alignment | [#335](https://github.com/MoralityLabAI/BPD/pull/335) | [Contents](key-alignment/PR%23335/contents/) | Full PR-specific contribution |
+| steering-and-reward | [#292](https://github.com/MoralityLabAI/BPD/pull/292) | [Contents](steering-and-reward/PR%23292/contents/) | Full PR-specific contribution |
+| manifold | [#268](https://github.com/MoralityLabAI/BPD/pull/268) | [Contents](manifold/PR%23268/contents/) | Full PR-specific contribution |
+| binary-opd | [#245](https://github.com/MoralityLabAI/BPD/pull/245) | [Contents](binary-opd/PR%23245/contents/) | Full PR-specific contribution |
+| recurrent-memory | [#333](https://github.com/MoralityLabAI/BPD/pull/333) | [Contents](recurrent-memory/PR%23333/contents/) | Original work; stacked contributions indexed separately |
 
 For subsequent intake, use `research/<theme>/PR#<number>/contents/`. Pull only the contribution-specific files, pin the original Git commit, leave package imports and workflows unchanged, and keep large or restricted raw evidence at the approved source. Close an original open PR as superseded only after the main-branch copy accounts for the contribution and its scope; open scientific or integration gates remain open.
