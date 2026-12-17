@@ -1,0 +1,80 @@
+{
+  "schema": "BPD-THETA-02/registration-amendment/v1",
+  "id": "BPD-THETA-02",
+  "base_commit": "f1c0643560928f2f859a79f0de45b9b71df64fdb",
+  "branch": "research/bpd-theta02-functional",
+  "pr_number": 355,
+  "status": "DEVELOPMENT_PILOT_COMPLETED_GATE_BLOCKED",
+  "evidence": "native_theta200m_development_pilot_and_evalmath_preflight",
+  "original_registration_preserved": "REGISTRATION.json",
+  "original_registration_sha256": "f62a58bfd12b69909fbff5e2d458734879164d7ce63aa0a17aaec44986e448c3",
+  "amendments": [
+    {
+      "field": "resource.gpu_authorized",
+      "from": false,
+      "to": true,
+      "justification": "User-authorized bounded 6-hour local research session on Neon RTX 3050 (4 GB VRAM) under VRAMorama 3072 MiB lease, < 3.3 GB peak VRAM cap, < 80C target / 84.5C hard thermal stop, FP32 reference, CPU encoder offload, local checkpoints only, zero cloud spend, zero RTX 5080 usage."
+    },
+    {
+      "field": "split.root_ids_frozen",
+      "from": false,
+      "to": true,
+      "root_ledger_path": "receipts/phase_d/root_ledger.json",
+      "root_ledger_sha256": "ffb0656597bb300d997f0f0ef970008a7a971dcedeb02c80d996c2d52a5ab656",
+      "justification": "12 disjoint fit roots and 12 disjoint development roots derived from BPD-THETA-02-new namespace and verified collision-free before scoring. All historic confirmation cohorts remain sealed."
+    },
+    {
+      "field": "split.matched_sham_roots_for_95_95_executed",
+      "target": 59,
+      "executed": 0,
+      "justification": "Prioritized complete 12-fit + 12-dev Phase D, 5-gym Phase E, and k={4,16,64} + Specialist Decoder Phase F within the 6-hour wall-clock bound. EvalMath preflight ran honestly without an external 59-root sham bound and properly flagged sham_quantile_uncalibrated alongside pilot_effect_not_above_mechanistic_variation_floor."
+    },
+    {
+      "field": "phase_d.primary_task_and_candidate_bank",
+      "task": "sudoku_4x4",
+      "candidate_bank": "64 canonical paired-channel Theta latent coordinates spanning all 128 channels (coord g -> channels 2g, 2g+1); initial k=16, 10 optimizer steps, realized rel_frob=0.01",
+      "base_training_device_note": "Dev roots 0..3 trained tiny 26.7K-param base RecurrentCircuitNet weights on CUDA FP32; dev roots 4..11 trained base weights on 2-thread CPU FP32 for GPU thermal headroom. All Theta encoding/decoding and all 17 adaptation arms executed identically on CUDA FP32."
+    },
+    {
+      "field": "missing_local_checkpoints",
+      "missing": [
+        "pretrained_gpt2_small",
+        "baby_goblin_checkpoint"
+      ],
+      "mitigation": "Documented as blockers in receipts/CHECKPOINT_MANIFEST.json; trained local 4-layer UntiedTransformerControl and audited local 298K-param LoopedTransformers tied checkpoints (seeds 251/263/277)."
+    }
+  ],
+  "confirmation_authorized": false,
+  "sealed_cohorts_touched": false,
+  "evalmath_preflight_summary": {
+    "receipt": "receipts/phase_ef/evalmath_preflight_12dev.json",
+    "exit_code": 2,
+    "verdict": "TARGET_BELOW_EFFECT_FLOOR",
+    "statistical_gate": "BLOCKED",
+    "compute_allocation_verdict": "REDESIGN_INTERVENTION",
+    "mean_pilot_effect_pp": 0.0651,
+    "registered_delta_mech_pp": 10.0,
+    "clean_gross_corruption_pp": 1.2369,
+    "reasons": [
+      "sham_quantile_uncalibrated",
+      "target_below_mechanistic_variation_floor",
+      "pilot_effect_not_above_mechanistic_variation_floor",
+      "confirmation_underpowered"
+    ]
+  },
+  "evidence_receipts": {
+    "smoke_fixture": "smoke_receipt.json",
+    "checkpoint_manifest": "receipts/CHECKPOINT_MANIFEST.json",
+    "phase_a": "receipts/phase_a/phase_a_receipt.json",
+    "phase_bc": "receipts/phase_bc/phase_bc_receipt.json",
+    "phase_d": "receipts/phase_d/phase_d_receipt.json",
+    "phase_d_fit_atlas": "receipts/phase_d/fit_only_bpd_atlas.json",
+    "phase_ef": "receipts/phase_ef/phase_ef_receipt.json",
+    "evalmath_preflight": "receipts/phase_ef/evalmath_preflight_12dev.json",
+    "report": "RESULTS.md",
+    "native_theta_loaded": true,
+    "independent_fit_roots": 12,
+    "independent_dev_roots": 12,
+    "hosted_ci": "not_run"
+  }
+}
