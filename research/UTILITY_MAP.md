@@ -77,3 +77,5 @@ The [top-level research summary](../RESEARCH_SUMMARY.md) tracks LVMI-02's design
 - [PF-BPD-01](state-transport/PR%23262/): use fused-primal/native-tangent parity and a compute-matched extra-depth baseline before claiming local backward-credit benefit.
 - [Horizon-conditioned diagnostics](recurrent-geometry/PR%23191/): one-step leakage and closure do not certify multistep transport.
 - [Basil, Theta, and Voltron native evidence](native-models/README.md): pinned control outcomes and where each claim stops.
+
+[SUB-01](causal-quotients/PR%2384/) records the original gap between good clean KL and failed causal closure. [Selected live evidence lanes](remaining-evidence/README.md) lists controls worth reusing from PRs with checkpoint, replay, or scope dependencies.

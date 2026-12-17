@@ -84,3 +84,4 @@ For subsequent intake, use `research/<theme>/PR#<number>/contents/`. Pull only t
 | quantization-transfer | [#367](https://github.com/MoralityLabAI/BPD/pull/367) | [Contents](quantization-transfer/PR%23367/contents/) | Exact original PR file set |
 | recurrent-geometry | [#191](https://github.com/MoralityLabAI/BPD/pull/191) | [Contents](recurrent-geometry/PR%23191/contents/) | Exact original PR file set |
 | state-transport | [#262](https://github.com/MoralityLabAI/BPD/pull/262) | [Contents](state-transport/PR%23262/contents/) | Exact original PR file set |
+| causal-quotients | [#84](https://github.com/MoralityLabAI/BPD/pull/84) | [Contents](causal-quotients/PR%2384/contents/) | Exact original PR file set |
