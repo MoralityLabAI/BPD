@@ -1,0 +1,27 @@
+name: BPD-CL-01 CPU reference
+on:
+  pull_request:
+    paths:
+      - 'mechinterp/bpd/experiments/bpd_cl_01/**'
+      - '.github/workflows/bpd-cl-01.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test paired scoring
+        run: python mechinterp/bpd/experiments/bpd_cl_01/reference.py --self-test
+      - name: Test cap replay accounting
+        run: python mechinterp/bpd/experiments/bpd_cl_01/cap_replay.py --self-test
+      - name: Generate deterministic development fixture
+        run: |
+          python mechinterp/bpd/experiments/bpd_cl_01/reference.py > /tmp/bpd-cl-01-first.json
+          python mechinterp/bpd/experiments/bpd_cl_01/reference.py > /tmp/bpd-cl-01-second.json
+          cmp /tmp/bpd-cl-01-first.json /tmp/bpd-cl-01-second.json
