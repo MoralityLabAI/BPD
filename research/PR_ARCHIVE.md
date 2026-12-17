@@ -13,5 +13,11 @@ Each entry keeps the original PR and commit beside its preserved experiment file
 | fiber-certificates | [#405](https://github.com/MoralityLabAI/BPD/pull/405) | [Contents](fiber-certificates/PR%23405/contents/) | Complete experiment subtree |
 | recurrent-memory | [#334](https://github.com/MoralityLabAI/BPD/pull/334) | [Contents](recurrent-memory/PR%23334/contents/) | Complete experiment subtree |
 | recurrent-geometry | [#361](https://github.com/MoralityLabAI/BPD/pull/361) | [Contents](recurrent-geometry/PR%23361/contents/) | Complete experiment subtree |
+| switching-and-planning | [#276](https://github.com/MoralityLabAI/BPD/pull/276) | [Contents](switching-and-planning/PR%23276/contents/) | Full PR-specific subtree |
+| sparse-adaptive-routing | [#193](https://github.com/MoralityLabAI/BPD/pull/193) | [Contents](sparse-adaptive-routing/PR%23193/contents/) | Full PR-specific subtree |
+| continual-learning | [#371](https://github.com/MoralityLabAI/BPD/pull/371) | [Contents](continual-learning/PR%23371/contents/) | Full PR-specific subtree |
+| continual-learning | [#392](https://github.com/MoralityLabAI/BPD/pull/392) | [Contents](continual-learning/PR%23392/contents/) | Full PR-specific subtree |
+| continual-learning | [#395](https://github.com/MoralityLabAI/BPD/pull/395) | [Contents](continual-learning/PR%23395/contents/) | Full PR-specific subtree |
+| continual-learning | [#397](https://github.com/MoralityLabAI/BPD/pull/397) | [Contents](continual-learning/PR%23397/contents/) | Full PR-specific subtree |
 
 For subsequent intake, use `research/<theme>/PR#<number>/contents/`. Pull only the contribution-specific files, pin the original Git commit, leave package imports and workflows unchanged, and keep large or restricted raw evidence at the approved source. Close an original open PR as superseded only after the main-branch copy accounts for the contribution and its scope; open scientific or integration gates remain open.
