@@ -84,7 +84,7 @@ def check_certificate_files(model_path: Path, transport_path: Path, cert_dir: Pa
     return receipt
 
 
-def replay(bundle: Path, lean: str, timeout: int = 600, jobs: int = 4) -> dict:
+def replay(bundle: Path, lean: str, timeout: int = 600, jobs: int = 4, lean_threads: int | None = 1) -> dict:
     if jobs < 1:
         raise ValueError("jobs must be positive")
     manifest = verify_manifest(bundle)
@@ -106,6 +106,7 @@ def replay(bundle: Path, lean: str, timeout: int = 600, jobs: int = 4) -> dict:
                 lean,
                 timeout=timeout,
                 include_2visit=bool(archived.get("include_2visit")),
+                lean_threads=lean_threads,
             )
             compare_keys = (
                 "status", "kernel_checked", "model_sha256", "transport_spec_sha256",

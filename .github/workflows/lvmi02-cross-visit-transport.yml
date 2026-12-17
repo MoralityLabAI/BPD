@@ -1,0 +1,63 @@
+name: LVMI02 cross-visit transport certificates
+
+on:
+  push:
+    paths:
+      - 'research/lean_mechinterp/lvmi02/**'
+      - '.github/workflows/lvmi02-cross-visit-transport.yml'
+  pull_request:
+    paths:
+      - 'research/lean_mechinterp/lvmi02/**'
+      - '.github/workflows/lvmi02-cross-visit-transport.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install CPU runtime and pinned Lean 4.19.0
+        run: |
+          python -m pip install torch==2.5.1 numpy --index-url https://download.pytorch.org/whl/cpu
+          curl --fail --location --retry 3 https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst -o /tmp/lvmi02-lean.tar.zst
+          tar --zstd -xf /tmp/lvmi02-lean.tar.zst -C /tmp
+          echo '/tmp/lean-4.19.0-linux/bin' >> "$GITHUB_PATH"
+      - name: Run unit, parity, sham-dose, EvalMath, and Lean tamper tests
+        run: |
+          set -o pipefail
+          LEAN=/tmp/lean-4.19.0-linux/bin/lean python -m unittest discover -s research/lean_mechinterp/lvmi02/tests -v 2>&1 | tee /tmp/lvmi02-tests.log
+      - name: Verify EvalMath --report --strict preserves exit code 2
+        run: |
+          set +e
+          python research/lean_mechinterp/lvmi02/preflight.py \
+            --summary research/lean_mechinterp/lvmi02/results/development_summary.json \
+            --out /tmp/lvmi02-preflight
+          rc=$?
+          set -e
+          echo "EvalMath preflight exit code: $rc"
+          test "$rc" -eq 2
+      - name: Verify SHA-256 manifest and rebuild all archived Lean 4.19.0 certificates
+        run: |
+          python research/lean_mechinterp/lvmi02/replay.py \
+            --lean /tmp/lean-4.19.0-linux/bin/lean \
+            --jobs 4 \
+            --timeout 900 \
+            --out /tmp/lvmi02-replay.json
+      - name: Upload replay receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lvmi02-replay-${{ github.run_id }}
+          path: |
+            /tmp/lvmi02-tests.log
+            /tmp/lvmi02-replay.json
+            /tmp/lvmi02-preflight/receipt.json
+          if-no-files-found: warn
+          retention-days: 30

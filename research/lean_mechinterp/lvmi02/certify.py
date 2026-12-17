@@ -455,6 +455,12 @@ def render_certificate(
         "  ((List.range lgs.length).zip (lgs.zip tgts)).filterMap fun (i, (lg, y)) =>\n"
         "    if argmax4 lg != y then some i else none"
     )
+    def chain_cons(lemmas: list[str]) -> str:
+        acc = "rfl"
+        for lem in reversed(lemmas):
+            acc = f"list_eq_cons {lem} ({acc})"
+        return acc
+
     for def_name, tbl_name, wrong_name, exprs, lemmas, expected, tgts, wrong in (
         ("cleanLogitsTable", "clean_logit_table", "clean_wrong_exact", clean_exprs, [f"clean_{i}" for i in range(20)], tables["clean_logits"], tables["clean_targets"], tables["clean_wrong_indices"]),
         ("v1PosLogitsTable", "v1_pos_logit_table", "v1_pos_wrong_exact", v1p_exprs, [f"v1p_{i}" for i in range(24)], tables["v1_pos_logits"], tables["v1_pos_targets"], tables["v1_pos_wrong_indices"]),
@@ -465,9 +471,8 @@ def render_certificate(
         ("bundleV1LogitsTable", "bundle_v1_logit_table", "bundle_v1_wrong_exact", bv1_exprs, [f"bundle_v1_{i}" for i in range(20)], tables["bundle_v1_logits"], tables["bundle_v1_targets"], tables["bundle_v1_wrong_indices"]),
     ):
         lhs = "[" + ", ".join(exprs) + "]"
-        rw_list = ", ".join(lemmas)
         lines.append(f"def {def_name} : List Vec := {lhs}")
-        lines.append(f"theorem {tbl_name} : {def_name} = {lean_lit(expected)} := by\n  unfold {def_name}\n  simp only [{rw_list}]")
+        lines.append(f"theorem {tbl_name} : {def_name} = {lean_lit(expected)} := {chain_cons(lemmas)}")
         lines.append(f"theorem {wrong_name} : wrongIndices {def_name} {lean_lit(tgts)} = {lean_lit(wrong)} := by\n  rw [{tbl_name}]\n  rfl")
 
     lines.append(
@@ -494,9 +499,8 @@ def render_certificate(
             for (s0, nu, op1) in V1_CANONICAL_4 for op2 in LEAN_DEV_OPS
         ]
         lhs2 = "[" + ", ".join(c2_exprs) + "]"
-        rw2 = ", ".join(f"clean_2v_{i}" for i in range(20))
         lines.append(f"def clean2vLogitsTable : List Vec := {lhs2}")
-        lines.append(f"theorem clean_2v_logit_table : clean2vLogitsTable = {lean_lit(tables['clean_2v_logits'])} := by\n  unfold clean2vLogitsTable\n  simp only [{rw2}]")
+        lines.append(f"theorem clean_2v_logit_table : clean2vLogitsTable = {lean_lit(tables['clean_2v_logits'])} := {chain_cons([f'clean_2v_{i}' for i in range(20)])}")
         lines.append(f"theorem clean_2v_wrong_exact : wrongIndices clean2vLogitsTable {lean_lit(tables['clean_2v_targets'])} = {lean_lit(tables['clean_2v_wrong_indices'])} := by\n  rw [clean_2v_logit_table]\n  rfl")
         required.extend(["clean_2v_logit_table", "clean_2v_wrong_exact"])
 
@@ -532,6 +536,7 @@ def certify_model(
     *,
     timeout: int = 600,
     include_2visit: bool = False,
+    lean_threads: int | None = None,
 ) -> dict[str, Any]:
     model_path = Path(model_path).resolve()
     transport_spec_path = Path(transport_spec_path).resolve()
@@ -608,8 +613,11 @@ def certify_model(
     olean_path = output_dir / "Checked.olean"
     if olean_path.exists():
         olean_path.unlink()
-    command = [str(executable_path), "-o", str(olean_path), str(source_path)]
-    receipt["command"] = [Path(lean_executable).name, "-o", "Checked.olean", "Certificate.lean"]
+    command = [str(executable_path)]
+    if lean_threads is not None:
+        command.extend(["-j", str(lean_threads)])
+    command.extend(["-o", str(olean_path), str(source_path)])
+    receipt["command"] = [Path(lean_executable).name] + (["-j", str(lean_threads)] if lean_threads is not None else []) + ["-o", "Checked.olean", "Certificate.lean"]
     try:
         receipt["executable_sha256"] = file_sha256(executable_path)
         ver = subprocess.run([str(executable_path), "--version"], cwd=output_dir, env=env,

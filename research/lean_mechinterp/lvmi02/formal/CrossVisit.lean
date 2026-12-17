@@ -91,17 +91,31 @@ structure Model where
   tied : Bool
   deriving DecidableEq, Repr
 
-def dot (w x : Vec) : Int :=
-  (w.zipWith (fun a b => a * b) x).foldl (fun a b => a + b) 0
+def dotGo (acc : Int) : Vec → Vec → Int
+  | a :: as, b :: bs => dotGo (acc + a * b) as bs
+  | _, _ => acc
+
+def dot (w x : Vec) : Int := dotGo 0 w x
 
 def affine (scale : Int) (weights : List Vec) (bias x : Vec) : Vec :=
-  weights.zipWith (fun w b => dot w x / scale + b) bias
+  match weights, bias with
+  | w :: ws, b :: bs => (dotGo 0 w x / scale + b) :: affine scale ws bs x
+  | _, _ => []
 
-def add (x y : Vec) : Vec := x.zipWith (fun a b => a + b) y
+def add : Vec → Vec → Vec
+  | a :: as, b :: bs => (a + b) :: add as bs
+  | _, _ => []
 
 def tokenMean (xs : State) : Vec :=
-  (List.range 8).map fun j =>
-    ((xs.map (fun x => x[j]?.getD 0)).foldl (fun a b => a + b) 0) / 4
+  match xs with
+  | [t0, t1, t2, t3] => (add (add t0 t1) (add t2 t3)).map (· / 4)
+  | _ =>
+    (List.range 8).map fun j =>
+      ((xs.map (fun x => x[j]?.getD 0)).foldl (fun a b => a + b) 0) / 4
+
+theorem list_eq_cons {α : Type} {a b : α} {as bs : List α} (h1 : a = b) (h2 : as = bs) :
+    a :: as = b :: bs := by
+  rw [h1, h2]
 
 def blockToken (scale : Int) (p : Block) (att token : Vec) : Vec :=
   let r := add token att
