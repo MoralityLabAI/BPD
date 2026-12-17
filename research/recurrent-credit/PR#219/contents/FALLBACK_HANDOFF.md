@@ -1,0 +1,5 @@
+# TRMP-GYM-14 and HybridTRMLDT handoff
+
+The remaining mixed-SAT native fallback, stopping and phase-hint controls are complete as exploratory runs. The runnable standalone CPU gym, report, frozen policy and local-agent prompt are staged in [HybridTRMLDT PR #55](https://github.com/MoralityLabAI/HybridTRMLDT/pull/55). See `research_gym/benchmarks/trmp_ldt_fallback/RESEARCH_REPORT.md` there.
+
+624 fresh unconditioned formulas (349 SAT, 275 UNSAT), 24 independent roots, 3972 checked SAT assignment records and 432 second-backend verdict checks. Native selected direct mean 4.1361 ms versus tuned static hybrid 3.4731 ms; p95 15.3791 versus 15.7360 ms. Learned stopping and phase hints do not consistently improve the strongest static comparator. The gym rebuilt cleanly; six contract tests passed, all 36 smoke episodes completed. Full historical scripts and raw receipts supplied in the chat archive. Native TRMP/BPD integration, hard solver timeouts, proof-checked large UNSAT, structured-family confirmation, GDK integration and corpus admission remain open. Reserved 610000..610063 and ARG-03-N untouched. REDESIGN_OR_PILOT_ONLY for learned stopping.
