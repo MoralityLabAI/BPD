@@ -72,3 +72,5 @@ For subsequent intake, use `research/<theme>/PR#<number>/contents/`. Pull only t
 | state-transport | [#342](https://github.com/MoralityLabAI/BPD/pull/342) | [Contents](state-transport/PR%23342/contents/) | Complete PR file set |
 | state-transport | [#343](https://github.com/MoralityLabAI/BPD/pull/343) | [Contents](state-transport/PR%23343/contents/) | Complete PR file set |
 | pocket-app-adapters | [#349](https://github.com/MoralityLabAI/BPD/pull/349) | [Contents](pocket-app-adapters/PR%23349/contents/) | Complete PR file set |
+| state-transport | [#221](https://github.com/MoralityLabAI/BPD/pull/221) | [Contents](state-transport/PR%23221/contents/) | Exact original PR file set |
+| switching-and-planning | [#286](https://github.com/MoralityLabAI/BPD/pull/286) | [Contents](switching-and-planning/PR%23286/contents/) | Exact original PR file set |

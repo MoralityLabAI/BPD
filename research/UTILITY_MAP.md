@@ -51,3 +51,5 @@ The [dedicated Goose directory](../Goose/README.md) stages BPD Kit for a future 
 | pocket-app-adapters | [#349](pocket-app-adapters/PR%23349/): PocketTl0n dual-loop and action-readout BPD adapters | Strong readout/logit effects did not flip actions in PTL-05. This is a BPD adapter, not the distributable PocketTl0n app. Cross-repo draft remains open. |
 
 For a three-visit extension, use the independently fitted wrong-clock control before attributing an aligned-patch gain to the clock. Match both donor and recipient suffixes and exclude trivial token replacement before judging state transport. The [PocketTl0n adapter](pocket-app-adapters/PR%23349/) is reusable alongside the app work, but this archive does not stage or publish that app.
+
+The [top-level research summary](../RESEARCH_SUMMARY.md) tracks LVMI-02's design evidence and the distinction between antecedent results and the proposed extension. The [SW-ROTATE staged index](switching-and-planning/PR%23286/) separates the larger cumulative switching and exact-planning stack by experiment.

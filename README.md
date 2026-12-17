@@ -1,3 +1,5 @@
+[Research summary: LVMI-02 and cross-visit controls](RESEARCH_SUMMARY.md)
+
 # BPD: method families and tournament
 
 | Family | Focus | Entry point |
