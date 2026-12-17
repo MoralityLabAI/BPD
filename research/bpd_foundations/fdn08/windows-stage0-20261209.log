@@ -1,0 +1,31 @@
+python -m unittest research.bpd_foundations.fdn08.test_audit_saved -v
+test_algebra (research.bpd_foundations.fdn08.test_audit_saved.AuditTests.test_algebra) ... ok
+test_fidelity_distinct_from_task (research.bpd_foundations.fdn08.test_audit_saved.AuditTests.test_fidelity_distinct_from_task) ... ok
+test_invalid_logits (research.bpd_foundations.fdn08.test_audit_saved.AuditTests.test_invalid_logits) ... ok
+test_wrong_bit_reset_corruption (research.bpd_foundations.fdn08.test_audit_saved.AuditTests.test_wrong_bit_reset_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.008s
+
+OK
+Exit code: 0
+
+python -m research.bpd_foundations.fdn08.audit_saved --run fdn06 --local-root "D:\Codex\fdn06-20261208" --out "<scratch>\fdn08-fdn06-audit.json"
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "<BPD-checkout>\research\bpd_foundations\fdn08\audit_saved.py", line 151, in <module>
+    main()
+  File "<BPD-checkout>\research\bpd_foundations\fdn08\audit_saved.py", line 144, in main
+    report=audit(a.local_root,pinned,a.run)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<BPD-checkout>\research\bpd_foundations\fdn08\audit_saved.py", line 87, in audit
+    main = read_json(verify(f"{run}/receipt.json"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<BPD-checkout>\research\bpd_foundations\fdn08\audit_saved.py", line 84, in verify
+    need(p.is_file() and p.stat().st_size==entry["bytes"] and
+  File "<BPD-checkout>\research\bpd_foundations\fdn08\audit_saved.py", line 16, in need
+    raise ValueError(message)
+ValueError: manifest mismatch: fdn06/receipt.json
+Exit code: 1
+Audit report produced: false

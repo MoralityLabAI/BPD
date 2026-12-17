@@ -1,0 +1,79 @@
+{
+  "date": "2026-12-09",
+  "status": "BLOCKED_RAW_AND_NATIVE_REPLAY",
+  "scope": "Windows CPU synthetic tests and first saved-logit input gate",
+  "repository": "MoralityLabAI/BPD",
+  "branch": "research/bpd-foundations-fdn08",
+  "tested_commit": "9ef2befde4ef3ee57afe96047f352426a13731aa",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "numpy": "2.5.4",
+    "cuda_visible_devices": "-1"
+  },
+  "source": {
+    "byte_parity_with_pinned_git_blobs": true,
+    "audit_saved.py": {
+      "git_blob_sha1": "3b8a4c1c5e38f6bb006c8e3eeb0f04bf404f4b04",
+      "sha256": "c35cfeaaa7affa73d74af34893bbd2a79e2ad654c2b67ff63edec566db496512"
+    },
+    "test_audit_saved.py": {
+      "git_blob_sha1": "615ec0e697a68915556ec49a2fd61270e007f964",
+      "sha256": "26e3ecc2e7dd4a9fe63cce79da176067401163ee4729e4d59e5cdda0720c8cd7"
+    },
+    "PROTOCOL.md": {
+      "git_blob_sha1": "704b6299c2104a8cfd901cb0f8957482a3517dae",
+      "sha256": "2c225a991f28fa41c8c18f3fc3ca27bc82ea0feb776c8f31d5cbb426e6b1c498"
+    }
+  },
+  "pinned_manifest_sha256": {
+    "fdn06/results/raw-manifest.json": "7b76afa35ede5de9c85f77ced9b8f022b910107753b78bc7106cbda9cd61962b",
+    "fdn07/results/raw-manifest.json": "fb66445da55a6146796b135d9bdbdf57c0da165ce6d4f14bffd48fb167db43f7"
+  },
+  "synthetic_tests": {
+    "argv": ["python", "-m", "unittest", "research.bpd_foundations.fdn08.test_audit_saved", "-v"],
+    "exit": 0,
+    "passed": 4,
+    "seconds": 0.008
+  },
+  "fdn06_saved_logit_audit": {
+    "argv": ["python", "-m", "research.bpd_foundations.fdn08.audit_saved", "--run", "fdn06", "--local-root", "D:\\Codex\\fdn06-20261208", "--out", "<scratch>\\fdn08-fdn06-audit.json"],
+    "exit": 1,
+    "report_created": false,
+    "original_or_replay_npz_opened": 0,
+    "roots_scored": 0,
+    "error": "ValueError: manifest mismatch: fdn06/receipt.json",
+    "failed_manifest_entry": {
+      "path": "fdn06/receipt.json",
+      "original_local_file_present": false,
+      "expected_bytes": 136160,
+      "expected_sha256": "25f0a54c05b8541c09da3992f07c91102ff4bdcfa95916e55cfa4da348ada0e0"
+    }
+  },
+  "fdn07_saved_logit_audit": {
+    "status": "skipped_after_fdn06_stop",
+    "registered_local_root": "D:\\Codex\\fdn07-20261208",
+    "registered_local_root_present": false,
+    "roots_scored": 0
+  },
+  "native_replay": {
+    "status": "unreached_after_saved_logit_gate",
+    "historical_root_checkpoints_or_states_located": false,
+    "roots_attempted": 0,
+    "full_swap_positive_control": "never_run",
+    "actual_donor_fidelity": null,
+    "donor_assignments_changed": false
+  },
+  "fresh_root_inventory": "unreached",
+  "cuts_and_frozen_candidate": "never_run",
+  "numerical_evalmath_preflight": "never_run",
+  "training_runs": 0,
+  "protected_data_access": false,
+  "gpu_used": false,
+  "paid_compute_used": false,
+  "published_log": {
+    "path": "windows-stage0-20261209.log",
+    "sha256": "90df4fed29afa0122ae863f759b41da10dc41e229afc59ea31d65181a81b5009",
+    "normalization": "absolute checkout path replaced with <BPD-checkout>, output path shown as <scratch>, LF line endings"
+  }
+}
