@@ -19,8 +19,8 @@ Each entry keeps the original PR and commit beside its preserved experiment file
 | continual-learning | [#392](https://github.com/MoralityLabAI/BPD/pull/392) | [Contents](continual-learning/PR%23392/contents/) | Full PR-specific subtree |
 | continual-learning | [#395](https://github.com/MoralityLabAI/BPD/pull/395) | [Contents](continual-learning/PR%23395/contents/) | Full PR-specific subtree |
 | continual-learning | [#397](https://github.com/MoralityLabAI/BPD/pull/397) | [Contents](continual-learning/PR%23397/contents/) | Full PR-specific subtree |
-| continual-learning | [#389](https://github.com/MoralityLabAI/BPD/pull/389) | [Contents](continual-learning/PR%23389/contents/) | Partial; raw archive remains at source |
-| continual-learning | [#393](https://github.com/MoralityLabAI/BPD/pull/393) | [Contents](continual-learning/PR%23393/contents/) | Partial; raw archive remains at source |
+| continual-learning | [#389](https://github.com/MoralityLabAI/BPD/pull/389) | [Contents](continual-learning/PR%23389/contents/) | Complete, with original development receipt archive |
+| continual-learning | [#393](https://github.com/MoralityLabAI/BPD/pull/393) | [Contents](continual-learning/PR%23393/contents/) | Complete, with original development receipt archive |
 | continual-learning | [#373](https://github.com/MoralityLabAI/BPD/pull/373) | [Contents](continual-learning/PR%23373/contents/) | Full PR-specific subtree |
 | continual-learning | [#378](https://github.com/MoralityLabAI/BPD/pull/378) | [Contents](continual-learning/PR%23378/contents/) | Full PR-specific subtree |
 | continual-learning | [#380](https://github.com/MoralityLabAI/BPD/pull/380) | [Contents](continual-learning/PR%23380/contents/) | Full PR-specific subtree |
@@ -40,5 +40,11 @@ Each entry keeps the original PR and commit beside its preserved experiment file
 | flow-maps | [#282](https://github.com/MoralityLabAI/BPD/pull/282) | [Contents](flow-maps/PR%23282/contents/) | Exact PR-specific source |
 | recurrent-credit | [#219](https://github.com/MoralityLabAI/BPD/pull/219) | [Contents](recurrent-credit/PR%23219/contents/) | Exact PR-specific source |
 | intervention-specs | [#192](https://github.com/MoralityLabAI/BPD/pull/192) | [Contents](intervention-specs/PR%23192/contents/) | Full protocol; unexecuted |
+| ldt-composition | [#207](https://github.com/MoralityLabAI/BPD/pull/207) | [Contents](ldt-composition/PR%23207/contents/) | Full PR-specific subtree |
+| ldt-composition | [#205](https://github.com/MoralityLabAI/BPD/pull/205) | [Contents](ldt-composition/PR%23205/contents/) | Full PR-specific subtree |
+| ldt-composition | [#204](https://github.com/MoralityLabAI/BPD/pull/204) | [Contents](ldt-composition/PR%23204/contents/) | Full PR-specific subtree |
+| ldt-composition | [#202](https://github.com/MoralityLabAI/BPD/pull/202) | [Contents](ldt-composition/PR%23202/contents/) | Full PR-specific subtree |
+| ldt-composition | [#199](https://github.com/MoralityLabAI/BPD/pull/199) | [Contents](ldt-composition/PR%23199/contents/) | Full PR-specific subtree |
+| ldt-composition | [#196](https://github.com/MoralityLabAI/BPD/pull/196) | [Contents](ldt-composition/PR%23196/contents/) | Full PR-specific subtree |
 
 For subsequent intake, use `research/<theme>/PR#<number>/contents/`. Pull only the contribution-specific files, pin the original Git commit, leave package imports and workflows unchanged, and keep large or restricted raw evidence at the approved source. Close an original open PR as superseded only after the main-branch copy accounts for the contribution and its scope; open scientific or integration gates remain open.
