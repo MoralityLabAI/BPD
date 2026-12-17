@@ -48,3 +48,11 @@ Each entry keeps the original PR and commit beside its preserved experiment file
 | ldt-composition | [#196](https://github.com/MoralityLabAI/BPD/pull/196) | [Contents](ldt-composition/PR%23196/contents/) | Full PR-specific subtree |
 
 For subsequent intake, use `research/<theme>/PR#<number>/contents/`. Pull only the contribution-specific files, pin the original Git commit, leave package imports and workflows unchanged, and keep large or restricted raw evidence at the approved source. Close an original open PR as superseded only after the main-branch copy accounts for the contribution and its scope; open scientific or integration gates remain open.
+| causal-optimizers | [#227](https://github.com/MoralityLabAI/BPD/pull/227) | [Contents](causal-optimizers/PR%23227/contents/) | Exact original PR file set |
+| causal-optimizers | [#228](https://github.com/MoralityLabAI/BPD/pull/228) | [Contents](causal-optimizers/PR%23228/contents/) | Exact original PR file set |
+| causal-optimizers | [#230](https://github.com/MoralityLabAI/BPD/pull/230) | [Contents](causal-optimizers/PR%23230/contents/) | Exact original PR file set |
+| recurrent-geometry | [#234](https://github.com/MoralityLabAI/BPD/pull/234) | [Contents](recurrent-geometry/PR%23234/contents/) | Exact original PR file set |
+| recurrent-lenses | [#251](https://github.com/MoralityLabAI/BPD/pull/251) | [Contents](recurrent-lenses/PR%23251/contents/) | Exact original PR file set |
+| recurrent-lenses | [#259](https://github.com/MoralityLabAI/BPD/pull/259) | [Contents](recurrent-lenses/PR%23259/contents/) | Exact original PR file set |
+| causal-optimizers | [#272](https://github.com/MoralityLabAI/BPD/pull/272) | [Contents](causal-optimizers/PR%23272/contents/) | Exact original PR file set |
+| state-transport | [#273](https://github.com/MoralityLabAI/BPD/pull/273) | [Contents](state-transport/PR%23273/contents/) | Exact original PR file set |
