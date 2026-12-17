@@ -1,0 +1,487 @@
+{
+  "schema": "BASIL-THETA-01/training-run-receipt/v1",
+  "run_name": "theta_core_coda_16win_v4",
+  "arm_type": "theta_latent",
+  "target_preset": "core_coda_16win",
+  "target_keys": [
+    "backbone.layers.6.attn_out.weight",
+    "backbone.layers.13.attn_out.weight"
+  ],
+  "hyperparams": {
+    "steps": 20,
+    "eval_every": 10,
+    "lr": 0.0085,
+    "warmup_steps": 3,
+    "anchor_wd": 0.0,
+    "grad_clip": 1.0,
+    "per_primary": 6,
+    "per_aux": 2,
+    "answer_weight": 1.8,
+    "pad_weight": 0.05,
+    "use_shell": false,
+    "stratified_t": true,
+    "resume_ckpt": null,
+    "seed": 20261212
+  },
+  "bridge_meta": {
+    "target_keys": [
+      "backbone.layers.6.attn_out.weight",
+      "backbone.layers.13.attn_out.weight"
+    ],
+    "total_target_params": 8388608,
+    "n_windows": 16,
+    "total_valid_tokens": 32768,
+    "total_latent_floats": 4194304,
+    "padding_fraction": 0.0,
+    "compression_ratio_raw": 2.0,
+    "encode_cpu_s": 6.547,
+    "lape_mode": "auto",
+    "lape_audit": {
+      "mode": "auto",
+      "n_keys": 2,
+      "published_exact_hits": 0,
+      "translated_hits": 2,
+      "bridge_sha256": "455535911cadef6f62bda3e8eba0ddd27b9bb7ffa26e7812c8534d8ddf466a67"
+    },
+    "use_shell": false,
+    "raw_recon_rel_frob": {
+      "backbone.layers.6.attn_out.weight": 0.67317,
+      "backbone.layers.13.attn_out.weight": 0.676633
+    }
+  },
+  "dataset_manifest": {
+    "schema": "BASIL-THETA-01/disjoint-dataset-manifest/v1",
+    "confirmatory_reserved_sealed_count": 118,
+    "confirmatory_reserved_touched": false,
+    "gauntlet_dev_excluded_from_train_val": true,
+    "train_counts": {
+      "algorithmic_fsm_nothink": 96,
+      "boolean_world_repair": 48,
+      "lean_proof_step": 96,
+      "storyworld_hidden_state": 96
+    },
+    "val_counts": {
+      "lean_proof_step": 16,
+      "storyworld_hidden_state": 16,
+      "algorithmic_fsm_nothink": 16
+    },
+    "test_counts": {
+      "lean_proof_step": 32,
+      "storyworld_hidden_state": 32,
+      "algorithmic_fsm_nothink": 32
+    },
+    "prompt_collisions_train_vs_all_eval": 0,
+    "prompt_collisions_val_vs_test_or_dev": 0
+  },
+  "vramorama_lease": {
+    "lease_id": "67269221",
+    "ledger": {
+      "adapter": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "total_mib": 3962,
+      "used_mib": 4,
+      "reserved_mib": 3072,
+      "headroom_mib": 512,
+      "available_mib": 374,
+      "unleased_mib": 0,
+      "spilled": [],
+      "power": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "draw_w": 9.367,
+        "enforced_limit_w": 45,
+        "default_limit_w": 60,
+        "util_pct": 0,
+        "capped": false,
+        "clock_events": [
+          "gpu_idle"
+        ],
+        "read_at": 1797109503.451
+      },
+      "leases": [
+        {
+          "id": "67269221",
+          "state": "admitted",
+          "vram_mib": 3072,
+          "owner": "basil-theta01-v4",
+          "session": null,
+          "cmd": "C:\\Users\\patri\\Documents\\Codex\\2026-12-08\\dory-rlt-gpu-01-goal-train\\work\\cuda-env\\Scripts\\python.exe -m research.bpd_foundations.basil_theta01.train_basil_theta --run-name theta_core_coda_16win_v4 --arm-type theta_latent --target-preset core_coda_16win --steps 20 --eval-every 10 --val-limit 16 --lr 0.0085 --warmup-steps 3 --anchor-wd 0.0 --grad-clip 1.0 --per-primary 6 --per-aux 2 --answer-weight 1.8 --pad-weight 0.05 --stratified-t --window-pace-s 0.45 --out research\\bpd_foundations\\basil_theta01\\results\\train_theta_core_coda_16win_v4.json",
+          "cwd": "C:\\Users\\patri\\.gemini\\antigravity\\scratch\\BPD-basil-theta01",
+          "runner_pid": 20528,
+          "runner_started": "134415830826411894",
+          "job_pid": 9348,
+          "job_started": "134415830993580848",
+          "created": 1797109482.669,
+          "admitted_at": 1797109499.356,
+          "after": [],
+          "deferred": false,
+          "renewed_at": null,
+          "pending_secs": 600,
+          "tagged": [],
+          "lapse_logged": false,
+          "using_mib": 0,
+          "reservation_lapsed": false,
+          "reservation": "held",
+          "pending_left_secs": null,
+          "legacy_ledger": false
+        }
+      ]
+    }
+  },
+  "best_step": 10,
+  "best_val_mean_acc_pct": 29.17,
+  "best_ckpt_path": "C:\\Users\\patri\\.gemini\\antigravity\\scratch\\basil-theta01-runs\\theta_core_coda_16win_v4\\best_ckpt.pt",
+  "step_logs": [
+    {
+      "step": 1,
+      "lr": 0.002833,
+      "mean_loss": 1.88035,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 1.493,
+        "boolean_world_repair": 2.0864,
+        "lean_proof_step": 2.8305,
+        "storyworld_hidden_state": 1.2488
+      },
+      "mean_corrupted_tok_acc": 0.6756,
+      "g_w_norm": 1.52157,
+      "opt_grad_norm": 0.12424,
+      "z_shift_rms": 0.002812,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.00568,
+        "backbone.layers.13.attn_out.weight": 0.0057
+      },
+      "basil_s": 51.39,
+      "opt_decode_s": 128.24,
+      "step_s": 179.64
+    },
+    {
+      "step": 2,
+      "lr": 0.005667,
+      "mean_loss": 2.21174,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 1.2335,
+        "boolean_world_repair": 3.0844,
+        "lean_proof_step": 3.5708,
+        "storyworld_hidden_state": 1.5401
+      },
+      "mean_corrupted_tok_acc": 0.6472,
+      "g_w_norm": 1.26362,
+      "opt_grad_norm": 0.10864,
+      "z_shift_rms": 0.006922,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.01356,
+        "backbone.layers.13.attn_out.weight": 0.01483
+      },
+      "basil_s": 51.09,
+      "opt_decode_s": 137.79,
+      "step_s": 188.89
+    },
+    {
+      "step": 3,
+      "lr": 0.0085,
+      "mean_loss": 2.01704,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 1.9923,
+        "boolean_world_repair": 1.9853,
+        "lean_proof_step": 3.0429,
+        "storyworld_hidden_state": 1.0264
+      },
+      "mean_corrupted_tok_acc": 0.6539,
+      "g_w_norm": 1.21321,
+      "opt_grad_norm": 0.10533,
+      "z_shift_rms": 0.012748,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.02451,
+        "backbone.layers.13.attn_out.weight": 0.02838
+      },
+      "basil_s": 53.65,
+      "opt_decode_s": 131.39,
+      "step_s": 185.06
+    },
+    {
+      "step": 4,
+      "lr": 0.0085,
+      "mean_loss": 1.40899,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 1.1168,
+        "boolean_world_repair": 0.9605,
+        "lean_proof_step": 2.2631,
+        "storyworld_hidden_state": 0.9965
+      },
+      "mean_corrupted_tok_acc": 0.731,
+      "g_w_norm": 0.85472,
+      "opt_grad_norm": 0.07023,
+      "z_shift_rms": 0.018031,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.03437,
+        "backbone.layers.13.attn_out.weight": 0.04079
+      },
+      "basil_s": 54.45,
+      "opt_decode_s": 141.5,
+      "step_s": 195.97
+    },
+    {
+      "step": 5,
+      "lr": 0.008438,
+      "mean_loss": 1.44512,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.7402,
+        "boolean_world_repair": 1.9869,
+        "lean_proof_step": 2.4062,
+        "storyworld_hidden_state": 1.0084
+      },
+      "mean_corrupted_tok_acc": 0.7069,
+      "g_w_norm": 0.98774,
+      "opt_grad_norm": 0.08352,
+      "z_shift_rms": 0.022788,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.04322,
+        "backbone.layers.13.attn_out.weight": 0.05174
+      },
+      "basil_s": 53.76,
+      "opt_decode_s": 154.64,
+      "step_s": 208.42
+    },
+    {
+      "step": 6,
+      "lr": 0.008256,
+      "mean_loss": 1.87876,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 1.5015,
+        "boolean_world_repair": 2.8282,
+        "lean_proof_step": 2.9229,
+        "storyworld_hidden_state": 0.8954
+      },
+      "mean_corrupted_tok_acc": 0.6391,
+      "g_w_norm": 1.20218,
+      "opt_grad_norm": 0.09944,
+      "z_shift_rms": 0.026947,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.05077,
+        "backbone.layers.13.attn_out.weight": 0.06162
+      },
+      "basil_s": 54.4,
+      "opt_decode_s": 131.5,
+      "step_s": 185.92
+    },
+    {
+      "step": 7,
+      "lr": 0.007959,
+      "mean_loss": 1.39772,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.8997,
+        "boolean_world_repair": 2.0732,
+        "lean_proof_step": 2.4796,
+        "storyworld_hidden_state": 0.5887
+      },
+      "mean_corrupted_tok_acc": 0.7051,
+      "g_w_norm": 0.7383,
+      "opt_grad_norm": 0.05983,
+      "z_shift_rms": 0.030698,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.05748,
+        "backbone.layers.13.attn_out.weight": 0.0707
+      },
+      "basil_s": 54.01,
+      "opt_decode_s": 144.62,
+      "step_s": 198.65
+    },
+    {
+      "step": 8,
+      "lr": 0.007557,
+      "mean_loss": 0.96216,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.4924,
+        "boolean_world_repair": 0.9425,
+        "lean_proof_step": 1.8949,
+        "storyworld_hidden_state": 0.5057
+      },
+      "mean_corrupted_tok_acc": 0.7874,
+      "g_w_norm": 0.56094,
+      "opt_grad_norm": 0.04588,
+      "z_shift_rms": 0.034088,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.06339,
+        "backbone.layers.13.attn_out.weight": 0.07927
+      },
+      "basil_s": 54.03,
+      "opt_decode_s": 118.44,
+      "step_s": 172.5
+    },
+    {
+      "step": 9,
+      "lr": 0.007065,
+      "mean_loss": 1.09641,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.7263,
+        "boolean_world_repair": 1.4586,
+        "lean_proof_step": 1.8008,
+        "storyworld_hidden_state": 0.6414
+      },
+      "mean_corrupted_tok_acc": 0.7648,
+      "g_w_norm": 0.82892,
+      "opt_grad_norm": 0.07033,
+      "z_shift_rms": 0.036993,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.0684,
+        "backbone.layers.13.attn_out.weight": 0.08672
+      },
+      "basil_s": 53.97,
+      "opt_decode_s": 135.38,
+      "step_s": 189.36
+    },
+    {
+      "step": 10,
+      "lr": 0.006498,
+      "mean_loss": 1.37712,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 1.0992,
+        "boolean_world_repair": 1.912,
+        "lean_proof_step": 2.2915,
+        "storyworld_hidden_state": 0.5624
+      },
+      "mean_corrupted_tok_acc": 0.6606,
+      "g_w_norm": 1.10335,
+      "opt_grad_norm": 0.09421,
+      "z_shift_rms": 0.03938,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.07249,
+        "backbone.layers.13.attn_out.weight": 0.09288
+      },
+      "basil_s": 51.32,
+      "opt_decode_s": 134.81,
+      "step_s": 186.16
+    },
+    {
+      "step": 11,
+      "lr": 0.005876,
+      "mean_loss": 1.02995,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.5581,
+        "boolean_world_repair": 1.4708,
+        "lean_proof_step": 1.9208,
+        "storyworld_hidden_state": 0.464
+      },
+      "mean_corrupted_tok_acc": 0.7583,
+      "g_w_norm": 0.64414,
+      "opt_grad_norm": 0.05225,
+      "z_shift_rms": 0.041445,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.07598,
+        "backbone.layers.13.attn_out.weight": 0.09838
+      },
+      "basil_s": 53.88,
+      "opt_decode_s": 145.44,
+      "step_s": 199.34
+    }
+  ],
+  "val_history": [
+    {
+      "val_lean_think": {
+        "n_pass": 0,
+        "n_tasks": 16,
+        "accuracy_pct": 0.0,
+        "status_counts": {
+          "repeated_text": 1,
+          "truncation": 15
+        },
+        "mean_generated_tokens": 254.0,
+        "pass_bits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "val_storyworld_think": {
+        "n_pass": 11,
+        "n_tasks": 16,
+        "accuracy_pct": 68.75,
+        "status_counts": {
+          "verified_pass": 11,
+          "verifier_failure": 5
+        },
+        "mean_generated_tokens": 99.94,
+        "pass_bits": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0
+        ]
+      },
+      "val_fsm_nothink": {
+        "n_pass": 3,
+        "n_tasks": 16,
+        "accuracy_pct": 18.75,
+        "status_counts": {
+          "verified_pass": 3,
+          "verifier_failure": 12,
+          "truncation": 1
+        },
+        "mean_generated_tokens": 20.56,
+        "pass_bits": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "mean_val_acc_pct": 29.17,
+      "step": 10,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.07249,
+        "backbone.layers.13.attn_out.weight": 0.09288
+      }
+    }
+  ],
+  "telemetry": {
+    "n_samples": 1438,
+    "max_temp_c": 80.0,
+    "max_vram_mib": 2679.0,
+    "peak_rss_gb": 6.48,
+    "min_host_avail_ram_gib": 6.846,
+    "cooldown_events": 301,
+    "total_cooldown_s": 1942.06,
+    "policy": {
+      "soft_temp_c": 76.0,
+      "cool_target_c": 72.0,
+      "hard_temp_c": 82.0,
+      "max_vram_mib": 3450.0,
+      "min_free_ram_gib": 2.0
+    }
+  }
+}

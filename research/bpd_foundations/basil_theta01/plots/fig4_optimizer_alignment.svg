@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="420" viewBox="0 0 980 420">
+<style>
+  .bg { fill: #ffffff; }
+  .title { font: 700 18px 'Segoe UI', Arial, sans-serif; fill: #0f172a; }
+  .sub { font: 400 12px 'Segoe UI', Arial, sans-serif; fill: #475569; }
+  .ax { font: 600 11px 'Segoe UI', Arial, sans-serif; fill: #334155; }
+  .tick { font: 400 10px 'Segoe UI', Arial, sans-serif; fill: #475569; }
+  .val { font: 700 10px 'Segoe UI', Arial, sans-serif; fill: #0f172a; }
+  .leg { font: 500 11px 'Segoe UI', Arial, sans-serif; fill: #1e293b; }
+  .grid { stroke: #e2e8f0; stroke-width: 1; stroke-dasharray: 3 3; }
+  .axis { stroke: #64748b; stroke-width: 1.2; }
+  .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1; rx: 6; }
+</style>
+<rect class="bg" x="0" y="0" width="980" height="420"/>
+<text class="title" x="28" y="34">BASIL-THETA-01 Phase 1b: Latent Preconditioning Through Frozen Theta-200M</text>
+<text class="sub" x="28" y="54">Matched latent L2 step norm (30/tensor on core_coda_16win) | Adam sign achieves 6.8x higher cos(-g_W, Delta W) at 4.2x smaller weight shift</text>
+<rect class="panel" x="36" y="78" width="435" height="304"/>
+<text class="ax" x="50" y="102">A. Delivered Gradient Alignment cos(-g_W, Delta W) (%)</text>
+<line class="grid" x1="196.0" y1="130" x2="196.0" y2="330"/>
+<text class="tick" x="196.0" y="346" text-anchor="middle">0%</text>
+<line class="grid" x1="274.3" y1="130" x2="274.3" y2="330"/>
+<text class="tick" x="274.3" y="346" text-anchor="middle">10%</text>
+<line class="grid" x1="352.7" y1="130" x2="352.7" y2="330"/>
+<text class="tick" x="352.7" y="346" text-anchor="middle">20%</text>
+<line class="grid" x1="431.0" y1="130" x2="431.0" y2="330"/>
+<text class="tick" x="431.0" y="346" text-anchor="middle">30%</text>
+<line class="axis" x1="196" y1="130" x2="196" y2="330"/>
+<text class="tick" x="188" y="174" text-anchor="end">Adam Sign (-sign(g_z))</text>
+<rect x="196" y="156" width="190.7" height="28" rx="4" fill="#2563eb"/>
+<text class="val" x="392.7" y="174">24.34%</text>
+<text class="tick" x="188" y="236" text-anchor="end">Steepest Descent (-g_z)</text>
+<rect x="196" y="218" width="28.7" height="28" rx="4" fill="#f59e0b"/>
+<text class="val" x="230.7" y="236">3.66%</text>
+<text class="tick" x="188" y="298" text-anchor="end">Top-10% Sparse SGD</text>
+<rect x="196" y="280" width="20.0" height="28" rx="4" fill="#94a3b8"/>
+<text class="val" x="222.0" y="298">2.55%</text>
+<rect class="panel" x="505" y="78" width="435" height="304"/>
+<text class="ax" x="519" y="102">B. Single-Step Loss Drop (-Delta L) &amp; Realized rel_frob</text>
+<line class="grid" x1="665.0" y1="130" x2="665.0" y2="330"/>
+<text class="tick" x="665.0" y="346" text-anchor="middle">0.0</text>
+<line class="grid" x1="737.3" y1="130" x2="737.3" y2="330"/>
+<text class="tick" x="737.3" y="346" text-anchor="middle">0.2</text>
+<line class="grid" x1="809.6" y1="130" x2="809.6" y2="330"/>
+<text class="tick" x="809.6" y="346" text-anchor="middle">0.4</text>
+<line class="grid" x1="881.9" y1="130" x2="881.9" y2="330"/>
+<text class="tick" x="881.9" y="346" text-anchor="middle">0.6</text>
+<line class="axis" x1="665" y1="130" x2="665" y2="330"/>
+<text class="tick" x="657" y="174" text-anchor="end">Adam Sign (-sign(g_z))</text>
+<rect x="665" y="156" width="199.3" height="28" rx="4" fill="#2563eb"/>
+<text class="val" x="870.3" y="174">-0.551 (rf 4.1%)</text>
+<text class="tick" x="657" y="236" text-anchor="end">Steepest Descent (-g_z)</text>
+<rect x="665" y="218" width="144.3" height="28" rx="4" fill="#f59e0b"/>
+<text class="val" x="815.3" y="236">-0.399 (rf 17.2%)</text>
+<text class="tick" x="657" y="298" text-anchor="end">Top-10% Sparse SGD</text>
+<rect x="665" y="280" width="112.3" height="28" rx="4" fill="#94a3b8"/>
+<text class="val" x="783.3" y="298">-0.311 (rf 17.5%)</text>
+</svg>
