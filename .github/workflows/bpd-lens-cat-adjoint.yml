@@ -1,0 +1,25 @@
+name: LENS-CAT local-loss adjoint contracts
+on:
+  push:
+    paths:
+      - 'tournament/storyworld_sae/phase2/lens_adjoint.py'
+      - 'tournament/storyworld_sae/phase2/test_lens_adjoint.py'
+      - '.github/workflows/bpd-lens-cat-adjoint.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gradient-parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - run: PYTHONPATH="$PWD:$GITHUB_WORKSPACE" python -m unittest phase2.test_lens_adjoint -v
+        working-directory: tournament/storyworld_sae

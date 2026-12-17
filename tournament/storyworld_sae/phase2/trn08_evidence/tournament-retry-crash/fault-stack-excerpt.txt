@@ -1,0 +1,10 @@
+Windows fatal exception: access violation (3221225477).
+Relevant stack, captured from the worker console:
+  torch/storage.py:471 in __getitem__
+  research_gym/inkling_routing_01/checkpoint.py:106 in read_projection
+  research_gym/inkling_routing_01/checkpoint.py:122 in forward
+  phase2/transport_native.py:53 in capture
+  phase2/transport_native.py:87 in collect_panel
+  phase2/trn08_tournament.py:62 in main
+This is a stack excerpt, not a complete crash dump. The supervisor JSONL
+records the exit and GPU memory after process termination.
