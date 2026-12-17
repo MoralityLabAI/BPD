@@ -53,3 +53,12 @@ The [dedicated Goose directory](../Goose/README.md) stages BPD Kit for a future 
 For a three-visit extension, use the independently fitted wrong-clock control before attributing an aligned-patch gain to the clock. Match both donor and recipient suffixes and exclude trivial token replacement before judging state transport. The [PocketTl0n adapter](pocket-app-adapters/PR%23349/) is reusable alongside the app work, but this archive does not stage or publish that app.
 
 The [top-level research summary](../RESEARCH_SUMMARY.md) tracks LVMI-02's design evidence and the distinction between antecedent results and the proposed extension. The [SW-ROTATE staged index](switching-and-planning/PR%23286/) separates the larger cumulative switching and exact-planning stack by experiment.
+
+## Kernel and training qualification
+
+| Utility | Use and limits |
+| --- | --- |
+| [GPU parity and persistent recurrence benchmarking](kernel-engineering/PR%23195/) | FP64 fixtures and randomized cache timing are reusable. Hardware parity, tuned comparators and native Baby Goblin remain pending. |
+| [Checkpoint-bound causal credit and stale-bank rejection checks](recurrent-training/PR%23212/) | Seven of eight seeds qualified in the pointer-chase replication; both all-eight promotion gates failed. Synthetic accuracy was not evidence for mechanism-specific or hardware advantage. |
+| [CPU feedback × optimizer factorial, paired roots and exact audit](causal-optimizers/PR%23319/) | Rectified Muon plus AdamW lost 54 pp to rectified AdamW on all-six correctness at 64 updates. CPU development only; no Prime RL parity or lens-optimizer inference. |
+| [Jinn Village frozen-weight readout and recurrence diagnostics](control-fixtures/PR%23353/) | Internal readout and control evidence remain separate from authorization success. Development only; no confirmed model-level safety claim. |

@@ -1,0 +1,46 @@
+name: BPD refresh SLM multi-cycle CPU
+on:
+  pull_request:
+    paths:
+      - 'mechinterp/bpd/experiments/loop_reinforcement/refresh_pilot.py'
+      - '.github/workflows/bpd-loop-slm-refresh.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  refresh-pilot:
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [149, 151, 157, 163]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: MoralityLabAI/LoopedTransformers
+          ref: 68eb6f1c2cca99809e83142f6802c429decb6d3a
+          path: upstream-looped
+          sparse-checkout: |
+            research_gym
+            lsa
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install --disable-pip-version-check pytest 'numpy>=1.26' scipy==1.14.1
+          python -m pip install --disable-pip-version-check torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Run fixed graph-disjoint refresh protocol
+        run: |
+          python -m mechinterp.bpd.experiments.loop_reinforcement.refresh_pilot --looped-checkout upstream-looped --seed ${{ matrix.seed }} --out /tmp/refresh-${{ matrix.seed }}.json
+      - name: Archive full receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: refresh-${{ matrix.seed }}-${{ github.run_id }}
+          path: /tmp/refresh-${{ matrix.seed }}.json
+          if-no-files-found: warn
+          retention-days: 30
