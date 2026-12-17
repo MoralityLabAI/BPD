@@ -1,0 +1,3 @@
+"use strict";
+function merge(lib,parts){let dev=parts.slice(0,2).flatMap(p=>p.roots),cal=parts.slice(2,4).flatMap(p=>p.roots);if(dev.length!==64||cal.length!==64||new Set([...dev,...cal,...parts[4].roots].map(r=>r.seed)).size!==136)throw Error("roots");let {summary,pilot}=lib.summarize(dev,cal);let checks=parts.reduce((a,p)=>Object.fromEntries(Object.entries(p.checks).map(([k,v])=>[k,(a[k]||0)+v])),{});return{summary:{...summary,auditChecks:parts[4].auditChecks,independentChecks:checks,hashes:Object.assign({},...parts.map(p=>p.hashes)),replayed:parts.flatMap(p=>p.replayed)},pilot}}
+module.exports=merge;
