@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/mnt/data/jesta05/bridge.py", line 144, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "/mnt/data/jesta05/bridge.py", line 129, in main
+    for name,white in [('variance',False),('whiten',True)]:fits[name],hist[name]=fit(seeds,tr,white)
+                                                                                 ~~~^^^^^^^^^^^^^^^^
+  File "/mnt/data/jesta05/bridge.py", line 43, in fit
+    net=Codec(seed); opt=torch.optim.AdamW(net.parameters(),lr=.006)
+  File "/mnt/data/jesta05/bridge.py", line 28, in __init__
+    self.p=nn.ParameterList([nn.Parameter(torch.stack(v)) for v in zip(*map(params,seeds))])
+                                                                   ~~~^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/jesta05/bridge.py", line 19, in params
+    g=torch.Generator().manual_seed(seed)
+TypeError: an integer is required
