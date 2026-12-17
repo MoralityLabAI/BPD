@@ -36,5 +36,9 @@ Each entry keeps the original PR and commit beside its preserved experiment file
 | manifold | [#268](https://github.com/MoralityLabAI/BPD/pull/268) | [Contents](manifold/PR%23268/contents/) | Full PR-specific contribution |
 | binary-opd | [#245](https://github.com/MoralityLabAI/BPD/pull/245) | [Contents](binary-opd/PR%23245/contents/) | Full PR-specific contribution |
 | recurrent-memory | [#333](https://github.com/MoralityLabAI/BPD/pull/333) | [Contents](recurrent-memory/PR%23333/contents/) | Original work; stacked contributions indexed separately |
+| authorization-harness | [#329](https://github.com/MoralityLabAI/BPD/pull/329) | [Contents](authorization-harness/PR%23329/contents/) | Exact PR-specific source |
+| flow-maps | [#282](https://github.com/MoralityLabAI/BPD/pull/282) | [Contents](flow-maps/PR%23282/contents/) | Exact PR-specific source |
+| recurrent-credit | [#219](https://github.com/MoralityLabAI/BPD/pull/219) | [Contents](recurrent-credit/PR%23219/contents/) | Exact PR-specific source |
+| intervention-specs | [#192](https://github.com/MoralityLabAI/BPD/pull/192) | [Contents](intervention-specs/PR%23192/contents/) | Full protocol; unexecuted |
 
 For subsequent intake, use `research/<theme>/PR#<number>/contents/`. Pull only the contribution-specific files, pin the original Git commit, leave package imports and workflows unchanged, and keep large or restricted raw evidence at the approved source. Close an original open PR as superseded only after the main-branch copy accounts for the contribution and its scope; open scientific or integration gates remain open.
