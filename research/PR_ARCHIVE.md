@@ -74,3 +74,7 @@ For subsequent intake, use `research/<theme>/PR#<number>/contents/`. Pull only t
 | pocket-app-adapters | [#349](https://github.com/MoralityLabAI/BPD/pull/349) | [Contents](pocket-app-adapters/PR%23349/contents/) | Complete PR file set |
 | state-transport | [#221](https://github.com/MoralityLabAI/BPD/pull/221) | [Contents](state-transport/PR%23221/contents/) | Exact original PR file set |
 | switching-and-planning | [#286](https://github.com/MoralityLabAI/BPD/pull/286) | [Contents](switching-and-planning/PR%23286/contents/) | Exact original PR file set |
+| kernel-engineering | [#195](https://github.com/MoralityLabAI/BPD/pull/195) | [Contents](kernel-engineering/PR%23195/contents/) | Exact original PR file set |
+| recurrent-training | [#212](https://github.com/MoralityLabAI/BPD/pull/212) | [Contents](recurrent-training/PR%23212/contents/) | Exact original PR file set |
+| causal-optimizers | [#319](https://github.com/MoralityLabAI/BPD/pull/319) | [Contents](causal-optimizers/PR%23319/contents/) | Exact original PR file set |
+| control-fixtures | [#353](https://github.com/MoralityLabAI/BPD/pull/353) | [Contents](control-fixtures/PR%23353/contents/) | Exact original PR file set |

@@ -1,0 +1,43 @@
+name: BPD native tied SLM response-token SFT
+on:
+  pull_request:
+    paths:
+      - 'mechinterp/bpd/experiments/loop_reinforcement/decoder_pilot.py'
+      - '.github/workflows/bpd-loop-slm.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  decoder-pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Checkout pinned upstream LoopedTransformers
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: MoralityLabAI/LoopedTransformers
+          ref: 68eb6f1c2cca99809e83142f6802c429decb6d3a
+          path: upstream-looped
+          sparse-checkout: |
+            research_gym
+            lsa
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install --disable-pip-version-check pytest 'numpy>=1.26' scipy==1.14.1
+          python -m pip install --disable-pip-version-check torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Train native tied decoder and test BPD causal credit
+        run: |
+          python -m mechinterp.bpd.experiments.loop_reinforcement.decoder_pilot --looped-checkout upstream-looped --out /tmp/bpd-loop-slm.json
+      - name: Archive SLM receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bpd-loop-slm-${{ github.run_id }}
+          path: /tmp/bpd-loop-slm.json
+          if-no-files-found: warn
+          retention-days: 30
