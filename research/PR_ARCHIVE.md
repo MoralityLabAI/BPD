@@ -11,5 +11,7 @@ Each entry keeps the original PR and commit beside its preserved experiment file
 | fiber-certificates | [#403](https://github.com/MoralityLabAI/BPD/pull/403) | [Contents](fiber-certificates/PR%23403/contents/) | Complete experiment subtree |
 | fiber-certificates | [#404](https://github.com/MoralityLabAI/BPD/pull/404) | [Contents](fiber-certificates/PR%23404/contents/) | Complete experiment subtree |
 | fiber-certificates | [#405](https://github.com/MoralityLabAI/BPD/pull/405) | [Contents](fiber-certificates/PR%23405/contents/) | Complete experiment subtree |
+| recurrent-memory | [#334](https://github.com/MoralityLabAI/BPD/pull/334) | [Contents](recurrent-memory/PR%23334/contents/) | Complete experiment subtree |
+| recurrent-geometry | [#361](https://github.com/MoralityLabAI/BPD/pull/361) | [Contents](recurrent-geometry/PR%23361/contents/) | Complete experiment subtree |
 
 For subsequent intake, use `research/<theme>/PR#<number>/contents/`. Pull only the contribution-specific files, pin the original Git commit, leave package imports and workflows unchanged, and keep large or restricted raw evidence at the approved source. Close an original open PR as superseded only after the main-branch copy accounts for the contribution and its scope; open scientific or integration gates remain open.
