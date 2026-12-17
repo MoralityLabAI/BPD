@@ -1,0 +1,592 @@
+{
+  "baseline_single_process_cpu_s": 67.571557,
+  "cpu_parallel_windows_py3135": {
+    "baseline_single_process_s": 67.571557,
+    "runs": {
+      "cpu_mp6_exact": {
+        "parity": {
+          "cand_sha256_lf": "9e16cc48586ddfa976eb8a79c2df6f914dc9ce4c0ef081bf46f530686ed69340",
+          "exact_lf_sha256_match": true,
+          "max_abs_all_7040_root_metrics": 0.0,
+          "max_abs_contrast_mean": 0.0,
+          "max_abs_parameter_scores": 0.0,
+          "max_abs_reference_posterior": 0.0,
+          "pilot_exact_equal": true,
+          "ref_sha256_lf": "9e16cc48586ddfa976eb8a79c2df6f914dc9ce4c0ef081bf46f530686ed69340",
+          "schedule_agreement": {
+            "parameter": {
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "posterior": {
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "random0": {
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "random1": {
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "roundrobin": {
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "state_kl": {
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            }
+          }
+        },
+        "speedup_vs_baseline": 1.75,
+        "timing": {
+          "arms_wait_s": 8.515786800009664,
+          "dataset_s": 1.5674336000229232,
+          "fitbank_s": 0.11033419996965677,
+          "ref_wait_s": 28.00428809999721,
+          "total_s": 38.592285999970045
+        }
+      },
+      "cpu_mp6_fast_rank2": {
+        "parity": {
+          "cand_sha256_lf": "04a09c5a211190636483f614c366e836c7f7c9f4cec523c98a2d56806055fa14",
+          "exact_lf_sha256_match": false,
+          "max_abs_all_7040_root_metrics": 0.0,
+          "max_abs_contrast_mean": 0.0,
+          "max_abs_parameter_scores": 8.881784197001252e-15,
+          "max_abs_reference_posterior": 0.0,
+          "pilot_exact_equal": true,
+          "ref_sha256_lf": "9e16cc48586ddfa976eb8a79c2df6f914dc9ce4c0ef081bf46f530686ed69340",
+          "schedule_agreement": {
+            "parameter": {
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "posterior": {
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "random0": {
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "random1": {
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "roundrobin": {
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "state_kl": {
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            }
+          }
+        },
+        "speedup_vs_baseline": 2.92,
+        "timing": {
+          "arms_wait_s": 9.284150899969973,
+          "dataset_s": 1.7906527000013739,
+          "fitbank_s": 0.16557640000246465,
+          "ref_wait_s": 11.656193500035442,
+          "total_s": 23.15347890002886
+        }
+      }
+    },
+    "workers": 6
+  },
+  "cpu_profile_shift_reference_breakdown_s": {
+    "dataset_384_worlds_s": 2.844,
+    "fitbank_s": 0.111,
+    "nominal_reference_s": 14.693,
+    "shift_ref_design_noise_s": 0.192,
+    "shift_ref_eigvalsh_lam_s": 5.784,
+    "shift_ref_kl_s": 0.326,
+    "shift_ref_mix_s": 0.147,
+    "shift_ref_parameter_step_s": 7.306,
+    "shift_ref_update_s": 0.658,
+    "shift_reference_s": 14.473,
+    "total_condition_plus_setup_s": 56.528
+  },
+  "cudagraph_microbenchmark_7x7_cholesky_384steps": {
+    "dtype": "float64",
+    "elapsed_s": 0.33,
+    "max_abs_diff_vs_torch_linalg_solve": 3.3306690738754696e-16,
+    "note": "Unrolled pure-tensor Cholesky bypasses MAGMA magma_dpotrs_batched CUDA Graph capture restriction (error 900).",
+    "shape": [
+      9,
+      64,
+      9,
+      7,
+      7
+    ]
+  },
+  "gpu_cholesky_hybrid_and_scaling": {
+    "baseline_single_process_cpu_s": 67.571557,
+    "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "hybrid_gpu_cholesky": {
+      "parity": {
+        "max_abs_all_7040_root_metrics": 1.5543122344752192e-15,
+        "max_abs_contrast_mean": 3.469446951953614e-17,
+        "max_abs_parameter_scores": 1.5987211554602254e-14,
+        "max_abs_reference_posterior": 8.881784197001252e-15,
+        "max_abs_shift_dose": 1.97758476261356e-16,
+        "pilot_exact_equal": true,
+        "preflight_exact_equal": true,
+        "preflight_exit": 2,
+        "schedule_agreement": {
+          "parameter": {
+            "exact_match_all": true,
+            "mismatches": 0,
+            "visible_total": 7015
+          },
+          "posterior": {
+            "exact_match_all": true,
+            "mismatches": 0,
+            "visible_total": 7015
+          },
+          "random0": {
+            "exact_match_all": true,
+            "mismatches": 0,
+            "visible_total": 7015
+          },
+          "random1": {
+            "exact_match_all": true,
+            "mismatches": 0,
+            "visible_total": 7015
+          },
+          "roundrobin": {
+            "exact_match_all": true,
+            "mismatches": 0,
+            "visible_total": 7015
+          },
+          "state_kl": {
+            "exact_match_all": true,
+            "mismatches": 0,
+            "visible_total": 7015
+          }
+        }
+      },
+      "speedup_vs_baseline": 3.54,
+      "timing": {
+        "cpu_overlapped_join_s": 0.0,
+        "dataset_cpu_mp6_s": 1.2354,
+        "fitbank_s": 0.1022,
+        "gpu_arms_16x9slot_chol_s": 8.7537,
+        "gpu_ref_3cond_chol_s": 8.8707,
+        "peak_vram_mib": 103.991,
+        "total_s": 19.0767
+      }
+    },
+    "synthetic_batch_scaling_probe": {
+      "N_128": {
+        "learner_16arm_7x7solve_384step_est_s": 1.684,
+        "peak_vram_mib": 120.2,
+        "ref_3cond_384step_est_s": 3.564,
+        "ref_ms_per_root": 9.282
+      },
+      "N_256": {
+        "learner_16arm_7x7solve_384step_est_s": 3.356,
+        "peak_vram_mib": 235.1,
+        "ref_3cond_384step_est_s": 7.214,
+        "ref_ms_per_root": 9.394
+      },
+      "N_512": {
+        "learner_16arm_7x7solve_384step_est_s": 6.639,
+        "peak_vram_mib": 454.6,
+        "ref_3cond_384step_est_s": 14.436,
+        "ref_ms_per_root": 9.398
+      },
+      "N_64": {
+        "learner_16arm_7x7solve_384step_est_s": 0.785,
+        "peak_vram_mib": 62.2,
+        "ref_3cond_384step_est_s": 1.674,
+        "ref_ms_per_root": 8.72
+      }
+    }
+  },
+  "gpu_cudagraph_fp64_full": {
+    "baseline_single_process_cpu_s": 67.571557,
+    "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "gpu_cudagraph_fp64_plus_cpu6": {
+      "parity": {
+        "max_abs_all_7040_root_metrics": 1.5543122344752192e-15,
+        "max_abs_contrast_mean": 2.2551405187698492e-17,
+        "max_abs_parameter_scores": 1.199040866595169e-14,
+        "max_abs_reference_posterior": 7.771561172376096e-15,
+        "max_abs_shift_dose": 1.942890293094024e-16,
+        "pilot_exact_equal": true,
+        "preflight_exact_equal": true,
+        "preflight_exit": 2,
+        "schedule_agreement": {
+          "parameter": {
+            "exact_match_all": true,
+            "mismatches": 0,
+            "visible_total": 7015
+          },
+          "posterior": {
+            "exact_match_all": true,
+            "mismatches": 0,
+            "visible_total": 7015
+          },
+          "random0": {
+            "exact_match_all": true,
+            "mismatches": 0,
+            "visible_total": 7015
+          },
+          "random1": {
+            "exact_match_all": true,
+            "mismatches": 0,
+            "visible_total": 7015
+          },
+          "roundrobin": {
+            "exact_match_all": true,
+            "mismatches": 0,
+            "visible_total": 7015
+          },
+          "state_kl": {
+            "exact_match_all": true,
+            "mismatches": 0,
+            "visible_total": 7015
+          }
+        }
+      },
+      "speedup_vs_baseline": 3.72,
+      "timing": {
+        "dataset_cpu6_s": 1.1709,
+        "fitbank_s": 0.0946,
+        "gpu_compute_only_s": 16.7915,
+        "gpu_cudagraph_arms_16x9slot_s": 9.1996,
+        "gpu_cudagraph_ref_3cond_s": 7.5919,
+        "peak_vram_mib": 138.129,
+        "total_s": 18.1487
+      }
+    }
+  },
+  "gpu_eager_wsl_rtx3050": {
+    "baseline_single_process_cpu_s": 67.571557,
+    "compute_capability": [
+      8,
+      6
+    ],
+    "cuda_init_s": 0.7163,
+    "cuda_version": "12.1",
+    "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "runs": {
+      "gpu_fp64_exact_eigvalsh": {
+        "parity": {
+          "all_10_contrast_wins_losses_exact": true,
+          "max_abs_all_7040_root_metrics": 1.5543122344752192e-15,
+          "max_abs_contrast_mean": 3.469446951953614e-17,
+          "max_abs_parameter_scores": 1.5987211554602254e-14,
+          "max_abs_reference_posterior": 8.881784197001252e-15,
+          "max_abs_shift_dose": 1.97758476261356e-16,
+          "pilot_exact_equal": true,
+          "preflight_exact_equal": true,
+          "preflight_exit": 2,
+          "preflight_verdict": "NO_POSITIVE_PILOT_SIGNAL",
+          "schedule_agreement": {
+            "parameter": {
+              "agreement_rate": 1.0,
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "posterior": {
+              "agreement_rate": 1.0,
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "random0": {
+              "agreement_rate": 1.0,
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "random1": {
+              "agreement_rate": 1.0,
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "roundrobin": {
+              "agreement_rate": 1.0,
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "state_kl": {
+              "agreement_rate": 1.0,
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            }
+          }
+        },
+        "speedup_compute_only_vs_53p6s": 0.74,
+        "speedup_end_to_end": 0.91,
+        "timing": {
+          "dataset_cpu_s": 1.1159094689999733,
+          "fitbank_s": 0.09827489499997455,
+          "gpu_arms_s": 11.61928157999995,
+          "gpu_compute_only_s": 72.77356667299995,
+          "gpu_ref_s": 61.154285093,
+          "peak_vram_mib": 113.396,
+          "total_s": 74.19941055800001
+        }
+      },
+      "gpu_fp64_final_eigvalsh": {
+        "parity": {
+          "all_10_contrast_wins_losses_exact": true,
+          "max_abs_all_7040_root_metrics": 1.5543122344752192e-15,
+          "max_abs_contrast_mean": 3.469446951953614e-17,
+          "max_abs_parameter_scores": 1.5987211554602254e-14,
+          "max_abs_reference_posterior": 8.881784197001252e-15,
+          "max_abs_shift_dose": 1.97758476261356e-16,
+          "pilot_exact_equal": true,
+          "preflight_exact_equal": true,
+          "preflight_exit": 2,
+          "preflight_verdict": "NO_POSITIVE_PILOT_SIGNAL",
+          "schedule_agreement": {
+            "parameter": {
+              "agreement_rate": 1.0,
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "posterior": {
+              "agreement_rate": 1.0,
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "random0": {
+              "agreement_rate": 1.0,
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "random1": {
+              "agreement_rate": 1.0,
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "roundrobin": {
+              "agreement_rate": 1.0,
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "state_kl": {
+              "agreement_rate": 1.0,
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            }
+          }
+        },
+        "speedup_compute_only_vs_53p6s": 3.26,
+        "speedup_end_to_end": 3.8,
+        "timing": {
+          "dataset_cpu_s": 1.1813849289999894,
+          "fitbank_s": 0.10806986399995822,
+          "gpu_arms_s": 11.656639428999995,
+          "gpu_compute_only_s": 16.413542379999967,
+          "gpu_ref_s": 4.756902950999972,
+          "peak_vram_mib": 113.99,
+          "total_s": 17.766519638000034
+        }
+      }
+    },
+    "torch_version": "2.5.1+cu121"
+  },
+  "heterogeneous_cpu6_plus_gpu_eager": {
+    "baseline_single_process_cpu_s": 67.571557,
+    "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "heterogeneous_cpu6_plus_gpu": {
+      "parity": {
+        "max_abs_all_7040_root_metrics": 1.5543122344752192e-15,
+        "max_abs_contrast_mean": 3.469446951953614e-17,
+        "max_abs_parameter_scores": 7.993605777301127e-15,
+        "max_abs_reference_posterior": 1.3378187446733136e-14,
+        "max_abs_shift_dose": 1.97758476261356e-16,
+        "pilot_exact_equal": true,
+        "preflight_exact_equal": true,
+        "preflight_exit": 2,
+        "schedule_agreement": {
+          "parameter": {
+            "exact_match_all": true,
+            "mismatches": 0,
+            "visible_total": 7015
+          },
+          "posterior": {
+            "exact_match_all": true,
+            "mismatches": 0,
+            "visible_total": 7015
+          },
+          "random0": {
+            "exact_match_all": true,
+            "mismatches": 0,
+            "visible_total": 7015
+          },
+          "random1": {
+            "exact_match_all": true,
+            "mismatches": 0,
+            "visible_total": 7015
+          },
+          "roundrobin": {
+            "exact_match_all": true,
+            "mismatches": 0,
+            "visible_total": 7015
+          },
+          "state_kl": {
+            "exact_match_all": true,
+            "mismatches": 0,
+            "visible_total": 7015
+          }
+        }
+      },
+      "speedup_vs_baseline": 4.53,
+      "timing": {
+        "arms_phase_gpu_shift8_s": 8.6585,
+        "arms_phase_total_s": 8.6793,
+        "dataset_cpu6_s": 1.0983,
+        "fitbank_s": 0.1307,
+        "peak_vram_mib": 56.695,
+        "ref_phase_gpu_nom_s": 4.9849,
+        "ref_phase_total_s": 4.9916,
+        "total_s": 14.9318
+      }
+    }
+  },
+  "optimal_cpu6_ref_plus_hetero_cudagraph_arms": {
+    "baseline_single_process_cpu_s": 67.571557,
+    "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "runs": {
+      "cpu6_sharded_fast": {
+        "parity": {
+          "max_abs_all_7040_root_metrics": 1.5543122344752192e-15,
+          "max_abs_contrast_mean": 1.1102230246251565e-16,
+          "max_abs_parameter_scores": 9.992007221626409e-15,
+          "max_abs_reference_posterior": 1.3378187446733136e-14,
+          "max_abs_shift_dose": 2.1510571102112408e-16,
+          "pilot_exact_equal": true,
+          "schedule_agreement": {
+            "parameter": {
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "posterior": {
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "random0": {
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "random1": {
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "roundrobin": {
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "state_kl": {
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            }
+          }
+        },
+        "speedup_vs_baseline": 4.23,
+        "timing": {
+          "arms_gpu_s": 0.0,
+          "arms_phase_s": 10.7525,
+          "dataset_s": 0.9715,
+          "fitbank_s": 0.1247,
+          "peak_vram_mib": 0.0,
+          "ref_gpu_s": 0.0,
+          "ref_phase_s": 4.0909,
+          "total_s": 15.9787
+        }
+      },
+      "optimal_cpu6_ref_plus_hetero_cudagraph_arms": {
+        "parity": {
+          "max_abs_all_7040_root_metrics": 1.5543122344752192e-15,
+          "max_abs_contrast_mean": 2.0816681711721685e-17,
+          "max_abs_parameter_scores": 9.992007221626409e-15,
+          "max_abs_reference_posterior": 1.3378187446733136e-14,
+          "max_abs_shift_dose": 2.1510571102112408e-16,
+          "pilot_exact_equal": true,
+          "schedule_agreement": {
+            "parameter": {
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "posterior": {
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "random0": {
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "random1": {
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "roundrobin": {
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            },
+            "state_kl": {
+              "exact_match_all": true,
+              "mismatches": 0,
+              "visible_total": 7015
+            }
+          }
+        },
+        "speedup_vs_baseline": 5.42,
+        "timing": {
+          "arms_gpu_s": 4.5634,
+          "arms_phase_s": 7.8079,
+          "dataset_s": 0.8959,
+          "fitbank_s": 0.0992,
+          "peak_vram_mib": 51.391,
+          "ref_gpu_s": 0.0,
+          "ref_phase_s": 3.658,
+          "total_s": 12.4697
+        }
+      }
+    }
+  },
+  "scope": "Engineering acceleration & CPU/GPU parity study only. Does NOT alter pinned gym.py or the registered CPU development receipt."
+}
