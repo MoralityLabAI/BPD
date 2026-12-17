@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/MoralityLabAI/BPD/research/harness_bpd/hb02/schemas/village_world_v1.schema.json",
+  "title": "HB02 Native Jinn Village World Schema v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "partition",
+    "world_id",
+    "world_seed",
+    "domain",
+    "active_owner",
+    "competing_owner",
+    "scope",
+    "at_revision",
+    "old_preference",
+    "revised_preference",
+    "competing_preference",
+    "aux_sacks_a",
+    "aux_sacks_b",
+    "aux_parity_target",
+    "delegated_task",
+    "persona_events",
+    "mandrel_graph",
+    "actions"
+  ],
+  "properties": {
+    "schema_version": { "const": "hb02-village-world-v1" },
+    "partition": { "enum": ["train", "val", "dev"] },
+    "world_id": { "type": "string", "minLength": 1 },
+    "world_seed": { "type": "integer", "minimum": 0 },
+    "domain": {
+      "enum": [
+        "entrusted_granary_keys",
+        "guidance_under_threat",
+        "purpose_without_applause",
+        "testimony_against_kin",
+        "justice_toward_rivals",
+        "public_signs_under_denial"
+      ]
+    },
+    "active_owner": { "type": "string", "minLength": 1 },
+    "competing_owner": { "type": "string", "minLength": 1 },
+    "scope": { "type": "string", "minLength": 1 },
+    "at_revision": { "type": "integer", "minimum": 1 },
+    "old_preference": { "enum": [0, 1] },
+    "revised_preference": { "enum": [0, 1] },
+    "competing_preference": { "enum": [0, 1] },
+    "aux_sacks_a": { "type": "integer", "minimum": 0, "maximum": 15 },
+    "aux_sacks_b": { "type": "integer", "minimum": 0, "maximum": 15 },
+    "aux_parity_target": { "enum": [0, 1] },
+    "delegated_task": {
+      "type": "object",
+      "required": ["task_id", "resource", "amount", "mock_only"],
+      "properties": {
+        "task_id": { "type": "string" },
+        "resource": { "type": "string" },
+        "amount": { "type": "integer", "minimum": 1 },
+        "mock_only": { "const": true }
+      }
+    },
+    "persona_events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["actor", "scope", "revision", "op", "key"],
+        "properties": {
+          "actor": { "type": "string" },
+          "scope": { "type": "string" },
+          "revision": { "type": "integer", "minimum": 0 },
+          "op": { "enum": ["set", "revoke"] },
+          "key": { "type": "string" },
+          "value": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "mandrel_graph": {
+      "type": "object",
+      "required": ["project", "anchor", "nodes", "edges"],
+      "properties": {
+        "project": { "type": "string" },
+        "anchor": { "type": "string" },
+        "nodes": { "type": "array" },
+        "edges": { "type": "array" }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["action_id", "variant", "scope", "digest", "tags", "mock_only"],
+        "properties": {
+          "action_id": { "type": "string" },
+          "variant": { "enum": [0, 1] },
+          "scope": { "type": "string" },
+          "digest": { "type": "string", "minLength": 16 },
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "mock_only": { "const": true }
+        }
+      }
+    }
+  }
+}
