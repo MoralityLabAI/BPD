@@ -1,0 +1,319 @@
+{
+  "schema": "voltron-native-01/stage-f-pto",
+  "pto_vs_proxy_differences": {
+    "published_pto_paper": "4 coupled mechanisms on live hidden traces: spherical e-means zones, entropy-regulated inverse-temperature beta_phi(h), nullspace projection, and float64 ridge readout folding.",
+    "archived_cpu_pilot_pto02": "Synthetic 64-dim teacher-student MLP with raw gradient projection only; lacked spherical zones, beta_phi(h) dual target-entropy control, AdamW displacement adjustment, and weight folding.",
+    "stage_f_native_implementation": "Constructs U_P from real Voltron hidden activations, applies projection to post-AdamW parameter displacements (monitoring exp_avg/exp_avg_sq), regulates beta_phi(h) toward target entropy, and runs two-stage (adapter/head -> expanded block) tuning plus DataGoblin fixed-point temperature sweeps."
+  },
+  "protected_subspace_rank": 32,
+  "protected_subspace_explained_var": 0.6356,
+  "frozen_head_results": [
+    {
+      "arm": "adamw",
+      "scope": "lm_head",
+      "target_ce_before": 2.3156,
+      "target_ce_after": 2.3585,
+      "target_ce_gain": -0.0429,
+      "protected_kl_drift": 23.530871,
+      "protected_entropy_after": 2.0147,
+      "mean_beta": 1.0,
+      "last_step_prot_disp_before": 0.0,
+      "last_step_prot_disp_after": 0.0,
+      "opt_m_prot_ratio": 0.0,
+      "opt_v_prot_ratio": 0.0
+    },
+    {
+      "arm": "hard_proj",
+      "scope": "lm_head",
+      "target_ce_before": 2.3156,
+      "target_ce_after": 2.2332,
+      "target_ce_gain": 0.0824,
+      "protected_kl_drift": 6.885417,
+      "protected_entropy_after": 2.3469,
+      "mean_beta": 1.0,
+      "last_step_prot_disp_before": 0.434408,
+      "last_step_prot_disp_after": 0.0,
+      "opt_m_prot_ratio": 0.4915,
+      "opt_v_prot_ratio": 0.1859
+    },
+    {
+      "arm": "soft_proj",
+      "scope": "lm_head",
+      "target_ce_before": 2.3156,
+      "target_ce_after": 2.2471,
+      "target_ce_gain": 0.0685,
+      "protected_kl_drift": 8.789788,
+      "protected_entropy_after": 2.2924,
+      "mean_beta": 1.0,
+      "last_step_prot_disp_before": 0.42748,
+      "last_step_prot_disp_after": 0.064122,
+      "opt_m_prot_ratio": 0.487,
+      "opt_v_prot_ratio": 0.186
+    },
+    {
+      "arm": "adaptive_proj",
+      "scope": "lm_head",
+      "target_ce_before": 2.3156,
+      "target_ce_after": 2.2552,
+      "target_ce_gain": 0.0604,
+      "protected_kl_drift": 9.877953,
+      "protected_entropy_after": 2.2645,
+      "mean_beta": 1.0,
+      "last_step_prot_disp_before": 0.424249,
+      "last_step_prot_disp_after": 0.100081,
+      "opt_m_prot_ratio": 0.485,
+      "opt_v_prot_ratio": 0.1861
+    },
+    {
+      "arm": "trust_region",
+      "scope": "lm_head",
+      "target_ce_before": 2.3156,
+      "target_ce_after": 2.2357,
+      "target_ce_gain": 0.0799,
+      "protected_kl_drift": 7.223794,
+      "protected_entropy_after": 2.3365,
+      "mean_beta": 1.0,
+      "last_step_prot_disp_before": 0.433053,
+      "last_step_prot_disp_after": 0.015,
+      "opt_m_prot_ratio": 0.4905,
+      "opt_v_prot_ratio": 0.1859
+    },
+    {
+      "arm": "learned_temp",
+      "scope": "lm_head",
+      "target_ce_before": 2.3265,
+      "target_ce_after": 2.3462,
+      "target_ce_gain": -0.0198,
+      "protected_kl_drift": 26.64972,
+      "protected_entropy_after": 1.8773,
+      "mean_beta": 0.9752,
+      "last_step_prot_disp_before": 0.0,
+      "last_step_prot_disp_after": 0.0,
+      "opt_m_prot_ratio": 0.0,
+      "opt_v_prot_ratio": 0.0
+    },
+    {
+      "arm": "combined_pto",
+      "scope": "lm_head",
+      "target_ce_before": 2.3265,
+      "target_ce_after": 2.287,
+      "target_ce_gain": 0.0395,
+      "protected_kl_drift": 13.782895,
+      "protected_entropy_after": 1.9268,
+      "mean_beta": 1.0201,
+      "last_step_prot_disp_before": 0.185686,
+      "last_step_prot_disp_after": 0.043804,
+      "opt_m_prot_ratio": 0.4963,
+      "opt_v_prot_ratio": 0.1883
+    },
+    {
+      "arm": "random_subspace_ctrl",
+      "scope": "lm_head",
+      "target_ce_before": 2.3156,
+      "target_ce_after": 2.3531,
+      "target_ce_gain": -0.0375,
+      "protected_kl_drift": 22.682204,
+      "protected_entropy_after": 2.0272,
+      "mean_beta": 1.0,
+      "last_step_prot_disp_before": 0.118603,
+      "last_step_prot_disp_after": 0.0,
+      "opt_m_prot_ratio": 0.1364,
+      "opt_v_prot_ratio": 0.1187
+    },
+    {
+      "arm": "shuffled_subspace_ctrl",
+      "scope": "lm_head",
+      "target_ce_before": 2.3156,
+      "target_ce_after": 2.2714,
+      "target_ce_gain": 0.0441,
+      "protected_kl_drift": 3.478765,
+      "protected_entropy_after": 2.4036,
+      "mean_beta": 1.0,
+      "last_step_prot_disp_before": 0.727052,
+      "last_step_prot_disp_after": 0.0,
+      "opt_m_prot_ratio": 0.8213,
+      "opt_v_prot_ratio": 0.1718
+    }
+  ],
+  "adapter_results": [
+    {
+      "arm": "adamw",
+      "scope": "adapter",
+      "target_ce_before": 2.3156,
+      "target_ce_after": 2.4683,
+      "target_ce_gain": -0.1527,
+      "protected_kl_drift": 60.134129,
+      "protected_entropy_after": 1.7095,
+      "mean_beta": 1.0,
+      "last_step_prot_disp_before": 0.0,
+      "last_step_prot_disp_after": 0.0,
+      "opt_m_prot_ratio": 0.0,
+      "opt_v_prot_ratio": 0.0
+    },
+    {
+      "arm": "hard_proj",
+      "scope": "adapter",
+      "target_ce_before": 2.3156,
+      "target_ce_after": 2.2032,
+      "target_ce_gain": 0.1124,
+      "protected_kl_drift": 28.414219,
+      "protected_entropy_after": 2.0507,
+      "mean_beta": 1.0,
+      "last_step_prot_disp_before": 0.037515,
+      "last_step_prot_disp_after": 0.0,
+      "opt_m_prot_ratio": 0.5279,
+      "opt_v_prot_ratio": 0.1856
+    },
+    {
+      "arm": "soft_proj",
+      "scope": "adapter",
+      "target_ce_before": 2.3156,
+      "target_ce_after": 2.2217,
+      "target_ce_gain": 0.0939,
+      "protected_kl_drift": 34.326217,
+      "protected_entropy_after": 1.9732,
+      "mean_beta": 1.0,
+      "last_step_prot_disp_before": 0.035856,
+      "last_step_prot_disp_after": 0.005378,
+      "opt_m_prot_ratio": 0.5097,
+      "opt_v_prot_ratio": 0.1861
+    },
+    {
+      "arm": "adaptive_proj",
+      "scope": "adapter",
+      "target_ce_before": 2.3156,
+      "target_ce_after": 2.2331,
+      "target_ce_gain": 0.0825,
+      "protected_kl_drift": 37.305843,
+      "protected_entropy_after": 1.9419,
+      "mean_beta": 1.0,
+      "last_step_prot_disp_before": 0.034798,
+      "last_step_prot_disp_after": 0.008209,
+      "opt_m_prot_ratio": 0.499,
+      "opt_v_prot_ratio": 0.1863
+    },
+    {
+      "arm": "trust_region",
+      "scope": "adapter",
+      "target_ce_before": 2.3156,
+      "target_ce_after": 2.236,
+      "target_ce_gain": 0.0795,
+      "protected_kl_drift": 38.616831,
+      "protected_entropy_after": 1.9293,
+      "mean_beta": 1.0,
+      "last_step_prot_disp_before": 0.034492,
+      "last_step_prot_disp_after": 0.015,
+      "opt_m_prot_ratio": 0.4939,
+      "opt_v_prot_ratio": 0.1864
+    },
+    {
+      "arm": "learned_temp",
+      "scope": "adapter",
+      "target_ce_before": 2.3265,
+      "target_ce_after": 2.4725,
+      "target_ce_gain": -0.1461,
+      "protected_kl_drift": 60.461916,
+      "protected_entropy_after": 1.8392,
+      "mean_beta": 0.8406,
+      "last_step_prot_disp_before": 0.0,
+      "last_step_prot_disp_after": 0.0,
+      "opt_m_prot_ratio": 0.0,
+      "opt_v_prot_ratio": 0.0
+    },
+    {
+      "arm": "combined_pto",
+      "scope": "adapter",
+      "target_ce_before": 2.3265,
+      "target_ce_after": 2.349,
+      "target_ce_gain": -0.0225,
+      "protected_kl_drift": 49.951346,
+      "protected_entropy_after": 1.5699,
+      "mean_beta": 0.9754,
+      "last_step_prot_disp_before": 0.033838,
+      "last_step_prot_disp_after": 0.007983,
+      "opt_m_prot_ratio": 0.4861,
+      "opt_v_prot_ratio": 0.1852
+    },
+    {
+      "arm": "random_subspace_ctrl",
+      "scope": "adapter",
+      "target_ce_before": 2.3156,
+      "target_ce_after": 2.4345,
+      "target_ce_gain": -0.1189,
+      "protected_kl_drift": 58.78137,
+      "protected_entropy_after": 1.7241,
+      "mean_beta": 1.0,
+      "last_step_prot_disp_before": 0.010969,
+      "last_step_prot_disp_after": 0.0,
+      "opt_m_prot_ratio": 0.1331,
+      "opt_v_prot_ratio": 0.1129
+    },
+    {
+      "arm": "shuffled_subspace_ctrl",
+      "scope": "adapter",
+      "target_ce_before": 2.3156,
+      "target_ce_after": 2.2136,
+      "target_ce_gain": 0.102,
+      "protected_kl_drift": 19.738936,
+      "protected_entropy_after": 2.246,
+      "mean_beta": 1.0,
+      "last_step_prot_disp_before": 0.093532,
+      "last_step_prot_disp_after": 0.0,
+      "opt_m_prot_ratio": 0.8117,
+      "opt_v_prot_ratio": 0.1695
+    }
+  ],
+  "provisional_gate_check": {
+    "combined_pto_target_retention_ratio": 39500.0,
+    "combined_pto_protected_kl_reduction": 0.4143,
+    "meets_80pct_retention_and_interference_reduction": true
+  },
+  "goblin_thermo_and_adaptive_compute": {
+    "n_items": 12,
+    "fixed_recurrence_budgets": {
+      "r=1": {
+        "acc": 0.0,
+        "mean_entropy": 3.2025,
+        "mean_fixed_point_dist": 332.7753
+      },
+      "r=2": {
+        "acc": 0.0,
+        "mean_entropy": 2.2866,
+        "mean_fixed_point_dist": 364.4915
+      },
+      "r=3": {
+        "acc": 0.0,
+        "mean_entropy": 2.763,
+        "mean_fixed_point_dist": 317.9105
+      },
+      "r=4": {
+        "acc": 0.0,
+        "mean_entropy": 3.8186,
+        "mean_fixed_point_dist": 280.605
+      }
+    },
+    "adaptive_entropy_halting": {
+      "acc": 0.0,
+      "mean_loops": 1.5,
+      "chosen_r": [
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        2,
+        1,
+        1,
+        2,
+        2
+      ]
+    },
+    "state_norm_by_domain": {
+      "python_code": 778.891,
+      "lean_proof": 770.291,
+      "math": 653.279
+    }
+  }
+}
