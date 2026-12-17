@@ -1,0 +1,29 @@
+# Phase 1 decision
+
+**Retain Red Team Gladiatorics submission `20261204T034750-fd39d045`.** NDIF returned HTTP 200 for the team's authenticated status check. Its only entry is scored, unflagged, and has a public pass rate of 55.89% (218/390). One attempt is available. The organizer selects the last submission and weights the public score at 20% and its private held-out score at 80%. The existing submission already satisfies the entry requirement. [Server receipt](server-status.json) · [Official Phase 1 rules](https://ndif.us/looped-lens-challenge/#phase-1)
+
+| Public evaluation | Official starter and incumbent | Same-schedule logit control | Pass-aware coda |
+|---|---:|---:|---:|
+| Practice, fresh NDIF run | 6/10 | 6/10 | 6/10 |
+| Development, fresh NDIF run | 24/72 | 25/72 | 32/72 |
+| Previously frozen local held-back comparison, recorded December 4 | 25/72 | 24/72 | 28/72 |
+
+On development, coda gained 11 roots and lost 3 against the incumbent. It gained 9 and lost 2 against the schedule control. Both Holm-adjusted exact paired p-values were 0.1147. Its gains over the incumbent fell in four families. All three arms scored zero across the 24 arithmetic roots. Three incumbent outcomes changed since the previous development run. The coda and schedule control reproduced every development outcome. [All fresh paired outcomes](readouts/development/paired.jsonl) · [Family counts, failures and timings](live-comparison.json)
+
+The prior frozen local comparison gained 7 roots and lost 4 against the incumbent. That is **+4.17 percentage points**, below the registered five-point minimum. Three of six families improved, below the four-family minimum. Multilingual concepts lost two of twelve. The descriptive paired 95% interval was −4.17 to +12.50 points, with Holm-adjusted p = 0.6875. That public bank had already been evaluated. This sprint used its recorded aggregate decision and kept the underlying held-back rows closed.
+
+The original ZIP, prompt, and runbook links were located in the preparation chat. Their file contents were unavailable locally, so their identity with the December 4 reconstruction remains unverified. The tested candidate and public development bank are the registered local reconstruction. No claim about an independently recovered original bank is warranted. [Preparation chat](https://chatgpt.com/c/6b121c4f-8528-83ec-b3dd-871540d1cbf5) · [Local freeze](original-local-freeze.json)
+
+## Submission and runtime
+
+The exact accepted entry is the four-file [submission directory](submission/). Its release archive SHA-256 is `f3b45cc2ff77236524a9367ce5d158a066747a0e8523b0a0a050c05d70e36c9d`. The coda source is available separately for inspection. The 72-root runs took 66.30 seconds for the incumbent, 74.64 for the schedule control, and 89.28 for coda. Doubling each observed per-root time and scaling to 390 gives 12.0, 13.5, and 16.1 minutes. The older, slower coda observation projected 43.3 minutes using the same calculation. Queues and question lengths can change those estimates. [Entry and challenger hashes](lens.json) · [Release manifest](submission-hashes.json)
+
+Both entries use ten fixed visit labels, one designated final token and one source activation for each readout. The coda runs native layers 18–23 on six individual core states with a fresh block bank each time. The other four readouts apply the native normalization and vocabulary head directly. The organizer expressly permits the coda's native attention to see other positions during its continuation. The organizer's runtime limit is 60 minutes. The sprint used the stricter 45-minute projection. No replacement was released. [Official readout clarifications](https://ndif.us/looped-lens-challenge/#rule-clarifications) · [Official runner limits](https://github.com/ndif-team/looped-lens-challenge#rules)
+
+## Scientific interpretation
+
+The RTX 5080 ran SQUID NVFP4 on eight development prompts with the quantized experts on the GPU and the embedding table in pinned host RAM. Peak sampled device use was **14,827 of 16,303 MiB**. The full-device embedding configuration failed SQUID's memory preflight. The working configuration produced nine last-token state pairs and 200,058 finite final vocabulary logits per prompt. The separate PyTorch intervention run streamed active experts from RAM, completed 96 measurements, and peaked at 4,050,263,040 allocated CUDA bytes. SQUID and PyTorch agreed on the clean top token for seven of eight identical input-ID sequences. [Device trace](native/device.csv) · [SQUID log](native/squid.log) · [Native results](native/summary.json)
+
+In the host-RAM mirror, unit-length interventions along fitted BPD input directions moved the dense reference query projection by a mean L2 of 3.63–3.65 across the three passes. Four rank-matched random orientations yielded about 1.15–1.17. The fitted rank-eight reconstruction still had about 91% relative query error. This measures a direction's local effect on the query projection. It provides no evidence that changing the direction improves an answer. [Root-, visit-, and control-level mirror records](native/ram-mirror.jsonl)
+
+In live reader interventions, deleting coordinate 2027 moved the query reader's mixing coefficient more than the source-dose-matched random change on average. The random change nevertheless produced the larger mean absolute final log-probability shift on both passes. Pass-2 interventions remained observable at the later pass-3 reader. Neither targeted deletion nor sham changed the final top token on any root. Restoring the clean reader message recovered the clean log probability to numerical precision. These eight prompts support a local read-edge effect and show why it cannot justify promoting a competition lens. [All reader arms](native/reader-all-arms.jsonl) · [Immediate and delayed paired effects](native/paired-edges.jsonl)

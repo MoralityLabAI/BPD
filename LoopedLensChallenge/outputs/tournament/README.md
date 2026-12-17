@@ -1,0 +1,22 @@
+# BPD contender results
+
+All four registered BPD families were evaluated in both frozen TRM tournament rounds. The archived rounds measure prediction of finite model edits. The new Inkling measurements quantify how much a fitted query operator changes the model's next-token distribution and how well a frozen readout ranks a known target. Each comparison uses paired observations within its own model and endpoint. [Contender registry and coverage](coverage.md)
+
+| Evaluation | Comparison set | Result |
+|---|---|---|
+| BPD-T02 finite-edit prediction | Four fitted families and two controls on 12 comparison teacher roots across three gyms | v1 had the lowest mean squared error among fitted families in all three gyms. The native directional Jacobian had lower error in each. [Root pairs and losses](t02/comparison.json) |
+| BPD-T03 finite-edit prediction | Thirteen arms on 12 comparison teacher roots across six gyms | v1 and v2c each led three gyms among fitted families. v2c beat the strongest available control on BLC permutation by 0.139% and on CTC periodic by 0.292%. All 36 registered comparisons retained pilot status. [Scores and competence checks](t03/README.md) |
+| Native Inkling query replacement | Eleven GPU runs on the same eight prompts, including dense, dense repeat, rank-eight SVD, four fitted operators and their four direction controls | Dense repeated bit for bit. All nine edited arms changed the same language prompt to the same token. Each fitted operator lowered the original token's log probability more than its dose-matched direction control on seven of eight prompts. [Native run receipts](gpu/README.md) |
+| Inkling query reconstruction | Frozen factors and matched controls on eight current and 92 previously exposed development roots | At physical layer 17 the fitted operator had lower relative L2 error than rank-eight SVD on every root at each measured pass. Its mean advantage diminished from pass one to pass three on both cohorts. [RAM replay](ram/README.md) · [Pass timing](pass-timing/README.md) |
+| Inkling intermediate-token readout | 23 frozen arms on 92 development roots, six visits per arm | The full-affine L2 readout led with family-macro mean reciprocal rank 0.20254. BPD L5 scored 0.18225, matched SVD 0.18213 and matched random 0.18794. BPD and SVD L5 put precisely the same roots in the top ten at each site and pass. [All ranks](ram/historical-development-token.jsonl) |
+| Inkling next-token fidelity | Same 23 arms on eight development prompts, using the native model's final greedy token as the target | The direct logit readout reached the top ten on five prompts. Every fitted readout reached the top ten on zero. [All ranks](ram/current-native-dev-token.jsonl) |
+
+The historical development labels and the open-ended next-token targets measure different outcomes. On the historical cohort, two integers have no single-token representation. Their roots contribute zero reciprocal rank. The RAM replay retained them in the denominator. [Cohorts and exclusions](ram/README.md)
+
+The full vocabulary revealed differences that the shared token flip concealed. Across the eight prompts, the learned site-17 replacement moved 0.04987 of probability mass on average, its matched direction control moved 0.03177, and rank-eight SVD moved 0.07905. The dense repeat moved zero. These are total-variation distances over 200,058 tokens. They measure change in prediction and supply no correctness label. [Full-vocabulary divergence by prompt and arm](gpu-distributions.json)
+
+Deleting the fitted query contribution at one visit per forward changed no top tokens in 120 CUDA observations. Relative to its dose-matched random orientation, the deletion changed the dense token's mean log probability by −0.01990 nats at visit 17, +0.01854 at visit 29 and +0.00526 at visit 41. The largest realized dose mismatch was 0.0254%. The direction of the effect depended on when the query was edited. [Paired early and late effects](gpu/native-early-late-paired.jsonl) · [Visit-level receipts](gpu/README.md)
+
+The CATLOOP synthetic router scored 100/100 for both curricula in all five published development seeds. The SLT-BPD-03 source identifies five adapter arms, but its private development receipts were unavailable for paired replay. [Ancillary development evidence](slt/README.md)
+
+The Phase 1 competition decision was frozen independently of these diagnostics. [Contest decision](../decision.md) · [Verified tournament source and result hashes](manifest.json)
