@@ -1,0 +1,3 @@
+# Numerical parity amendment
+Initial run stopped on the nominal condition at detector/global-filter exact equality; no scored receipt emitted. Diagnostic max absolute discrepancy 8.881784197001252e-16 (51,696 differing scalar entries); all entries satisfy absolute tolerance 1e-12. Replace only exact detector/global parity assertion with max absolute error <1e-12. Exact same-path replay and suffix causality assertions unchanged. Preserve original source and failed traceback. No model, seed, outcome, split, threshold or control change.
+Revised run.py SHA256 7edd3629a17a935e59c8162ed7f18e7b5ef807246db25d0c8b0abbc959d0b74b Git blob 6c86472977941612a62fc5b81b1266c5742218ea.
