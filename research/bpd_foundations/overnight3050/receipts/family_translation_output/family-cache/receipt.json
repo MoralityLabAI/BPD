@@ -1,0 +1,90 @@
+{
+  "evidence": "conditioning vectors only; no behavioral or Theta result",
+  "dtype": "float32",
+  "dimension": 512,
+  "alignment_gate_passed": true,
+  "translated_arm_scope": "alignment gate met; independently audit architecture provenance and Theta gates",
+  "metadata_sha256": "7169a87cd3d65b719c4775b649782d2ea3f4a63e9fe036a5bd7e0999c30ee058",
+  "collector_receipt_sha256": "0954bf0b1a8d87575228b25e0d6a534eda9ad8e0aff6058d44d37b897c31ae12",
+  "pairs_sha256": "b7ff8b0ba571434777561783848205e0be5504e53c1860242bb25292a80c9350",
+  "custom_sha256": "10701ecd5ae238044615514d004e680192b20fa9a5000c8b53b8b0f24d69083e",
+  "bridge_report_sha256": "ba2d939db973c24a4d9f2b2a8eead2dc93891c005a6a7572f40253100c65a91a",
+  "bridge_sha256": "455535911cadef6f62bda3e8eba0ddd27b9bb7ffa26e7812c8534d8ddf466a67",
+  "qwen_manifest_sha256": "473ad52361c2eb3189eba66cb6648d8e3c6f0dbaf87c22b84b6da36f724a4fe4",
+  "store_manifest_sha256": "e0877adc7958a08fda09da64f61f456b24b136ccad5928881e3b600a0916603d",
+  "parity_receipt_sha256": "7fc45c3852ed694f2a5680045d44d609f722d8e0b51688b7ec0f38dade1919b0",
+  "family_provenance_sha256": "de4e8d47277b45552d2a3f9e2e27ca119a4cf677c891634a5018dc1b505d6b35",
+  "source_sha256": "01e7cc24507490b8d2ccb071fb58b5753c1d792708731747ef11de05a9d33ffe",
+  "families": {
+    "native-rlt-lens": {
+      "state_sha256": "4aa53502feafa1ed79963ecfb941330d81c6047f7cc217e9913ef7efd6f16eea",
+      "n_tensors": 3,
+      "files": {
+        "direct": {
+          "path": "family-000/direct.pt",
+          "sha256": "1efc3d885326c0bc729a6785e5e3d456b24294465e6b639fb81a8f156f6d3bad"
+        },
+        "translated": {
+          "path": "family-000/translated.pt",
+          "sha256": "64f43a80cb76b388f7515d9f50be8eb1bdd40738dc9e54d8a6bbb480bb330fe2"
+        },
+        "shuffled_correspondence": {
+          "path": "family-000/shuffled_correspondence.pt",
+          "sha256": "bd67c06504db0b3f1705fc699745079b0c99d9c9c8d7df5579a9d2fae43d1eb0"
+        },
+        "mean": {
+          "path": "family-000/mean.pt",
+          "sha256": "052bd4ea2a2523d5514191dd25492b12c283df937c7cec2358120344e76cf8d2"
+        },
+        "shuffled_key": {
+          "path": "family-000/shuffled_key.pt",
+          "sha256": "8eca0bbbfb699c37746e40d211912ac7f0b0810dae33dab6812be698e318b02a"
+        }
+      },
+      "shuffled_key_sources": {
+        "D.weight": "E.weight",
+        "E.weight": "R.weight",
+        "R.weight": "D.weight"
+      }
+    },
+    "native-trm": {
+      "state_sha256": "0fa79761d14aa02c36a1f0d1b4f486e1c194ce1fad39a27c882093b51b8c855b",
+      "n_tensors": 11,
+      "files": {
+        "direct": {
+          "path": "family-001/direct.pt",
+          "sha256": "e7d8644e9dd2002eb6018a4a5b5e9a82d0bf20feb6158a49343a6be21311c483"
+        },
+        "translated": {
+          "path": "family-001/translated.pt",
+          "sha256": "c12b4ed45f2fdb5eb40fe317f704ffa5e71a9e2c78743eacdfa4540f5ccddd18"
+        },
+        "shuffled_correspondence": {
+          "path": "family-001/shuffled_correspondence.pt",
+          "sha256": "bb7609c17518fa7456586834092a6ba12776b96667030c28af7e4ed403c5f9cf"
+        },
+        "mean": {
+          "path": "family-001/mean.pt",
+          "sha256": "0d105d526390427f80172fc1227251441a0be5a8a97df7cf697346acf67027c2"
+        },
+        "shuffled_key": {
+          "path": "family-001/shuffled_key.pt",
+          "sha256": "59d12608ef1fd8246685d792a3b59e68dd142b227a922e0e25a2e10658e7e0cc"
+        }
+      },
+      "shuffled_key_sources": {
+        "H_init": "layers.0.gate_up_proj.weight",
+        "L_init": "layers.0.o_proj.weight",
+        "embed_tokens.weight": "q_head.bias",
+        "layers.0.down_proj.weight": "L_init",
+        "layers.0.gate_up_proj.weight": "puzzle_weight",
+        "layers.0.o_proj.weight": "layers.0.qkv_proj.weight",
+        "layers.0.qkv_proj.weight": "q_head.weight",
+        "lm_head.weight": "layers.0.down_proj.weight",
+        "puzzle_weight": "embed_tokens.weight",
+        "q_head.bias": "lm_head.weight",
+        "q_head.weight": "H_init"
+      }
+    }
+  }
+}
