@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {ldt23} from './campaign.mjs';
+const bytes=readFileSync(new URL('./campaign.mjs',import.meta.url));
+const source_blob_sha=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+const {sampleTraces,...result}=ldt23();
+const expected=JSON.parse(readFileSync(new URL('./receipt.json',import.meta.url)));
+assert.deepEqual({...result,source_blob_sha},expected);
+console.log(JSON.stringify({verified:true,source_blob_sha,transfer:result.transferChecks,reuse:result.reuseChecks,handles:result.handleChecks,rentBuy:result.rentBuyChecks,tv:result.tvChecks}));

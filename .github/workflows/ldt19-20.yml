@@ -1,0 +1,21 @@
+name: LDT19-20 exact replay
+on:
+  pull_request:
+    paths:
+      - 'mechinterp/bpd/experiments/ldt19_verification_planning/**'
+      - 'mechinterp/bpd/experiments/ldt20_symbolic_version_space/**'
+      - '.github/workflows/ldt19-20.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node mechinterp/bpd/experiments/ldt19_verification_planning/verify.mjs
+      - run: node mechinterp/bpd/experiments/ldt20_symbolic_version_space/verify.mjs

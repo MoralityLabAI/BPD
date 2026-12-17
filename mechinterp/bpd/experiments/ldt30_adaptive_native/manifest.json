@@ -1,0 +1,55 @@
+{
+  "schema": "ldt30-native-measurement-v1",
+  "prior_native_source": {
+    "sha256": "141115b61c40ea9c17a58c6b87c0b25b413291bee3db16496dd6f4c1b89368b6",
+    "git_blob": "55866aa5c4510ab7cb7e6c0bf7a7e20166a46569",
+    "bytes": 14605
+  },
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "cpu_model": "Intel Xeon Platinum 8573C",
+  "architecture": "x86_64",
+  "affinity": "taskset -c 0",
+  "compile": "g++ -std=c++20 -O3 -mavx2 -Wall -Wextra adaptive.cpp -o adaptive",
+  "command": "taskset -c 0 ./adaptive 5 4 24",
+  "exit_status": 0,
+  "stderr": "coverage_checks=277770240 proof_checks=61440 support_checks=18432",
+  "smoke_stderr": "coverage_checks=2314752 proof_checks=512 support_checks=768",
+  "files": {
+    "adaptive.cpp": {
+      "sha256": "12b7e895bf2a5cef18fc0614a8071e4ede122201e91ca8cc29c6b77fecec48ec",
+      "git_blob": "0a49087bd4f4771cf3fbeff33d5b78ccb3c8119b",
+      "bytes": 7773
+    },
+    "calibrate.py": {
+      "sha256": "f488049172f536a71731e6cd0a05957899f4abd2b9ecf8d9ce82667bff93625d",
+      "git_blob": "f9b3485247188868f8f1f734f72981397b5de064",
+      "bytes": 3032
+    },
+    "calibration.h": {
+      "sha256": "05368e18ffebb7d86a0c481a111cd41663377ebcfad484c4e7e9469a552cac5d",
+      "git_blob": "f4f9abd1ad1b4326abf7e0b65765717e2fdfd862",
+      "bytes": 2239
+    },
+    "calibration.json": {
+      "sha256": "256004926f798836e7f70a0ef18f8850942b21c86be3a6ed7f9245f829943cc3",
+      "git_blob": "b1a1de46b22b692d41aae2214bf935167e720efb",
+      "bytes": 4659
+    },
+    "summarize.py": {
+      "sha256": "bff4b5a20a38f1052addebfdd86cc136ca90576426b30a50a313acb8db50e1a8",
+      "git_blob": "6254bf3230006cf85a7fa458269d5a8f4c039922",
+      "bytes": 4694
+    },
+    "summary.json": {
+      "sha256": "7bf929dcd5b77c2c72ccbe16c51b5b3dfd6613a8841efffbac96c169837ec5c0",
+      "git_blob": "4c98cf9d13c1cf2459a37c5a9873106bee821a23",
+      "bytes": 597263
+    },
+    "receipts/native.csv": {
+      "sha256": "8f8eb1c78fd9d440800fe431c6c561f780c3df45f4ef1233c7ab3129d973b0fe",
+      "git_blob": "e872ee5b84362fe2d1886ff1b344cfaea9667250",
+      "bytes": 354729
+    }
+  },
+  "timing_contract": "Per-request dispatch, checker initialization and mode switching, coverage, proof traversal and final teardown; excludes common topology, independent proof production, reference audits and fixture generation. Cache PMR and selector PMR peaks tracked separately; other allocations and process RSS excluded. No timing significance or universal speedup claim."
+}

@@ -1,0 +1,73 @@
+{
+  "schema": "ldt29-native-receipt-v1",
+  "source_sha256": "141115b61c40ea9c17a58c6b87c0b25b413291bee3db16496dd6f4c1b89368b6",
+  "source_git_blob": "55866aa5c4510ab7cb7e6c0bf7a7e20166a46569",
+  "compile_command_xeon": "g++ -std=c++20 -O3 -mavx2 -Wall -Wextra bench.cpp -o bench",
+  "hardware_xeon": {
+    "model": "Intel Xeon Platinum 8573C",
+    "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+    "architecture": "x86_64",
+    "logical_cpus_visible": 5,
+    "affinity_cpu": 0,
+    "affinity_method": "taskset -c 0",
+    "lscpu": "Architecture:                            x86_64\nCPU op-mode(s):                          32-bit, 64-bit\nAddress sizes:                           46 bits physical, 57 bits virtual\nByte Order:                              Little Endian\nCPU(s):                                  5\nOn-line CPU(s) list:                     0-4\nVendor ID:                               GenuineIntel\nModel name:                              INTEL(R) XEON(R) PLATINUM 8573C\nCPU family:                              6\nModel:                                   207\nThread(s) per core:                      1\nCore(s) per socket:                      5\nSocket(s):                               1\nStepping:                                2\nBogoMIPS:                                4600.00\nFlags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch cpuid_fault fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx_vnni avx512_bf16 arat avx512vbmi umip waitpkg avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid cldemote movdiri movdir64b fsrm serialize tsxldtrk avx512_fp16 arch_capabilities\nHypervisor vendor:                       KVM\nVirtualization type:                     full\nL1d cache:                               144 KiB (3 instances)\nL1i cache:                               96 KiB (3 instances)\nL2 cache:                                6 MiB (3 instances)\nL3 cache:                                260 MiB (1 instance)\nNUMA node(s):                            1\nNUMA node0 CPU(s):                       0-4\nVulnerability Gather data sampling:      Not affected\nVulnerability Ghostwrite:                Not affected\nVulnerability Indirect target selection: Vulnerable\nVulnerability Itlb multihit:             Not affected\nVulnerability L1tf:                      Not affected\nVulnerability Mds:                       Not affected\nVulnerability Meltdown:                  Not affected\nVulnerability Mmio stale data:           Not affected\nVulnerability Old microcode:             Not affected\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Vulnerable\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Vulnerable\nVulnerability Spectre v1:                Vulnerable: __user pointer sanitization and usercopy barriers only; no swapgs barriers\nVulnerability Spectre v2:                Vulnerable; STIBP: disabled; PBRSB-eIBRS: Not affected; BHI: Vulnerable\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Not affected\nVulnerability Vmscape:                   Not affected\n"
+  },
+  "hardware_epyc": {
+    "model": "AMD EPYC 9V74",
+    "compiler": "GCC 14.2 (reported in preceding execution)",
+    "provenance": "Original complete 64 KiB CSV is preserved in this manifest and in the prior receipt. The original campaign's complete 8 KiB rerun is separately archived as native_8k.csv and verified by verify.mjs against receipt.json. This supplemental manifest covers original 64 KiB plus the two new Intel replications; the duplicated original 64 KiB receipt is not another independent run."
+  },
+  "files": {
+    "epyc_64k.csv": {
+      "host": "epyc",
+      "payload_cap": 65536,
+      "sha256": "aca3bbe24f0edb5a9cdb0ecc3cf98f9557a932c647a8d31c0a70b946c056f1e7",
+      "git_blob": "8df8261419e31eccfb486a79950dcf59f76d596b",
+      "rows": 1800,
+      "roots_per_kind": 3,
+      "trials": 5,
+      "requests_per_pass": 16,
+      "cold_and_warm": true,
+      "command": "Prior source run: ./bench 5 3 16 65536",
+      "process_exit": null,
+      "stderr": null
+    },
+    "xeon_8k.csv": {
+      "host": "xeon",
+      "payload_cap": 8192,
+      "sha256": "ee555dbd542588c811ebb8f70e550149469fd92a3c0adf6eaa8d16e2231cdba4",
+      "git_blob": "cf794bc820c38770ce4e7bc5b9a07d867b7d3004",
+      "rows": 1800,
+      "roots_per_kind": 3,
+      "trials": 5,
+      "requests_per_pass": 16,
+      "cold_and_warm": true,
+      "command": "taskset -c 0 ./bench 5 3 16 8192",
+      "process_exit": 0,
+      "stderr": "coverage_checks=134308800 proof_checks=43200"
+    },
+    "xeon_64k.csv": {
+      "host": "xeon",
+      "payload_cap": 65536,
+      "sha256": "21cfb271923c8f7a010cbec5c6ce92df9c624c98e132733fbd3672fef3aeb0b5",
+      "git_blob": "e92feac5c25c06b323f6b173d800317c2a539801",
+      "rows": 1800,
+      "roots_per_kind": 3,
+      "trials": 5,
+      "requests_per_pass": 16,
+      "cold_and_warm": true,
+      "command": "taskset -c 0 ./bench 5 3 16 65536",
+      "process_exit": 0,
+      "stderr": "coverage_checks=134308800 proof_checks=43200"
+    }
+  },
+  "limitations": [
+    "One sequential host per run; different host load, clocks, and compile settings not calibrated for absolute cross-host comparison.",
+    "Logical cache payload excludes actual requested PMR overhead, topology, proof and working allocations. PMR peak counts live requested allocation bytes, not RSS or all allocation.",
+    "Warm means a complete prior pass of the same event stream; priming excluded from steady-pass latency, included separately in two-pass amortized latency.",
+    "Three workload roots per kind, five repeats of the same root; descriptive development timing only.",
+    "Proof generation, workload/topology construction and reference comparisons excluded from timed checker path.",
+    "Source benchmark seeds use kind length, so families with equal-length names share base seeds; no independent-family statistical claim.",
+    "First Intel export attempts produced incomplete CSV snapshots while writing under /mnt/data; reruns completed in /tmp and were copied only after exit 0."
+  ]
+}

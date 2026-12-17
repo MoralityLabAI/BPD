@@ -1,0 +1,19 @@
+name: LDT21 learned verification replay
+on:
+  pull_request:
+    paths:
+      - 'mechinterp/bpd/experiments/ldt21_learned_verification/**'
+      - '.github/workflows/ldt21.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node mechinterp/bpd/experiments/ldt21_learned_verification/verify.mjs

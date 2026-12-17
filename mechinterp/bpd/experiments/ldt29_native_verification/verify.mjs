@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {summarize} from './summarize.mjs';
+const read=p=>readFileSync(new URL(p,import.meta.url));
+const sha=b=>createHash('sha256').update(b).digest('hex');
+const blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+const receipt=JSON.parse(read('./receipt.json'));
+const source=read('./bench.cpp');
+assert.equal(sha(source),receipt.source_sha256);
+assert.equal(blob(source),receipt.source_blob);
+assert.equal(blob(read('./summarize.mjs')),receipt.analysis_blob);
+const inputs=receipt.runs.map(r=>{
+ const b=read('./'+r.filename);
+ assert.equal(sha(b),r.sha256);
+ assert.equal(blob(b),r.git_blob);
+ return {filename:r.filename,cap:r.cap,sha256:r.sha256,blob:r.git_blob,csv:b.toString('utf8')};
+});
+const r=summarize(inputs);
+assert.deepEqual(r,{runs:receipt.runs,stats:receipt.stats,rootMedians:receipt.rootMedians,checks:receipt.checks});
+console.log(JSON.stringify({verified:true,...r.checks}));

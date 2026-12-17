@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {proofCampaign} from './campaign.mjs';
+import {compactCampaign} from './compact.mjs';
+const read=p=>readFileSync(new URL(p,import.meta.url));
+const blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
+const a=blob(read('./campaign.mjs')),b=blob(read('./compact.mjs'));
+const prior=blob(read('../ldt26_policy_dag/campaign.mjs'));
+const r=proofCampaign(),s=compactCampaign();
+assert.deepEqual({...r,source_blob_sha:a,prior_source_blob_sha:prior},JSON.parse(read('./receipt.json')));
+assert.deepEqual({...s,source_blob_sha:b,base_source_blob_sha:a},JSON.parse(read('./compact_receipt.json')));
+console.log(JSON.stringify({verified:true,source:a,compact:b,boundChecks:r.boundChecks,macroChecks:s.checks,transferChecks:s.transferChecks}));

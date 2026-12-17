@@ -1,0 +1,30 @@
+name: LDT31 neural compilation receipt audit
+on:
+  pull_request:
+    paths:
+      - 'mechinterp/bpd/experiments/ldt31_neural_compilation/**'
+      - '.github/workflows/ldt31.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  archived-exact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Verify archived counts, source hashes, and product-state soundness
+        working-directory: mechinterp/bpd/experiments/ldt31_neural_compilation
+        run: python verify.py
+      - name: Reproduce strict development preflight gate
+        working-directory: mechinterp/bpd/experiments/ldt31_neural_compilation
+        run: |
+          set +e
+          python ldt17/preflight_current.py --pilot preflight_input.json --strict --out /tmp/ldt31-preflight.json
+          status=$?
+          set -e
+          test "$status" -eq 2
+          python -c 'import json; assert json.load(open("/tmp/ldt31-preflight.json")) == json.load(open("preflight_result.json"))'
