@@ -1,0 +1,274 @@
+{
+  "schema": "sda-bpd-11-rounded-receipt-v1",
+  "source_blobs": {
+    "generate11.py": "a99b4cb882e96456b34a3c02d09f36a9de0df221",
+    "pilot11.py": "c8215e01ea9278ac9e34e48e4bd7b128aacce298",
+    "diagnostics11.py": "dc1f62233c1036601f2db7821110651a63018033",
+    "summarize11.py": "123da743fe7fcd7799e34bd61297680a2cebbbc8",
+    "generated/routing11.cpp": "00928715c174b5e6f2ff8cbb987bf2947253d165",
+    "generated/routing11f.cpp": "53f8fbc219e185ef21facb61139aaa6e33bbef2b",
+    "generated/native32.cpp": "36a0d2ac87cb8bf176b2b4efc2a53a43b0ea448e"
+  },
+  "sha256": {
+    "summary": "e76120c5f5fb1ca248b9cc6b5c47f7c35ac46b65bd0cb4a3d8141eeeb6f4ed33",
+    "diagnostics": "a4593e71f36c39878f7aea30800ad3ed9cbcfafe5b6297983386b7adf881f8db",
+    "archive": "3ab217a65799bb3b700e5144617d89a6686b70efe43ee714d6b915656a8385b4"
+  },
+  "counts": {
+    "roots": 16,
+    "roots_per_dimension": 8,
+    "regimes": 5,
+    "arms": 7,
+    "write_losses": 3440640,
+    "test_losses": 35840,
+    "fp32_route_exact": 560,
+    "route_count": 560
+  },
+  "environment": {
+    "cpu": "AMD EPYC 9V74 virtualized KVM",
+    "linux": "6.18.57",
+    "gcc": "14.2.0",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "cgroup_cpu_quota": 4,
+    "main_workers": 4,
+    "threads_per_worker": 1,
+    "diagnostic_affinity": [
+      0
+    ]
+  },
+  "columns": [
+    "d",
+    "arm",
+    "mse",
+    "total_ms",
+    "regroup_ms",
+    "reserved_total_bytes"
+  ],
+  "rows": [
+    [
+      256,
+      "edge2",
+      0.20942164,
+      27.47437,
+      6.81131,
+      319008
+    ],
+    [
+      256,
+      "edge4",
+      0.22416306,
+      24.96358,
+      6.82395,
+      319008
+    ],
+    [
+      256,
+      "edge4_hold2",
+      0.22802089,
+      23.39026,
+      4.55811,
+      319008
+    ],
+    [
+      256,
+      "fp32",
+      0.20769878,
+      29.93686,
+      6.72054,
+      202256
+    ],
+    [
+      256,
+      "full",
+      0.20769878,
+      33.65257,
+      6.87265,
+      319008
+    ],
+    [
+      256,
+      "legacy",
+      0.20769878,
+      33.80951,
+      8.21105,
+      319008
+    ],
+    [
+      256,
+      "temporal_half",
+      0.20664666,
+      32.10088,
+      6.88799,
+      319008
+    ],
+    [
+      1024,
+      "edge2",
+      0.25239099,
+      201.16125,
+      34.26729,
+      1263648
+    ],
+    [
+      1024,
+      "edge4",
+      0.25861052,
+      180.76635,
+      33.17387,
+      1263648
+    ],
+    [
+      1024,
+      "edge4_hold2",
+      0.26445441,
+      177.84384,
+      24.2478,
+      1263648
+    ],
+    [
+      1024,
+      "fp32",
+      0.25255476,
+      191.2266,
+      32.51384,
+      796688
+    ],
+    [
+      1024,
+      "full",
+      0.25255476,
+      231.04663,
+      33.53924,
+      1263648
+    ],
+    [
+      1024,
+      "legacy",
+      0.25255476,
+      235.71639,
+      44.61448,
+      1263648
+    ],
+    [
+      1024,
+      "temporal_half",
+      0.25559715,
+      217.88791,
+      33.12992,
+      1263648
+    ]
+  ],
+  "primary": {
+    "mse_gap_max": 0.02,
+    "time_ratio_max": 0.8,
+    "dimensions": [
+      256,
+      1024
+    ],
+    "mse_gaps": [
+      0.016464281817575338,
+      0.00605575743735115
+    ],
+    "time_ratios": [
+      0.7418031103732606,
+      0.7823803969271002
+    ],
+    "roots_with_gap_le_margin": [
+      6,
+      8
+    ],
+    "worst_regime_gaps": [
+      0.02662472304550345,
+      0.009631382070111855
+    ],
+    "passes": [
+      true,
+      true
+    ],
+    "claim": "descriptive pooled gate, not statistical noninferiority"
+  },
+  "fp32_max_root_regime_mse_gap": 1.7316144085288698e-7,
+  "legacy_exact_all_80_root_regimes": true,
+  "diagnostics": {
+    "256": {
+      "matched": 6,
+      "attempted": 8,
+      "wins": 6,
+      "means": {
+        "informed": 0.6754173219771116,
+        "null": 0.6981476501354441,
+        "hold": 0.7082101514829617
+      },
+      "max_relative_dose_gap": 0.03195194612244284,
+      "profile": {
+        "legacy": {
+          "median_stage_ms": [
+            11.322757,
+            7.309598,
+            1.462957
+          ],
+          "median_regroup_ms": 7.235085
+        },
+        "full": {
+          "median_stage_ms": [
+            11.185621,
+            7.327083,
+            1.379745
+          ],
+          "median_regroup_ms": 6.04466
+        },
+        "edge4": {
+          "median_stage_ms": [
+            11.265999,
+            1.90582,
+            1.381937
+          ],
+          "median_regroup_ms": 6.158892
+        }
+      }
+    },
+    "1024": {
+      "matched": 5,
+      "attempted": 8,
+      "wins": 5,
+      "means": {
+        "informed": 0.8974121115619856,
+        "null": 0.9001282387427335,
+        "hold": 0.9118908634855996
+      },
+      "max_relative_dose_gap": 0.04382402867426856,
+      "profile": {
+        "legacy": {
+          "median_stage_ms": [
+            110.901927,
+            58.621545,
+            11.390581
+          ],
+          "median_regroup_ms": 42.528873
+        },
+        "full": {
+          "median_stage_ms": [
+            114.629115,
+            58.035465,
+            11.086084
+          ],
+          "median_regroup_ms": 31.70601
+        },
+        "edge4": {
+          "median_stage_ms": [
+            108.938869,
+            14.698448,
+            11.268996
+          ],
+          "median_regroup_ms": 31.903317
+        }
+      }
+    }
+  },
+  "scientific_gate": {
+    "decision": "REDESIGN_OR_PILOT_ONLY",
+    "upstream_strict_executed": false,
+    "reason": "Small independent dimension cohorts, selectively feasible matched migration diagnostics, no calibrated physical sham distribution or sealed confirmation."
+  }
+}
