@@ -1,0 +1,13 @@
+{
+  "id":"BPD-QV-04", "scope":"development only; CPU; 12 fresh model roots; no confirmation",
+  "seed_rule":"2604101+10009*i for i=0..11; smoke 777111",
+  "split":"483 affine maps per root: 291 train, 48 unlabeled calibration fit (one start/map), 48 unlabeled selection (two distinct starts/map), 96 development (all 23 starts). Donors as QV03, disjoint affine tables. All same transition task structure.",
+  "training":"QV03: 200 pretrain steps, 100 matched FP/QAT steps per donor and receiver, depth 4; calibration depth 8, development depths 1,2,4,8,16",
+  "metric":"FP receiver Jacobian of normalized hidden trajectory AND full logits through 8 steps; includes quantization residual for every weight. G and gradient divided by mean core Gram diagonal. Lattice uses fixed scales and at most one signed interior-code change per row of Q/K/V; row order greedily chosen from residual only. Candidate budgets 0,1,2,4,8,16,24 clipped to eligible rows. Three coordinate sweeps each linear fit. Choose residual-only budget on independent unlabeled selection loss, ties smaller. All correction arms share chosen rows; no-op if budget zero. No task labels passed to calibration objective.",
+  "primary":"depth-16 accuracy donor-prior linear residual repair minus residual-only linear repair, both same calibration info, rows, scales and move dose; lambda=.25 in normalized Gram units",
+  "secondary":"PTQ, FP, receiver QAT, sign-flipped donor, prior-only, nonlinear residual, nonlinear donor (two sweeps, lambda rescaled to raw Gram units), four norm-matched Gaussian priors; all arms and all depths reported. Compare nonlinear arms at same dose. Sham floor uses each sham-prior vs residual-only depth16; calibration only chooses budget, no dev selection.",
+  "science_min":"0.08", "target":"0.12", "alpha":"0.05", "comparisons":60, "hypothetical_confirmation_roots":64,
+  "independent_unit":"model init + seed + relabel + partition; not cases/steps; same generator family",
+  "gate":"12-root development budget cannot support 95/95 sham tolerance (59 required); no confirmation or GPU; preserve all roots and failed checks, no rerolls; bootstrap model roots; EvalMath strict report",
+  "limits":"receiver-calibrated PTQ, not zero shot; synthetic architecture; actual packed inference and BPD intervention untested"
+}

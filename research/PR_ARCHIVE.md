@@ -78,3 +78,7 @@ For subsequent intake, use `research/<theme>/PR#<number>/contents/`. Pull only t
 | recurrent-training | [#212](https://github.com/MoralityLabAI/BPD/pull/212) | [Contents](recurrent-training/PR%23212/contents/) | Exact original PR file set |
 | causal-optimizers | [#319](https://github.com/MoralityLabAI/BPD/pull/319) | [Contents](causal-optimizers/PR%23319/contents/) | Exact original PR file set |
 | control-fixtures | [#353](https://github.com/MoralityLabAI/BPD/pull/353) | [Contents](control-fixtures/PR%23353/contents/) | Exact original PR file set |
+| recurrent-training | [#357](https://github.com/MoralityLabAI/BPD/pull/357) | [Contents](recurrent-training/PR%23357/contents/) | Exact original PR file set |
+| quantization-transfer | [#363](https://github.com/MoralityLabAI/BPD/pull/363) | [Contents](quantization-transfer/PR%23363/contents/) | Exact original PR file set |
+| quantization-transfer | [#365](https://github.com/MoralityLabAI/BPD/pull/365) | [Contents](quantization-transfer/PR%23365/contents/) | Exact original PR file set |
+| quantization-transfer | [#367](https://github.com/MoralityLabAI/BPD/pull/367) | [Contents](quantization-transfer/PR%23367/contents/) | Exact original PR file set |
