@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "experiment_id": "BPD-ROT-JEPA-01",
+  "status": "FROZEN_BEFORE_SCORING",
+  "starting_commit": "1c6ee94a5a8f8faade7f488fb8cbe68046910681",
+  "branch": "research/bpd-rot-jepa-01",
+  "pinned_inputs": {
+    "bpd_agents_commit": "1c6ee94a5a8f8faade7f488fb8cbe68046910681",
+    "lvmi02_summary_commit": "1c6ee94a5a8f8faade7f488fb8cbe68046910681",
+    "sub06_results_commit": "2a8e0f59d96a3455617b9cc58ef1411248b4b205",
+    "fdn07_commit": "26f5f54e3442e0a6c56a1814b81ca9060a5b62b4",
+    "tgr_spectral_jepa_commit": "6cb1be8aea40753de4fce61f719badb4e25fd581",
+    "evalmath_commit": "641088594873f15eb01d3880449c56867b6d788a",
+    "evalmath_preflight_git_blob": "bc45006d675378ab963aae42dd3270939e25e150",
+    "evalmath_preflight_sha256": "9b6ce098facb1265b067866a8b9d42902f2f6f85993e23963db9d362016af602"
+  },
+  "model": {
+    "class": "PureSudokuTRM",
+    "hidden_size": 32,
+    "num_heads": 4,
+    "l_layers": 1,
+    "h_cycles": 1,
+    "l_cycles": 1,
+    "puzzle_emb_len": 1,
+    "seq_len": 1,
+    "parameters": 14082,
+    "device": "cpu",
+    "dtype": "float32",
+    "threads": 1,
+    "deterministic_algorithms": true,
+    "teacher_train_prefix_len": 3,
+    "teacher_steps": 128,
+    "teacher_lr": 0.004,
+    "teacher_grad_clip": 2.0
+  },
+  "seeds": {
+    "smoke_excluded": 1261399,
+    "train_roots": [1261301, 1261302, 1261303, 1261304, 1261305, 1261306, 1261307, 1261308],
+    "tune_roots": [1261311, 1261312, 1261313, 1261314],
+    "dev_roots": [1261321, 1261322, 1261323, 1261324, 1261325, 1261326, 1261327, 1261328, 1261329, 1261330, 1261331, 1261332]
+  },
+  "visit_schedule": {
+    "base_visit_r": 3,
+    "eval_prefix_len": 3,
+    "eval_prefix_count": 128,
+    "within_root_fit_prefix_lens": [0, 1, 2],
+    "within_root_fit_prefix_count": 42,
+    "primary_clock_op": "X",
+    "primary_clock_op_id": 1,
+    "train_gaps": [1, 2],
+    "primary_gap": 1,
+    "primary_visit_pair": [3, 4],
+    "secondary_unseen_gap": 3,
+    "secondary_unseen_visit_pair": [3, 6],
+    "secondary_idle_clock_op": "I",
+    "secondary_idle_clock_op_id": 0,
+    "antithetic_sham_pairs": 4,
+    "matched_shams_per_prefix": 8
+  },
+  "predictor": {
+    "latent_dim": 64,
+    "fit_steps": 240,
+    "grad_clip": 2.0,
+    "init_core_scale": 0.8,
+    "tune_grid": {
+      "blocks": [2, 4],
+      "lr": [0.01, 0.03],
+      "weight_decay": [0.0001, 0.01]
+    },
+    "param_counts": {
+      "blocks_2_rank_4": {"rot": 516, "real": 528, "diff_real_minus_rot": 12},
+      "blocks_4_rank_8": {"rot": 1032, "real": 1088, "diff_real_minus_rot": 56},
+      "cross_equiv_2x2": {"rot": 2, "real": 4, "diff_real_minus_rot": 2}
+    },
+    "wrong_clock_swap": {"1": 2, "2": 1},
+    "frozen_trm_gradients": false
+  },
+  "geometry": {
+    "edit_type": "radius_preserving_90deg_L_only",
+    "h_state_untouched_for_learned_arms": true,
+    "target_chord_formula": "sqrt(2) * norm(L_token)",
+    "geometry_dtype": "float64",
+    "inference_dtype": "float32",
+    "certificate_tol": 0.0001,
+    "tangent_feasibility_tol": 1e-10,
+    "infeasible_policy": "count_as_failure_never_drop_no_fallback"
+  },
+  "scoring_and_vetoes": {
+    "independent_unit": "independent fitted unary TRM model/symbol root within fixed unary algebra",
+    "primary_contrast": "within_root rot minus real on rev_all (simultaneous all-6 reversible words) at visit 3->4 (k=1, X clock)",
+    "planned_comparisons": 1,
+    "scientific_min_effect": "0.10",
+    "target_effect": "0.20",
+    "measurement_resolution": "1/128",
+    "alpha": "0.05",
+    "sham_quantile": "0.95",
+    "sham_confidence": "0.95",
+    "confirm_units_planned": 64,
+    "reset_drop_veto_max": 0.05,
+    "reset_gross_corruption_veto_max": 0.05,
+    "pilot_from_development_only": true,
+    "heldout_sealed": false,
+    "units_independent": true,
+    "confirmation_authorized": false
+  },
+  "compute_cap_minutes": 45,
+  "no_cuda_qpu_paid_sealed_merge": true
+}
