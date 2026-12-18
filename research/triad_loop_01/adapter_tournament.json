@@ -1,0 +1,575 @@
+{
+  "schema": "triad_loop_01.hug_tsd_bpd_01.v1",
+  "hardware": "NVIDIA RTX 5080 Laptop GPU (NVIDIA GeForce RTX 5080 Laptop GPU) BF16",
+  "peak_vram_mib": 9216.5,
+  "total_elapsed_s": 1540.05,
+  "splits": {
+    "train": 40,
+    "tsd_train": 12,
+    "dev": 12,
+    "holdout": 12
+  },
+  "arms": {
+    "BASE_FROZEN": {
+      "r4_noise": {
+        "n": 12,
+        "correct": 2,
+        "accuracy": 0.1667,
+        "by_family": {
+          "code": 0.0,
+          "logic": 0.6667,
+          "math": 0.0,
+          "varchain": 0.0
+        },
+        "varchain_by_hops": {
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0
+        },
+        "mean_kl_vs_r32": 0.80577
+      },
+      "r8_noise": {
+        "n": 12,
+        "correct": 1,
+        "accuracy": 0.0833,
+        "by_family": {
+          "code": 0.0,
+          "logic": 0.3333,
+          "math": 0.0,
+          "varchain": 0.0
+        },
+        "varchain_by_hops": {
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0
+        },
+        "mean_kl_vs_r32": 0.17957
+      },
+      "r8_cc": {
+        "n": 12,
+        "correct": 1,
+        "accuracy": 0.0833,
+        "by_family": {
+          "code": 0.0,
+          "logic": 0.3333,
+          "math": 0.0,
+          "varchain": 0.0
+        },
+        "varchain_by_hops": {
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0
+        },
+        "mean_kl_vs_r32": null
+      },
+      "r16_noise": {
+        "n": 12,
+        "correct": 4,
+        "accuracy": 0.3333,
+        "by_family": {
+          "code": 0.3333,
+          "logic": 0.3333,
+          "math": 0.6667,
+          "varchain": 0.0
+        },
+        "varchain_by_hops": {
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0
+        },
+        "mean_kl_vs_r32": 0.01981
+      },
+      "r16_cc": {
+        "n": 12,
+        "correct": 4,
+        "accuracy": 0.3333,
+        "by_family": {
+          "code": 0.3333,
+          "logic": 0.3333,
+          "math": 0.6667,
+          "varchain": 0.0
+        },
+        "varchain_by_hops": {
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0
+        },
+        "mean_kl_vs_r32": null
+      },
+      "r32_noise": {
+        "n": 12,
+        "correct": 4,
+        "accuracy": 0.3333,
+        "by_family": {
+          "code": 0.3333,
+          "logic": 0.6667,
+          "math": 0.3333,
+          "varchain": 0.0
+        },
+        "varchain_by_hops": {
+          "2": 0.0,
+          "3": 0.0,
+          "4": 0.0
+        },
+        "mean_kl_vs_r32": 0.0
+      }
+    },
+    "DEPTH_TSD_TIED_LORA": [
+      {
+        "seed": 42,
+        "steps": 40,
+        "trainable_params": 2414080,
+        "train_s": 26.27,
+        "loss_first5": 2.9882,
+        "loss_last5": 0.2157,
+        "holdout_r4": {
+          "n": 12,
+          "correct": 3,
+          "accuracy": 0.25,
+          "by_family": {
+            "code": 0.3333,
+            "logic": 0.3333,
+            "math": 0.0,
+            "varchain": 0.3333
+          },
+          "varchain_by_hops": {
+            "2": 0.0,
+            "3": 1.0,
+            "4": 0.0
+          },
+          "mean_kl_vs_r32": 4.21837
+        },
+        "holdout_r8": {
+          "n": 12,
+          "correct": 4,
+          "accuracy": 0.3333,
+          "by_family": {
+            "code": 0.3333,
+            "logic": 0.3333,
+            "math": 0.3333,
+            "varchain": 0.3333
+          },
+          "varchain_by_hops": {
+            "2": 0.0,
+            "3": 1.0,
+            "4": 0.0
+          },
+          "mean_kl_vs_r32": 5.07404
+        },
+        "holdout_r16": {
+          "n": 12,
+          "correct": 3,
+          "accuracy": 0.25,
+          "by_family": {
+            "code": 0.0,
+            "logic": 0.3333,
+            "math": 0.3333,
+            "varchain": 0.3333
+          },
+          "varchain_by_hops": {
+            "2": 0.0,
+            "3": 1.0,
+            "4": 0.0
+          },
+          "mean_kl_vs_r32": 4.77914
+        }
+      },
+      {
+        "seed": 43,
+        "steps": 40,
+        "trainable_params": 2414080,
+        "train_s": 23.47,
+        "loss_first5": 2.59,
+        "loss_last5": 0.1564,
+        "holdout_r4": {
+          "n": 12,
+          "correct": 1,
+          "accuracy": 0.0833,
+          "by_family": {
+            "code": 0.0,
+            "logic": 0.3333,
+            "math": 0.0,
+            "varchain": 0.0
+          },
+          "varchain_by_hops": {
+            "2": 0.0,
+            "3": 0.0,
+            "4": 0.0
+          },
+          "mean_kl_vs_r32": 3.83936
+        },
+        "holdout_r8": {
+          "n": 12,
+          "correct": 5,
+          "accuracy": 0.4167,
+          "by_family": {
+            "code": 0.3333,
+            "logic": 0.3333,
+            "math": 0.6667,
+            "varchain": 0.3333
+          },
+          "varchain_by_hops": {
+            "2": 0.0,
+            "3": 1.0,
+            "4": 0.0
+          },
+          "mean_kl_vs_r32": 3.77567
+        },
+        "holdout_r16": {
+          "n": 12,
+          "correct": 3,
+          "accuracy": 0.25,
+          "by_family": {
+            "code": 0.0,
+            "logic": 0.3333,
+            "math": 0.3333,
+            "varchain": 0.3333
+          },
+          "varchain_by_hops": {
+            "2": 0.0,
+            "3": 1.0,
+            "4": 0.0
+          },
+          "mean_kl_vs_r32": 3.4311
+        }
+      }
+    ],
+    "WS_CARRY_BPD_LORA": [
+      {
+        "seed": 42,
+        "steps": 40,
+        "trainable_params": 168960,
+        "train_s": 23.87,
+        "post_sigma_1": 2.59395,
+        "post_sigma_16": 0.57039,
+        "count_gt_090": 4,
+        "count_gt_100": 3,
+        "carry_audit": {
+          "tag": "WS_CARRY_seed42",
+          "continuous_compute_vs_noise_kl": {
+            "r4": 2.14091,
+            "r8": 0.16453,
+            "r16": 0.08638,
+            "r32": 0.18517
+          },
+          "donor_state_transport_kl": {
+            "r4": 0.06079,
+            "r8": 0.06608,
+            "r16": 0.00837,
+            "r32": 0.2337
+          },
+          "loopscope03_r32_all_finite": true,
+          "loopscope03_r32_norm_ratio_mean": 0.9995,
+          "loopscope03_r32_norm_ratio_max": 1.0002
+        },
+        "holdout_r8_cc": {
+          "n": 12,
+          "correct": 2,
+          "accuracy": 0.1667,
+          "by_family": {
+            "code": 0.0,
+            "logic": 0.6667,
+            "math": 0.0,
+            "varchain": 0.0
+          },
+          "varchain_by_hops": {
+            "2": 0.0,
+            "3": 0.0,
+            "4": 0.0
+          },
+          "mean_kl_vs_r32": null
+        },
+        "holdout_r16_cc": {
+          "n": 12,
+          "correct": 4,
+          "accuracy": 0.3333,
+          "by_family": {
+            "code": 0.3333,
+            "logic": 0.6667,
+            "math": 0.0,
+            "varchain": 0.3333
+          },
+          "varchain_by_hops": {
+            "2": 0.0,
+            "3": 1.0,
+            "4": 0.0
+          },
+          "mean_kl_vs_r32": null
+        }
+      },
+      {
+        "seed": 43,
+        "steps": 40,
+        "trainable_params": 168960,
+        "train_s": 24.25,
+        "post_sigma_1": 3.54789,
+        "post_sigma_16": 0.54035,
+        "count_gt_090": 3,
+        "count_gt_100": 3,
+        "carry_audit": {
+          "tag": "WS_CARRY_seed43",
+          "continuous_compute_vs_noise_kl": {
+            "r4": 0.00139,
+            "r8": 0.00019,
+            "r16": 0.0001,
+            "r32": 0.00019
+          },
+          "donor_state_transport_kl": {
+            "r4": 0.0002,
+            "r8": 0.00028,
+            "r16": 9e-05,
+            "r32": 0.00017
+          },
+          "loopscope03_r32_all_finite": true,
+          "loopscope03_r32_norm_ratio_mean": 1.0,
+          "loopscope03_r32_norm_ratio_max": 1.0001
+        },
+        "holdout_r8_cc": {
+          "n": 12,
+          "correct": 0,
+          "accuracy": 0.0,
+          "by_family": {
+            "code": 0.0,
+            "logic": 0.0,
+            "math": 0.0,
+            "varchain": 0.0
+          },
+          "varchain_by_hops": {
+            "2": 0.0,
+            "3": 0.0,
+            "4": 0.0
+          },
+          "mean_kl_vs_r32": null
+        },
+        "holdout_r16_cc": {
+          "n": 12,
+          "correct": 0,
+          "accuracy": 0.0,
+          "by_family": {
+            "code": 0.0,
+            "logic": 0.0,
+            "math": 0.0,
+            "varchain": 0.0
+          },
+          "varchain_by_hops": {
+            "2": 0.0,
+            "3": 0.0,
+            "4": 0.0
+          },
+          "mean_kl_vs_r32": null
+        }
+      }
+    ],
+    "VISIT_DECOUPLED_BPD_LORA": [
+      {
+        "seed": 42,
+        "steps": 40,
+        "trainable_params": 2414080,
+        "train_s": 125.87,
+        "loss_first5": 3.0427,
+        "loss_last5": 0.9108,
+        "dev_r16": {
+          "n": 12,
+          "correct": 5,
+          "accuracy": 0.4167,
+          "by_family": {
+            "code": 0.3333,
+            "logic": 1.0,
+            "math": 0.0,
+            "varchain": 0.3333
+          },
+          "varchain_by_hops": {
+            "1": 1.0,
+            "3": 0.0,
+            "4": 0.0
+          },
+          "mean_kl_vs_r32": null
+        },
+        "holdout_r16": {
+          "n": 12,
+          "correct": 4,
+          "accuracy": 0.3333,
+          "by_family": {
+            "code": 0.0,
+            "logic": 0.6667,
+            "math": 0.3333,
+            "varchain": 0.3333
+          },
+          "varchain_by_hops": {
+            "2": 0.0,
+            "3": 1.0,
+            "4": 0.0
+          },
+          "mean_kl_vs_r32": null
+        },
+        "loop_cos_early_vs_late": {
+          "adapter": 0.00194,
+          "core.0.attn_proj": 0.00134,
+          "core.0.mlp_proj": 0.00819,
+          "core.1.attn_proj": 8e-05,
+          "core.1.mlp_proj": 0.01143,
+          "core.2.attn_proj": 0.00169,
+          "core.2.mlp_proj": 0.0074,
+          "core.3.attn_proj": 0.00097,
+          "core.3.mlp_proj": 0.00799
+        },
+        "loop_cos_mean": 0.00456,
+        "hug_cal_02_ablation": {
+          "full_holdout_acc": 0.3333,
+          "ablate_early_holdout_acc": 0.3333,
+          "ablate_late_holdout_acc": 0.25,
+          "ablate_early_kl": 0.03008,
+          "ablate_late_kl": 1.19897
+        }
+      },
+      {
+        "seed": 43,
+        "steps": 40,
+        "trainable_params": 2414080,
+        "train_s": 40.51,
+        "loss_first5": 2.9511,
+        "loss_last5": 0.9844,
+        "dev_r16": {
+          "n": 12,
+          "correct": 6,
+          "accuracy": 0.5,
+          "by_family": {
+            "code": 0.3333,
+            "logic": 1.0,
+            "math": 0.3333,
+            "varchain": 0.3333
+          },
+          "varchain_by_hops": {
+            "1": 1.0,
+            "3": 0.0,
+            "4": 0.0
+          },
+          "mean_kl_vs_r32": null
+        },
+        "holdout_r16": {
+          "n": 12,
+          "correct": 4,
+          "accuracy": 0.3333,
+          "by_family": {
+            "code": 0.0,
+            "logic": 0.6667,
+            "math": 0.3333,
+            "varchain": 0.3333
+          },
+          "varchain_by_hops": {
+            "2": 0.0,
+            "3": 1.0,
+            "4": 0.0
+          },
+          "mean_kl_vs_r32": null
+        },
+        "loop_cos_early_vs_late": {
+          "adapter": 0.00114,
+          "core.0.attn_proj": -0.00074,
+          "core.0.mlp_proj": 0.00411,
+          "core.1.attn_proj": -8e-05,
+          "core.1.mlp_proj": 0.00505,
+          "core.2.attn_proj": 0.00154,
+          "core.2.mlp_proj": 0.0088,
+          "core.3.attn_proj": 0.00123,
+          "core.3.mlp_proj": 0.01501
+        },
+        "loop_cos_mean": 0.00401,
+        "hug_cal_02_ablation": {
+          "full_holdout_acc": 0.3333,
+          "ablate_early_holdout_acc": 0.3333,
+          "ablate_late_holdout_acc": 0.1667,
+          "ablate_early_kl": 0.03678,
+          "ablate_late_kl": 1.13493
+        }
+      }
+    ],
+    "TIED_RANDOM_LORA_CTRL": [
+      {
+        "seed": 42,
+        "steps": 40,
+        "trainable_params": 2414080,
+        "train_s": 56.1,
+        "loss_first5": 2.7404,
+        "loss_last5": 1.0346,
+        "dev_r16": {
+          "n": 12,
+          "correct": 5,
+          "accuracy": 0.4167,
+          "by_family": {
+            "code": 0.3333,
+            "logic": 0.6667,
+            "math": 0.3333,
+            "varchain": 0.3333
+          },
+          "varchain_by_hops": {
+            "1": 1.0,
+            "3": 0.0,
+            "4": 0.0
+          },
+          "mean_kl_vs_r32": null
+        },
+        "holdout_r16": {
+          "n": 12,
+          "correct": 5,
+          "accuracy": 0.4167,
+          "by_family": {
+            "code": 0.0,
+            "logic": 0.6667,
+            "math": 0.3333,
+            "varchain": 0.6667
+          },
+          "varchain_by_hops": {
+            "2": 1.0,
+            "3": 1.0,
+            "4": 0.0
+          },
+          "mean_kl_vs_r32": null
+        }
+      },
+      {
+        "seed": 43,
+        "steps": 40,
+        "trainable_params": 2414080,
+        "train_s": 115.65,
+        "loss_first5": 2.5671,
+        "loss_last5": 0.8573,
+        "dev_r16": {
+          "n": 12,
+          "correct": 6,
+          "accuracy": 0.5,
+          "by_family": {
+            "code": 0.3333,
+            "logic": 1.0,
+            "math": 0.3333,
+            "varchain": 0.3333
+          },
+          "varchain_by_hops": {
+            "1": 1.0,
+            "3": 0.0,
+            "4": 0.0
+          },
+          "mean_kl_vs_r32": null
+        },
+        "holdout_r16": {
+          "n": 12,
+          "correct": 2,
+          "accuracy": 0.1667,
+          "by_family": {
+            "code": 0.0,
+            "logic": 0.6667,
+            "math": 0.0,
+            "varchain": 0.0
+          },
+          "varchain_by_hops": {
+            "2": 0.0,
+            "3": 0.0,
+            "4": 0.0
+          },
+          "mean_kl_vs_r32": null
+        }
+      }
+    ]
+  },
+  "sha256": "a6296a5f08b910989e6d4dffbcf02be4404d33132267cc42bb46616bb566a7d6"
+}
