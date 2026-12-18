@@ -11,6 +11,8 @@
 | ECA-01/02 causal-mechanism results | [Report](BPD_ECA01_02_CAUSAL_MECHANISM_REPORT_20261118.md) |
 | ECA-03 task-grounded interventions | [Report](BPD_ECA03_TASK_GROUNDED_CAUSAL_REPORT_20261118.md) |
 | ECA-04 sufficient statistics and posterior headroom | [Report](BPD_ECA04_TWO_STATISTIC_POSTERIOR_HEADROOM_20261118.md) |
+| Stanford Spring 2026 (CS 221M & Goodfire `causalab`) literature triage | [Overview](stanford2026/README.md) and [Bibliography](stanford2026/references.bib) |
+| Montoya (2026) — Behavior Tracing & Eval Math Baselines | [Overview](montoya2026/README.md) and [Bibliography](montoya2026/references.bib) |
 
 ## Research inventory
 
