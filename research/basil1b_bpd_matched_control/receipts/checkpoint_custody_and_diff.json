@@ -1,0 +1,403 @@
+{
+  "schema": "BASIL1B-BPD-MC/checkpoint-custody-and-weight-diff/v1",
+  "checkpoints": {
+    "base": {
+      "name": "basil-1b-base",
+      "repo_id": "Rhine-AI/basil-1b",
+      "revision": "4a6f256d268118832c62fa6e27aa2df9c3d3bd75",
+      "files": {
+        "config.json": {
+          "bytes": 852,
+          "sha256": "5092b9e905c428d40bd3decf76ee5f214ee2fab266b2e9613ec82405ad40dacc"
+        },
+        "model.safetensors": {
+          "bytes": 2000519952,
+          "sha256": "6de4d8a5f77c4c9dcd3ea210d21dc51c39626ec64b863f559763ff7ec31f0b92"
+        },
+        "tokenizer/tokenizer.json": {
+          "bytes": 4672443,
+          "sha256": "6b8702047c7d9ef85c7f11ab38c6101ca1d696176728af369a30bf0b12af6b99"
+        }
+      }
+    },
+    "tsd_reference": {
+      "name": "basil-1b-tsd",
+      "repo_id": "Rhine-AI/basil-1b-tsd",
+      "revision": "d7b35d413d3fcb9c174b7e52e7dcd61f161af283",
+      "files": {
+        "config.json": {
+          "bytes": 856,
+          "sha256": "97bd3543aab3394e7436744ad2937c56ccbd9aa8659cd494b61c8523eb47f39c"
+        },
+        "model.safetensors": {
+          "bytes": 2000519952,
+          "sha256": "5a071aa91ecde4206d4ec063795932f99d16d3f2a825cee5ca0c3bd5efaf1078"
+        },
+        "tokenizer/tokenizer.json": {
+          "bytes": 4672443,
+          "sha256": "6b8702047c7d9ef85c7f11ab38c6101ca1d696176728af369a30bf0b12af6b99"
+        }
+      }
+    },
+    "post_trained_codaguard": {
+      "name": "mubit-basil-1b-codaguard",
+      "repo_id": "MubitLabs/Mubit-Basil-1B-CodaGuard-1400tps",
+      "revision": "472133d3e225d803ba20e97de2a4f66c4ce08177",
+      "files": {
+        "config.json": {
+          "bytes": 856,
+          "sha256": "97bd3543aab3394e7436744ad2937c56ccbd9aa8659cd494b61c8523eb47f39c"
+        },
+        "model.safetensors": {
+          "bytes": 2000519952,
+          "sha256": "77435ab37547f2e870eaf99fc6e1aed02f787052b3ce0a2827af08d978d44650"
+        },
+        "tokenizer/tokenizer.json": {
+          "bytes": 4672443,
+          "sha256": "6b8702047c7d9ef85c7f11ab38c6101ca1d696176728af369a30bf0b12af6b99"
+        }
+      }
+    }
+  },
+  "diff_codaguard_vs_basil_base": {
+    "by_region": {
+      "coda_L7_L13": {
+        "n_tensors": 70,
+        "n_changed": 70,
+        "max_abs": 0.164062,
+        "rel_frob_pct": 11.3152
+      },
+      "coda_head_norm": {
+        "n_tensors": 5,
+        "n_changed": 5,
+        "max_abs": 0.007812,
+        "rel_frob_pct": 0.1107
+      },
+      "core_L2_L6": {
+        "n_tensors": 50,
+        "n_changed": 50,
+        "max_abs": 0.007812,
+        "rel_frob_pct": 0.1132
+      },
+      "core_loop_infra": {
+        "n_tensors": 3,
+        "n_changed": 3,
+        "max_abs": 0.007812,
+        "rel_frob_pct": 0.0715
+      },
+      "other_cond": {
+        "n_tensors": 5,
+        "n_changed": 5,
+        "max_abs": 0.000977,
+        "rel_frob_pct": 0.0762
+      },
+      "prelude_L0_L1": {
+        "n_tensors": 20,
+        "n_changed": 20,
+        "max_abs": 0.007812,
+        "rel_frob_pct": 0.1133
+      },
+      "prelude_embed": {
+        "n_tensors": 1,
+        "n_changed": 1,
+        "max_abs": 0.003906,
+        "rel_frob_pct": 0.0433
+      }
+    },
+    "n_total_tensors": 154,
+    "n_changed_tensors": 154,
+    "top_changed": [
+      {
+        "key": "backbone.layers.7.mlp.2.weight",
+        "max_abs": 0.164062,
+        "rel_frob_pct": 26.9518
+      },
+      {
+        "key": "backbone.layers.8.mlp.2.weight",
+        "max_abs": 0.144531,
+        "rel_frob_pct": 22.8786
+      },
+      {
+        "key": "backbone.layers.9.mlp.2.weight",
+        "max_abs": 0.099243,
+        "rel_frob_pct": 20.9448
+      },
+      {
+        "key": "backbone.layers.10.mlp.2.weight",
+        "max_abs": 0.104126,
+        "rel_frob_pct": 19.684
+      },
+      {
+        "key": "backbone.layers.12.mlp.2.weight",
+        "max_abs": 0.093506,
+        "rel_frob_pct": 16.6584
+      },
+      {
+        "key": "backbone.layers.11.mlp.2.weight",
+        "max_abs": 0.110352,
+        "rel_frob_pct": 16.0413
+      },
+      {
+        "key": "backbone.layers.13.mlp.2.weight",
+        "max_abs": 0.067017,
+        "rel_frob_pct": 8.7768
+      },
+      {
+        "key": "backbone.layers.2.adaLN_modulation.weight",
+        "max_abs": 0.000977,
+        "rel_frob_pct": 0.2012
+      },
+      {
+        "key": "backbone.layers.11.adaLN_modulation.weight",
+        "max_abs": 0.000977,
+        "rel_frob_pct": 0.1984
+      },
+      {
+        "key": "backbone.layers.12.adaLN_modulation.weight",
+        "max_abs": 0.000488,
+        "rel_frob_pct": 0.198
+      },
+      {
+        "key": "backbone.layers.3.adaLN_modulation.weight",
+        "max_abs": 0.001953,
+        "rel_frob_pct": 0.1952
+      },
+      {
+        "key": "backbone.layers.10.adaLN_modulation.weight",
+        "max_abs": 0.000977,
+        "rel_frob_pct": 0.195
+      },
+      {
+        "key": "backbone.layers.9.adaLN_modulation.weight",
+        "max_abs": 0.000977,
+        "rel_frob_pct": 0.1931
+      },
+      {
+        "key": "backbone.layers.4.adaLN_modulation.weight",
+        "max_abs": 0.000977,
+        "rel_frob_pct": 0.1917
+      },
+      {
+        "key": "backbone.layers.13.adaLN_modulation.weight",
+        "max_abs": 0.001953,
+        "rel_frob_pct": 0.1907
+      }
+    ]
+  },
+  "diff_codaguard_vs_basil_tsd": {
+    "by_region": {
+      "coda_L7_L13": {
+        "n_tensors": 70,
+        "n_changed": 7,
+        "max_abs": 0.164062,
+        "rel_frob_pct": 11.3146
+      },
+      "coda_head_norm": {
+        "n_tensors": 5,
+        "n_changed": 0,
+        "max_abs": 0.0,
+        "rel_frob_pct": 0.0
+      },
+      "core_L2_L6": {
+        "n_tensors": 50,
+        "n_changed": 0,
+        "max_abs": 0.0,
+        "rel_frob_pct": 0.0
+      },
+      "core_loop_infra": {
+        "n_tensors": 3,
+        "n_changed": 0,
+        "max_abs": 0.0,
+        "rel_frob_pct": 0.0
+      },
+      "other_cond": {
+        "n_tensors": 5,
+        "n_changed": 1,
+        "max_abs": 0.000914,
+        "rel_frob_pct": 0.0162
+      },
+      "prelude_L0_L1": {
+        "n_tensors": 20,
+        "n_changed": 0,
+        "max_abs": 0.0,
+        "rel_frob_pct": 0.0
+      },
+      "prelude_embed": {
+        "n_tensors": 1,
+        "n_changed": 0,
+        "max_abs": 0.0,
+        "rel_frob_pct": 0.0
+      }
+    },
+    "n_total_tensors": 154,
+    "n_changed_tensors": 8,
+    "top_changed": [
+      {
+        "key": "backbone.layers.7.mlp.2.weight",
+        "max_abs": 0.164062,
+        "rel_frob_pct": 26.9516
+      },
+      {
+        "key": "backbone.layers.8.mlp.2.weight",
+        "max_abs": 0.144531,
+        "rel_frob_pct": 22.8783
+      },
+      {
+        "key": "backbone.layers.9.mlp.2.weight",
+        "max_abs": 0.099243,
+        "rel_frob_pct": 20.9445
+      },
+      {
+        "key": "backbone.layers.10.mlp.2.weight",
+        "max_abs": 0.104126,
+        "rel_frob_pct": 19.6837
+      },
+      {
+        "key": "backbone.layers.12.mlp.2.weight",
+        "max_abs": 0.093506,
+        "rel_frob_pct": 16.6579
+      },
+      {
+        "key": "backbone.layers.11.mlp.2.weight",
+        "max_abs": 0.110352,
+        "rel_frob_pct": 16.0409
+      },
+      {
+        "key": "backbone.layers.13.mlp.2.weight",
+        "max_abs": 0.067017,
+        "rel_frob_pct": 8.7761
+      },
+      {
+        "key": "backbone.rotary_emb.inv_freq",
+        "max_abs": 0.000914,
+        "rel_frob_pct": 0.101
+      }
+    ]
+  },
+  "diff_tsd_vs_basil_base": {
+    "by_region": {
+      "coda_L7_L13": {
+        "n_tensors": 70,
+        "n_changed": 70,
+        "max_abs": 0.007812,
+        "rel_frob_pct": 0.1189
+      },
+      "coda_head_norm": {
+        "n_tensors": 5,
+        "n_changed": 5,
+        "max_abs": 0.007812,
+        "rel_frob_pct": 0.1107
+      },
+      "core_L2_L6": {
+        "n_tensors": 50,
+        "n_changed": 50,
+        "max_abs": 0.007812,
+        "rel_frob_pct": 0.1132
+      },
+      "core_loop_infra": {
+        "n_tensors": 3,
+        "n_changed": 3,
+        "max_abs": 0.007812,
+        "rel_frob_pct": 0.0715
+      },
+      "other_cond": {
+        "n_tensors": 5,
+        "n_changed": 4,
+        "max_abs": 0.000977,
+        "rel_frob_pct": 0.0745
+      },
+      "prelude_L0_L1": {
+        "n_tensors": 20,
+        "n_changed": 20,
+        "max_abs": 0.007812,
+        "rel_frob_pct": 0.1133
+      },
+      "prelude_embed": {
+        "n_tensors": 1,
+        "n_changed": 1,
+        "max_abs": 0.003906,
+        "rel_frob_pct": 0.0433
+      }
+    },
+    "n_total_tensors": 154,
+    "n_changed_tensors": 153,
+    "top_changed": [
+      {
+        "key": "backbone.layers.2.adaLN_modulation.weight",
+        "max_abs": 0.000977,
+        "rel_frob_pct": 0.2012
+      },
+      {
+        "key": "backbone.layers.11.adaLN_modulation.weight",
+        "max_abs": 0.000977,
+        "rel_frob_pct": 0.1984
+      },
+      {
+        "key": "backbone.layers.12.adaLN_modulation.weight",
+        "max_abs": 0.000488,
+        "rel_frob_pct": 0.198
+      },
+      {
+        "key": "backbone.layers.3.adaLN_modulation.weight",
+        "max_abs": 0.001953,
+        "rel_frob_pct": 0.1952
+      },
+      {
+        "key": "backbone.layers.10.adaLN_modulation.weight",
+        "max_abs": 0.000977,
+        "rel_frob_pct": 0.195
+      },
+      {
+        "key": "backbone.layers.9.adaLN_modulation.weight",
+        "max_abs": 0.000977,
+        "rel_frob_pct": 0.1931
+      },
+      {
+        "key": "backbone.layers.4.adaLN_modulation.weight",
+        "max_abs": 0.000977,
+        "rel_frob_pct": 0.1917
+      },
+      {
+        "key": "backbone.layers.13.adaLN_modulation.weight",
+        "max_abs": 0.001953,
+        "rel_frob_pct": 0.1907
+      },
+      {
+        "key": "backbone.layers.5.adaLN_modulation.weight",
+        "max_abs": 0.000977,
+        "rel_frob_pct": 0.1903
+      },
+      {
+        "key": "backbone.layers.8.adaLN_modulation.weight",
+        "max_abs": 0.000977,
+        "rel_frob_pct": 0.1903
+      },
+      {
+        "key": "backbone.layers.7.adaLN_modulation.weight",
+        "max_abs": 0.000977,
+        "rel_frob_pct": 0.1881
+      },
+      {
+        "key": "backbone.layers.6.adaLN_modulation.weight",
+        "max_abs": 0.000977,
+        "rel_frob_pct": 0.183
+      },
+      {
+        "key": "backbone.norm.adaLN_modulation.weight",
+        "max_abs": 0.001953,
+        "rel_frob_pct": 0.1765
+      },
+      {
+        "key": "backbone.layers.1.adaLN_modulation.weight",
+        "max_abs": 0.000977,
+        "rel_frob_pct": 0.1726
+      },
+      {
+        "key": "backbone.layers.0.adaLN_modulation.weight",
+        "max_abs": 0.001953,
+        "rel_frob_pct": 0.1717
+      }
+    ]
+  },
+  "local_paths_scrubbed": true
+}
