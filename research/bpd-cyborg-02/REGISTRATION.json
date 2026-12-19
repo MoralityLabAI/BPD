@@ -1,0 +1,88 @@
+{
+  "experiment_id": "BPD-CYBORG-02",
+  "schema": "BPD-CYBORG-02/registration/v1",
+  "title": "Output-Encoding Calibration of the Frozen 4-State FSM on Fresh Tied Roots",
+  "starting_repo": "MoralityLabAI/BPD",
+  "starting_commit": "d02a4a3d86b925e88168e59e073092e4202b703d",
+  "starting_pr": 428,
+  "branch": "research/bpd-cyborg-02-output-encoding",
+  "separate_from_pr427_and_pr429": true,
+  "cyborg01_and_lvmi02_modified": false,
+  "evidence_status": {
+    "classification": "fresh_development_evidence_only",
+    "pilot_from_development_only": true,
+    "heldout_sealed": false,
+    "confirmation_authorized": false
+  },
+  "frozen_algorithm_source": {
+    "artifact_relpath": "../bpd-cyborg-01/results/fitted_artifacts/tied_artifacts.json",
+    "frozen_components": ["centroids_2d_int", "transition_table"],
+    "shared_baseline_component": "prototypes_24d_int",
+    "native_model_and_head_frozen": true,
+    "write_interface": "full_bundle_24d_zero_complement_leakage"
+  },
+  "fresh_tied_roots": {
+    "architecture": "tied",
+    "depth": 3,
+    "treatment": "v1_causal_iit",
+    "n_roots": 64,
+    "seeds": [301, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342, 343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364],
+    "retain_all_roots_itt": true,
+    "training_hparams": {
+      "steps": 2400,
+      "learning_rate": 0.015,
+      "scale": 64,
+      "aux_weight": 1.0,
+      "iit_weight": 2.0,
+      "clean_batch_size": 128,
+      "v1_iit_batch_size": 96,
+      "gradient_clip_norm": 2.0,
+      "reversible_sample_prob": 0.85,
+      "optimizer": "AdamW",
+      "lr_schedule": "cosine_to_0p05_lr",
+      "per_root_independent_init_data_clip_adamw": true
+    }
+  },
+  "unlabeled_calibration": {
+    "primary_n_cal": 16,
+    "sensitivity_n_cal_ladder": [8, 16, 32],
+    "op1_source": "TRANSPORT_FIT_OPS (REF0)",
+    "op2_source": "TRANSPORT_FIT_OPS (REF0..REF3)",
+    "op3_source_v3_sep_diag": "TRANSPORT_FIT_OPS (REF0)",
+    "disjoint_from_primary_prefixes_32": true,
+    "disjoint_from_dev_ops": true,
+    "oracle_labels_used": false,
+    "native_readout_head_queried": false
+  },
+  "controls": {
+    "shared_baseline": "fsm_shared_proto",
+    "algorithmic_necessity": "fsm_wrong_rules_cal_n16 (T_wrong[q][op] = (T[q][op] + 1) % 4 with identical unlabeled calibration)",
+    "prototype_permutation": "4 derangements of calibrated state prototypes",
+    "matched_dose_shams": "4 exact integer L2^2 coordinate derangements of fsm_cal_proto_v2_n16 + exact L2^2 random write",
+    "nulls": ["zero", "identity"],
+    "exposed_cyborg01_sanity_seeds": [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112]
+  },
+  "qualification_gates": {
+    "Q1_min_gain_over_shared_v2_and_v3": 0.10,
+    "Q2_min_rev_sim_v2_and_v3": 0.90,
+    "Q2_min_rst_sim_v2_and_v3": 0.95,
+    "Q2_max_rst_c2w_v2_and_v3": 0.03,
+    "Q3_min_v3_failure_rescue_fraction": 0.75,
+    "Q4_min_margin_over_wrong_rules_and_shams": 0.50,
+    "Q5_min_amortized_speedup_at_1000_traj": 1.25,
+    "holm_alpha": 0.05
+  },
+  "evalmath": {
+    "repo": "MoralityLabAI/EvalMath",
+    "commit": "641088594873f15eb01d3880449c56867b6d788a",
+    "vendored_path": "../lean_mechinterp/lvmi02/vendor/evalmath_preflight.py",
+    "preflight_sha256": "9b6ce098facb1265b067866a8b9d42902f2f6f85993e23963db9d362016af602",
+    "cli_flags": ["--report", "--strict"],
+    "alpha": "0.05",
+    "scientific_min_effect": "0.10",
+    "target_effect": "0.20",
+    "measurement_resolution": "1/32",
+    "planned_comparisons": 4,
+    "confirm_units_planned": 64
+  }
+}
