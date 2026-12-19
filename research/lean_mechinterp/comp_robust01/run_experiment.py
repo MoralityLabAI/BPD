@@ -26,7 +26,7 @@ if str(LVMI_DIR) not in sys.path:
     sys.path.insert(0, str(LVMI_DIR))
 
 import core  # noqa: E402
-from model import persistent_state_radius_sq, visit1_state, visit2_state  # noqa: E402
+from model import persistent_state_radius_sq, sha256_json, visit1_state, visit2_state  # noqa: E402
 from task import (  # noqa: E402
     DEV_OPS,
     DEV_RESET_OPS,
@@ -68,8 +68,7 @@ def _sha256_file(path: Path) -> str:
 
 
 def _model_sha256(mdl: dict[str, Any]) -> str:
-    canonical = json.dumps(mdl, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    return hashlib.sha256(canonical).hexdigest()
+    return sha256_json(mdl)
 
 
 def _build_pair_context(mdl: dict[str, Any], fmdl: core.FastIntModel) -> dict[str, Any]:
