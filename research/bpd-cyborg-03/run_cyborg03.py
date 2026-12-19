@@ -480,8 +480,8 @@ def evaluate_one_tied_root(
     )
     v2_arms = {"intact": v2_intact}
     v2_arm_fns = {
-        "fsm_shared_proto": lambda h1, op2_i, v1_24, h2, v2: frozen_fsm.predict_24d([h1[3][0], h1[3][1]], op2_i),
-        "fsm_cyborg02_v2_cal_n16": lambda h1, op2_i, v1_24, h2, v2: cyb02_v2_n16.predict_24d([h1[3][0], h1[3][1]], op2_i),
+        "fsm_shared_proto": lambda h1, op2_i, v1_24, h2, v2: frozen_fsm.prototypes_24d[frozen_fsm.transition_table[frozen_fsm.encode([h1[3][0], h1[3][1]])][op2_i]][:],
+        "fsm_cyborg02_v2_cal_n16": lambda h1, op2_i, v1_24, h2, v2: cyb02_v2_n16.prototypes_24d[cyb02_v2_n16.transition_table[cyb02_v2_n16.encode([h1[3][0], h1[3][1]])][op2_i]][:],
         "fsm_cal_24d_io_n8": lambda h1, op2_i, v1_24, h2, v2: cal_io_n8.predict_v2_24d([h1[3][0], h1[3][1]], op2_i),
         "fsm_cal_24d_io_n16": lambda h1, op2_i, v1_24, h2, v2: cal_io_n16.predict_v2_24d([h1[3][0], h1[3][1]], op2_i),
         "fsm_cal_24d_io_n32": lambda h1, op2_i, v1_24, h2, v2: cal_io_n32.predict_v2_24d([h1[3][0], h1[3][1]], op2_i),
@@ -516,8 +516,8 @@ def evaluate_one_tied_root(
     )
     v3_arms = {"intact": v3_intact}
     v3_arm_fns = {
-        "fsm_shared_proto": lambda h2, op3_i, v2_24, _a, _b: frozen_fsm.predict_24d([h2[3][0], h2[3][1]], op3_i),
-        "fsm_cyborg02_v2_cal_n16": lambda h2, op3_i, v2_24, _a, _b: cyb02_v2_n16.predict_24d([h2[3][0], h2[3][1]], op3_i),
+        "fsm_shared_proto": lambda h2, op3_i, v2_24, _a, _b: frozen_fsm.prototypes_24d[frozen_fsm.transition_table[frozen_fsm.encode([h2[3][0], h2[3][1]])][op3_i]][:],
+        "fsm_cyborg02_v2_cal_n16": lambda h2, op3_i, v2_24, _a, _b: cyb02_v2_n16.prototypes_24d[cyb02_v2_n16.transition_table[cyb02_v2_n16.encode([h2[3][0], h2[3][1]])][op3_i]][:],
         "fsm_cal_24d_io_n8": lambda h2, op3_i, v2_24, _a, _b: cal_io_n8.predict_v3_24d(v2_24, op3_i),
         "fsm_cal_24d_io_n16": lambda h2, op3_i, v2_24, _a, _b: cal_io_n16.predict_v3_24d(v2_24, op3_i),
         "fsm_cal_24d_io_n32": lambda h2, op3_i, v2_24, _a, _b: cal_io_n32.predict_v3_24d(v2_24, op3_i),

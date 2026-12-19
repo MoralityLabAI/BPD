@@ -111,6 +111,24 @@ class Cyborg03HygieneTests(unittest.TestCase):
         prior = set(range(10, 18)) | set(range(101, 113)) | set(range(301, 365))
         self.assertTrue(fresh.isdisjoint(prior))
 
+    def test_06_single_exposed_root_eval_smoke(self) -> None:
+        import run_cyborg03
+        c2o = list(self.bundle["diagnostic_only_oracle_alignment"]["cluster_to_oracle_state"])
+        rec = run_cyborg03.evaluate_one_tied_root(
+            self.sample_mdl,
+            self.frozen_fsm,
+            io24.make_wrong_rules_swap_ops_fsm(self.frozen_fsm),
+            io24.make_wrong_rules_row_shift_fsm(self.frozen_fsm),
+            c2o,
+            programs.generate_sham_permutations_24d(),
+            seed=101,
+        )
+        self.assertTrue(rec["visit2_full_24d"]["all_sham_doses_exactly_matched"])
+        self.assertTrue(rec["visit3_direct_full_24d"]["all_sham_doses_exactly_matched"])
+        self.assertEqual(rec["visit2_full_24d"]["fsm_cal_24d_io_n16"]["rev_sim_correct"], 32)
+        self.assertEqual(rec["visit3_direct_full_24d"]["fsm_cal_24d_io_n16"]["rev_sim_correct"], 32)
+        self.assertEqual(rec["visit3_direct_full_24d"]["fsm_both_v2_v3_n16"]["rev_sim_correct"], 32)
+
 
 if __name__ == "__main__":
     unittest.main()
