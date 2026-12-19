@@ -1,0 +1,137 @@
+{
+  "schema": "BPD-CYBORG-01/registration/v1",
+  "experiment_id": "BPD-CYBORG-01",
+  "registered_date": "2026-12-19",
+  "repo": "MoralityLabAI/BPD",
+  "branch": "research/bpd-cyborg-01",
+  "base_commit": "2aeb7e100130a404a17641c2dfd9247430383314",
+  "base_lvmi02_path": "research/lean_mechinterp/lvmi02",
+  "separate_from": "COMP-ROBUST-01",
+  "question": "Can a tiny, stateful deterministic program replace one recurrent update in a frozen three-visit TRM, preserve the complete predicted behavior, and transfer to another visit without refitting? High latent agreement is a secondary diagnostic, not a pass.",
+  "fixture": {
+    "source": "saved LVMI-02 3-visit integer TRM checkpoints (not 7.4 GiB Dory BF16)",
+    "d_model": 8,
+    "d_ff": 24,
+    "n_tokens": 4,
+    "n_classes": 4,
+    "scale": 64,
+    "architectures": ["tied", "untied"],
+    "native_block_params": 488,
+    "total_params": {"tied": 524, "untied": 1500}
+  },
+  "splits": {
+    "fit_roots": [10, 11, 12, 13, 14, 15, 16, 17],
+    "development_roots": [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112],
+    "development_split_control_treatment": "task_only",
+    "development_main_treatment": "v1_causal_iit",
+    "confirmation_seeds": [],
+    "heldout_sealed": false,
+    "confirmation_authorized": false,
+    "disjoint_root_splits": true,
+    "no_target_answers_in_fit": true,
+    "no_future_inputs_in_fit": true,
+    "no_oracle_labels_in_fit": true
+  },
+  "candidate_site_and_interfaces": {
+    "primary_visit_index": 1,
+    "primary_visit_label": "Visit 2 (H1, op2 -> H2)",
+    "transfer_visit_index": 2,
+    "transfer_visit_label": "Visit 3 (H2, op3 -> H3 -> frozen head)",
+    "shared_input_slice": "H_pre[3][0:2] (2 ints) + embed_op(op)[3:7] (4 ints) = 6 ints",
+    "primary_write_interface": "full_bundle_24d: Tokens (0, 1, 3) = 24 ints (100% native block bypass; 0 complement dims leaked)",
+    "companion_complement_audit_interface": "narrow_2d_slice: Token 3 [0:2] = 2 ints (22D complement left native; complement-carry and conflict rates reported)"
+  },
+  "program_and_controls": {
+    "program_size_limit_ints": 160,
+    "bounded_fsm": {
+      "n_states": 4,
+      "n_transition_rules": 48,
+      "total_ints_24d": 152,
+      "total_ints_2d": 64,
+      "fitting_method": "deterministic unsupervised k-means++ (K=4, 50 iters) on fit-root pre-state 2D slice and 48 cell means in R^24, aligned on shared [0:2] coordinates; zero oracle labels"
+    },
+    "simple_lookup": {
+      "total_ints_24d": 1160,
+      "total_ints_2d": 104,
+      "fitting_method": "same K=4 pre-state quantizer emitting per-(q,op) fit-root mean vector directly"
+    },
+    "tiny_learned_controls": {
+      "tiny_mlp_h8": {"arch": "6->8->24", "params_24d": 272, "params_2d": 74},
+      "tiny_mlp_h16": {"arch": "6->16->24", "params_24d": 520, "params_2d": 146},
+      "steps": 2400,
+      "optimizer": "AdamW",
+      "lr": 0.02,
+      "lr_schedule": "cosine_to_0.001",
+      "loss": "MSE on unlabeled native post-update slice/bundle",
+      "seed": 20261219,
+      "integer_export_scale": 64
+    },
+    "alignment_map_arm": {
+      "distinct_arm": true,
+      "shape": "2x24 + 2 = 50 ints",
+      "ridge_lambda": 0.1,
+      "fit_scope": "unlabeled fit-root Visit-2 trajectories (H2_bundle24 -> c_pre2[q2_hat]) ONLY; zero oracle labels, zero Visit-3 outputs"
+    },
+    "diagnostic_only_arms": ["exact_task_oracle_transition"],
+    "matched_dose_shams": {
+      "count": 4,
+      "permutation_seeds": [70001, 70002, 70003, 70004],
+      "exact_integer_l2_sq_match": true,
+      "random_write_seed": 80001
+    }
+  },
+  "scoring_and_gates": {
+    "independent_unit": "independently initialized and trained 3-visit LVMI-02 model root (seed) within an architecture",
+    "n_dev_roots_per_arch": 12,
+    "primary_prefixes_per_root": 32,
+    "lvmi02_parity_prefixes_per_root": 16,
+    "counterfactual_opp_pairs_per_root": 48,
+    "counterfactual_same_pairs_per_root": 16,
+    "primary_outcome": "joint exact correctness across the 4 registered reversible continuations {ID, INC, DEC, ADD2}",
+    "secondary_diagnostic_only": ["latent_mse", "latent_cosine_similarity"],
+    "alpha": "0.05",
+    "scientific_min_effect": "0.15",
+    "target_effect": "0.25",
+    "measurement_resolution": "1/32",
+    "sham_quantile": "0.95",
+    "sham_confidence": "0.95",
+    "planned_comparisons": 4,
+    "planned_comparison_family": [
+      "tied_v2: bounded_fsm - max_matched_sham",
+      "tied_v3_direct: bounded_fsm - max_matched_sham",
+      "tied_v2: bounded_fsm - tiny_mlp_h16",
+      "tied_v3_direct: bounded_fsm - tiny_mlp_h16"
+    ],
+    "gates": {
+      "G1_preserve_behavior": "mean rev_sim_rate >= 0.80 AND mean(fsm - intact) >= -0.10",
+      "G2_beat_nulls_and_shams": "mean(fsm - max(zero, identity, max_sham)) > 0.15, bootstrap 95% CI low > 0, Holm sign p < 0.05",
+      "G3_hard_control_audit": "paired contrasts vs simple_lookup, tiny_mlp_h8, tiny_mlp_h16 reported with bootstrap CI and exact sign test",
+      "G4_reset_and_corruption": "rst_sim_rate >= 0.90, reset_clean_to_wrong <= 0.05, same_state_clean_to_wrong <= 0.05",
+      "G5_complement_audit": "0 leaked complement dims on full_bundle_24d; explicit complement survival and conflict rates on narrow_2d_slice",
+      "G6_cross_visit_transfer": "report v3_direct (no retuning) separately from v3_aligned (fit-root alignment); v3_direct failing G1 is a negative/partial transfer result",
+      "G7_evalmath_strict": "run vendored EvalMath preflight.py (641088594873f15eb01d3880449c56867b6d788a) with --report --strict and preserve v2 report and raw exit code"
+    }
+  },
+  "timing_method": {
+    "cpu_exact_integer": {
+      "clock": "time.perf_counter_ns",
+      "threads": 1,
+      "warmup_passes": 3,
+      "timed_passes": 25,
+      "trajectories_per_pass": 192,
+      "includes_extraction_and_write": true
+    },
+    "cuda_vs_cpu_batched": {
+      "device": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "batch_size": 4096,
+      "vram_cap_gib": 3.0,
+      "sync_before_and_after": true
+    }
+  },
+  "vendored_evalmath": {
+    "repo": "MoralityLabAI/EvalMath",
+    "commit": "641088594873f15eb01d3880449c56867b6d788a",
+    "path": "research/lean_mechinterp/lvmi02/vendor/evalmath_preflight.py",
+    "preflight_sha256": "9b6ce098facb1265b067866a8b9d42902f2f6f85993e23963db9d362016af602"
+  }
+}
