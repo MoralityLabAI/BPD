@@ -125,6 +125,41 @@ class GPUBitExactParityGateTests(unittest.TestCase):
                 self.assertEqual(int(ex["rev_sim_mask"].sum().item()), ref_b["rev_sim_correct"], f"Module B exhaustive mismatch {arm_name} {scope}")
                 self.assertEqual(ex["n_configs_enumerated"], ref_b["n_configs_enumerated"])
 
+    def test_03_fresh_saved_models_bit_exact_gpu_replay(self):
+        pr_path = HERE / "results" / "per_root_results.json"
+        if not pr_path.exists():
+            self.skipTest("fresh results not yet generated")
+        pr = json.loads(pr_path.read_text(encoding="utf-8"))
+        # Spot-verify bit-exact replay on fresh seeds 201 and 202 against both lvmi02/model.py and per_root_results.json
+        fresh_mdls = [
+            json.loads((HERE / "results" / "fresh_models" / f"seed_{s}" / "model.json").read_text(encoding="utf-8"))
+            for s in (201, 202)
+        ]
+        gmdl = gpu_engine.BatchedGPUExactModel(fresh_mdls, device=self.device)
+        v2_all = [[visit2_state(m, p) for p in V2_RECIPIENTS] for m in fresh_mdls]
+        opp_pairs = [(r, s) for r, p2 in enumerate(V2_RECIPIENTS) for s in range(4) if s != v2_state_of(p2)]
+        v2_base = torch.tensor([[v2_all[ri][r] for r, _ in opp_pairs] for ri in range(2)], dtype=torch.float64, device=self.device)
+        rev_t = torch.tensor(comp_core.build_target_tuples("real_target", [s for _, s in opp_pairs]), dtype=torch.int64, device=self.device).unsqueeze(0).expand(2, len(opp_pairs), 4)
+        lg_gpu_all = gmdl.v2_to_dev_logits(torch.tensor(v2_all, dtype=torch.float64, device=self.device)).cpu().tolist()
+        d_q_all = []
+        for ri, seed in enumerate((201, 202)):
+            for r_idx, p2 in enumerate(V2_RECIPIENTS):
+                for oi, op in enumerate(DEV_OPS):
+                    self.assertEqual(lg_gpu_all[ri][r_idx][oi], resume_from_v2_to_logits(fresh_mdls[ri], v2_all[ri][r_idx], op))
+            d_q = []
+            for r_idx, s_star in opp_pairs:
+                d_idx = v2_donor_index_for_state(s_star, r_idx)
+                _, dn = apply_upstream_bundle(v2_all[ri][r_idx], v2_all[ri][d_idx], ("query_subspace",))
+                _, dq = apply_upstream_bundle(v2_all[ri][r_idx], v2_all[ri][d_idx], ("query_subspace", "query_complement"))
+                dq_m, _ = comp_core.match_integer_dose(dq, comp_core.SUPPORTS_V2["qtok_8d"], l2_sq(dn))
+                d_q.append(dq_m)
+            d_q_all.append(d_q)
+        h2_ed = gpu_engine.add_persistent_delta_gpu(v2_base, torch.tensor(d_q_all, dtype=torch.float64, device=self.device))
+        got_ok = (gmdl.v2_to_rev_logits(h2_ed).argmax(dim=-1) == rev_t).all(dim=-1).sum(dim=-1).cpu().tolist()
+        for ri, seed in enumerate((201, 202)):
+            ref_r = [r for r in pr["roots"] if r["seed"] == seed][0]
+            self.assertEqual(got_ok[ri], ref_r["module_1_location_and_dose"]["v2_qtok_8d_at_narrow_dose"]["rev_sim_correct"])
+
 
 if __name__ == "__main__":
     unittest.main()
