@@ -1,7 +1,15 @@
 """One fresh panel shared across meter fits."""
+import os
+from pathlib import Path
+import sys
 import time
 
-from receiver import Native, ROOT, AXIS, paired, tensor_hash
+# Let the receiver import PianoKeyNeckTie's worlds before our sender-only namesake.
+sys.path.insert(0, str(Path(os.environ["PKNT_ROOT"])/"research"/"nanbeige43_bitagent"))
+try:
+    from receiver import Native, ROOT, AXIS, paired, tensor_hash
+finally:
+    sys.path.pop(0)
 from ledger import ROOTS, PRIOR, WORK, emit, get, pins, ready, sha256_file
 
 from safetensors.torch import load_file, save_file
