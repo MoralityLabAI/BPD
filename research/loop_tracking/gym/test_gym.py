@@ -5,6 +5,7 @@ import unittest
 
 import numpy as np
 
+from agreement import FIELDS, N, audit, plan, upper
 from alignment import alignment
 from bpd_gym import pair_rows
 from engine import BUDGETS, EDGES, binary_words, decisions, evaluate, ideal_rate
@@ -85,6 +86,24 @@ class Controls(unittest.TestCase):
             evaluate(h,r+2)
         with self.assertRaises(ValueError):
             evaluate(np.full_like(h,np.nan,dtype=float),r)
+
+
+class ProposedReplication(unittest.TestCase):
+    def test_bound(self):
+        self.assertEqual(plan()["maximum_disagreements"],1)
+        self.assertAlmostEqual(upper(0),1-.05**(1/N))
+        self.assertLess(upper(1),.01)
+        self.assertGreater(upper(2),.01)
+        self.assertEqual(upper(N),1)
+
+    def test_count_fit_once_even_if_both_arms_change(self):
+        rows = [dict(zip(FIELDS,(str(i),"public window","1","1","0","0"),strict=True))
+                for i in range(N)]
+        rows[0].update(simple_live="0",simple_fair="1")
+        self.assertEqual(audit(rows)["disagreements"],1)
+        rows[1]["fit"]="0"
+        with self.assertRaises(ValueError):
+            audit(rows)
 
 
 if __name__=="__main__":
