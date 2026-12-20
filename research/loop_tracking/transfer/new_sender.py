@@ -103,6 +103,9 @@ def run():
         assert strength.isfinite().all() and radius.max() <= .002
         route = (strength > 0).long()
         target = torch.tensor([int(r["cue"]=="B") for r in rows], device="cuda")
+        if j==0:
+            for i, row in enumerate(rows):
+                row.update(route=route[i].tolist(), radius_error=radius[i].tolist(), chord=chord[i].tolist())
         results.append(dict(index=j, max_radius=float(radius.max()),
                             mean_displacement=float(chord[~keep].mean()),
                             max_displacement=float(chord.max()), zero=int((strength==0).sum()),
