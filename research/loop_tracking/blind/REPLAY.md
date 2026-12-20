@@ -2,8 +2,8 @@
 
 ## CPU replay from the handoff ZIP
 
-From the extracted folder, use Python 3.12 with NumPy installed in the
-interpreter's environment. The detector is launched with Python's -I
+From the extracted folder, use Python 3.12 with NumPy 2.5.4 installed in
+the interpreter's environment for exact replay. The detector uses Python's -I
 flag. A NumPy install accessible only via PYTHONPATH will be invisible
 to that process. The ZIP includes the licensed TraceFixer schema and
 EvalMath script.
@@ -29,6 +29,9 @@ run for replay. Permutations, receiver endpoint indices and all labels
 are kept outside test inference. Detector code is fixed and audited.
 The process separation is an experimental information restriction.
 It offers no protection against malicious code reading unrelated files.
+The verifier requests identical decision signs, including the numerical
+roundoff of the two zero-association controls. Different NumPy builds
+may disagree on those signs even when balanced scores agree.
 
 ## Native reproduction
 
