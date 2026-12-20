@@ -5,6 +5,8 @@ import unittest
 
 import numpy as np
 
+from alignment import alignment
+from bpd_gym import pair_rows
 from engine import BUDGETS, EDGES, binary_words, decisions, evaluate, ideal_rate
 
 
@@ -52,6 +54,30 @@ class Controls(unittest.TestCase):
         np.testing.assert_array_equal(decisions(np.array([41,42]),8),[0,1])
         for k in BUDGETS:
             self.assertEqual(len(set(map(tuple,binary_words(k)))),2**k)
+
+    def test_indexing_and_feature_contract(self):
+        a = np.arange(2*64*2*32).reshape(2,64,2,32)
+        b = (-1-np.arange(64*2*32)).reshape(64,2,32)
+        cases = [(0,1,0,1,0),(1,7,27,3,1),(1,5,21,2,3),(0,3,9,0,2)]
+        p = np.ravel_multi_index(np.array(cases).T,(2,8,28,4,4))
+        x = pair_rows(a,b,p)
+        self.assertEqual(x.shape,(4,2,2,32))
+        for row,(f,g,t,e,q) in zip(x,cases,strict=True):
+            i,j = [g*8+u for u in EDGES[t]]
+            np.testing.assert_array_equal(row,[[a[f,i,e//2],b[i,q//2]],[a[f,j,e%2],b[j,q%2]]])
+
+    def test_alignment_is_all_ones_matrix(self):
+        x = np.random.default_rng(38).standard_normal((20,2,2,32))
+        u = x[:,0]*x[:,1]
+        direct = ((u[:,0] @ np.ones((32,32)))*u[:,1]).sum(axis=-1)
+        np.testing.assert_allclose(direct,alignment(x,np.zeros((2,32)),np.ones((2,32))),atol=1e-12)
+
+    def test_all_zero_monitor_does_not_pass_long_windows(self):
+        scores,r = example()
+        rates,curve = evaluate(scores*0,r)
+        np.testing.assert_array_equal(rates[2][0,0],[.5,.5,.5])
+        np.testing.assert_array_equal(rates[8][0,0],[.5,0,0])
+        self.assertTrue((curve==0).all())
 
     def test_reject_invalid_rows(self):
         h,r = example()
