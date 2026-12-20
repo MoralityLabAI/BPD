@@ -9,6 +9,7 @@ from forecast import forecasts
 from gate import pilot, plan
 from records import HERE, N, TRAIN, read, sha256_file
 from results import report
+from presence import presence
 
 
 def same(a, b):
@@ -90,6 +91,7 @@ def verify(planner=None):
     result = read("results")
     result.pop("receipt_sha256")
     same(report(), result)
+    print("Exploratory presence audit", presence())
     print("Verified", len(all_docs), "receipts,", len(seen), "receiver and", len(inputs), "sender worlds")
 
 
