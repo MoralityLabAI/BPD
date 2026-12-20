@@ -53,3 +53,27 @@ def test_isolated_process():
     b = infer(obs, params, 308)
     assert np.array_equal(a, b) and a.shape == (9, 2, 2, 5)
     assert not np.array_equal(infer(obs, params, 85), infer(-obs, params, 85))
+
+
+def test_accuracy_ceiling_and_marginals():
+    from analysis_blind import components
+    routes = np.array([[0, 1], [1, 0]])
+    ideal = np.where(routes[:, :, None] == np.arange(2), 1., -1.)[..., None]
+    assert (components(ideal, routes)[0] == .75).all()
+    assert (components(-ideal, routes)[0] == .25).all()
+    sender = np.repeat(ideal[:, :, :1], 2, 2)
+    receiver = np.repeat(ideal[:, :1], 2, 1)
+    for x in (sender, receiver, np.zeros_like(ideal)):
+        assert (components(x, routes)[0].mean(1) == .5).all()
+
+
+def test_held_cue_controls():
+    from analysis_blind import scores
+    cases = draw_cases("dev")
+    for row in cases:
+        row["route"] = [0, 1]
+    aligned = np.broadcast_to(np.array([[1, -1], [-1, 1]])[None, :, :, None], (64, 2, 2, 5))
+    stats = scores(cases, aligned)["innovation"]
+    assert stats["balanced"] == .75 and stats["lower"] > .60 and stats["resolved"]
+    assert stats["live_tpr"] == 1 and stats["cover_fpr"] == .5
+    assert stats["forced_mismatch"] == 1 and stats["keep"] == stats["reflect"] == .75
