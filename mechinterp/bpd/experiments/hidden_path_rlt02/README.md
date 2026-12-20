@@ -2,7 +2,7 @@
 
 **All 80 students recovered every reachable set on the 320 development families, including the models trained only on final answers.** The teacher labels helped the initial address lookup relative to uniform or shuffled supervision. After full-graph training, the shared representation and task supervision were sufficient for every treatment to reach the ceiling. These measurements do not identify a teacher-specific advantage in reasoning transfer.
 
-[Protocol](PROTOCOL.md) · [Reproduction](REPLAY.md) · [Aggregate scores](receipts/scores.csv) · [Every fit](receipts/seeds.csv) · [Paired effects](receipts/effects.json) · [Prior experiment](../matched_path_rlt01/README.md)
+[Protocol](PROTOCOL.md) · [Reproduction](REPLAY.md) · [Aggregate scores](receipts/scores.csv) · [Every fit](receipts/seeds.csv) · [Paired effects](receipts/effects.json) · [Prior experiment](../matched_path_rlt01/README.md) · [Distillfall pipeline](https://github.com/patrickdugan/Distillfall/blob/ebd281b9455fc16bc37fc2cffdea6ce3e9b04ab0/docs/HIDDEN_PATHS.md) · [Teacher captures](https://github.com/patrickdugan/Distillfall/tree/ebd281b9455fc16bc37fc2cffdea6ce3e9b04ab0/runs/hidden-path-rlt-02/teacher)
 
 ## How the task changed
 

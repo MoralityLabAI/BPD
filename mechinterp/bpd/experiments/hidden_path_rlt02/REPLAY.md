@@ -29,7 +29,7 @@ cmp "$DATA/run/stage/summary.json" "$BP/receipts/teacher.json"
 python -m unittest discover -s tests -v
 ```
 
-The local teacher was captured with the optional [Distillfall instrument](../../../../../Distillfall/docs/HIDDEN_PATHS.md). Its raw weights and all model checkpoints stay out of version control. The [BLC-07 inputs](../blc07/hosted_results/README.md) consist of the same 48 train-only verified InkyMini forward, causal and nuisance answers as study 01. Their traces and final answers are independently recomputed. They are two-layer singleton paths. The old reader provides the schedule and archive validation. No previously trained student initializes these runs. The [structured GRADER-01 exam](../matched_path_rlt01/receipts/exam.json) is the development exercise used in the first study.
+The local teacher was captured with the optional [Distillfall instrument](https://github.com/patrickdugan/Distillfall/blob/ebd281b9455fc16bc37fc2cffdea6ce3e9b04ab0/docs/HIDDEN_PATHS.md). Its raw weights and all model checkpoints stay out of version control. The [BLC-07 inputs](../blc07/hosted_results/README.md) consist of the same 48 train-only verified InkyMini forward, causal and nuisance answers as study 01. Their traces and final answers are independently recomputed. They are two-layer singleton paths. The old reader provides the schedule and archive validation. No previously trained student initializes these runs. The [structured GRADER-01 exam](../matched_path_rlt01/receipts/exam.json) is the development exercise used in the first study.
 
 ## Evidence and audit
 
