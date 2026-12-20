@@ -1,0 +1,65 @@
+"""Small structural tests. No previous experiment files or GPU required."""
+from itertools import combinations, product
+from math import comb
+import unittest
+
+import numpy as np
+
+from engine import BUDGETS, EDGES, binary_words, decisions, evaluate, ideal_rate
+
+
+def example():
+    # Every event changes the sign, and a positive pair has equal discrepancies.
+    r = np.broadcast_to([0,1], (1,1,8,2)).copy()
+    scores = [[1 if e^p in (0,3) else -1 for p in range(4)] for e in range(4)]
+    return np.broadcast_to(scores,(1,1,28,4,4)).copy(), r
+
+
+class Controls(unittest.TestCase):
+    def test_known_rule_and_fair_coins(self):
+        scores, routes = example()
+        rates, plan = evaluate(scores,routes)
+        for k, expected in zip(BUDGETS,[.5,.125,18/256],strict=True):
+            np.testing.assert_array_equal(rates[k][0,0], [1-expected/2,1,expected])
+        np.testing.assert_array_equal(plan[0,0],[1,1,0,0,0,0,0,1,1])
+        self.assertEqual(sum(comb(8,d)*ideal_rate(d) for d in range(9)), 18)
+
+    def test_changes_are_events_not_enforced_sign_flips(self):
+        h, routes = example()
+        routes.fill(1)
+        rates, plan = evaluate(h,routes)
+        np.testing.assert_array_equal(plan[0,0],np.repeat(rates[8][0,0,1],9))
+
+    def test_direct_lookup_for_two_switches(self):
+        # Slow reference from first principles with a mixture of colliding,
+        # reversing and preserved signs, unrelated to the ideal rule.
+        gen = np.random.default_rng(470)
+        scores = gen.standard_normal((1,1,28,4,4))
+        routes = gen.integers(0,2,(1,1,8,2))
+        _, plan = evaluate(scores,routes)
+        total = 0
+        for p in product((0,1), repeat=8):
+            y = [routes[0,0,i,e] for i,e in enumerate(p)]
+            for switches in combinations(range(8), 2):
+                e = [v ^ int(i in switches) for i,v in enumerate(p)]
+                count = sum(scores[0,0,t,2*e[i]+e[j],2*y[i]+y[j]]>0 for t,(i,j) in enumerate(EDGES))
+                total += count >= 21
+        self.assertAlmostEqual(total/(256*28), plan[0,0,2])
+
+    def test_thresholds_and_ties(self):
+        np.testing.assert_array_equal(decisions(np.array([0,1,2]),2),[0,.5,1])
+        np.testing.assert_array_equal(decisions(np.array([8,9,10]),4),[0,1,1])
+        np.testing.assert_array_equal(decisions(np.array([41,42]),8),[0,1])
+        for k in BUDGETS:
+            self.assertEqual(len(set(map(tuple,binary_words(k)))),2**k)
+
+    def test_reject_invalid_rows(self):
+        h,r = example()
+        with self.assertRaises(ValueError):
+            evaluate(h,r+2)
+        with self.assertRaises(ValueError):
+            evaluate(np.full_like(h,np.nan,dtype=float),r)
+
+
+if __name__=="__main__":
+    unittest.main()
