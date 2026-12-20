@@ -75,16 +75,21 @@ def main(part):
     assert read("instrument")["report"]["verdict"] == "READY_FOR_CONFIRMATION"
     model, tok = load()
     train = prompts(tok, "fit", TRAIN) if part == "cal" else []
-    ids = torch.tensor(train + prompts(tok, part, N), device="cuda")
+    ids = torch.tensor(prompts(tok, part, N), device="cuda")
     print("input", ids.shape)
-    start_id = len(train)
+    start_id = 0
     plain, _ = evaluate(model, ids, observe=False)
     same, (x, y, identity) = evaluate(model, ids)
     assert torch.equal(plain, same) and torch.equal(y, identity)
     del same, identity
     path = WORK / "private-fit.safetensors"
     if part == "cal":
-        params = fit(x[:start_id, -1], y[:start_id, -1])
+        xx, yy = [], []
+        for batch in torch.tensor(train, device="cuda").split(96):
+            _, (features, outputs, _) = evaluate(model, batch)
+            xx.append(features[:, -1])
+            yy.append(outputs[:, -1])
+        params = fit(torch.cat(xx), torch.cat(yy))
         save_file(params, path)
     else:
         assert sha256_file(path) == read("sender-cal")["params"]
@@ -107,8 +112,8 @@ def main(part):
                gpu=torch.cuda.get_device_name(), cuda=torch.version.cuda,
                modeling=sha256_file(Path(M.__file__)))
     emit("sender-" + part, source=source, pins=PINS, env=env, weights=digest(w),
-         ids=ids.cpu().tolist(), params=sha256_file(path), cache=sha256_file(file),
-         train_rows=start_id, target=params["target"].item(), ridge=params["ridge"].item(),
+         ids=train + ids.cpu().tolist(), params=sha256_file(path), cache=sha256_file(file),
+         train_rows=len(train), target=params["target"].item(), ridge=params["ridge"].item(),
          signal=signal[start_id//2:].tolist(), off=off[start_id//2:].tolist(),
          training_signal=signal[:start_id//2].tolist(), relative_dose=(delta / y[:, -1].float().norm(dim=1)).tolist(),
          full_sha=digest(plain), adapted_sha=digest(after), max_changes=change.tolist(),
@@ -117,4 +122,11 @@ def main(part):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    import faulthandler
+    import traceback
+    faulthandler.enable()
+    try:
+        main(sys.argv[1])
+    except BaseException:
+        traceback.print_exc(file=sys.stdout)
+        raise

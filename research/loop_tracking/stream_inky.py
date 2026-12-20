@@ -8,7 +8,7 @@ from unittest.mock import patch
 import torch
 from torch import nn
 from torch.nn import functional as F
-from safetensors import safe_open
+import json
 from transformers import AutoModelForMultimodalLM, AutoTokenizer, logging
 from transformers.core_model_loading import Inkling2LoopDequantizeExperts
 from transformers.models.inkling2_loop import modeling_inkling2_loop as M
@@ -17,6 +17,26 @@ SHARD = "model-00001-of-00001.safetensors"
 PINS = {SHARD: "0e83420a00914a611f9d9964e6bfbb1eebf3e3c8aa407af9573540321fa106dd",
         "config.json": "a7a349601f0984c4abf999c480ef775d8567d21f5f84b4e8a3e035b44f288dc2",
         "tokenizer.json": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6"}
+
+
+class PackedReader:
+    """Read pinned packed tensors into owned buffers without Windows storage views."""
+    types = {"F32": torch.float32, "U8": torch.uint8, "F8_E4M3": torch.float8_e4m3fn}
+
+    def __init__(self, path):
+        self.f = path.open("rb")
+        size = int.from_bytes(self.f.read(8), "little")
+        self.header = json.loads(self.f.read(size))
+        self.offset = self.f.tell()
+
+    def get_tensor(self, key):
+        entry = self.header[key]
+        a, b = entry["data_offsets"]
+        buf = torch.empty(b-a, dtype=torch.uint8)
+        self.f.seek(self.offset+a)
+        if self.f.readinto(buf.numpy()) != b-a:
+            raise EOFError(key)
+        return buf.view(self.types[entry["dtype"]]).reshape(entry["shape"])
 
 
 class Streamed(nn.Module):
@@ -57,7 +77,7 @@ class Streamed(nn.Module):
 
 def load():
     assert os.environ.get("VRAMORAMA_LEASE") and os.environ.get("HF_HUB_OFFLINE") == "1"
-    torch.cuda.set_per_process_memory_fraction(0.51)
+    torch.cuda.set_per_process_memory_fraction(0.66)
     Inkling2LoopDequantizeExperts.EXPERTS_PER_CHUNK = 4
     home = Path(os.environ["INKLING_LOCAL"])
     for name, expected in PINS.items():
@@ -80,7 +100,7 @@ def load():
             entries = [s for s in entries if ".mlp.experts." not in s]
         if entries:
             raise ValueError((k, str(entries)[:350]))
-    file = safe_open(str(home / SHARD), framework="pt", device="cpu")
+    file = PackedReader(home / SHARD)
     layers = model.model.language_model.layers
     assert len(layers) == 24
     for idx, layer in enumerate(layers):
