@@ -71,15 +71,20 @@ def main(part):
     obs, audit = observe(part)
     assert len(obs) == COUNT[part]
     seed = secrets.randbits(63)
+    archive = HERE / ("features-"+part+".npz")
+    if archive.exists():
+        raise FileExistsError(archive)
     docs = {r: get(r+"-"+part)["receipt_sha256"] for r in ("tx", "rx")}
     if part == "dev":
         x, y = training_table(obs, [r["route"] for r in get("tx-dev")["rows"]])
         train, p = shuffled(x, seed)
         params = detector(x=train, y=y[p])
+        np.savez_compressed(archive, x=train, y=y[p])
         assert set(params) == {"center", "scale", "cov"}
         assert all(np.isfinite(v).all() for v in params.values())
         np.savez(params_file, **params)
         emit("lock", **docs, **audit, gate=gate["receipt_sha256"], detector=sha256_file(params_file),
+             archive=sha256_file(archive),
              views=list(VIEWS), shuffle=seed, source=source, train_rows=len(x), numpy=np.__version__)
     else:
         assert audit["basis"] == frozen["basis"] and audit["bpd"] == frozen["bpd"]
@@ -88,7 +93,11 @@ def main(part):
         scores = infer(obs, params, seed)
         repeat = infer(obs, params, seed ^ 181)
         assert np.array_equal(scores, repeat)
+        # Store only the exact detector inputs for CPU replay, without labels.
+        ordered, _ = shuffled(obs.reshape(-1, *obs.shape[3:]), seed)
+        np.savez_compressed(archive, x=ordered)
         emit("blind-scores", **docs, **audit, frozen=frozen["receipt_sha256"], source=source,
+             archive=sha256_file(archive),
              views=list(VIEWS), shuffle=seed, margins=scores.tolist(), reorder_error=0,
              numpy=np.__version__)
 
