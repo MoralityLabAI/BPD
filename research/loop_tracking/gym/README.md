@@ -8,7 +8,7 @@ train the models, issue tool actions or open held-out research cohorts.
 
 [Research report](REPORT.md) · [Printable edition](BPD-report.pdf) ·
 [Experiment design](DESIGN.md) · [First exercise](PROTOCOL.md) ·
-[Checked numbers](evidence.json)
+[Checked numbers](evidence.json) · [Sources and methods](SOURCES.md)
 
 ## Start with the included panel
 
