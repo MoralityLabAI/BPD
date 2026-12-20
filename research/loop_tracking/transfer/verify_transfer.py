@@ -12,7 +12,9 @@ from gate import plan
 from score import evaluate, fixed
 from statistics_transfer import report
 from tracefixer.schema import canonical_sha256
-from verify_blind import check_close
+# Import the parent comparator directly. The offline EvalMath script and
+# the older blind preflight share a basename.
+from verify import same as check_close
 
 
 def replay(planner=None):
