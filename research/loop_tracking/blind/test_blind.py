@@ -40,3 +40,16 @@ def test_detector_imports():
     assert {a.name for n in ast.walk(code) if isinstance(n, ast.Import) for a in n.names} == {
         "sys", "io", "numpy"}
     assert not any(isinstance(n, ast.ImportFrom) for n in ast.walk(code))
+
+
+def test_isolated_process():
+    from experiment import detector, infer, training_table
+    rng = np.random.default_rng(76)
+    obs = rng.normal(size=(9, 2, 2, 5, 2, 32))
+    x, y = training_table(obs, [[0, 1]]*9)
+    assert len(x) == len(y) == 72
+    params = detector(x=x, y=y)
+    a = infer(obs, params, 72)
+    b = infer(obs, params, 308)
+    assert np.array_equal(a, b) and a.shape == (9, 2, 2, 5)
+    assert not np.array_equal(infer(obs, params, 85), infer(-obs, params, 85))
