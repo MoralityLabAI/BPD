@@ -64,6 +64,7 @@ from the BPD root. PLANNER is the pinned EvalMath preflight.py.
 | Projection and scoring | CPU PyTorch | score_multi.py |
 | Join and summarize | CPU | report_multi.py |
 | Supplementary baseline | CPU | compare.py |
+| Exploratory swap after primary readout | CPU | swap_control.py |
 | Tests | CPU | test_multi.py |
 | Verify | CPU | verify_multi.py PLANNER |
 | Figure | CPU Matplotlib | plot_multi.py |

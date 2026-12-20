@@ -12,6 +12,7 @@ from learn import learn
 from ledger import (HERE, PRIOR, FITS, PAIRS, ROOTS, check_freeze, parent, read, get,
                     sha256_file, spec)
 from report_multi import report
+from swap_control import swapped
 from verify import same
 from worlds import training, panel
 
@@ -134,7 +135,10 @@ def replay(planner):
     baseline = read("comparison")
     baseline.pop("receipt_sha256")
     same(compare(), baseline)
-    print("Verified 9 receipts, training, independent fits, original comparator, cue grouping, behavior summaries,",
+    control = read("swap")
+    control.pop("receipt_sha256")
+    same(swapped(), control)
+    print("Verified 10 receipts, training, independent fits, comparator, swap, cue grouping, behavior summaries,",
           sum(scores["rows"].values()), "margins in both permutations, and all estimates.")
 
 
