@@ -52,9 +52,11 @@ at commit 641088594873f15eb01d3880449c56867b6d788a.
 Run the following scripts relative to research/loop_tracking/blind.
 Wait for each previous command to succeed. Use vramorama run with a
 reservation sufficient for the measured peak, 5 seconds to settle,
-900 seconds maximum admission wait and a 60-second power guard.
-The development jobs used 8900M for Nanbeige and 11800M for Inkling.
-A launcher timeout conveys no scientific information.
+a 60-second power guard and a maximum admission wait of 900 seconds for
+development or 3600 seconds for confirmation. Reserve 8900M for Nanbeige.
+Inkling used 11800M for development and requested 7900M for confirmation
+after measuring a development peak below 6500 MiB. A launcher timeout
+conveys no scientific information.
 
 | Stage | Runner | Command arguments |
 |---|---|---|
