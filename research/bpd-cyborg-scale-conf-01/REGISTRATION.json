@@ -1,0 +1,127 @@
+{
+  "schema": "BPD-CYBORG-SCALE-CONF-01/registration/v1",
+  "experiment_id": "BPD-CYBORG-SCALE-CONF-01",
+  "title": "Separate sealed confirmation of wider cyclic Cyborg regimes (A2_depth3_d16 & A3_depth5_d16)",
+  "parent_scale01_commit": "4c65caea40faffeec5a7a97c7c7275066df6ca82",
+  "parent_cyborg04_note": "BPD-CYBORG-04 (#434) banked separately as-is; not modified or merged here",
+  "evidence_status": "sealed_confirmation_cohort",
+  "heldout_sealed": true,
+  "confirmation_authorized": true,
+  "excluded_regimes_note": {
+    "A1_depth5_d8": "excluded (PARTIAL 2/5 in #435)",
+    "B_S3_depth3_d16": "excluded (PARTIAL 4/5 in #435; remains separate unconfirmed fresh dev evidence only)"
+  },
+  "evalmath_pinned_commit": "641088594873f15eb01d3880449c56867b6d788a",
+  "evalmath_pinned_sha256": "9b6ce098facb1265b067866a8b9d42902f2f6f85993e23963db9d362016af602",
+  "reused_scale01_artifacts_sha256": {
+    "research/bpd-cyborg-scale-01/scale_tasks.py": "a00a3a9b9974b69f21950188921a3bcd6e7f728858b6b025cbcaba6271434283",
+    "research/bpd-cyborg-scale-01/scale_interface.py": "7830d9646800855bef4cc259d86d90c8a671f9d623abfa5224214b5a9db1c2b0",
+    "research/bpd-cyborg-scale-01/results/fitted_shared/A2_depth3_d16_shared.json": "a97fedcf93e7b85f402aacf7af57279b5e8d4774194a2fead0027e3e0956f899",
+    "research/bpd-cyborg-scale-01/results/fitted_shared/A3_depth5_d16_shared.json": "950a0121d57286af7a62e66d99c5275fa985b2a6e5768bdc9fadde0c56698734"
+  },
+  "n_confirm_roots_per_regime": 64,
+  "train_chunk_size": 32,
+  "power_disclosure": {
+    "sham_quantile_threshold_n": 59,
+    "core_mechanism_contrasts_80pct_power_from_435": 7,
+    "vs_shared_80pct_power_from_435": {
+      "A2_depth3_d16__v3_cal_vs_shared": 764,
+      "A3_depth5_d16__v5_cal_vs_shared": 544
+    },
+    "note": "n=64 clears sham_quantile_uncalibrated (>=59) and over-powers wrong-rule/matched-sham contrasts (7 worlds); does NOT claim 80% pre-registered power on vs_shared."
+  },
+  "disjoint_from": {
+    "lvmi02_transport_fit": [10, 17],
+    "lvmi02_exposed_cyborg01": [101, 112],
+    "cyborg02_fresh_dev": [301, 364],
+    "cyborg03_fresh_dev": [401, 464],
+    "cyborg04_sealed_confirmation": [501, 756],
+    "scale01_discarded_smoke": [991, 996],
+    "scale01_A1_dev": [1001, 1032],
+    "scale01_A2_dev": [1101, 1132],
+    "scale01_A3_dev": [1201, 1232],
+    "scale01_A_fit": [1901, 1928],
+    "scale01_B_S3_dev": [2001, 2032],
+    "scale01_B_S3_fit": [2901, 2908]
+  },
+  "regimes": {
+    "A2_depth3_d16": {
+      "group": "Z4",
+      "n_states": 4,
+      "depth": 3,
+      "d_model": 16,
+      "d_ff": 48,
+      "persistent_dim": 48,
+      "reused_fit_seeds": [1911, 1918],
+      "shared_artifact_relpath": "research/bpd-cyborg-scale-01/results/fitted_shared/A2_depth3_d16_shared.json",
+      "shared_artifact_sha256": "a97fedcf93e7b85f402aacf7af57279b5e8d4774194a2fead0027e3e0956f899",
+      "confirm_seeds": [3101, 3164],
+      "exposed_smoke_seed": 1101,
+      "primary_n_cal": 16,
+      "cal_n_list": [8, 16, 32],
+      "op_chain_default": "fixed",
+      "calibrated_param_ints": 384,
+      "wrong_rule_controls": ["swap_ops", "row_shift"],
+      "training_hparams": {
+        "steps": 2400,
+        "learning_rate": 0.015,
+        "aux_weight": 1.0,
+        "iit_weight": 2.0,
+        "clean_batch_size": 128,
+        "v1_iit_batch_size": 96,
+        "gradient_clip_norm": 2.0,
+        "reversible_sample_prob": 0.85
+      }
+    },
+    "A3_depth5_d16": {
+      "group": "Z4",
+      "n_states": 4,
+      "depth": 5,
+      "d_model": 16,
+      "d_ff": 48,
+      "persistent_dim": 48,
+      "reused_fit_seeds": [1921, 1928],
+      "shared_artifact_relpath": "research/bpd-cyborg-scale-01/results/fitted_shared/A3_depth5_d16_shared.json",
+      "shared_artifact_sha256": "950a0121d57286af7a62e66d99c5275fa985b2a6e5768bdc9fadde0c56698734",
+      "confirm_seeds": [3201, 3264],
+      "exposed_smoke_seed": 1201,
+      "primary_n_cal": 16,
+      "cal_n_list": [8, 16, 32],
+      "op_chain_default": "fixed",
+      "calibrated_param_ints": 768,
+      "wrong_rule_controls": ["swap_ops", "row_shift"],
+      "training_hparams": {
+        "steps": 3600,
+        "learning_rate": 0.015,
+        "aux_weight": 1.0,
+        "iit_weight": 2.0,
+        "clean_batch_size": 128,
+        "v1_iit_batch_size": 96,
+        "gradient_clip_norm": 2.0,
+        "reversible_sample_prob": 0.85
+      }
+    }
+  },
+  "confirmation_gates": {
+    "holm_alpha": 0.05,
+    "holm_alpha_controls": 0.001,
+    "SC1_min_rev_sim": 0.90,
+    "SC1_min_rst_sim": 0.95,
+    "SC1_max_rst_c2w": 0.05,
+    "SC1_min_cf_opp_rev_sim": 0.90,
+    "SC1_max_cf_same_c2w": 0.05,
+    "SC2_min_vD_gain_over_shared": 0.15,
+    "SC2_min_rescue_fraction": 0.75,
+    "SC2_max_vD_exact_zero_roots": 1,
+    "SC3_min_margin_over_controls": 0.50,
+    "SC4_min_all_replaced_rev_sim": 0.90,
+    "SC4_min_all_replaced_rst_sim": 0.95,
+    "SC4_max_all_replaced_rst_c2w": 0.05,
+    "SC5_min_single_speedup_d3": 1.25,
+    "SC5_min_single_speedup_d5": 1.15,
+    "SC5_min_all_rep_speedup_d3": 2.00,
+    "SC5_min_all_rep_speedup_d5": 3.00,
+    "SC6_evalmath_sha256": "9b6ce098facb1265b067866a8b9d42902f2f6f85993e23963db9d362016af602",
+    "SC6_expected_raw_strict_exit_code": 2
+  }
+}
