@@ -6,6 +6,7 @@
 
 | Work | Source |
 |---|---|
+| Cyborg recurrent program replacement and strict EvalMath | [Confirmation and audit note](BPD_CYBORG_EVALMATH_AUDIT_20261222.md) |
 | Shared weights, dark fibers and recurrent causal quotients | [Manuscript, figures and literature](shared_weights_dark_fibers/README.md) |
 | Cross-program synthesis for causal recurrent experiments | [BPD-ECA synthesis](BPD_ECA_CROSS_PROGRAM_SYNTHESIS_20261118.md) |
 | ECA-01/02 causal-mechanism results | [Report](BPD_ECA01_02_CAUSAL_MECHANISM_REPORT_20261118.md) |
