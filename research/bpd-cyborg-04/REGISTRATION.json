@@ -1,0 +1,83 @@
+{
+  "schema": "BPD-CYBORG-04/registration/v1",
+  "experiment_id": "BPD-CYBORG-04",
+  "title": "Sealed confirmation cohort (n=256) for unlabeled per-visit 24D I/O interface calibration of the frozen 4-state FSM",
+  "evidence_status": "sealed_confirmation_cohort",
+  "heldout_sealed": true,
+  "confirmation_authorized": true,
+  "confirmation_authorization_note": "Explicitly authorized by the human user after BPD-CYBORG-03 (#431) cleared R1-R5 and returned SEAL_FRESH_CONFIRMATION on 4/7 EvalMath contrasts.",
+  "parent_cyborg01_commit": "d02a4a3d86b925e88168e59e073092e4202b703d",
+  "parent_cyborg02_commit": "95f0a13f99472a93e67cb017aed77359bc36e8f6",
+  "parent_cyborg03_commit": "027cdb3c6185498ea0b33b4b11b318d3e3804eec",
+  "frozen_cyborg01_fsm_sha256": "b6b39ae062d851b2166162658f1844dc549071594b7452b77ae22532a91f6535",
+  "frozen_cyborg01_tied_artifacts_file_sha256": "448175396891866861938b526a6c58aad7571c75bb7931dad7c58bee50aec04b",
+  "reused_cyborg03_interface_24d_sha256": "20f7cd8d5eed841a6e6d03240791a67ca4dc65e436476bc93dc1dc5f6625a46a",
+  "evalmath_pinned_commit": "641088594873f15eb01d3880449c56867b6d788a",
+  "evalmath_pinned_sha256": "9b6ce098facb1265b067866a8b9d42902f2f6f85993e23963db9d362016af602",
+  "confirmation_tied_roots": {
+    "n_roots": 256,
+    "seed_range_inclusive": [501, 756],
+    "training_chunk_size": 64,
+    "disjoint_from_inclusive": {
+      "lvmi02_transport_fit": [10, 17],
+      "lvmi02_exposed_cyborg01": [101, 112],
+      "cyborg02_fresh_dev": [301, 364],
+      "cyborg03_fresh_dev": [401, 464],
+      "concurrent_scaleup_reserved": [1001, 2999]
+    },
+    "training_hparams": {
+      "architecture": "tied",
+      "depth": 3,
+      "treatment": "v1_causal_iit",
+      "scale": 64,
+      "steps": 2400,
+      "learning_rate": 0.015,
+      "aux_weight": 1.0,
+      "iit_weight": 2.0,
+      "clean_batch_size": 128,
+      "v1_iit_batch_size": 96,
+      "gradient_clip_norm": 2.0,
+      "reversible_sample_prob": 0.85
+    }
+  },
+  "calibration": {
+    "primary_n_cal": 16,
+    "sensitivity_n_cal": [8, 16, 32],
+    "op3_chained": "REF0",
+    "allowed_ops_only": ["REF0", "REF1", "REF2", "REF3"],
+    "oracle_labels_used": false,
+    "readout_head_queried": false,
+    "calibrated_param_ints": 192,
+    "frozen_transition_rule_ints": 48,
+    "frozen_v1_centroid_ints": 8
+  },
+  "controls": {
+    "exposed_cyborg01_sanity_seeds": [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112],
+    "non_isomorphic_wrong_rule_arms": [
+      "fsm_wrong_rules_swap_ops_cal_n16",
+      "fsm_wrong_rules_row_shift_cal_n16"
+    ],
+    "n_state_derangements": 4,
+    "n_matched_dose_shams": 4
+  },
+  "confirmation_gates": {
+    "holm_alpha": 0.05,
+    "holm_alpha_controls": 0.001,
+    "C1_min_v2_gain_over_shared": 0.10,
+    "C1_min_v3_gain_over_shared": 0.20,
+    "C1_min_v3_gain_over_cyborg02": 0.20,
+    "C2_min_rev_sim_v2_and_v3": 0.90,
+    "C2_min_rst_sim_v2_and_v3": 0.95,
+    "C2_max_rst_c2w_v2_and_v3": 0.05,
+    "C2_min_cf_opp_rev_sim_v2_and_v3": 0.90,
+    "C2_max_cf_same_c2w_v2_and_v3": 0.05,
+    "C3_min_v3_failure_rescue_fraction": 0.75,
+    "C3_max_v3_exact_zero_roots": 8,
+    "C3_max_v3_exact_zero_rate_note": "8/256 = 0.03125, matching #431 frozen R3 rate (2/64 = 0.03125)",
+    "C3_secondary_strict_max_v3_exact_zero_roots": 5,
+    "C3_secondary_strict_note": "5/256 = 0.01953125 (<= 2.0%), reported as a stricter secondary reference only",
+    "C4_min_margin_over_noniso_wrong_rules_and_shams": 0.50,
+    "C5_min_amortized_speedup_at_1000_traj": 1.25,
+    "C6_evalmath_note": "evalmath_preflight.py@64108859 is a development-pilot planner: passing truthful pilot_from_development_only=false on [501..756] emits development_pilot_unverified (raw exit 2), and confirmation_authorized is hardcoded false. Raw exit code is preserved without falsifying inputs."
+  }
+}
