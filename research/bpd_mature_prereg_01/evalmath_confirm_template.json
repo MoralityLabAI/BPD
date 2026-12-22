@@ -1,0 +1,80 @@
+{
+  "schema": "EvalMath/mechinterp-confirmation-input/v1",
+  "schema_version": 1,
+  "evaluation_phase": "post_run_confirmation",
+  "experiment_id": "BPD-MATURE-PREREG-01-CONFIRM",
+  "independent_unit": "project-disjoint confirmation seed/project root group [44001..44128]",
+  "alpha": "0.05",
+  "planned_comparisons": 6,
+  "hypothesis_preregistered": true,
+  "zero_refit_artifacts": true,
+  "heldout_sealed": true,
+  "units_independent": true,
+  "exchangeable_pair_labels": true,
+  "disjoint_from_development": true,
+  "preregistration_ref": "MoralityLabAI/BPD research/bpd_mature_prereg_01/REGISTRATION.json (set exact commit SHA at release)",
+  "frozen_artifact_refs": {},
+  "bootstrap_seed": 20261223,
+  "bootstrap_resamples": 4096,
+  "contrasts": [
+    {
+      "contrast_id": "primary_A3_vs_A0_sft",
+      "role": "primary_comparison",
+      "direction": "greater",
+      "minimum_gain": "0.05",
+      "alpha": "0.05",
+      "units": []
+    },
+    {
+      "contrast_id": "primary_A3_vs_A1_generic_all_visit",
+      "role": "primary_comparison",
+      "direction": "greater",
+      "minimum_gain": "0.05",
+      "alpha": "0.05",
+      "units": []
+    },
+    {
+      "contrast_id": "primary_A3_vs_A2_shuffled_visit",
+      "role": "primary_comparison",
+      "direction": "greater",
+      "minimum_gain": "0.05",
+      "alpha": "0.05",
+      "units": []
+    },
+    {
+      "contrast_id": "retention_A3_vs_A0_sft",
+      "role": "control_comparison",
+      "direction": "greater",
+      "minimum_gain": "0.05",
+      "alpha": "0.05",
+      "units": []
+    },
+    {
+      "contrast_id": "retention_A3_vs_A1_generic_all_visit",
+      "role": "control_comparison",
+      "direction": "greater",
+      "minimum_gain": "0.03",
+      "alpha": "0.05",
+      "units": []
+    },
+    {
+      "contrast_id": "heldout_A3_vs_A1_generic_all_visit",
+      "role": "primary_comparison",
+      "direction": "greater",
+      "minimum_gain": "0.05",
+      "alpha": "0.05",
+      "units": []
+    }
+  ],
+  "sham_diagnostics": [
+    {
+      "panel_id": "matched_dose_shams_primary",
+      "sham_quantile": "0.95",
+      "sham_confidence": "0.95",
+      "sham_source": "Matched-dose per-root sham/random-visit controls (exact specification frozen in Phase 1 before confirmation readout)",
+      "paired_contrast_ref": "primary_A3_vs_A1_generic_all_visit",
+      "units": []
+    }
+  ],
+  "template_status": "UNPOPULATED_PRE_GPU_TEMPLATE: populate contrasts[].units[] and sham_diagnostics[].units[] strictly once after Phase 2 release using EvalMath#148 confirm.py --strict. Sham diagnostics stay separate so outliers remain visible without overwriting unrelated contrast thresholds."
+}
