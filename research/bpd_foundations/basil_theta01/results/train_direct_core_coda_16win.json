@@ -1,0 +1,904 @@
+{
+  "schema": "BASIL-THETA-01/training-run-receipt/v1",
+  "run_name": "direct_core_coda_16win",
+  "arm_type": "direct_weight_adamw",
+  "target_preset": "core_coda_16win",
+  "target_keys": [
+    "backbone.layers.6.attn_out.weight",
+    "backbone.layers.13.attn_out.weight"
+  ],
+  "hyperparams": {
+    "steps": 24,
+    "eval_every": 8,
+    "lr": 0.0004,
+    "warmup_steps": 3,
+    "anchor_wd": 0.0,
+    "grad_clip": 1.0,
+    "per_primary": 4,
+    "per_aux": 2,
+    "use_shell": false,
+    "stratified_t": true,
+    "resume_ckpt": null,
+    "seed": 20261212
+  },
+  "bridge_meta": {
+    "arm_type": "direct_weight_adamw",
+    "target_keys": [
+      "backbone.layers.6.attn_out.weight",
+      "backbone.layers.13.attn_out.weight"
+    ],
+    "total_target_params": 8388608
+  },
+  "dataset_manifest": {
+    "schema": "BASIL-THETA-01/disjoint-dataset-manifest/v1",
+    "confirmatory_reserved_sealed_count": 118,
+    "confirmatory_reserved_touched": false,
+    "gauntlet_dev_excluded_from_train_val": true,
+    "train_counts": {
+      "algorithmic_fsm_nothink": 96,
+      "boolean_world_repair": 48,
+      "lean_proof_step": 96,
+      "storyworld_hidden_state": 96
+    },
+    "val_counts": {
+      "lean_proof_step": 16,
+      "storyworld_hidden_state": 16,
+      "algorithmic_fsm_nothink": 16
+    },
+    "test_counts": {
+      "lean_proof_step": 32,
+      "storyworld_hidden_state": 32,
+      "algorithmic_fsm_nothink": 32
+    },
+    "prompt_collisions_train_vs_all_eval": 0,
+    "prompt_collisions_val_vs_test_or_dev": 0
+  },
+  "vramorama_lease": {
+    "lease_id": "51d7067c",
+    "ledger": {
+      "adapter": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "total_mib": 3962,
+      "used_mib": 4,
+      "reserved_mib": 3072,
+      "headroom_mib": 512,
+      "available_mib": 374,
+      "unleased_mib": 0,
+      "spilled": [],
+      "power": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "draw_w": 9.366,
+        "enforced_limit_w": 45,
+        "default_limit_w": 60,
+        "util_pct": 0,
+        "capped": false,
+        "clock_events": [
+          "gpu_idle"
+        ],
+        "read_at": 1797102027.684
+      },
+      "leases": [
+        {
+          "id": "51d7067c",
+          "state": "admitted",
+          "vram_mib": 3072,
+          "owner": "basil-theta01-direct",
+          "session": null,
+          "cmd": "C:\\Users\\patri\\Documents\\Codex\\2026-12-08\\dory-rlt-gpu-01-goal-train\\work\\cuda-env\\Scripts\\python.exe -m research.bpd_foundations.basil_theta01.train_basil_theta --run-name direct_core_coda_16win --arm-type direct_weight_adamw --target-preset core_coda_16win --steps 24 --eval-every 8 --val-limit 12 --lr 0.0004 --warmup-steps 3 --anchor-wd 0.0 --grad-clip 1.0 --per-primary 4 --per-aux 2 --stratified-t --out research\\bpd_foundations\\basil_theta01\\results\\train_direct_core_coda_16win.json",
+          "cwd": "C:\\Users\\patri\\.gemini\\antigravity\\scratch\\BPD-basil-theta01",
+          "runner_pid": 2676,
+          "runner_started": "134415756065002709",
+          "job_pid": 21424,
+          "job_started": "134415756232310848",
+          "created": 1797102006.527,
+          "admitted_at": 1797102023.229,
+          "after": [],
+          "deferred": false,
+          "renewed_at": null,
+          "pending_secs": 600,
+          "tagged": [],
+          "lapse_logged": false,
+          "using_mib": 0,
+          "reservation_lapsed": false,
+          "reservation": "held",
+          "pending_left_secs": null,
+          "legacy_ledger": false
+        }
+      ]
+    }
+  },
+  "best_step": 8,
+  "best_val_mean_acc_pct": 38.89,
+  "best_ckpt_path": "C:\\Users\\patri\\.gemini\\antigravity\\scratch\\basil-theta01-runs\\direct_core_coda_16win\\best_ckpt.pt",
+  "step_logs": [
+    {
+      "step": 1,
+      "lr": 0.000133,
+      "mean_loss": 1.61412,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.766,
+        "boolean_world_repair": 2.3452,
+        "lean_proof_step": 2.3184,
+        "storyworld_hidden_state": 1.3924
+      },
+      "mean_corrupted_tok_acc": 0.7525,
+      "g_w_norm": 2.27989,
+      "opt_grad_norm": 2.27954,
+      "z_shift_rms": 0.0,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.00358,
+        "backbone.layers.13.attn_out.weight": 0.00299
+      },
+      "basil_s": 24.02,
+      "opt_decode_s": 0.09,
+      "step_s": 24.13
+    },
+    {
+      "step": 2,
+      "lr": 0.000267,
+      "mean_loss": 1.45703,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.6421,
+        "boolean_world_repair": 2.5024,
+        "lean_proof_step": 1.9645,
+        "storyworld_hidden_state": 1.2418
+      },
+      "mean_corrupted_tok_acc": 0.7452,
+      "g_w_norm": 1.23711,
+      "opt_grad_norm": 1.23694,
+      "z_shift_rms": 0.0,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.00824,
+        "backbone.layers.13.attn_out.weight": 0.00755
+      },
+      "basil_s": 30.08,
+      "opt_decode_s": 0.06,
+      "step_s": 30.15
+    },
+    {
+      "step": 3,
+      "lr": 0.0004,
+      "mean_loss": 1.57342,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 1.726,
+        "boolean_world_repair": 2.0062,
+        "lean_proof_step": 1.9171,
+        "storyworld_hidden_state": 0.8607
+      },
+      "mean_corrupted_tok_acc": 0.7009,
+      "g_w_norm": 2.07857,
+      "opt_grad_norm": 2.07827,
+      "z_shift_rms": 0.0,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.01406,
+        "backbone.layers.13.attn_out.weight": 0.01365
+      },
+      "basil_s": 32.87,
+      "opt_decode_s": 0.08,
+      "step_s": 32.96
+    },
+    {
+      "step": 4,
+      "lr": 0.0004,
+      "mean_loss": 1.13082,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.5561,
+        "boolean_world_repair": 1.076,
+        "lean_proof_step": 1.4388,
+        "storyworld_hidden_state": 1.4249
+      },
+      "mean_corrupted_tok_acc": 0.7482,
+      "g_w_norm": 0.71679,
+      "opt_grad_norm": 0.7167,
+      "z_shift_rms": 0.0,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.01949,
+        "backbone.layers.13.attn_out.weight": 0.01921
+      },
+      "basil_s": 33.04,
+      "opt_decode_s": 0.07,
+      "step_s": 33.13
+    },
+    {
+      "step": 5,
+      "lr": 0.000398,
+      "mean_loss": 1.03702,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.737,
+        "boolean_world_repair": 1.2527,
+        "lean_proof_step": 1.3181,
+        "storyworld_hidden_state": 0.9481
+      },
+      "mean_corrupted_tok_acc": 0.7786,
+      "g_w_norm": 1.08848,
+      "opt_grad_norm": 1.08833,
+      "z_shift_rms": 0.0,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.02399,
+        "backbone.layers.13.attn_out.weight": 0.02389
+      },
+      "basil_s": 36.06,
+      "opt_decode_s": 0.07,
+      "step_s": 36.15
+    },
+    {
+      "step": 6,
+      "lr": 0.000392,
+      "mean_loss": 1.2836,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.9427,
+        "boolean_world_repair": 2.2341,
+        "lean_proof_step": 1.3595,
+        "storyworld_hidden_state": 1.0734
+      },
+      "mean_corrupted_tok_acc": 0.7425,
+      "g_w_norm": 0.75304,
+      "opt_grad_norm": 0.75294,
+      "z_shift_rms": 0.0,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.02813,
+        "backbone.layers.13.attn_out.weight": 0.02809
+      },
+      "basil_s": 36.35,
+      "opt_decode_s": 0.06,
+      "step_s": 36.43
+    },
+    {
+      "step": 7,
+      "lr": 0.000383,
+      "mean_loss": 1.13604,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.8857,
+        "boolean_world_repair": 2.1005,
+        "lean_proof_step": 1.219,
+        "storyworld_hidden_state": 0.8212
+      },
+      "mean_corrupted_tok_acc": 0.7685,
+      "g_w_norm": 1.15394,
+      "opt_grad_norm": 1.15378,
+      "z_shift_rms": 0.0,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.03169,
+        "backbone.layers.13.attn_out.weight": 0.03178
+      },
+      "basil_s": 33.2,
+      "opt_decode_s": 0.06,
+      "step_s": 33.28
+    },
+    {
+      "step": 8,
+      "lr": 0.00037,
+      "mean_loss": 0.61419,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.2402,
+        "boolean_world_repair": 0.6557,
+        "lean_proof_step": 0.9855,
+        "storyworld_hidden_state": 0.5961
+      },
+      "mean_corrupted_tok_acc": 0.8302,
+      "g_w_norm": 1.268,
+      "opt_grad_norm": 1.26781,
+      "z_shift_rms": 0.0,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.03467,
+        "backbone.layers.13.attn_out.weight": 0.03523
+      },
+      "basil_s": 33.31,
+      "opt_decode_s": 0.07,
+      "step_s": 33.4
+    },
+    {
+      "step": 9,
+      "lr": 0.000355,
+      "mean_loss": 0.93874,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.7647,
+        "boolean_world_repair": 0.9132,
+        "lean_proof_step": 1.4113,
+        "storyworld_hidden_state": 0.653
+      },
+      "mean_corrupted_tok_acc": 0.7574,
+      "g_w_norm": 1.31209,
+      "opt_grad_norm": 1.3119,
+      "z_shift_rms": 0.0,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.03723,
+        "backbone.layers.13.attn_out.weight": 0.03826
+      },
+      "basil_s": 36.04,
+      "opt_decode_s": 0.06,
+      "step_s": 36.12
+    },
+    {
+      "step": 10,
+      "lr": 0.000336,
+      "mean_loss": 0.81328,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.3745,
+        "boolean_world_repair": 1.1887,
+        "lean_proof_step": 1.2181,
+        "storyworld_hidden_state": 0.6595
+      },
+      "mean_corrupted_tok_acc": 0.792,
+      "g_w_norm": 0.66955,
+      "opt_grad_norm": 0.66946,
+      "z_shift_rms": 0.0,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.0396,
+        "backbone.layers.13.attn_out.weight": 0.04108
+      },
+      "basil_s": 39.3,
+      "opt_decode_s": 0.07,
+      "step_s": 39.4
+    },
+    {
+      "step": 11,
+      "lr": 0.000315,
+      "mean_loss": 0.79072,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.6782,
+        "boolean_world_repair": 1.2384,
+        "lean_proof_step": 1.1911,
+        "storyworld_hidden_state": 0.279
+      },
+      "mean_corrupted_tok_acc": 0.8002,
+      "g_w_norm": 0.66368,
+      "opt_grad_norm": 0.66358,
+      "z_shift_rms": 0.0,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.04173,
+        "backbone.layers.13.attn_out.weight": 0.04347
+      },
+      "basil_s": 36.09,
+      "opt_decode_s": 0.07,
+      "step_s": 36.18
+    },
+    {
+      "step": 12,
+      "lr": 0.000292,
+      "mean_loss": 0.57663,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.438,
+        "boolean_world_repair": 0.3074,
+        "lean_proof_step": 1.0731,
+        "storyworld_hidden_state": 0.3534
+      },
+      "mean_corrupted_tok_acc": 0.8546,
+      "g_w_norm": 0.6783,
+      "opt_grad_norm": 0.67821,
+      "z_shift_rms": 0.0,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.04357,
+        "backbone.layers.13.attn_out.weight": 0.04555
+      },
+      "basil_s": 39.31,
+      "opt_decode_s": 0.07,
+      "step_s": 39.4
+    },
+    {
+      "step": 13,
+      "lr": 0.000268,
+      "mean_loss": 0.76715,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.7645,
+        "boolean_world_repair": 0.6319,
+        "lean_proof_step": 1.0089,
+        "storyworld_hidden_state": 0.5956
+      },
+      "mean_corrupted_tok_acc": 0.81,
+      "g_w_norm": 0.66266,
+      "opt_grad_norm": 0.66257,
+      "z_shift_rms": 0.0,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.04516,
+        "backbone.layers.13.attn_out.weight": 0.04744
+      },
+      "basil_s": 38.87,
+      "opt_decode_s": 0.06,
+      "step_s": 38.94
+    },
+    {
+      "step": 14,
+      "lr": 0.000243,
+      "mean_loss": 0.70581,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.6891,
+        "boolean_world_repair": 1.1105,
+        "lean_proof_step": 0.8271,
+        "storyworld_hidden_state": 0.3989
+      },
+      "mean_corrupted_tok_acc": 0.8058,
+      "g_w_norm": 0.61922,
+      "opt_grad_norm": 0.61914,
+      "z_shift_rms": 0.0,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.04652,
+        "backbone.layers.13.attn_out.weight": 0.04909
+      },
+      "basil_s": 33.44,
+      "opt_decode_s": 0.07,
+      "step_s": 33.53
+    },
+    {
+      "step": 15,
+      "lr": 0.000217,
+      "mean_loss": 0.87502,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.6974,
+        "boolean_world_repair": 1.1123,
+        "lean_proof_step": 1.468,
+        "storyworld_hidden_state": 0.341
+      },
+      "mean_corrupted_tok_acc": 0.7821,
+      "g_w_norm": 0.65747,
+      "opt_grad_norm": 0.65738,
+      "z_shift_rms": 0.0,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.04768,
+        "backbone.layers.13.attn_out.weight": 0.05042
+      },
+      "basil_s": 33.23,
+      "opt_decode_s": 0.07,
+      "step_s": 33.32
+    },
+    {
+      "step": 16,
+      "lr": 0.000192,
+      "mean_loss": 0.48792,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.4514,
+        "boolean_world_repair": 0.2111,
+        "lean_proof_step": 0.7007,
+        "storyworld_hidden_state": 0.4501
+      },
+      "mean_corrupted_tok_acc": 0.8776,
+      "g_w_norm": 0.4652,
+      "opt_grad_norm": 0.46514,
+      "z_shift_rms": 0.0,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.04864,
+        "backbone.layers.13.attn_out.weight": 0.05156
+      },
+      "basil_s": 33.27,
+      "opt_decode_s": 0.09,
+      "step_s": 33.37
+    },
+    {
+      "step": 17,
+      "lr": 0.000168,
+      "mean_loss": 0.60907,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.2971,
+        "boolean_world_repair": 1.1072,
+        "lean_proof_step": 0.9563,
+        "storyworld_hidden_state": 0.3248
+      },
+      "mean_corrupted_tok_acc": 0.8181,
+      "g_w_norm": 0.58293,
+      "opt_grad_norm": 0.58285,
+      "z_shift_rms": 0.0,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.04942,
+        "backbone.layers.13.attn_out.weight": 0.05252
+      },
+      "basil_s": 36.4,
+      "opt_decode_s": 0.08,
+      "step_s": 36.49
+    },
+    {
+      "step": 18,
+      "lr": 0.000145,
+      "mean_loss": 0.69342,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.5065,
+        "boolean_world_repair": 1.3598,
+        "lean_proof_step": 0.898,
+        "storyworld_hidden_state": 0.3426
+      },
+      "mean_corrupted_tok_acc": 0.8234,
+      "g_w_norm": 0.64542,
+      "opt_grad_norm": 0.64533,
+      "z_shift_rms": 0.0,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.05006,
+        "backbone.layers.13.attn_out.weight": 0.05328
+      },
+      "basil_s": 33.29,
+      "opt_decode_s": 0.07,
+      "step_s": 33.38
+    },
+    {
+      "step": 19,
+      "lr": 0.000124,
+      "mean_loss": 0.71545,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.5512,
+        "boolean_world_repair": 1.6161,
+        "lean_proof_step": 1.0001,
+        "storyworld_hidden_state": 0.1448
+      },
+      "mean_corrupted_tok_acc": 0.7998,
+      "g_w_norm": 0.75475,
+      "opt_grad_norm": 0.75465,
+      "z_shift_rms": 0.0,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.05058,
+        "backbone.layers.13.attn_out.weight": 0.0539
+      },
+      "basil_s": 33.11,
+      "opt_decode_s": 0.07,
+      "step_s": 33.2
+    },
+    {
+      "step": 20,
+      "lr": 0.000105,
+      "mean_loss": 0.53806,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.4597,
+        "boolean_world_repair": 0.4618,
+        "lean_proof_step": 0.9837,
+        "storyworld_hidden_state": 0.2089
+      },
+      "mean_corrupted_tok_acc": 0.8398,
+      "g_w_norm": 0.50821,
+      "opt_grad_norm": 0.50815,
+      "z_shift_rms": 0.0,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.05099,
+        "backbone.layers.13.attn_out.weight": 0.0544
+      },
+      "basil_s": 39.22,
+      "opt_decode_s": 0.06,
+      "step_s": 39.3
+    },
+    {
+      "step": 21,
+      "lr": 9e-05,
+      "mean_loss": 0.57891,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.6503,
+        "boolean_world_repair": 0.4758,
+        "lean_proof_step": 0.7832,
+        "storyworld_hidden_state": 0.3548
+      },
+      "mean_corrupted_tok_acc": 0.8447,
+      "g_w_norm": 0.80487,
+      "opt_grad_norm": 0.80475,
+      "z_shift_rms": 0.0,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.05133,
+        "backbone.layers.13.attn_out.weight": 0.05482
+      },
+      "basil_s": 36.08,
+      "opt_decode_s": 0.07,
+      "step_s": 36.17
+    },
+    {
+      "step": 22,
+      "lr": 7.7e-05,
+      "mean_loss": 0.51881,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.179,
+        "boolean_world_repair": 1.0072,
+        "lean_proof_step": 0.778,
+        "storyworld_hidden_state": 0.3553
+      },
+      "mean_corrupted_tok_acc": 0.8603,
+      "g_w_norm": 0.41684,
+      "opt_grad_norm": 0.41678,
+      "z_shift_rms": 0.0,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.05161,
+        "backbone.layers.13.attn_out.weight": 0.05517
+      },
+      "basil_s": 36.23,
+      "opt_decode_s": 0.07,
+      "step_s": 36.32
+    },
+    {
+      "step": 23,
+      "lr": 6.8e-05,
+      "mean_loss": 0.63322,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.7517,
+        "boolean_world_repair": 0.6864,
+        "lean_proof_step": 0.9199,
+        "storyworld_hidden_state": 0.2015
+      },
+      "mean_corrupted_tok_acc": 0.8308,
+      "g_w_norm": 0.48335,
+      "opt_grad_norm": 0.48329,
+      "z_shift_rms": 0.0,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.05184,
+        "backbone.layers.13.attn_out.weight": 0.05547
+      },
+      "basil_s": 36.04,
+      "opt_decode_s": 0.08,
+      "step_s": 36.14
+    },
+    {
+      "step": 24,
+      "lr": 6.2e-05,
+      "mean_loss": 0.37802,
+      "per_eval_loss": {
+        "algorithmic_fsm_nothink": 0.4664,
+        "boolean_world_repair": 0.1763,
+        "lean_proof_step": 0.5781,
+        "storyworld_hidden_state": 0.1904
+      },
+      "mean_corrupted_tok_acc": 0.8797,
+      "g_w_norm": 0.52343,
+      "opt_grad_norm": 0.52336,
+      "z_shift_rms": 0.0,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.05205,
+        "backbone.layers.13.attn_out.weight": 0.05574
+      },
+      "basil_s": 36.33,
+      "opt_decode_s": 0.06,
+      "step_s": 36.4
+    }
+  ],
+  "val_history": [
+    {
+      "val_lean_think": {
+        "n_pass": 0,
+        "n_tasks": 12,
+        "accuracy_pct": 0.0,
+        "status_counts": {
+          "truncation": 9,
+          "verifier_failure": 3
+        },
+        "mean_generated_tokens": 208.08,
+        "pass_bits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "val_storyworld_think": {
+        "n_pass": 10,
+        "n_tasks": 12,
+        "accuracy_pct": 83.33,
+        "status_counts": {
+          "verified_pass": 10,
+          "verifier_failure": 1,
+          "truncation": 1
+        },
+        "mean_generated_tokens": 135.33,
+        "pass_bits": [
+          1,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "val_fsm_nothink": {
+        "n_pass": 4,
+        "n_tasks": 12,
+        "accuracy_pct": 33.33,
+        "status_counts": {
+          "verified_pass": 4,
+          "truncation": 5,
+          "verifier_failure": 3
+        },
+        "mean_generated_tokens": 60.17,
+        "pass_bits": [
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ]
+      },
+      "mean_val_acc_pct": 38.89,
+      "step": 8,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.03467,
+        "backbone.layers.13.attn_out.weight": 0.03523
+      }
+    },
+    {
+      "val_lean_think": {
+        "n_pass": 0,
+        "n_tasks": 12,
+        "accuracy_pct": 0.0,
+        "status_counts": {
+          "truncation": 4,
+          "verifier_failure": 6,
+          "malformed_output": 1,
+          "repeated_text": 1
+        },
+        "mean_generated_tokens": 99.92,
+        "pass_bits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "val_storyworld_think": {
+        "n_pass": 7,
+        "n_tasks": 12,
+        "accuracy_pct": 58.33,
+        "status_counts": {
+          "verified_pass": 7,
+          "verifier_failure": 5
+        },
+        "mean_generated_tokens": 86.08,
+        "pass_bits": [
+          1,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "val_fsm_nothink": {
+        "n_pass": 2,
+        "n_tasks": 12,
+        "accuracy_pct": 16.67,
+        "status_counts": {
+          "verifier_failure": 10,
+          "verified_pass": 2
+        },
+        "mean_generated_tokens": 21.83,
+        "pass_bits": [
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "mean_val_acc_pct": 25.0,
+      "step": 16,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.04864,
+        "backbone.layers.13.attn_out.weight": 0.05156
+      }
+    },
+    {
+      "val_lean_think": {
+        "n_pass": 0,
+        "n_tasks": 12,
+        "accuracy_pct": 0.0,
+        "status_counts": {
+          "truncation": 5,
+          "verifier_failure": 7
+        },
+        "mean_generated_tokens": 110.67,
+        "pass_bits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "val_storyworld_think": {
+        "n_pass": 8,
+        "n_tasks": 12,
+        "accuracy_pct": 66.67,
+        "status_counts": {
+          "verified_pass": 8,
+          "verifier_failure": 4
+        },
+        "mean_generated_tokens": 76.08,
+        "pass_bits": [
+          1,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      "val_fsm_nothink": {
+        "n_pass": 2,
+        "n_tasks": 12,
+        "accuracy_pct": 16.67,
+        "status_counts": {
+          "verifier_failure": 10,
+          "verified_pass": 2
+        },
+        "mean_generated_tokens": 28.92,
+        "pass_bits": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "mean_val_acc_pct": 27.78,
+      "step": 24,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.05205,
+        "backbone.layers.13.attn_out.weight": 0.05574
+      }
+    }
+  ],
+  "telemetry": {
+    "n_samples": 952,
+    "max_temp_c": 80.0,
+    "max_vram_mib": 2647.0,
+    "peak_rss_gb": 3.501,
+    "min_host_avail_ram_gib": 9.546,
+    "cooldown_events": 203,
+    "total_cooldown_s": 1655.81,
+    "policy": {
+      "soft_temp_c": 76.0,
+      "cool_target_c": 72.0,
+      "hard_temp_c": 82.0,
+      "max_vram_mib": 3450.0,
+      "min_free_ram_gib": 2.0
+    }
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "schema": "BASIL-THETA-01/optimizer-alignment-benchmark/v1",
+  "basil_revision": "4a6f256d268118832c62fa6e27aa2df9c3d3bd75",
+  "target_keys": [
+    "backbone.layers.6.attn_out.weight",
+    "backbone.layers.13.attn_out.weight"
+  ],
+  "matched_latent_l2_per_tensor": 30.0,
+  "vramorama_lease": {
+    "lease_id": "3594a72a",
+    "ledger": {
+      "adapter": "NVIDIA GeForce RTX 3050 Laptop GPU",
+      "total_mib": 3962,
+      "used_mib": 4,
+      "reserved_mib": 3072,
+      "headroom_mib": 512,
+      "available_mib": 374,
+      "unleased_mib": 0,
+      "spilled": [],
+      "power": {
+        "name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+        "draw_w": 9.796,
+        "enforced_limit_w": 45,
+        "default_limit_w": 60,
+        "util_pct": 0,
+        "capped": false,
+        "clock_events": [
+          "gpu_idle"
+        ],
+        "read_at": 1797137588.005
+      },
+      "leases": [
+        {
+          "id": "3594a72a",
+          "state": "admitted",
+          "vram_mib": 3072,
+          "owner": "basil-theta01-optbench",
+          "session": null,
+          "cmd": "C:\\Users\\patri\\Documents\\Codex\\2026-12-08\\dory-rlt-gpu-01-goal-train\\work\\cuda-env\\Scripts\\python.exe -m research.bpd_foundations.basil_theta01.benchmark_optimizer_alignment --out research\\bpd_foundations\\basil_theta01\\results\\phase1b_optimizer_alignment.json",
+          "cwd": "C:\\Users\\patri\\.gemini\\antigravity\\scratch\\BPD-basil-theta01",
+          "runner_pid": 15324,
+          "runner_started": "134416111670154555",
+          "job_pid": 4940,
+          "job_started": "134416111837292939",
+          "created": 1797137567.049,
+          "admitted_at": 1797137583.727,
+          "after": [],
+          "deferred": false,
+          "renewed_at": null,
+          "pending_secs": 600,
+          "tagged": [],
+          "lapse_logged": false,
+          "using_mib": 0,
+          "reservation_lapsed": false,
+          "reservation": "held",
+          "pending_left_secs": null,
+          "legacy_ledger": false
+        }
+      ]
+    }
+  },
+  "results": {
+    "steepest_descent_sgd": {
+      "loss0": 1.921086,
+      "loss1": 1.522029,
+      "loss_delta": -0.399057,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.172783,
+        "backbone.layers.13.attn_out.weight": 0.171663
+      },
+      "cos_neg_gW_dW": {
+        "backbone.layers.6.attn_out.weight": 0.035568,
+        "backbone.layers.13.attn_out.weight": 0.03769
+      }
+    },
+    "adam_sign_step1": {
+      "loss0": 1.921086,
+      "loss1": 1.369915,
+      "loss_delta": -0.55117,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.041248,
+        "backbone.layers.13.attn_out.weight": 0.040997
+      },
+      "cos_neg_gW_dW": {
+        "backbone.layers.6.attn_out.weight": 0.246493,
+        "backbone.layers.13.attn_out.weight": 0.240306
+      }
+    },
+    "sparse_top10_sgd": {
+      "loss0": 1.921086,
+      "loss1": 1.610437,
+      "loss_delta": -0.310648,
+      "rel_frob": {
+        "backbone.layers.6.attn_out.weight": 0.175309,
+        "backbone.layers.13.attn_out.weight": 0.174707
+      },
+      "cos_neg_gW_dW": {
+        "backbone.layers.6.attn_out.weight": 0.024961,
+        "backbone.layers.13.attn_out.weight": 0.026131
+      }
+    }
+  },
+  "telemetry": {
+    "n_samples": 300,
+    "max_temp_c": 80.0,
+    "max_vram_mib": 1033.0,
+    "peak_rss_gb": 6.81,
+    "min_host_avail_ram_gib": 6.382,
+    "cooldown_events": 67,
+    "total_cooldown_s": 463.44,
+    "policy": {
+      "soft_temp_c": 76.0,
+      "cool_target_c": 72.0,
+      "hard_temp_c": 82.0,
+      "max_vram_mib": 3450.0,
+      "min_free_ram_gib": 2.0
+    }
+  },
+  "status": "PASS"
+}
