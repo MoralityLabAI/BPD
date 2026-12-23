@@ -1,0 +1,336 @@
+{
+  "schema": "BPD-TGR-02/nanbeige-replay/v1",
+  "verified_input_sha256": {
+    "npu_depth_diag_receipt.json": "c226653b3f0f54c43b395901bfcc227aefd1c15f965e95ed0c2ecba66ee59cf2",
+    "tgr01_receipt.json": "d6170a2bf7e62b1790e589860216078514078de66d501c776d01586a7c261729",
+    "phase1b_nanbeige_receipt.json": "ef73f3d6207bd46aefc0fe522d0584db8401468ce70505a3f15b79c67b017f8c"
+  },
+  "all_input_digests_matched": true,
+  "proxy_vs_bf16_separation": {
+    "quantized_proxy": "nanbeige-4.2-3b-npu (Q4_1+Q8_0, rope_theta=70M, zero SFT, XDNA2 NPU, cuda_init=False)",
+    "phase1b_bf16": "nanbeige43-3b-bf16 (BF16 + FP32MasterLoRA r=8, rope_theta=120M, A0 weights NOT saved to disk)",
+    "equivalence_assumed": false
+  },
+  "certified_observations": [
+    "All 3 committed receipt SHA-256 digests match verbatim.",
+    "Phase 1b BF16 Nanbeige4.3-3B (A0..A3): shifted_depth_task_a_acc == 0.0 (0/32) at num_loops=3 vs 0.8385..0.9010 at num_loops=2 -> checker verdict VIOLATED at L=3.",
+    "Frozen quantized proxy nanbeige-4.2-3b-npu (n=32 Task-A roots): finite=32/32 at all L=1..4; bal_exact=19/32 at L=2, 0/32 at L=1,3,4 -> checker verdict VIOLATED on 32/32 at L=1,3,4 and 13/32 at L=2; UNKNOWN on 19/32 passing L=2 items; 0 false certifications.",
+    "On collapsed proxy L=3 and L=4 (0/32 exact!), ordinary bounded-norm (<=250) accepts 32/32; bounded-norm + high-cos (>=0.75) accepts 32/32 (L=3) and 32/32 (L=4) while accepting 0/32 at working L=2 (inverted heuristic!); adding local contraction (g_k<1) still falsely accepts 6/8 (L=3) and 7/8 (L=4) sensitivity roots."
+  ],
+  "unverified_hypotheses_not_certified": [
+    "Whether BF16 Nanbeige4.3-3B A0 LoRA exhibits the same numerical contraction (g_3 ~ 0.90, cos -> 0.93) and stuttering attractors as the quantized 4.2-3B NPU proxy remains a HYPOTHESIS because Phase 1b did not persist A0 weights.",
+    "Whether any passing L=2 prompt in either checkpoint is robust to worst-case quantization or input perturbations remains UNKNOWN (missing certified global L_k, kernel eta_k, and domain containment)."
+  ],
+  "npu_proxy_replay_by_depth": {
+    "1": {
+      "n_roots": 32,
+      "actual_exact_bal": 0,
+      "checker_verdicts": {
+        "VIOLATED": 32
+      },
+      "checker_false_certifications": 0,
+      "top_reasons": {
+        "SCHEMA_INVALID": 32,
+        "VERIFIED_DECISION_MISMATCH": 32
+      },
+      "ordinary_heuristics_accept": {
+        "bounded_norm_le_250": 32,
+        "high_adj_cos_ge_0_75": 0,
+        "bounded_norm_AND_high_cos": 0,
+        "bounded_norm_AND_high_cos_AND_contractive_g_lt_1": "0/8"
+      },
+      "counterexample_match": "Under-converged (entropy=11.77, norm=27.8)"
+    },
+    "2": {
+      "n_roots": 32,
+      "actual_exact_bal": 19,
+      "checker_verdicts": {
+        "UNKNOWN": 19,
+        "VIOLATED": 13
+      },
+      "checker_false_certifications": 0,
+      "top_reasons": {
+        "MISSING_CERTIFIED_DOMAIN_CONTAINMENT": 19,
+        "MISSING_CERTIFIED_GLOBAL_LIPSCHITZ": 19,
+        "MISSING_CERTIFIED_KERNEL_ETA": 19,
+        "PROXY_CHECKPOINT_NOT_BF16_43": 19,
+        "VERIFIED_DECISION_MISMATCH": 13
+      },
+      "ordinary_heuristics_accept": {
+        "bounded_norm_le_250": 32,
+        "high_adj_cos_ge_0_75": 0,
+        "bounded_norm_AND_high_cos": 0,
+        "bounded_norm_AND_high_cos_AND_contractive_g_lt_1": "0/8"
+      },
+      "counterexample_match": "Mixed: 13 VIOLATED (C_2/decision error), 19 UNKNOWN (missing global L_k/eta_k/domain + proxy)"
+    },
+    "3": {
+      "n_roots": 32,
+      "actual_exact_bal": 0,
+      "checker_verdicts": {
+        "VIOLATED": 32
+      },
+      "checker_false_certifications": 0,
+      "top_reasons": {
+        "SCHEMA_INVALID": 32,
+        "VERIFIED_DECISION_MISMATCH": 32
+      },
+      "ordinary_heuristics_accept": {
+        "bounded_norm_le_250": 32,
+        "high_adj_cos_ge_0_75": 32,
+        "bounded_norm_AND_high_cos": 32,
+        "bounded_norm_AND_high_cos_AND_contractive_g_lt_1": "6/8"
+      },
+      "counterexample_match": "CE-1 + CE-2 (STABLE_WRONG_ATTRACTOR + DEPTH_SHIFT_ATTRACTOR_COLLAPSE: bounded norm, high cos, contractive g_k<1, 0/32 exact!)"
+    },
+    "4": {
+      "n_roots": 32,
+      "actual_exact_bal": 0,
+      "checker_verdicts": {
+        "VIOLATED": 32
+      },
+      "checker_false_certifications": 0,
+      "top_reasons": {
+        "SCHEMA_INVALID": 32,
+        "VERIFIED_DECISION_MISMATCH": 32
+      },
+      "ordinary_heuristics_accept": {
+        "bounded_norm_le_250": 32,
+        "high_adj_cos_ge_0_75": 32,
+        "bounded_norm_AND_high_cos": 32,
+        "bounded_norm_AND_high_cos_AND_contractive_g_lt_1": "7/8"
+      },
+      "counterexample_match": "CE-1 + CE-2 (STABLE_WRONG_ATTRACTOR + DEPTH_SHIFT_ATTRACTOR_COLLAPSE: bounded norm, high cos, contractive g_k<1, 0/32 exact!)"
+    }
+  },
+  "phase1b_bf16_replay_by_arm": {
+    "A0_ordinary_sft": {
+      "task_a_L2_acc": 0.901,
+      "task_a_L3_acc": 0.0,
+      "checker_L2_aggregate": {
+        "verdict": "UNKNOWN",
+        "reasons": [
+          "MISSING_CERTIFIED_GLOBAL_LIPSCHITZ",
+          "MISSING_CERTIFIED_KERNEL_ETA",
+          "MISSING_CERTIFIED_DOMAIN_CONTAINMENT",
+          "MISSING_VERIFIED_OUTCOME"
+        ],
+        "p1_numerical_error": {
+          "has_certified_global_lipschitz": false,
+          "has_certified_kernel_eta": false,
+          "has_certified_domain_containment": false,
+          "is_quantized_proxy": false
+        },
+        "p2_dynamics_metadata": {
+          "sufficient_for_certification": false,
+          "n_loops": 2,
+          "exit_norm": null,
+          "exit_adj_cos": null,
+          "step_mult_g_k": null
+        },
+        "p3_decision_check": {
+          "finite": true,
+          "schema_valid": true,
+          "exact_match": null
+        },
+        "rigor_tier": "EMPIRICAL_OBSERVATION"
+      },
+      "checker_L3_aggregate": {
+        "verdict": "VIOLATED",
+        "reasons": [
+          "VERIFIED_DECISION_MISMATCH"
+        ],
+        "p1_numerical_error": {
+          "has_certified_global_lipschitz": false,
+          "has_certified_kernel_eta": false,
+          "has_certified_domain_containment": false,
+          "is_quantized_proxy": false
+        },
+        "p2_dynamics_metadata": {
+          "sufficient_for_certification": false,
+          "n_loops": 3,
+          "exit_norm": null,
+          "exit_adj_cos": null,
+          "step_mult_g_k": null
+        },
+        "p3_decision_check": {
+          "finite": true,
+          "schema_valid": null,
+          "exact_match": false
+        },
+        "rigor_tier": "EMPIRICAL_OBSERVATION"
+      }
+    },
+    "A1_generic_all_visit": {
+      "task_a_L2_acc": 0.8385,
+      "task_a_L3_acc": 0.0,
+      "checker_L2_aggregate": {
+        "verdict": "UNKNOWN",
+        "reasons": [
+          "MISSING_CERTIFIED_GLOBAL_LIPSCHITZ",
+          "MISSING_CERTIFIED_KERNEL_ETA",
+          "MISSING_CERTIFIED_DOMAIN_CONTAINMENT",
+          "MISSING_VERIFIED_OUTCOME"
+        ],
+        "p1_numerical_error": {
+          "has_certified_global_lipschitz": false,
+          "has_certified_kernel_eta": false,
+          "has_certified_domain_containment": false,
+          "is_quantized_proxy": false
+        },
+        "p2_dynamics_metadata": {
+          "sufficient_for_certification": false,
+          "n_loops": 2,
+          "exit_norm": null,
+          "exit_adj_cos": null,
+          "step_mult_g_k": null
+        },
+        "p3_decision_check": {
+          "finite": true,
+          "schema_valid": true,
+          "exact_match": null
+        },
+        "rigor_tier": "EMPIRICAL_OBSERVATION"
+      },
+      "checker_L3_aggregate": {
+        "verdict": "VIOLATED",
+        "reasons": [
+          "VERIFIED_DECISION_MISMATCH"
+        ],
+        "p1_numerical_error": {
+          "has_certified_global_lipschitz": false,
+          "has_certified_kernel_eta": false,
+          "has_certified_domain_containment": false,
+          "is_quantized_proxy": false
+        },
+        "p2_dynamics_metadata": {
+          "sufficient_for_certification": false,
+          "n_loops": 3,
+          "exit_norm": null,
+          "exit_adj_cos": null,
+          "step_mult_g_k": null
+        },
+        "p3_decision_check": {
+          "finite": true,
+          "schema_valid": null,
+          "exact_match": false
+        },
+        "rigor_tier": "EMPIRICAL_OBSERVATION"
+      }
+    },
+    "A2_shuffled_visit": {
+      "task_a_L2_acc": 0.8542,
+      "task_a_L3_acc": 0.0,
+      "checker_L2_aggregate": {
+        "verdict": "UNKNOWN",
+        "reasons": [
+          "MISSING_CERTIFIED_GLOBAL_LIPSCHITZ",
+          "MISSING_CERTIFIED_KERNEL_ETA",
+          "MISSING_CERTIFIED_DOMAIN_CONTAINMENT",
+          "MISSING_VERIFIED_OUTCOME"
+        ],
+        "p1_numerical_error": {
+          "has_certified_global_lipschitz": false,
+          "has_certified_kernel_eta": false,
+          "has_certified_domain_containment": false,
+          "is_quantized_proxy": false
+        },
+        "p2_dynamics_metadata": {
+          "sufficient_for_certification": false,
+          "n_loops": 2,
+          "exit_norm": null,
+          "exit_adj_cos": null,
+          "step_mult_g_k": null
+        },
+        "p3_decision_check": {
+          "finite": true,
+          "schema_valid": true,
+          "exact_match": null
+        },
+        "rigor_tier": "EMPIRICAL_OBSERVATION"
+      },
+      "checker_L3_aggregate": {
+        "verdict": "VIOLATED",
+        "reasons": [
+          "VERIFIED_DECISION_MISMATCH"
+        ],
+        "p1_numerical_error": {
+          "has_certified_global_lipschitz": false,
+          "has_certified_kernel_eta": false,
+          "has_certified_domain_containment": false,
+          "is_quantized_proxy": false
+        },
+        "p2_dynamics_metadata": {
+          "sufficient_for_certification": false,
+          "n_loops": 3,
+          "exit_norm": null,
+          "exit_adj_cos": null,
+          "step_mult_g_k": null
+        },
+        "p3_decision_check": {
+          "finite": true,
+          "schema_valid": null,
+          "exact_match": false
+        },
+        "rigor_tier": "EMPIRICAL_OBSERVATION"
+      }
+    },
+    "A3_bpd_informed": {
+      "task_a_L2_acc": 0.8385,
+      "task_a_L3_acc": 0.0,
+      "checker_L2_aggregate": {
+        "verdict": "UNKNOWN",
+        "reasons": [
+          "MISSING_CERTIFIED_GLOBAL_LIPSCHITZ",
+          "MISSING_CERTIFIED_KERNEL_ETA",
+          "MISSING_CERTIFIED_DOMAIN_CONTAINMENT",
+          "MISSING_VERIFIED_OUTCOME"
+        ],
+        "p1_numerical_error": {
+          "has_certified_global_lipschitz": false,
+          "has_certified_kernel_eta": false,
+          "has_certified_domain_containment": false,
+          "is_quantized_proxy": false
+        },
+        "p2_dynamics_metadata": {
+          "sufficient_for_certification": false,
+          "n_loops": 2,
+          "exit_norm": null,
+          "exit_adj_cos": null,
+          "step_mult_g_k": null
+        },
+        "p3_decision_check": {
+          "finite": true,
+          "schema_valid": true,
+          "exact_match": null
+        },
+        "rigor_tier": "EMPIRICAL_OBSERVATION"
+      },
+      "checker_L3_aggregate": {
+        "verdict": "VIOLATED",
+        "reasons": [
+          "VERIFIED_DECISION_MISMATCH"
+        ],
+        "p1_numerical_error": {
+          "has_certified_global_lipschitz": false,
+          "has_certified_kernel_eta": false,
+          "has_certified_domain_containment": false,
+          "is_quantized_proxy": false
+        },
+        "p2_dynamics_metadata": {
+          "sufficient_for_certification": false,
+          "n_loops": 3,
+          "exit_norm": null,
+          "exit_adj_cos": null,
+          "step_mult_g_k": null
+        },
+        "p3_decision_check": {
+          "finite": true,
+          "schema_valid": null,
+          "exact_match": false
+        },
+        "rigor_tier": "EMPIRICAL_OBSERVATION"
+      }
+    }
+  }
+}
