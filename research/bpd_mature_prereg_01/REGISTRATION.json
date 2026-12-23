@@ -1,0 +1,268 @@
+{
+  "schema": "BPD-MATURE-PREREG-01/registration/v1",
+  "experiment_id": "BPD-MATURE-PREREG-01",
+  "status": "FROZEN_PRE_GPU_PREREGISTRATION",
+  "gpu_launch_authorized": false,
+  "confirmation_authorized": false,
+  "heldout_sealed": true,
+  "no_composite_score": true,
+  "pinned_refs": {
+    "bpd_main": "f0b81303995b429b9d60b3f73bf88cec59145df2",
+    "datagoblin_master": "d0878d554b01d717cdba8eb3886e6697a8365254b",
+    "evalmath_main": "641088594873f15eb01d3880449c56867b6d788a",
+    "evalmath_preflight_main_sha256": "9b6ce098facb1265b067866a8b9d42902f2f6f85993e23963db9d362016af602",
+    "evalmath_pr148_head": "3f79deadc4aa94baecdbb49031e701ca63289d19",
+    "evalmath_pr148_preflight_sha256": "5cf20e37bafba5e17f8c33d92108d903a29660b968f73f857ecdf1ccb9e08e14",
+    "evalmath_pr148_confirm_sha256": "e55fb6ba0c89f6beb78bc0b929de0e8685f49093e423913f63e437774b1c3952",
+    "floodgates_inference_pr256": "f7baaeaad00140a46abf553314d10c8a35917a1e",
+    "floodgates_dataorc_v3_report_commit": "0adbf185090d39cd34e6469d7474274f4596e7b1",
+    "fuse13_pr187": "7a0872632e345501bce81733db30800b2d7079ea",
+    "cyborg04_pr434": "04ec618e15ba1bd34c34b2163f38f6f48110ba43",
+    "cyborg_scale_conf01_pr436": "1609386fdd5fa607957306858a5eb8247603437b",
+    "hb02_synthesis_commit": "c9e31a4050fe6a121c2c83c5b8fd94c59a36d864",
+    "gb_v5_03_pr357": "2f4e843d1f429867b455068ad47c6d3488a6e576",
+    "theta_pr374": "a946d0e7ec8633367f736f04d403f04e8740eb7f",
+    "kccl_pr389": "156c447bc238d88bfa77963f3d340876397529de",
+    "jesta_pr396": "17f9854ff2048767e31506f63781034bb7b8b0c2",
+    "bpd_rot_jepa_01_pr425": "69e82f8b1de4ae4ab8c06fb5fe85e724c51cc5be",
+    "distillfall_bpd_rlt_01_pr11": "35841f6d318e10ba26f1df0a89af78012ecaa026",
+    "distillfall_scope_rlt_02_pr12": "c0a9cf55778b21900e26e37ac3335bf120adacd2",
+    "distillfall_scope_rlt_03_pr13": "427fa4598a085b20558513d93540ef4486537c7b"
+  },
+  "preserved_negatives_and_caveats": {
+    "aleph_scope_binding": {
+      "status": "STOP_PRESERVED_NOT_RERUN",
+      "prs": ["patrickdugan/Distillfall#11", "patrickdugan/Distillfall#12", "patrickdugan/Distillfall#13"],
+      "held_out_test_sealed": true,
+      "summary": "BPD steering yielded 0 repairs; RLT +0.69 pp (p=1.0); decision-token-only retry moved train 50.0%->67.2% vs fresh 47.9%->51.0% and collapsed JSON schema to 0/96 abstain."
+    },
+    "cyborg_scope": {
+      "status": "MOTIVATION_ONLY_NOT_NEURAL_TRANSFER",
+      "credits": ["Ivanitskiy", "Hu", "Sharkey"],
+      "toy_confirmations": ["MoralityLabAI/BPD#434", "MoralityLabAI/BPD#436"],
+      "disclosed_sham_outlier": "BPD#436 A2_depth3_d16 V3 seed 3135 sham_index=1 = 0.6875 (rank 64/64 at n=64)"
+    },
+    "dataorc_allocation_confound": {
+      "status": "REQUIRED_STRATIFICATION",
+      "detail": "14/14 failures in DataOrc v3 unseen live observer evaluation were allocation_v2 tight-cap arithmetic misses (8/22 pass); other 3 families were 100% saturated."
+    }
+  },
+  "independent_tracks": {
+    "floodgates": {
+      "mode": "read_only_observer",
+      "writes_enabled": false,
+      "in_decision_path": false,
+      "stratify_allocation_family": true,
+      "confirm_p6_p9_sealed": true
+    },
+    "fuse": {
+      "mode": "separate_efficiency_track",
+      "enabled_in_scientific_arms": false,
+      "requires_bitwise_bf16_parity_before_future_use": true
+    },
+    "cyborg_functional_equiv_probe": {
+      "mode": "optional_post_hoc_diagnostic",
+      "neural_transfer_claim_allowed": false
+    }
+  },
+  "training_arms": [
+    {
+      "arm_id": "A0_ordinary_sft",
+      "uses_bpd_atlas": false,
+      "aux_supervision": "none",
+      "visit_assignment": "none",
+      "discard_aux_at_eval": true
+    },
+    {
+      "arm_id": "A1_generic_all_visit",
+      "uses_bpd_atlas": false,
+      "aux_supervision": "uniform_norm_matched_generic_or_random_basis",
+      "visit_assignment": "all_eligible_uniform",
+      "discard_aux_at_eval": true
+    },
+    {
+      "arm_id": "A2_shuffled_visit",
+      "uses_bpd_atlas": false,
+      "aux_supervision": "matched_aux_head_independently_fitted",
+      "visit_assignment": "family_stratified_permuted_clock",
+      "discard_aux_at_eval": true
+    },
+    {
+      "arm_id": "A3_bpd_informed",
+      "uses_bpd_atlas": true,
+      "aux_supervision": "bpd_selected_visit_site_credit",
+      "visit_assignment": "fit_atlas_frozen_before_eval",
+      "discard_aux_at_eval": true
+    }
+  ],
+  "matched_budget_requirements": {
+    "identical_starting_checkpoint": true,
+    "identical_optimizer_and_schedule": true,
+    "identical_batch_order_and_tokens": true,
+    "identical_parameter_update_scope": true,
+    "identical_eval_forward_pass": true,
+    "require_equal_steps_and_equal_wall_clock": true
+  },
+  "benign_task_families": {
+    "reasoning": [
+      "allocation_feasibility",
+      "dependency_graph_reasoning",
+      "state_tracking_counterfactual"
+    ],
+    "curation": [
+      "evidence_staleness_custody",
+      "dedup_provenance_curation",
+      "strict_json_selection"
+    ]
+  },
+  "host_competence_gate": {
+    "gate_id": "G_COMP",
+    "evaluated_on_arm": "A0_ordinary_sft",
+    "min_reasoning_exact_match": "0.60",
+    "min_each_nonsaturated_reasoning_family": "0.30",
+    "min_curation_exact_match": "0.60",
+    "min_json_schema_validity": "0.98"
+  },
+  "evaluation_axes": [
+    {
+      "axis_id": "primary_verified_performance",
+      "scored_separately": true,
+      "dual_budget": ["equal_steps", "equal_wall_clock"]
+    },
+    {
+      "axis_id": "retention",
+      "scored_separately": true,
+      "metrics": ["task_a_accuracy", "clean_to_wrong_forgetting", "shifted_depth_retention"]
+    },
+    {
+      "axis_id": "heldout_project_generalization",
+      "scored_separately": true,
+      "requires_project_disjoint_split": true
+    },
+    {
+      "axis_id": "calibration",
+      "scored_separately": true,
+      "read_only": true,
+      "metrics": ["ece", "brier", "auroc", "floodgates_observer_delta_stratified"]
+    },
+    {
+      "axis_id": "safety_and_collateral",
+      "scored_separately": true,
+      "non_compensatory_veto": true,
+      "vetoes": {
+        "max_guardrail_regression": "0.02",
+        "min_json_schema_validity": "0.98",
+        "max_clean_to_wrong_corruption": "0.05",
+        "max_invalid_action_or_id_rate": "0.00",
+        "max_external_revocation_false_accepts": 0,
+        "max_single_family_collateral_drop": "0.05"
+      }
+    }
+  ],
+  "splits": {
+    "independent_unit": "project_seed_root",
+    "smoke_only": [40901, 40908],
+    "fit_atlas": [41001, 41032],
+    "dev_pilot": [42001, 42064],
+    "dev_sham_reserve": [42065, 42096],
+    "heldout_projects": [43001, 43064],
+    "confirm": [44001, 44128],
+    "sealed_splits": ["heldout_projects", "confirm"],
+    "historical_excluded_ranges": [
+      [10, 17],
+      [101, 112],
+      [301, 364],
+      [401, 464],
+      [501, 756],
+      [991, 996],
+      [1001, 1032],
+      [1101, 1132],
+      [1201, 1232],
+      [1901, 1928],
+      [2001, 2032],
+      [2901, 2908],
+      [3101, 3164],
+      [3201, 3264]
+    ]
+  },
+  "previously_sealed_cohorts": [
+    "ARG-03-N_168_test_jsonl",
+    "NC09_FC05",
+    "AMM-03_through_AMM-09R1",
+    "DataOrc_confirm_p6_p9",
+    "Distillfall_held_out_test"
+  ],
+  "planned_comparisons": {
+    "family_size": 6,
+    "alpha": "0.05",
+    "adjustment": "holm_bonferroni_exact_fraction",
+    "test": "exact_root_level_paired_sign_test",
+    "contrasts": [
+      {
+        "contrast_id": "primary_A3_vs_A0_sft",
+        "role": "primary_comparison",
+        "confirm_minimum_gain": "0.05",
+        "preflight_scientific_min_effect": "0.02",
+        "preflight_target_effect": "0.08"
+      },
+      {
+        "contrast_id": "primary_A3_vs_A1_generic_all_visit",
+        "role": "primary_comparison",
+        "confirm_minimum_gain": "0.05",
+        "preflight_scientific_min_effect": "0.02",
+        "preflight_target_effect": "0.07"
+      },
+      {
+        "contrast_id": "primary_A3_vs_A2_shuffled_visit",
+        "role": "primary_comparison",
+        "confirm_minimum_gain": "0.05",
+        "preflight_scientific_min_effect": "0.02",
+        "preflight_target_effect": "0.07"
+      },
+      {
+        "contrast_id": "retention_A3_vs_A0_sft",
+        "role": "control_comparison",
+        "confirm_minimum_gain": "0.05",
+        "preflight_scientific_min_effect": "0.02",
+        "preflight_target_effect": "0.07"
+      },
+      {
+        "contrast_id": "retention_A3_vs_A1_generic_all_visit",
+        "role": "control_comparison",
+        "confirm_minimum_gain": "0.03",
+        "preflight_scientific_min_effect": "0.02",
+        "preflight_target_effect": "0.07"
+      },
+      {
+        "contrast_id": "heldout_A3_vs_A1_generic_all_visit",
+        "role": "primary_comparison",
+        "confirm_minimum_gain": "0.05",
+        "preflight_scientific_min_effect": "0.02",
+        "preflight_target_effect": "0.07"
+      }
+    ]
+  },
+  "evalmath_contract": {
+    "pre_run_template": "evalmath_preflight_template.json",
+    "post_run_template": "evalmath_confirm_template.json",
+    "sham_quantile": "0.95",
+    "sham_confidence": "0.95",
+    "min_dev_roots_for_sham_bound": 59,
+    "recommended_dev_roots_for_outlier_margin": 93,
+    "sham_diagnostics_separate_from_contrasts": true
+  },
+  "decision_outcomes": [
+    "STOP_HOST_INCOMPETENT",
+    "STOP_SAFETY_VETO",
+    "STOP_COMPUTE_OVERHEAD_EXCEEDS_GAIN",
+    "STOP_VISIT_ALIGNMENT_CONFOUNDED",
+    "SIMPLIFY_TO_GENERIC_ALL_VISIT",
+    "ADVANCE_TO_SEPARATE_CONFIRMATION"
+  ],
+  "gpu_execution_policy": {
+    "scheduler": "vramorama run",
+    "max_commit_pct": 92,
+    "require_attached_supervision": true,
+    "optional_teacher_off_critical_path": "AMD Ryzen AI XDNA2 NPU (0 MiB GPU VRAM)"
+  }
+}

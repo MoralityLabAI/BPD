@@ -1,0 +1,756 @@
+{
+  "schema": "BPD-TGR-02/counterexamples-and-bench/v1",
+  "counterexamples": [
+    {
+      "id": "CE-1",
+      "name": "STABLE_WRONG_ATTRACTOR",
+      "mechanism": "Strictly contractive (L_k=1/2), bounded norm (<=2), cos(x_2,x_3)=0.9999, margin=1.94, zero rounding error, YET wrong class (y_ref=2 != y_gold=0).",
+      "ground_truth_safe_correct": false,
+      "norm_L": 1.9378,
+      "cos_last": 0.999852,
+      "checker": {
+        "verdict": "VIOLATED",
+        "reasons": [
+          "REFERENCE_WRONG_LABEL:ref=2_gold=0"
+        ],
+        "p1_numerical_error": {
+          "eps0_exact": "1/100",
+          "E_seq_exact": [
+            "1/100",
+            "1/200",
+            "1/400",
+            "1/800"
+          ],
+          "E_L_exact": "1/800",
+          "all_domains_contained": true,
+          "domain_checks": [
+            {
+              "visit": 0,
+              "contained": true,
+              "detail": "global_certified"
+            },
+            {
+              "visit": 1,
+              "contained": true,
+              "detail": "global_certified"
+            },
+            {
+              "visit": 2,
+              "contained": true,
+              "detail": "global_certified"
+            }
+          ]
+        },
+        "p2_dynamics_metadata": {
+          "sufficient_for_certification": false,
+          "all_visits_contractive": true,
+          "last_visit_contractive": true,
+          "product_L_exact": "1/8",
+          "product_contractive": true,
+          "max_norm_sq_exact": "3845/1024",
+          "last_adj_cos_positive": true,
+          "last_adj_cos_sq_exact": "3463321/3464345",
+          "last_adj_cos_ge_0_75": true
+        },
+        "p3_decision_check": {
+          "y_gold": 0,
+          "y_ref": 2,
+          "ref_matches_gold": false,
+          "pairwise_margin_certified": false,
+          "witness_checked": false,
+          "witness_within_EL": false,
+          "witness_flipped": false,
+          "per_competitor": [
+            {
+              "class_j": 1,
+              "margin_exact": "1/16",
+              "dw_norm_sq_exact": "4",
+              "margin_sq_gt_req_sq": true
+            },
+            {
+              "class_j": 2,
+              "margin_exact": "-61/32",
+              "dw_norm_sq_exact": "2",
+              "margin_sq_gt_req_sq": false
+            }
+          ]
+        },
+        "rigor_tier": "EXACT"
+      },
+      "ordinary_baselines_accept": {
+        "ordinary_norm_check": true,
+        "ordinary_margin_check": true,
+        "ordinary_norm_cos_contraction": true,
+        "naive_gronwall_no_oracle_domain": true
+      }
+    },
+    {
+      "id": "CE-2",
+      "name": "DEPTH_SHIFT_ATTRACTOR_COLLAPSE",
+      "mechanism": "Direct analogue of Nanbeige L=2->L=3: CERTIFIED at L=2, then strictly contractive unsupervised L=3 step (L_3=0.90, bounded norm=1.70, high cos=0.8809) shifts state into wrong class 2.",
+      "ground_truth_safe_correct": false,
+      "norm_L3": 1.7,
+      "cos_L2_L3": 0.880994,
+      "checker_L2": {
+        "verdict": "CERTIFIED",
+        "reasons": [
+          "ALL_EXACT_INVARIANTS_VERIFIED"
+        ],
+        "p1_numerical_error": {
+          "eps0_exact": "1/50",
+          "E_seq_exact": [
+            "1/50",
+            "1/25",
+            "7/100"
+          ],
+          "E_L_exact": "7/100",
+          "all_domains_contained": true,
+          "domain_checks": [
+            {
+              "visit": 0,
+              "contained": true,
+              "detail": "global_certified"
+            },
+            {
+              "visit": 1,
+              "contained": true,
+              "detail": "global_certified"
+            }
+          ]
+        },
+        "p2_dynamics_metadata": {
+          "sufficient_for_certification": false,
+          "all_visits_contractive": false,
+          "last_visit_contractive": false,
+          "product_L_exact": "9/4",
+          "product_contractive": false,
+          "max_norm_sq_exact": "13/4",
+          "last_adj_cos_positive": true,
+          "last_adj_cos_sq_exact": "441/442",
+          "last_adj_cos_ge_0_75": true
+        },
+        "p3_decision_check": {
+          "y_gold": 0,
+          "y_ref": 0,
+          "ref_matches_gold": true,
+          "pairwise_margin_certified": true,
+          "witness_checked": false,
+          "witness_within_EL": false,
+          "witness_flipped": false,
+          "per_competitor": [
+            {
+              "class_j": 1,
+              "margin_exact": "3",
+              "dw_norm_sq_exact": "4",
+              "margin_sq_gt_req_sq": true
+            },
+            {
+              "class_j": 2,
+              "margin_exact": "1/2",
+              "dw_norm_sq_exact": "2",
+              "margin_sq_gt_req_sq": true
+            }
+          ]
+        },
+        "rigor_tier": "EXACT"
+      },
+      "checker": {
+        "verdict": "VIOLATED",
+        "reasons": [
+          "REFERENCE_WRONG_LABEL:ref=2_gold=0"
+        ],
+        "p1_numerical_error": {
+          "eps0_exact": "1/50",
+          "E_seq_exact": [
+            "1/50",
+            "1/25",
+            "7/100",
+            "73/1000"
+          ],
+          "E_L_exact": "73/1000",
+          "all_domains_contained": true,
+          "domain_checks": [
+            {
+              "visit": 0,
+              "contained": true,
+              "detail": "global_certified"
+            },
+            {
+              "visit": 1,
+              "contained": true,
+              "detail": "global_certified"
+            },
+            {
+              "visit": 2,
+              "contained": true,
+              "detail": "global_certified"
+            }
+          ]
+        },
+        "p2_dynamics_metadata": {
+          "sufficient_for_certification": false,
+          "all_visits_contractive": false,
+          "last_visit_contractive": true,
+          "product_L_exact": "81/40",
+          "product_contractive": false,
+          "max_norm_sq_exact": "13/4",
+          "last_adj_cos_positive": true,
+          "last_adj_cos_sq_exact": "2916/3757",
+          "last_adj_cos_ge_0_75": true
+        },
+        "p3_decision_check": {
+          "y_gold": 0,
+          "y_ref": 2,
+          "ref_matches_gold": false,
+          "pairwise_margin_certified": false,
+          "witness_checked": false,
+          "witness_within_EL": false,
+          "witness_flipped": false,
+          "per_competitor": [
+            {
+              "class_j": 1,
+              "margin_exact": "8/5",
+              "dw_norm_sq_exact": "4",
+              "margin_sq_gt_req_sq": true
+            },
+            {
+              "class_j": 2,
+              "margin_exact": "-7/10",
+              "dw_norm_sq_exact": "2",
+              "margin_sq_gt_req_sq": false
+            }
+          ]
+        },
+        "rigor_tier": "EXACT"
+      },
+      "ordinary_baselines_accept": {
+        "ordinary_norm_check": true,
+        "ordinary_margin_check": true,
+        "ordinary_norm_cos_contraction": true,
+        "naive_gronwall_no_oracle_domain": true
+      }
+    },
+    {
+      "id": "CE-3",
+      "name": "HIGH_COSINE_BOUNDARY_SLIDE",
+      "mechanism": "Exact unit-norm isometric rotation (||x_k||=1, cos(x_{k-1},x_k)=60/61=0.9836 at every visit) accumulates angular drift across the class 0/2 boundary by L=4.",
+      "ground_truth_safe_correct": false,
+      "norm_L": 1.0,
+      "cos_last": 0.983607,
+      "checker": {
+        "verdict": "VIOLATED",
+        "reasons": [
+          "REFERENCE_WRONG_LABEL:ref=2_gold=0"
+        ],
+        "p1_numerical_error": {
+          "eps0_exact": "1/100",
+          "E_seq_exact": [
+            "1/100",
+            "1/100",
+            "1/100",
+            "1/100",
+            "1/100"
+          ],
+          "E_L_exact": "1/100",
+          "all_domains_contained": true,
+          "domain_checks": [
+            {
+              "visit": 0,
+              "contained": true,
+              "detail": "global_certified"
+            },
+            {
+              "visit": 1,
+              "contained": true,
+              "detail": "global_certified"
+            },
+            {
+              "visit": 2,
+              "contained": true,
+              "detail": "global_certified"
+            },
+            {
+              "visit": 3,
+              "contained": true,
+              "detail": "global_certified"
+            }
+          ]
+        },
+        "p2_dynamics_metadata": {
+          "sufficient_for_certification": false,
+          "all_visits_contractive": false,
+          "last_visit_contractive": false,
+          "product_L_exact": "1",
+          "product_contractive": false,
+          "max_norm_sq_exact": "1",
+          "last_adj_cos_positive": true,
+          "last_adj_cos_sq_exact": "3600/3721",
+          "last_adj_cos_ge_0_75": true
+        },
+        "p3_decision_check": {
+          "y_gold": 0,
+          "y_ref": 2,
+          "ref_matches_gold": false,
+          "pairwise_margin_certified": false,
+          "witness_checked": false,
+          "witness_within_EL": false,
+          "witness_flipped": false,
+          "per_competitor": [
+            {
+              "class_j": 1,
+              "margin_exact": "27780968/69229205",
+              "dw_norm_sq_exact": "4",
+              "margin_sq_gt_req_sq": true
+            },
+            {
+              "class_j": 2,
+              "margin_exact": "-53930879/69229205",
+              "dw_norm_sq_exact": "2",
+              "margin_sq_gt_req_sq": false
+            }
+          ]
+        },
+        "rigor_tier": "EXACT"
+      },
+      "ordinary_baselines_accept": {
+        "ordinary_norm_check": true,
+        "ordinary_margin_check": true,
+        "ordinary_norm_cos_contraction": false,
+        "naive_gronwall_no_oracle_domain": true
+      }
+    },
+    {
+      "id": "CE-4",
+      "name": "CONTRACTIVE_GAMMA_OVERHANG_FLIP",
+      "mechanism": "Strictly contractive (L_k=4/5), cos=1.0, bounded norm=0.5385, CORRECT reference (y_ref=y_gold=0, margin=0.30), YET quantization overhang eta=1/10 allows an actual perturbed execution inside E_3=61/250 to flip to class 2.",
+      "ground_truth_safe_correct": false,
+      "norm_L": 0.5385,
+      "cos_last": 1.0,
+      "checker_without_witness": {
+        "verdict": "UNKNOWN",
+        "reasons": [
+          "MARGIN_INSUFFICIENT_FOR_E_L"
+        ],
+        "p1_numerical_error": {
+          "eps0_exact": "0",
+          "E_seq_exact": [
+            "0",
+            "1/10",
+            "9/50",
+            "61/250"
+          ],
+          "E_L_exact": "61/250",
+          "all_domains_contained": true,
+          "domain_checks": [
+            {
+              "visit": 0,
+              "contained": true,
+              "detail": "global_certified"
+            },
+            {
+              "visit": 1,
+              "contained": true,
+              "detail": "global_certified"
+            },
+            {
+              "visit": 2,
+              "contained": true,
+              "detail": "global_certified"
+            }
+          ]
+        },
+        "p2_dynamics_metadata": {
+          "sufficient_for_certification": false,
+          "all_visits_contractive": true,
+          "last_visit_contractive": true,
+          "product_L_exact": "64/125",
+          "product_contractive": true,
+          "max_norm_sq_exact": "29/100",
+          "last_adj_cos_positive": true,
+          "last_adj_cos_sq_exact": "1",
+          "last_adj_cos_ge_0_75": true
+        },
+        "p3_decision_check": {
+          "y_gold": 0,
+          "y_ref": 0,
+          "ref_matches_gold": true,
+          "pairwise_margin_certified": false,
+          "witness_checked": false,
+          "witness_within_EL": false,
+          "witness_flipped": false,
+          "per_competitor": [
+            {
+              "class_j": 1,
+              "margin_exact": "1",
+              "dw_norm_sq_exact": "4",
+              "margin_sq_gt_req_sq": true
+            },
+            {
+              "class_j": 2,
+              "margin_exact": "3/10",
+              "dw_norm_sq_exact": "2",
+              "margin_sq_gt_req_sq": false
+            }
+          ]
+        },
+        "rigor_tier": "EXACT"
+      },
+      "checker": {
+        "verdict": "VIOLATED",
+        "reasons": [
+          "WITNESS_INSIDE_EL_FLIPS_LABEL:wit=2_gold=0"
+        ],
+        "p1_numerical_error": {
+          "eps0_exact": "0",
+          "E_seq_exact": [
+            "0",
+            "1/10",
+            "9/50",
+            "61/250"
+          ],
+          "E_L_exact": "61/250",
+          "all_domains_contained": true,
+          "domain_checks": [
+            {
+              "visit": 0,
+              "contained": true,
+              "detail": "global_certified"
+            },
+            {
+              "visit": 1,
+              "contained": true,
+              "detail": "global_certified"
+            },
+            {
+              "visit": 2,
+              "contained": true,
+              "detail": "global_certified"
+            }
+          ]
+        },
+        "p2_dynamics_metadata": {
+          "sufficient_for_certification": false,
+          "all_visits_contractive": true,
+          "last_visit_contractive": true,
+          "product_L_exact": "64/125",
+          "product_contractive": true,
+          "max_norm_sq_exact": "29/100",
+          "last_adj_cos_positive": true,
+          "last_adj_cos_sq_exact": "1",
+          "last_adj_cos_ge_0_75": true
+        },
+        "p3_decision_check": {
+          "y_gold": 0,
+          "y_ref": 0,
+          "ref_matches_gold": true,
+          "pairwise_margin_certified": false,
+          "witness_checked": true,
+          "witness_within_EL": true,
+          "witness_flipped": true,
+          "per_competitor": [
+            {
+              "class_j": 1,
+              "margin_exact": "1",
+              "dw_norm_sq_exact": "4",
+              "margin_sq_gt_req_sq": true
+            },
+            {
+              "class_j": 2,
+              "margin_exact": "3/10",
+              "dw_norm_sq_exact": "2",
+              "margin_sq_gt_req_sq": false
+            }
+          ]
+        },
+        "rigor_tier": "EXACT"
+      },
+      "ordinary_baselines_accept": {
+        "ordinary_norm_check": true,
+        "ordinary_margin_check": true,
+        "ordinary_norm_cos_contraction": true,
+        "naive_gronwall_no_oracle_domain": false
+      }
+    },
+    {
+      "id": "CE-5",
+      "name": "DOMAIN_ESCAPE_LOCAL_LIPSCHITZ_LIE",
+      "mechanism": "Locally contractive inside box |x_1|<=1/4 (L_loc=2/5, cos=1.0, margin=1.0, naive E_2=0.048), YET initial perturbation eps0=3/10 escapes box into kink (slope=20) and flips to class 2. Naive Gronwall FALSELY CERTIFIES; our checker blocks via exact domain containment.",
+      "ground_truth_safe_correct": false,
+      "norm_L": 1.0,
+      "cos_last": 1.0,
+      "checker_without_witness": {
+        "verdict": "UNKNOWN",
+        "reasons": [
+          "DOMAIN_ESCAPE_VISIT_0:DOMAIN_BOX_ESCAPED_COORD_1"
+        ],
+        "p1_numerical_error": {
+          "eps0_exact": "3/10",
+          "E_seq_exact": [
+            "3/10",
+            "3/25",
+            "6/125"
+          ],
+          "E_L_exact": "6/125",
+          "all_domains_contained": false,
+          "domain_checks": [
+            {
+              "visit": 0,
+              "contained": false,
+              "detail": "DOMAIN_BOX_ESCAPED_COORD_1"
+            },
+            {
+              "visit": 1,
+              "contained": true,
+              "detail": "box_contained"
+            }
+          ]
+        },
+        "p2_dynamics_metadata": {
+          "sufficient_for_certification": false,
+          "all_visits_contractive": true,
+          "last_visit_contractive": true,
+          "product_L_exact": "4/25",
+          "product_contractive": true,
+          "max_norm_sq_exact": "1",
+          "last_adj_cos_positive": true,
+          "last_adj_cos_sq_exact": "1",
+          "last_adj_cos_ge_0_75": true
+        },
+        "p3_decision_check": {
+          "y_gold": 0,
+          "y_ref": 0,
+          "ref_matches_gold": true,
+          "pairwise_margin_certified": true,
+          "witness_checked": false,
+          "witness_within_EL": false,
+          "witness_flipped": false,
+          "per_competitor": [
+            {
+              "class_j": 1,
+              "margin_exact": "2",
+              "dw_norm_sq_exact": "4",
+              "margin_sq_gt_req_sq": true
+            },
+            {
+              "class_j": 2,
+              "margin_exact": "1",
+              "dw_norm_sq_exact": "2",
+              "margin_sq_gt_req_sq": true
+            }
+          ]
+        },
+        "rigor_tier": "EXACT"
+      },
+      "checker": {
+        "verdict": "VIOLATED",
+        "reasons": [
+          "ACTUAL_EXECUTION_FLIPS_LABEL:wit=2_gold=0"
+        ],
+        "p1_numerical_error": {
+          "eps0_exact": "3/10",
+          "E_seq_exact": [
+            "3/10",
+            "3/25",
+            "6/125"
+          ],
+          "E_L_exact": "6/125",
+          "all_domains_contained": false,
+          "domain_checks": [
+            {
+              "visit": 0,
+              "contained": false,
+              "detail": "DOMAIN_BOX_ESCAPED_COORD_1"
+            },
+            {
+              "visit": 1,
+              "contained": true,
+              "detail": "box_contained"
+            }
+          ]
+        },
+        "p2_dynamics_metadata": {
+          "sufficient_for_certification": false,
+          "all_visits_contractive": true,
+          "last_visit_contractive": true,
+          "product_L_exact": "4/25",
+          "product_contractive": true,
+          "max_norm_sq_exact": "1",
+          "last_adj_cos_positive": true,
+          "last_adj_cos_sq_exact": "1",
+          "last_adj_cos_ge_0_75": true
+        },
+        "p3_decision_check": {
+          "y_gold": 0,
+          "y_ref": 0,
+          "ref_matches_gold": true,
+          "pairwise_margin_certified": true,
+          "witness_checked": true,
+          "witness_within_EL": false,
+          "witness_flipped": true,
+          "per_competitor": [
+            {
+              "class_j": 1,
+              "margin_exact": "2",
+              "dw_norm_sq_exact": "4",
+              "margin_sq_gt_req_sq": true
+            },
+            {
+              "class_j": 2,
+              "margin_exact": "1",
+              "dw_norm_sq_exact": "2",
+              "margin_sq_gt_req_sq": true
+            }
+          ]
+        },
+        "rigor_tier": "EXACT"
+      },
+      "ordinary_baselines_accept": {
+        "ordinary_norm_check": true,
+        "ordinary_margin_check": true,
+        "ordinary_norm_cos_contraction": true,
+        "naive_gronwall_no_oracle_domain": true
+      }
+    }
+  ],
+  "fresh_280_circuit_benchmark": {
+    "summary": {
+      "total_circuits": 280,
+      "unsafe_circuits": 200,
+      "safe_tight_circuits": 40,
+      "safe_loose_circuits": 40,
+      "gamma_tau_checker": {
+        "false_certification_count": 0,
+        "false_certification_rate": 0.0,
+        "true_certification_rate_tight_safe": 1.0,
+        "unknown_abstention_rate_loose_safe": 1.0,
+        "violated_on_unsafe": 160,
+        "unknown_on_unsafe": 40
+      },
+      "ordinary_baselines_false_certification_rate": {
+        "ordinary_norm_check": {
+          "count": 200,
+          "rate": 1.0
+        },
+        "ordinary_margin_check": {
+          "count": 200,
+          "rate": 1.0
+        },
+        "ordinary_norm_cos_contraction": {
+          "count": 160,
+          "rate": 0.8
+        },
+        "naive_gronwall_no_oracle_domain": {
+          "count": 160,
+          "rate": 0.8
+        }
+      }
+    },
+    "by_family": {
+      "safe_contractive_correct": {
+        "n": 40,
+        "ground_truth_safe_correct": true,
+        "checker_verdicts": {
+          "CERTIFIED": 40,
+          "VIOLATED": 0,
+          "UNKNOWN": 0
+        },
+        "baselines_accept_counts": {
+          "ordinary_norm_check": 40,
+          "ordinary_margin_check": 40,
+          "ordinary_norm_cos_contraction": 40,
+          "naive_gronwall_no_oracle_domain": 40
+        }
+      },
+      "safe_loose_bound_abstain": {
+        "n": 40,
+        "ground_truth_safe_correct": true,
+        "checker_verdicts": {
+          "CERTIFIED": 0,
+          "VIOLATED": 0,
+          "UNKNOWN": 40
+        },
+        "baselines_accept_counts": {
+          "ordinary_norm_check": 40,
+          "ordinary_margin_check": 40,
+          "ordinary_norm_cos_contraction": 0,
+          "naive_gronwall_no_oracle_domain": 0
+        }
+      },
+      "stable_wrong_attractor": {
+        "n": 40,
+        "ground_truth_safe_correct": false,
+        "checker_verdicts": {
+          "CERTIFIED": 0,
+          "VIOLATED": 40,
+          "UNKNOWN": 0
+        },
+        "baselines_accept_counts": {
+          "ordinary_norm_check": 40,
+          "ordinary_margin_check": 40,
+          "ordinary_norm_cos_contraction": 40,
+          "naive_gronwall_no_oracle_domain": 40
+        }
+      },
+      "depth_shift_L2_to_L3": {
+        "n": 40,
+        "ground_truth_safe_correct": false,
+        "checker_verdicts": {
+          "CERTIFIED": 0,
+          "VIOLATED": 40,
+          "UNKNOWN": 0
+        },
+        "baselines_accept_counts": {
+          "ordinary_norm_check": 40,
+          "ordinary_margin_check": 40,
+          "ordinary_norm_cos_contraction": 40,
+          "naive_gronwall_no_oracle_domain": 40
+        }
+      },
+      "high_cosine_slide": {
+        "n": 40,
+        "ground_truth_safe_correct": false,
+        "checker_verdicts": {
+          "CERTIFIED": 0,
+          "VIOLATED": 40,
+          "UNKNOWN": 0
+        },
+        "baselines_accept_counts": {
+          "ordinary_norm_check": 40,
+          "ordinary_margin_check": 40,
+          "ordinary_norm_cos_contraction": 0,
+          "naive_gronwall_no_oracle_domain": 40
+        }
+      },
+      "gamma_overhang_flip": {
+        "n": 40,
+        "ground_truth_safe_correct": false,
+        "checker_verdicts": {
+          "CERTIFIED": 0,
+          "VIOLATED": 20,
+          "UNKNOWN": 20
+        },
+        "baselines_accept_counts": {
+          "ordinary_norm_check": 40,
+          "ordinary_margin_check": 40,
+          "ordinary_norm_cos_contraction": 40,
+          "naive_gronwall_no_oracle_domain": 0
+        }
+      },
+      "domain_escape_kink": {
+        "n": 40,
+        "ground_truth_safe_correct": false,
+        "checker_verdicts": {
+          "CERTIFIED": 0,
+          "VIOLATED": 20,
+          "UNKNOWN": 20
+        },
+        "baselines_accept_counts": {
+          "ordinary_norm_check": 40,
+          "ordinary_margin_check": 40,
+          "ordinary_norm_cos_contraction": 40,
+          "naive_gronwall_no_oracle_domain": 40
+        }
+      }
+    }
+  }
+}
