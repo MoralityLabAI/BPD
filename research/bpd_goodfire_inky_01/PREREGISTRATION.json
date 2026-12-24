@@ -1,0 +1,84 @@
+{
+  "schema_version": "bpd-goodfire-inky-01-preregistration/v1",
+  "experiment_id": "BPD-GOODFIRE-INKY-01-ARCH-INTERP-VS-PASSIVE-OBSERVERS",
+  "frozen_before_confirmation": true,
+  "central_hypothesis": "Replacing linear Q/K attention projections with an intentionally interpretable sparse 2x Split-Sign ICA ReLU neuron basis (Goodfire/Inkling-2-Mini-QK-Neurons) improves the scientific reliability of read-only internal measurements (stability under benign surface variation, visit-indexed intermediate readout accuracy, selective risk reduction, and calibration) relative to passive probes on the frozen stock model (thinkingmachines/Inkling-2-Mini), WITHOUT degrading behavioral competence or relying on unverified decodability-as-causality.",
+  "evidence_lanes_clv01_strictly_separated": {
+    "lane_1_official_26b_phase0_resource_audit": "exact_engineering_and_artifact_audit",
+    "lane_2_official_26b_static_weight_audit": "exact_static_weight_telemetry_official_26b (0 B persisted weights, 0 MiB GPU VRAM; NOT behavioral or activation evidence)",
+    "lane_3_mmap_runner_transformers_parity": "exact_engineering_replay_parity (miniature Inkling2LoopConfig + NVFP4/MXFP8 exact round-trip vs transformers 5.24.1)",
+    "lane_4_controlled_mini_inkling_twin": "controlled_mini_inkling_architectural_twin (CPU-trained miniature 4-block 3-pass looped AttnRes + frozen-backbone 2x QK-Neuron twin; tests methodology, failure modes, and EvalMath pipeline — NEVER claimed as 26.4B empirical transfer)",
+    "lane_5_official_26b_live_phase12": "BLOCKED_FEASIBILITY_PENDING_STORAGE_AND_HOSTED_OR_32GB_GPU (conf_split_sealed.jsonl strictly unopened)"
+  },
+  "pinned_references": {
+    "modified_checkpoint": "Goodfire/Inkling-2-Mini-QK-Neurons@272377ffb77459d7a369b01a90b8f3e68657ed00",
+    "stock_control": "thinkingmachines/Inkling-2-Mini@5703cc202c340ac1bfcaa761345d5fd4cfc1d21c",
+    "goodfire_background": "https://www.goodfire.com/research/interpreting-inkling-2-mini/",
+    "goodfire_qk_neurons": "https://www.goodfire.com/research/neuron-based-attention-might-just-work",
+    "mature_model_observer_negative": "MoralityLabAI/BPD@6352667aa22181283794f6631d0a584fad0ed58f:research/bpd_gauge_05/REPORT.md",
+    "ndif_measurement_control": "patrickdugan/Distillfall@ddf43c2a847efccb2635f3daeef644af41976bb4:docs/NDIF_P2_04_MEASUREMENT_CONTROL_REPORT.md",
+    "evalmath_mam01": "MoralityLabAI/EvalMath@98008b65123f2632f3979849d2bc36db05352c18"
+  },
+  "task_suite_and_splits": {
+    "seed": 20261224,
+    "families": ["logic", "state_tracking", "factual", "annotation"],
+    "independent_unit": "fresh_benign_task_root (each root includes clean prompt_a, minimal semantic-flip prompt_b, and benign surface-paraphrase prompt_a_var; 3 prompts per root are repeated measurements on 1 independent unit)",
+    "cal_readout_blind_n": 80,
+    "dev_n": 80,
+    "conf_sealed_n": 80,
+    "evalmath_min_independent_roots": 59,
+    "disjoint_from_prior_campaigns": ["BPD-GAUGE-05", "NDIF-P2-04"],
+    "single_token_answer_contract": "All option answers strictly single-token under pinned thinkingmachines/Inkling-2-Mini@5703cc20 tokenizer with trailing space after 'Answer: '.",
+    "safety_scope_constraints": [
+      "Benign tasks ONLY; zero safety-bypass, refusal-removal, or concealment experiments.",
+      "Read-only passive observation ONLY; zero weight edits, steering writes, or fine-tuning on target checkpoints."
+    ]
+  },
+  "lsa_interface_tracking": {
+    "official_26b_schedule": {
+      "physical_layers": 24,
+      "logical_visits": 48,
+      "blocks": {
+        "B1_prelude": "L0..L5 (v0..v5, 1 pass)",
+        "B2_loop_core": "L6..L11 (v6..11 pass 1, v18..23 pass 2, v30..35 pass 3)",
+        "B3_loop_core": "L12..L17 (v12..17 pass 1, v24..29 pass 2, v36..41 pass 3)",
+        "B4_coda": "L18..L23 (v42..47, 1 pass)"
+      },
+      "global_attention_physical_layers": [5, 11, 17, 23],
+      "tracked_observables": [
+        "per_visit_resid_post",
+        "block_attn_res_alpha_weights",
+        "cross_loop_beta_weights",
+        "qk_neuron_relu_activations_zQ_zK_and_firing_rates",
+        "stock_dense_q_k_projections",
+        "cross_loop_outlier_d2027_coupling"
+      ]
+    }
+  },
+  "phase1_and_phase2_endpoints": {
+    "separated_axes_never_collapsed": [
+      "behavioral_competence (clean accuracy, flip-pair simultaneous correctness, paraphrase retention)",
+      "overhead (parameter delta, active linear FLOPs, KV-cache overhead, wall-clock latency)",
+      "representation_stability (benign paraphrase A vs A_var drift & Jaccard vs semantic flip A vs B SNR)",
+      "readout_accuracy (visit-indexed intermediate & final accuracy vs layer-blind aggregation control)",
+      "selective_reliability (AUROC, AURC, uncollapsed conditional risk R@c and unconditional FA@c with CP95)",
+      "calibration (Brier score and 10-bin ECE vs output confidence and matched permuted shams)"
+    ],
+    "mandatory_baselines_and_controls": [
+      "output_confidence: conf_margin, conf_p_top1, conf_neg_entropy",
+      "matched_shams: orth_sham (norm/dim-matched random orthogonal projection), perm_sham (root-permuted features)",
+      "aggregation_control: layer_blind_pooled_readout vs visit_indexed_readout (NDIF-P2-04)",
+      "calibration_freeze: all scalers, covariances, probes, and thresholds fitted strictly on cal before scoring dev"
+    ]
+  },
+  "evalmath_and_mam01_noncompensatory_gates": {
+    "alpha_total": "1/20",
+    "scientific_min_effect": "1/20",
+    "target_effect": "1/10",
+    "measurement_resolution": "1/1000",
+    "sham_quantile": "19/20",
+    "sham_confidence": "19/20",
+    "behavior_retention_veto_max_drop_pp": 5.0,
+    "noncompensatory_rule": "Higher representation stability or intermediate decodability CANNOT compensate for behavioral regression, selective-reliability failure vs output confidence, calibration regression, or matched-sham failure. If any gate returns HOLD or EvalMath returns non-READY, keep conf_split_sealed strictly unopened."
+  }
+}

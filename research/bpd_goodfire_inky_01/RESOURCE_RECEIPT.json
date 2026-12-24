@@ -1,0 +1,167 @@
+{
+  "schema_version": "bpd-goodfire-inky-01-resource-receipt/v1",
+  "campaign_id": "BPD-GOODFIRE-INKY-01",
+  "audit_timestamp_utc": "2026-12-24T10:30:00Z",
+  "feasibility_verdict": "BLOCKED_LOCAL_STORAGE_VRAM_AND_HOSTED_ENDPOINT",
+  "gpu_run_queued": false,
+  "gpu_queue_policy": "Queue the actual 26.4B GPU/local run ONLY once >= 25 GiB deduplicated storage AND either a >= 32 GiB GPU host, an authorized NDIF deployment of Goodfire/Inkling-2-Mini-QK-Neurons, or verified clean CPU/GPU mmap-streaming admission are provisioned.",
+  "pinned_checkpoints": {
+    "modified_qk_neurons": {
+      "repo_id": "Goodfire/Inkling-2-Mini-QK-Neurons",
+      "commit_sha": "272377ffb77459d7a369b01a90b8f3e68657ed00",
+      "release_date_utc": "2026-12-23T18:52:09Z",
+      "checkpoint_version": "cap7_2x_patkl8k_opd",
+      "license": "apache-2.0",
+      "gated": false,
+      "file_count": 17,
+      "total_bytes": 21148314631,
+      "total_gib": 19.696,
+      "parameters_base_shard": {
+        "F32": 247848,
+        "BF16": 1927217664,
+        "F8_E4M3": 4076863488,
+        "U8_NVFP4_packed_params": 20384317440,
+        "total": 26388646440
+      },
+      "qk_neurons_delta": {
+        "filename": "qk_neurons.safetensors",
+        "size_bytes": 956707376,
+        "size_mib": 912.387,
+        "lfs_sha256": "a11dc8f0f66ef98c9e60aaa6fd549e503d0407eb69c5ce6f994f5a7aa8118f80",
+        "dtype": "BF16",
+        "num_tensors": 144,
+        "total_params": 478347264,
+        "net_param_delta_vs_stock": 251854848,
+        "requires_trust_remote_code": true,
+        "custom_files": [
+          "modeling_inkling2_loop_qk_neurons.py (6,005 B)",
+          "inkling_tga2x_vllm.py (3,985 B)"
+        ]
+      }
+    },
+    "stock_control": {
+      "repo_id": "thinkingmachines/Inkling-2-Mini",
+      "commit_sha": "5703cc202c340ac1bfcaa761345d5fd4cfc1d21c",
+      "release_date": "2026-11-20",
+      "license": "apache-2.0 (+ Thinking Machines Model Acceptable Use Policy)",
+      "gated": false,
+      "file_count": 15,
+      "total_bytes": 20191645553,
+      "total_gib": 18.805,
+      "model_shard_filename": "model-00001-of-00001.safetensors",
+      "model_shard_bytes": 19526019168,
+      "model_shard_gib": 18.185,
+      "model_shard_lfs_sha256": "65e60f51aa1284d4fb022584908c315270334d991828bb774af60584523539d1"
+    },
+    "deduplication_verification": {
+      "base_shard_bit_exact_identical": true,
+      "shared_identical_bytes": 20191585741,
+      "shared_identical_gib": 18.805,
+      "goodfire_only_bytes": 956717366,
+      "goodfire_only_gib": 0.891,
+      "minimum_dedup_storage_excluding_mtp_gib": 19.104,
+      "minimum_dedup_storage_including_mtp_gib": 19.696,
+      "naive_two_repo_storage_gib": 38.501
+    }
+  },
+  "memory_and_loader_audit": {
+    "local_transformers_version": "5.24.1",
+    "local_torch_version": "2.11.0+cu128",
+    "local_safetensors_version": "0.8.0",
+    "local_accelerate_version": "1.15.0",
+    "has_Inkling2LoopForConditionalGeneration": true,
+    "installed_vllm": false,
+    "installed_nvidia_modelopt": false,
+    "installed_triton": false,
+    "installed_nnsight": false,
+    "transformers_loader_behavior": "transformers.core_model_loading.Inkling2LoopDequantizeExperts explicitly dequantizes ALL 20.38B NVFP4 and 4.08B MXFP8 expert parameters into bfloat16 at load time; NVFP4HfQuantizer raises ValueError('Loading pre-quantized NVFP4 checkpoints is not supported yet.').",
+    "bf16_dequantized_weight_memory_gib": {
+      "stock_control": 49.153,
+      "modified_qk_neurons": 49.622,
+      "note": "Weights alone, before KV cache, conv states, or activation buffers."
+    },
+    "native_compressed_nvfp4_mxfp8_weight_memory_gib": {
+      "stock_control": 18.185,
+      "modified_qk_neurons": 18.654,
+      "exceeds_16gb_rtx5080_vram": true,
+      "upstream_recommended_vram_gb": 32
+    },
+    "zero_copy_mmap_streaming_projected_ram_gib": {
+      "dense_bf16_text_and_norms": 1.48,
+      "qk_neurons_bf16": 0.89,
+      "active_top8_expert_working_set_plus_activations": 1.45,
+      "total_projected_ram_gib": 3.82,
+      "discrete_gpu_vram_mib": 0,
+      "status": "Implemented and bit-verified against transformers on miniature Inkling2LoopConfig; blocked on 26.4B ONLY by disk headroom for the official 18.185 GiB base shard."
+    }
+  },
+  "local_hardware_and_vramorama_snapshot": {
+    "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+    "gpu_vram_total_mib": 16003,
+    "gpu_vram_in_use_mib": 9731,
+    "gpu_vram_headroom_reserved_mib": 512,
+    "gpu_vram_available_for_new_lease_mib": 5760,
+    "gpu_power_status": "ok (49 W draw, 110 W enforced limit, 80 W default limit; 1 Windows GPU reset logged 11h26m prior)",
+    "active_vramorama_leases": [
+      {"lease_id": "7fed5dcd", "state": "holding", "vram_req_mib": 4608, "using_mib": 9727, "owner": "nmc-100m-sft-eval"},
+      {"lease_id": "3f89662d", "state": "deferred", "vram_req_mib": 11469, "using_mib": 0, "owner": "cb21-live-panel"},
+      {"lease_id": "04791425", "state": "waiting", "vram_req_mib": 7500, "using_mib": 0, "owner": "agonist-uce-02"},
+      {"lease_id": "f7c2ff34", "state": "waiting", "vram_req_mib": 5500, "using_mib": 0, "owner": "bg-paired-n5-a2-vsi"},
+      {"lease_id": "5c17d563", "state": "deferred", "vram_req_mib": 6144, "using_mib": 0, "owner": "dg-sft-verified-ctrl"}
+    ],
+    "cpu_name": "AMD Ryzen AI 9 365 w/ Radeon 880M (10C/20T, XDNA2 NPU)",
+    "host_ram_total_gib": 47.12,
+    "host_ram_free_physical_gib": 19.69,
+    "host_commit_used_pct": 77.6,
+    "disks_no_deletion_policy": {
+      "C_ntfs_free_gb": 16.76,
+      "D_ntfs_free_gb": 4.89,
+      "G_google_drive_fat32_free_gb": 15.93,
+      "G_note": "FAT32 4 GiB max file size and local-C virtual cache; cannot store 19.53 GB shard.",
+      "wsl_vhdx_note": "WSL Yukon-Ubuntu24 virtual ext4.vhdx resides on D: NTFS (4.89 GB free); cannot bypass physical NTFS free space."
+    }
+  },
+  "local_artifact_provenance_audit": {
+    "official_stock_shard_present_locally": false,
+    "disqualified_local_candidates": [
+      {
+        "artifact": "local data-ogre safetensors shard (19,526,019,168 B)",
+        "observed_sha256": "2b81643c4938378df6df33ecd1ab9b608488f0e63cb83c1a6b98adf5494153d0",
+        "expected_official_sha256": "65e60f51aa1284d4fb022584908c315270334d991828bb774af60584523539d1",
+        "header_identical": true,
+        "sampled_tensors_identical": "8/18 (embed, unembed, norms, attn_res, controllers, mlp.gate)",
+        "sampled_tensors_modified": "10/18 (wq_du, wk_dv, wo_ud, MoE experts w13_weight across L0, L6, L12, L17, L20, L23)",
+        "reason_disqualified": "Fine-tuned Data-Ogre merged weights; neither stock control nor valid frozen backbone for Goodfire qk_neurons.safetensors."
+      },
+      {
+        "artifact": "local community Unsloth Inkling-2-Mini-UD-IQ4_XS.gguf (15,733,756,512 B)",
+        "reason_disqualified": "Unofficial community 4-bit quantization (violates no-unqualified-quantization gate and diverges from official NVFP4+MXFP8+BF16 distillation backbone)."
+      }
+    ],
+    "verified_local_tokenizer": {
+      "repo": "thinkingmachines/Inkling-2-Mini",
+      "revision": "5703cc202c340ac1bfcaa761345d5fd4cfc1d21c",
+      "tokenizer_json_sha256": "7f332727f9a3f093... (matches official LFS oid)"
+    }
+  },
+  "hosted_endpoint_and_compact_format_audit": {
+    "official_compact_format_below_19gb": {
+      "thinkingmachines_Inkling_2_Mini": false,
+      "Goodfire_Inkling_2_Mini_QK_Neurons": false,
+      "note": "All GGUF/MLX/ternary repos on HuggingFace are unofficial third-party quantizations of stock Inkling-2-Mini only; zero quantized derivatives exist for Goodfire/Inkling-2-Mini-QK-Neurons."
+    },
+    "ndif_live_status_audit": {
+      "endpoint": "https://api.ndif.us/status",
+      "total_deployments_audited": 264,
+      "stock_Inkling_2_Mini_status": "RUNNING / HOT (20+ pinned bfloat16 replicas, trust_remote_code=false)",
+      "Goodfire_QK_Neurons_status": "NOT_DEPLOYED (0/264 deployments; requires trust_remote_code=True + qk_neurons.safetensors)",
+      "conclusion": "Cannot run matched stock-vs-QK-neuron comparison on NDIF until Goodfire/Inkling-2-Mini-QK-Neurons is hosted on NDIF."
+    },
+    "hf_inference_providers": {
+      "thinkingmachines_Inkling_2_Mini": "deepinfra & primeintellect (conversational text-only; no internal activation hooks; metered/paid)",
+      "Goodfire_Inkling_2_Mini_QK_Neurons": "NONE (inferenceProviderMapping={})"
+    },
+    "tinker_api": "Hosts thinkingmachines/Inkling-2-Mini only; does not expose Goodfire QK-neuron weights or internal hooks.",
+    "goodfire_public_hosted_api": "No public hosted read-only activation endpoint for Goodfire/Inkling-2-Mini-QK-Neurons identified; open weights only on HuggingFace."
+  }
+}
