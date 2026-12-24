@@ -1,0 +1,130 @@
+{
+  "arms": {
+    "banked_baseline": {
+      "lens": "ilb_core_orth01",
+      "visits": [
+        20,
+        24,
+        29,
+        32,
+        35,
+        36,
+        39,
+        41,
+        43,
+        44
+      ],
+      "weights_bytes": 0
+    },
+    "controls": [
+      "orth_sham_control",
+      "final_pass_output_oracle"
+    ],
+    "prespecified_candidate": {
+      "lens": "coda_self_decode_19",
+      "visits": [
+        20,
+        24,
+        29,
+        32,
+        35,
+        36,
+        39,
+        41,
+        43,
+        44
+      ],
+      "weights_bytes": 0
+    }
+  },
+  "campaign_id": "NDIF-P2-05",
+  "fixed_visits": [
+    20,
+    24,
+    29,
+    32,
+    35,
+    36,
+    39,
+    41,
+    43,
+    44
+  ],
+  "model_id": "thinkingmachines/Inkling-2-Mini",
+  "model_revision": "5703cc202c340ac1bfcaa761345d5fd4cfc1d21c",
+  "qualification_floors": {
+    "alpha_holm": 0.05,
+    "direct_final_min_rate": 0.7,
+    "min_two_hop_families_ge_50pct_frac": 0.6666666666666666,
+    "practice_non_regression_min": 0.6,
+    "sfdi_min_rate": 0.5,
+    "two_hop_sidf_min_rate": 0.3,
+    "worst_direct_family_min": 0.5,
+    "worst_two_hop_family_sfdi_min": 0.25
+  },
+  "schedule_refinement_frozen": true,
+  "schema": "bpd.ndif_p2_05.experiment_registration.v1",
+  "scientific_rules": [
+    "Hold visit schedule fixed at [20, 24, 29, 32, 35, 36, 39, 41, 43, 44] across all arms (zero schedule tuning).",
+    "Hold official Phase 2 single-visit interface and 5-option plurality scoring rule (tie fails) fixed.",
+    "Zero hidden-test or practice-set tuning; practice set run once post-confirmation for compliance only.",
+    "Require non-compensatory improvement across intermediate and final constructs plus cross-family portability.",
+    "If any floor fails, issue HOLD_RETAIN_BANKED_6_OF_10_CANDIDATE without reopening confirmation."
+  ],
+  "split_audit": {
+    "campaign_id": "NDIF-P2-05",
+    "confirm_unique_prompts": 328,
+    "counts": {
+      "confirm_direct": 48,
+      "confirm_sfdi": 70,
+      "confirm_sidf": 70,
+      "dev_direct": 24,
+      "dev_sfdi": 28,
+      "dev_sidf": 28
+    },
+    "dev_unique_prompts": 136,
+    "direct_final_families": [
+      "direct_arith_add",
+      "direct_weekday_shift",
+      "direct_factual_capital"
+    ],
+    "overlap_dev_vs_confirm": 0,
+    "overlap_with_all_prior_campaigns": 0,
+    "prior_unique_prompts_indexed": 1358,
+    "seed": 202612245,
+    "total_new_unique_prompts": 464,
+    "two_hop_families": [
+      "arith_mul_sub",
+      "arith_div_add",
+      "state_var_mul_sub",
+      "logic_max_add",
+      "cyclic_weekday_shift",
+      "factual_capital_letter",
+      "state_sym_lookup"
+    ]
+  },
+  "split_sha256": {
+    "split_confirm_direct.jsonl": "04e4b65345d6292b13b7a5d75d95f6fd25f0859e07d401af242886019f26be4b",
+    "split_confirm_sfdi.jsonl": "93a7ef77c44b2f5c344abef088d18b829bc2fe5dd56291710a60abcafce941d8",
+    "split_confirm_sidf.jsonl": "cb746aa6707bcd625ddbb11dcc812f9dff995d5b1a2ff278403b196e3d07336e",
+    "split_dev_direct.jsonl": "7463fdb2c853e8d1777502b5c3bae88becae9a7d2987cbbc7502c3b6e7f1b548",
+    "split_dev_sfdi.jsonl": "80a6f8e7d2070869002bf6c5aec7349875ded535812d47f30ea4295e7afac23b",
+    "split_dev_sidf.jsonl": "70e0cf63a987f092be21f2e5ec0e6b2399a0c112ea02a7eaa2acfb463185f0b3"
+  },
+  "tokenizer_audit": {
+    "bad_examples": [],
+    "n_multi_token_options": 0,
+    "total_options_checked": 2320
+  },
+  "upstream_pins": {
+    "bpd_gauge03_commit": "b23802b6961d734485a60e55fd5ee488cc9454c1",
+    "bpd_ndif_p2_04_commit": "e9b38e6486872c8b7670f4dfa0c6290d84a58fd8",
+    "distillfall_p2_01_commit": "ee581ca43ae32033b5df9a1b0b492b4f4e35ebc6",
+    "distillfall_p2_02_commit": "8f27f43da28071dc43edec5ae0d18203f32be646",
+    "distillfall_p2_03_causal_commit": "5fbb581cf17c4cb8652d15c66119d92f3d55dba6",
+    "distillfall_p2_03_mam_commit": "6b242d42297aee597b6975d9614a47e670388c9d",
+    "distillfall_p2_04_commit": "ddf43c2a847efccb2635f3daeef644af41976bb4",
+    "evalmath_mam01_commit": "98008b65123f2632f3979849d2bc36db05352c18",
+    "official_rules_commit": "59aa1a3038aea47f30c37bd6b146395f754531c6"
+  }
+}

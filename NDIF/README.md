@@ -1,6 +1,6 @@
 # BPD / NDIF — Looped Lens Phase 2 Scientific Track (`Inkling-2-Mini`)
 
-- **Repository & Branch:** `MoralityLabAI/BPD` (`research/ndif-p2-04-layer-blind-voting`, branched off `main@f0b81303995b429b9d60b3f73bf88cec59145df2`)
+- **Repository & Branch:** `MoralityLabAI/BPD` (`research/ndif-p2-05-block-state-readout`, continuing `research/ndif-p2-04-layer-blind-voting@e9b38e6486872c8b7670f4dfa0c6290d84a58fd8`)
 - **Target Model:** `thinkingmachines/Inkling-2-Mini` (`revision: 5703cc202c340ac1bfcaa761345d5fd4cfc1d21c`, authorized NDIF remote execution, `0` local model weights, `$0.00` paid API, `0` automatic leaderboard uploads)
 - **Pinned Methodological Anchors:**
   - `EvalMath MAM-01`: `MoralityLabAI/EvalMath@98008b65123f2632f3979849d2bc36db05352c18` (`docs/multivariate_assurance_maxima.md`)
@@ -27,6 +27,7 @@
 
 | Track | Report | Package & Receipts | Evidence Tier & Lane | Status / Verdict |
 |---|---|---|---|---|
+| **NDIF-P2-05** | [NDIF_P2_05_BLOCK_STATE_QUALIFICATION_REPORT.md](docs/NDIF_P2_05_BLOCK_STATE_QUALIFICATION_REPORT.md) | `ndif_p2_05/`, `runs/ndif-p2-05/`, `tests/test_ndif_p2_05.py` | Fixed-schedule (`[20..44]`), fixed official scorer qualification of `coda_self_decode_19` vs banked `ilb_core_orth01` on `464` fresh prompts (`10` domains) | **`HOLD_RETAIN_BANKED_6_OF_10_CANDIDATE`** (`2/5` floors; `+46.9 pp` `DIRECT_FINAL` & `+31.25 pp` practice loop recall, but `SFDI` `23/50` vs `25/50` due to `8/10` ties on `arith_div_add`) |
 | **Research Note** | [NDIF_EVALMATH_LAYER_BLIND_VOTING_NOTE.md](docs/NDIF_EVALMATH_LAYER_BLIND_VOTING_NOTE.md) | Anchor receipts in `runs/ndif-p2-04-mc/` & `runs/ndif-p2-03-mam/` | Scientific measurement-control synthesis (`official_contest_score = False`) | Complete & pinned |
 | **NDIF-P2-04** | [NDIF_P2_04_MEASUREMENT_CONTROL_REPORT.md](docs/NDIF_P2_04_MEASUREMENT_CONTROL_REPORT.md) | `ndif_p2_04_mc/`, `runs/ndif-p2-04-mc/`, `tests/test_ndif_p2_04_mc.py` | Fresh-root prospective measurement control (`184` new pair roots, `0/990` prior overlap) | Aggregation-elimination confirmed; `state_sym_lookup` separated |
 | **NDIF-P2-03-MAM** | [NDIF_P2_03_MAM_REPORT.md](docs/NDIF_P2_03_MAM_REPORT.md) | `ndif_p2_03_mam/`, `runs/ndif-p2-03-mam/`, `tests/test_ndif_p2_03_mam01.py`, `tests/test_ndif_p2_03_pipeline.py` | Multi-objective contest-lane floor audit (`MAM-01`) + separate diagnostic | `HOLD_NO_CONTEST_CANDIDATE_CLEARS_MULTI_OBJECTIVE_FLOORS` (`0/16` admissible) |
@@ -47,7 +48,7 @@ Verified locally in `torch 2.15.0+cpu`, `transformers 5.24.1`, `nnsight 0.8.4`, 
 PYTHONPATH=NDIF pytest -q NDIF/tests
 ```
 
-Expected: **`26 passed`** across all 6 test suites (`test_ndif_p2_01.py`, `test_ndif_p2_02.py`, `test_ndif_p2_03.py`, `test_ndif_p2_03_mam01.py`, `test_ndif_p2_03_pipeline.py`, `test_ndif_p2_04_mc.py`), including zero-overlap verification of `NDIF-P2-04`'s `184` fresh pair roots (`368` unique prompts) against all `990` unique prompts from `P2-01`, `P2-02`, `P2-03`, and `P2-03-MAM`.
+Expected: **`30 passed`** across all 7 test suites (`test_ndif_p2_01.py`, `test_ndif_p2_02.py`, `test_ndif_p2_03.py`, `test_ndif_p2_03_mam01.py`, `test_ndif_p2_03_pipeline.py`, `test_ndif_p2_04_mc.py`, `test_ndif_p2_05.py`), including zero-overlap verification of `NDIF-P2-04` (`184` pair roots) and `NDIF-P2-05` (`464` fresh prompts across 10 domains against all `1,358` prior prompts).
 
 ### Hosted NDIF replay (`NDIF-P2-04`, authorized key required, `$0.00` billing)
 ```bash
