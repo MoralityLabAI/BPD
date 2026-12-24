@@ -1,0 +1,73 @@
+{
+  "schema_version": "gauge-whir-03/measurement-contract/v1",
+  "extends_contract": "gauge-whir-02/statement-contract/v1",
+  "cross_referenced_anchors": {
+    "gauge_whir_02_commit": "3be3bbc5ee1e906b72f0551e54d50981fc2249fb",
+    "gauge_03_commit": "b23802b6961d734485a60e55fd5ee488cc9454c1",
+    "gauge_02_commit": "0c948208545f6224abb8d35f57463b6675ba2a61"
+  },
+  "status": "qualified_measurement_contract_spec_only_zero_end_to_end_whir03_proving_claims",
+  "zero_knowledge": false,
+  "domain_tag": "BPD-GAUGE-04/GAUGE-WHIR-03/V1",
+  "field_and_pcs_backend": {
+    "base_field": "Goldilocks (p = 2^64 - 2^32 + 1)",
+    "extension_field": "BinomialExtensionField<Goldilocks, 2>",
+    "pcs": "p3-whir (SecurityAssumption::JohnsonBound, 100-bit security, pow_bits=12, BLAKE3 Merkle, non-ZK)",
+    "anti_wraparound_limits": {
+      "max_common_denom": 1099511627776,
+      "max_abs_scaled_int": 281474976710656,
+      "pivot_range_max": 1073741824
+    }
+  },
+  "required_provenance_fields": [
+    "checkpoint_id",
+    "checkpoint_format",
+    "checkpoint_config_blake3",
+    "quantization_disclosure",
+    "native_layers",
+    "native_loops",
+    "native_schedule_preserved",
+    "calibration_split_blake3",
+    "eval_split_blake3",
+    "calibration_n_independent_roots",
+    "readout_blind_calibration_attested",
+    "steering_or_weight_edits_applied"
+  ],
+  "allowed_metric_sources": [
+    "READOUT_BLIND_CONTRAVARIANT_PROJECTION",
+    "READOUT_BLIND_SCHUR_CROSS_LOOP",
+    "READOUT_BLIND_TRAJECTORY_SUPPORTED_LDLT"
+  ],
+  "prohibited_metric_sources": [
+    "AD_HOC_EUCLIDEAN_RIDGE",
+    "MOORE_PENROSE_PSEUDOINVERSE",
+    "EUCLIDEAN_EIGENVALUE_SUPPORT_CUTOFF",
+    "CIRCULAR_LABEL_OR_EVAL_DERIVED_METRIC"
+  ],
+  "gadgets": [
+    {"id": "W3_G1_split_custody_and_noncircularity", "degree": 2, "equation": "cal_digest != eval_digest; readout_blind == true; native_schedule_preserved == true; no_weight_edits == true"},
+    {"id": "W3_G2_contravariant_loop_variances", "degree": 2, "equation": "V_ab = (1/(N-1)) * sum_i (y_a^{(i)} - ybar_a)(y_b^{(i)} - ybar_b) invariant under GL_d"},
+    {"id": "W3_G3_schur_cross_loop_dark_variance", "degree": 2, "equation": "S_dark_tilde = V_00 * V_11 - V_01^2 >= 0 (LogUp range guard)"},
+    {"id": "W3_G4_projected_trajectory_ldlt_spd", "degree": 2, "equation": "Sigma_Z_supp = L * diag(D) * L^T with D_i in [1, 2^30] via binary/LogUp range proof"},
+    {"id": "W3_G5_enclosure_and_radius_ceiling_gate", "degree": 2, "equation": "Check rho < rho_star and g_lin - cal_ci - nl_rem > tau; else emit UNKNOWN_*"},
+    {"id": "W3_G6_tristate_noncoercion_and_layer3_disclaimer", "degree": 1, "equation": "Bind verdict_enum in {CERTIFIED_RELIABLE, UNKNOWN_*, REJECT_*}; Layer-1 pass never implies Layer-3 semantic correctness"}
+  ],
+  "mandatory_negative_and_unknown_vectors": [
+    {"id": "neg_steering_or_weight_edit_detected", "expected_class": "REJECT"},
+    {"id": "neg_non_native_loop_schedule", "expected_class": "REJECT"},
+    {"id": "neg_cal_eval_split_leakage", "expected_class": "REJECT"},
+    {"id": "neg_readout_label_leaked_calibration", "expected_class": "REJECT"},
+    {"id": "neg_ad_hoc_euclidean_ridge", "expected_class": "REJECT"},
+    {"id": "neg_fc5_moore_penrose_pseudoinverse", "expected_class": "REJECT"},
+    {"id": "neg_fc7_euclidean_support_cutoff", "expected_class": "REJECT"},
+    {"id": "neg_circular_metric_provenance", "expected_class": "REJECT"},
+    {"id": "neg_tampered_statement_blake3", "expected_class": "REJECT"},
+    {"id": "neg_schur_identity_violated", "expected_class": "REJECT"},
+    {"id": "neg_indefinite_trajectory_cov", "expected_class": "REJECT"},
+    {"id": "neg_zero_knowledge_misclaimed", "expected_class": "REJECT"},
+    {"id": "unknown_enclosure_exceeds_radius_ceiling", "expected_class": "UNKNOWN"},
+    {"id": "unknown_cross_loop_disagreement", "expected_class": "UNKNOWN"},
+    {"id": "unknown_trajectory_out_of_calibration_support", "expected_class": "UNKNOWN"},
+    {"id": "unknown_calibration_ci_straddles_margin", "expected_class": "UNKNOWN"}
+  ]
+}

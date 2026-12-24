@@ -1,0 +1,74 @@
+{
+  "schema_version": "bpd-gauge-04-preregistration/v1",
+  "experiment_id": "BPD-GAUGE-04-MATURE-NANBEIGE-QUAL",
+  "frozen_before_collection": true,
+  "hypothesis": "Independently calibrated intrinsic observables on frozen Nanbeige checkpoints provide useful, coordinate-consistent estimates of reasoning reliability beyond conventional output confidence.",
+  "compute_policy": "CPU/NPU-first (AMD Ryzen AI XDNA2 NPU for Cohort 1; CPU BF16 for Cohort 2); 0 GPU VRAM, 0 paid compute, zero steering, zero weight modifications, native recurrence schedule (22 layers x 2 loops = 44 visits) preserved.",
+  "cross_referenced_anchors": {
+    "gauge_01_bpd_frozen": "MoralityLabAI/BPD@a4ceeb5dd5639e7f2fd751b6f4f05304cfa6b88a",
+    "gauge_01_pknt_frozen": "patrickdugan/stego-bench@2bf021f1b6f73db906fa05934c144d2a2e394296",
+    "gauge_02_bpd": "MoralityLabAI/BPD@0c948208545f6224abb8d35f57463b6675ba2a61",
+    "gauge_03_bpd": "MoralityLabAI/BPD@b23802b6961d734485a60e55fd5ee488cc9454c1",
+    "gauge_whir_01_bpd": "MoralityLabAI/BPD@b3a2e8bacec7ade36e205012206180fdef679534",
+    "gauge_whir_02_bpd": "MoralityLabAI/BPD@3be3bbc5ee1e906b72f0551e54d50981fc2249fb"
+  },
+  "checkpoints_never_pooled": {
+    "checkpoint_1_nanbeige42_npu": {
+      "checkpoint_id": "nanbeige-4.2-3b-npu",
+      "repo_id": "Nanbeige/Nanbeige4.2-3B",
+      "format": "xdna2_deli_q4_1_v1 (Q4_1 weights + Q8_0 embeddings)",
+      "device": "AMD Ryzen AI XDNA2 NPU (0 MiB GPU VRAM)",
+      "native_schedule": {"num_layers": 22, "num_loops": 2, "total_visits": 44, "hidden_size": 3072, "rope_theta": 70000000},
+      "calibration_roots": 96,
+      "sealed_eval_roots": 96,
+      "empirical_perturbation_roots": 8,
+      "evalmath_sham_threshold_met": true
+    },
+    "checkpoint_2_nanbeige43_bf16": {
+      "checkpoint_id": "nanbeige43-3b-bf16",
+      "repo_id": "Nanbeige/Nanbeige4.3-3B (local frozen BF16 safetensors)",
+      "format": "bfloat16_safetensors",
+      "device": "CPU only (0 MiB GPU VRAM)",
+      "native_schedule": {"num_layers": 22, "num_loops": 2, "total_visits": 44, "hidden_size": 3072, "rope_theta": 120000000},
+      "calibration_roots": 64,
+      "sealed_eval_roots": 64,
+      "evalmath_sham_threshold_met": true
+    }
+  },
+  "task_families_balanced": [
+    "logic",
+    "arithmetic",
+    "state_tracking"
+  ],
+  "answer_token_contract": {
+    "true_token_id": 5702,
+    "false_token_id": 8457,
+    "exact_strings": ["True", "False"]
+  },
+  "comparison_arms": [
+    "conventional_output_confidence (margin_tf, p_top1, neg_entropy)",
+    "simple_euclidean_diagnostics (exit_l2_norm, loop_delta_l2, loop_cosine, ad_hoc_ridge_rejected)",
+    "intrinsic_calibrated_observables (contravariant_margin_z, cross_loop_schur_innovation, intrinsic_loop_agreement, projected_44visit_trajectory_mahalanobis, combined_intrinsic_reliability)"
+  ],
+  "uncollapsed_metrics_required": [
+    "proven_gl3072_coordinate_invariance_vs_euclidean_and_ridge_drift",
+    "calibration_rank_eigenspectrum_conditioning_uncertainty_effective_dim_by_visit",
+    "selective_risk_vs_coverage_curve_50_70_80_90_100pct",
+    "paired_behavioral_error_rate_and_auroc_beyond_output_confidence",
+    "calibration_ece_and_brier_score",
+    "wall_clock_latency_prefill_and_observer_overhead",
+    "empirical_multi_step_enclosure_and_unknown_abstention_rate"
+  ],
+  "evalmath_independent_unit_policy": {
+    "independent_unit": "sealed_fresh_task_root (n=96 on Cohort 1, n=64 on Cohort 2; both >= 59 for 95%/95% nonparametric sham calibration)",
+    "no_visit_or_arm_pooling": true,
+    "root_and_checkpoint_analyses_kept_separate": true,
+    "alpha": "1/20",
+    "scientific_min_effect": "1/20",
+    "target_effect": "1/10",
+    "measurement_resolution": "1/1000",
+    "sham_quantile": "19/20",
+    "sham_confidence": "19/20",
+    "planned_comparisons": 3
+  }
+}
