@@ -1,0 +1,108 @@
+{
+  "adversarial_cases": [
+    {
+      "case_id": "adv_01_unequal_hashes_1_shared_prompt",
+      "d1_classical_rejected": true,
+      "d2_sorted_union_rejected": true,
+      "d3_whir_rejected": true,
+      "description": "Eval split has distinct BLAKE3 hash from Cal split, yet shares 1 identical prompt content (renamed root_id).",
+      "naive_hash_inequality_only_would_accept": true,
+      "passed": true
+    },
+    {
+      "case_id": "adv_02_internal_duplicate_within_cal",
+      "d1_classical_rejected": true,
+      "d2_sorted_union_rejected": true,
+      "d3_whir_rejected": true,
+      "description": "Duplicate prompt inside calibration split (inflating effective N_cal while hashes still differ).",
+      "naive_hash_inequality_only_would_accept": true,
+      "passed": true
+    },
+    {
+      "case_id": "adv_03_tampered_sorted_union_partition_bit",
+      "d1_classical_rejected": true,
+      "d2_sorted_union_rejected": true,
+      "d3_whir_rejected": true,
+      "description": "Flip 1 partition_bit in D2 SortedUnionDisjointnessCert.",
+      "naive_hash_inequality_only_would_accept": true,
+      "passed": true
+    },
+    {
+      "case_id": "adv_04_tampered_whir_disjoint_proof_bitflip",
+      "d1_classical_rejected": true,
+      "d2_sorted_union_rejected": true,
+      "d3_whir_rejected": true,
+      "description": "Flip 1 bit inside D3 WHIR sorted-union disjointness proof.",
+      "naive_hash_inequality_only_would_accept": true,
+      "passed": true
+    }
+  ],
+  "adversarial_passed": "4/4",
+  "benchmarks": [
+    {
+      "d1_classical_verify_ms": 0.449,
+      "d1_raw_bytes": 35940,
+      "d2_compact_bytes": 6416,
+      "d2_ed25519_verify_ms": 1.401,
+      "d2_sorted_union_build_ms": 0.685,
+      "d2_sorted_union_verify_ms": 0.687,
+      "d3_whir_gates": 12226,
+      "d3_whir_proof_bytes": 83696,
+      "d3_whir_prove_ms": 166.895,
+      "d3_whir_verify_ms": 18.796,
+      "data_source_tag": "MEASURED_GAUGE04_SPLITS",
+      "label": "gauge04_cohort1_96_plus_96",
+      "n_cal": 96,
+      "n_eval": 96
+    },
+    {
+      "d1_classical_verify_ms": 0.332,
+      "d1_raw_bytes": 23780,
+      "d2_compact_bytes": 4304,
+      "d2_ed25519_verify_ms": 0.288,
+      "d2_sorted_union_build_ms": 0.257,
+      "d2_sorted_union_verify_ms": 0.385,
+      "d3_whir_gates": 8130,
+      "d3_whir_proof_bytes": 65523,
+      "d3_whir_prove_ms": 91.212,
+      "d3_whir_verify_ms": 12.633,
+      "data_source_tag": "MEASURED_GAUGE04_SPLITS",
+      "label": "gauge04_cohort2_64_plus_64",
+      "n_cal": 64,
+      "n_eval": 64
+    },
+    {
+      "d1_classical_verify_ms": 1.135,
+      "d1_raw_bytes": 45210,
+      "d2_compact_bytes": 16976,
+      "d2_ed25519_verify_ms": 1.437,
+      "d2_sorted_union_build_ms": 2.985,
+      "d2_sorted_union_verify_ms": 1.213,
+      "d3_whir_gates": 32706,
+      "d3_whir_proof_bytes": 104245,
+      "d3_whir_prove_ms": 191.304,
+      "d3_whir_verify_ms": 110.198,
+      "data_source_tag": "MEASURED_SYNTHETIC_SCALE",
+      "label": "synthetic_scale_256_plus_256",
+      "n_cal": 256,
+      "n_eval": 256
+    },
+    {
+      "d1_classical_verify_ms": 10.818,
+      "d1_raw_bytes": 184488,
+      "d2_compact_bytes": 67664,
+      "d2_ed25519_verify_ms": 18.406,
+      "d2_sorted_union_build_ms": 22.318,
+      "d2_sorted_union_verify_ms": 19.371,
+      "d3_whir_gates": null,
+      "d3_whir_proof_bytes": null,
+      "d3_whir_prove_ms": null,
+      "d3_whir_verify_ms": null,
+      "data_source_tag": "MEASURED_SYNTHETIC_SCALE",
+      "label": "synthetic_scale_1024_plus_1024",
+      "n_cal": 1024,
+      "n_eval": 1024
+    }
+  ],
+  "schema": "gauge-whir-04/disjointness-audit/v1"
+}

@@ -1,0 +1,69 @@
+{
+  "environment": {
+    "blake3": "1.0.12",
+    "lean": "Lean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+    "numpy": "2.5.4",
+    "platform": "Windows AMD64",
+    "python": "3.12.10",
+    "scipy": "1.18.1",
+    "torch": "2.15.0+cpu"
+  },
+  "file_count": 27,
+  "pinned_anchors": {
+    "BPD_gauge01_frozen": "MoralityLabAI/BPD@a4ceeb5dd5639e7f2fd751b6f4f05304cfa6b88a",
+    "BPD_gauge02": "MoralityLabAI/BPD@0c948208545f6224abb8d35f57463b6675ba2a61",
+    "BPD_gauge03": "MoralityLabAI/BPD@b23802b6961d734485a60e55fd5ee488cc9454c1",
+    "GAUGE_WHIR_01": "MoralityLabAI/BPD@b3a2e8bacec7ade36e205012206180fdef679534",
+    "GAUGE_WHIR_02": "MoralityLabAI/BPD@3be3bbc5ee1e906b72f0551e54d50981fc2249fb",
+    "PKNT_gauge01_frozen": "patrickdugan/stego-bench@2bf021f1b6f73db906fa05934c144d2a2e394296"
+  },
+  "program": "BPD-GAUGE-04",
+  "replay_commands": [
+    "lean -DwarningAsError=true research/bpd_gauge_04/formal/MatureEnclosureTheory.lean",
+    "python -B research/bpd_gauge_04/split_generator.py",
+    "python -B research/bpd_gauge_04/whir_03_vectors.py",
+    "python -B research/bpd_gauge_04/mature_collector_npu.py",
+    "python -B research/bpd_gauge_04/mature_collector_bf16.py",
+    "python -B -m unittest discover -s research/bpd_gauge_04 -p 'test_*.py' -v",
+    "sha256sum -c research/bpd_gauge_04/SHA256SUMS"
+  ],
+  "schema": "bpd-gauge-04-receipt/v1",
+  "scope_and_evidence_tiers": {
+    "cohort_1_nanbeige42_npu": "frozen_nanbeige_4_2_3b_npu_xdna2_96_cal_96_eval_8_pert_native_44_visits_0_gpu_vram",
+    "cohort_2_nanbeige43_bf16": "frozen_nanbeige_4_3_3b_bf16_cpu_64_cal_64_eval_native_44_visits_0_gpu_vram",
+    "cohort_pooling": "strictly_separated_checkpoints_and_independent_roots_never_pooled",
+    "compute_spend": "0 GPU, 0 QPU, 0 paid compute (XDNA2 NPU + CPU only)",
+    "lean_proofs": "exact_kernel_checked_10_theorems_zero_sorry",
+    "steering_or_weight_edits": "none",
+    "whir_03_contract": "qualified_measurement_contract_spec_only_zero_end_to_end_whir03_proving_claims"
+  },
+  "sha256_manifest": {
+    "CROSS_REFERENCES.json": "d166c826708072f00c16d60997f8b62b955425d22331a05d750152e2cd1be5d5",
+    "GAUGE_WHIR_03_CONTRACT.md": "1180d14664cc1a0c49254d2beccdcb88c6214b55b539a15c926da3ce8b4bd2c6",
+    "PREREGISTRATION.json": "911b6c5fb28450a458cb60ca167c7af23269875799bb7773aff6bf20c8721c2e",
+    "REPORT.md": "c33602e92db86467ef109adcaa70e990b60be4331dd5ecd867d161f48e5c4fe5",
+    "SEALED_SPLITS_MANIFEST.json": "af5e116363abba13d1241f218569cc02c475be43cb185212c55937323145d901",
+    "THEORY.md": "becd8b72acedc3659b730350f3306c852da6fe83d2bcac914c086be6c76f88e4",
+    "cohort_1_nanbeige42_npu_results.json": "49b11eef3de0da2282e090bef8dc1f02edfa970116d319c24a7f157e990c2382",
+    "cohort_2_nanbeige43_bf16_results.json": "95cd433b17830267db7505068eb72588c167fe3dc31c021611bb4bf71e28b998",
+    "evalmath_c1_invariance_input.json": "016d1212977491fdaf98257a7050927ba7fbd700cfe15499a670af1a67a89a97",
+    "evalmath_c1_invariance_output.json": "1134807cc7bdaa50f21b9faf54a6c40c0658b318b6b01afed1f2cd926ca35bdd",
+    "evalmath_c1_reliability_input.json": "f8b60fd81fb23c851808ac3f65834a77adf0cd707b2369e5773c9731ec0e57d9",
+    "evalmath_c1_reliability_output.json": "2193ae1a351ae5e5bf4265885f768e705929635ce77b05a214d85ed0c2e1afe3",
+    "evalmath_c2_invariance_input.json": "ac8176d3ee36a4eac6fe5cc87ee8791ffa98aa10d080383785589f0337ae208a",
+    "evalmath_c2_invariance_output.json": "4a5b196009367a89d5cae8742c1a2f7430e7713bf987ab69a512515650451ece",
+    "evalmath_c2_reliability_input.json": "d246c7fe1fecf106f8f05f34d18e01c3d33a70869f8679bbdd5ab9094ee62827",
+    "evalmath_c2_reliability_output.json": "c2515cebe1313d169d93be39ea86f68a461dd95a446e59b8cb7942112abbb1d5",
+    "formal/MatureEnclosureTheory.lean": "d37d0f897c3917b169398c8a547c507afb6f41db0a6296ff6376d9f98886aacc",
+    "gauge_whir_03_measurement_contract.json": "8b3d13a316414a55e8f2d0afc2749b74dd9917aacee0f950d9f99bcae6352f64",
+    "make_receipt.py": "76889a5fcf56c8ecbb57ad4ee0e44bd88bf196001383296e17cd03d09ff9d43c",
+    "mature_collector_bf16.py": "cc20986241ceb1c2aceb1a0e0cdc431e1063de6df0087c2fc7cbc4446952e8ab",
+    "mature_collector_npu.py": "7ff524e17706a531e261dc77d16d5d80e3dc480d98b00fe75f09742daf278b5e",
+    "mature_intrinsic_observer.py": "e2c5e44079d6145781aa37f6a66a5ed4fdd66aca48b2c568926ce6983aaa3b7d",
+    "sealed_splits_data.json": "a954116189334ad18d29af793ff2a9a58cb394d49cc8670bff5ae293ed9f1ad5",
+    "split_generator.py": "f72a808de3be1879062347207f4adeb253e78ef9a36ea7fec30d6ef188ff084d",
+    "test_gauge_04.py": "0766c492d8f6d6ca8f8e7b3a3bb17e686bea5eeecca7c1b23b11122f581529da",
+    "whir_03_vectors.py": "e8c48b13ea0cd85b3fa448aa78f599be46312bdf71b9821a3ecc63bcdc3315ac",
+    "whir_03_vectors_results.json": "c32d6c2f1bbad979ef172752329a48e72ca54c30ce023995ea29598673c6cc2a"
+  }
+}
