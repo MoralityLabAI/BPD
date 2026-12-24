@@ -212,7 +212,11 @@ def fit_topk_sae(
     with torch.no_grad():
         dead_frac = float(((steps - last_active) > 150).float().mean().item())
     model.eval()
-    return model.cpu(), {
+    out_model = model.cpu()
+    del X_flat, opt, sched, last_active
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+    return out_model, {
         "train_time_s": round(time.perf_counter() - t0, 3),
         "steps": steps,
         "final_batch_mse": round(final_mse, 6),
@@ -470,7 +474,11 @@ def fit_core_bae(
         final_loss = float(loss.item())
 
     model.eval()
-    return model.cpu(), {
+    out_model = model.cpu()
+    del X, opt, sched
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+    return out_model, {
         "train_time_s": round(time.perf_counter() - t0, 3),
         "steps": steps,
         "final_loss": round(final_loss, 6),

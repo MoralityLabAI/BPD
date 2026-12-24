@@ -1,6 +1,6 @@
 # BAE-01 Resource Qualification Receipt
 
-- **Timestamp (UTC):** `2026-12-24T13:54:06.347207+00:00`
+- **Timestamp (UTC):** `2026-12-24T21:52:52.641085+00:00`
 - **Qualification Verdict:** `PASS — QUALIFIED FOR VRAMORAMA BF16 PILOT`
 - **Checkpoint:** Frozen BF16 `Rhine-AI/basil-1b` (`P2 R5^4 C7`, 29 executed blocks/pass)
 - **Safetensors SHA-256:** `6de4d8a5f77c4c9dcd3ea210d21dc51c39626ec64b863f559763ff7ec31f0b92` (matches expected: `True`)
@@ -11,11 +11,11 @@
 
 | Resource | Measured | Gate | Status |
 | --- | ---: | ---: | :---: |
-| Host RAM available | `12.76 GB` / `47.12 GB` | `>= 6.0 GB` | `PASS` |
-| Disk `C:` free | `12.36 GB` | `>= 5.0 GB` | `PASS` |
-| Disk `D:` free | `16.17 GB` | `>= 5.0 GB` | `PASS` |
-| GPU power status | `NVIDIA GeForce RTX 5080 Laptop GPU: drawing 41 W at 11% use; enforced limit 99 W, default limit 80 W: ok` | Not power-capped | `PASS` |
-| CPU BF16 load RSS / time | `4.39 GB` / `40.70 s` | Fits in RAM | `PASS` |
+| Host RAM available | `17.32 GB` / `47.12 GB` | `>= 6.0 GB` | `PASS` |
+| Disk `C:` free | `16.82 GB` | `>= 5.0 GB` | `PASS` |
+| Disk `D:` free | `21.18 GB` | `>= 5.0 GB` | `PASS` |
+| GPU power status | `NVIDIA GeForce RTX 5080 Laptop GPU: drawing 110 W at 94% use; enforced limit 110 W, default limit 80 W: ok` | Not power-capped | `PASS` |
+| CPU BF16 load RSS / time | `3.24 GB` / `13.85 s` | Fits in RAM | `PASS` |
 | Estimated BF16 GPU peak VRAM | `2902 MiB` | Lease `3800 MiB` | `PASS` |
 
 ## 2. Exact 6-Site Zero-Distortion Identity Replay Parity (CPU BF16)
@@ -35,11 +35,11 @@ Verifies that passing the unperturbed clean hidden state into `replay_from_site`
 
 | Split | Items | Independent Roots | Arith / Logic / Storyworld | SHA-256 (prefix) |
 | --- | ---: | ---: | :---: | --- |
-| `qual` | `18` | `15` | `6 / 6 / 6` | `a6cc7eace0e5f490` |
-| `train` | `108` | `90` | `36 / 36 / 36` | `29d94273e5ce1498` |
-| `cal` | `72` | `60` | `24 / 24 / 24` | `39325f5d395669fa` |
-| `dev` | `72` | `60` | `24 / 24 / 24` | `56767f589a245f7e` |
-| `sealed_confirm` | `144` | `120` | `48 / 48 / 48` | `f0e1a393e5b49fbc` |
+| `qual` | `18` | `15` | `6 / 6 / 6` | `7342e6b09957e0cd` |
+| `train` | `108` | `90` | `36 / 36 / 36` | `ab3844c0a867f3d8` |
+| `cal` | `72` | `60` | `24 / 24 / 24` | `d5a22801f431b479` |
+| `dev` | `72` | `60` | `24 / 24 / 24` | `914a5600a24d7155` |
+| `sealed_confirm` | `144` | `120` | `48 / 48 / 48` | `e7ce39e202f415bb` |
 
 ## 4. VRAMorama Queuing Command
 

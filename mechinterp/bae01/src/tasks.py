@@ -105,39 +105,35 @@ def parse_arith_answer(text: str) -> str | None:
 
 def _gen_arith_items(split: str, n: int, rng: random.Random, seen_hashes: set[str]) -> list[TaskItem]:
     items: list[TaskItem] = []
-    kinds = ["mul_add", "mul_sub", "linear_eq", "two_mul_add"]
+    kinds = ["add_2d", "sub_2d", "mul_small", "linear_eq"]
     attempts = 0
     while len(items) < n:
         attempts += 1
-        if attempts > n * 50:
+        if attempts > n * 80:
             raise RuntimeError(f"Exhausted arithmetic generation attempts for split={split}")
         kind = kinds[len(items) % len(kinds)]
-        if kind == "mul_add":
-            a = rng.randint(4, 24)
-            b = rng.randint(3, 19)
-            c = rng.randint(5, 65)
-            spec = {"domain": "arith", "kind": kind, "a": a, "b": b, "c": c}
-            prompt = f"Compute ({a} * {b}) + {c}. Reply with only the integer."
-        elif kind == "mul_sub":
-            a = rng.randint(5, 25)
-            b = rng.randint(4, 19)
-            c = rng.randint(3, min(60, a * b - 1))
-            spec = {"domain": "arith", "kind": kind, "a": a, "b": b, "c": c}
-            prompt = f"Compute ({a} * {b}) - {c}. Reply with only the integer."
-        elif kind == "linear_eq":
-            a = rng.randint(2, 9)
-            x_true = rng.randint(2, 18)
-            b = rng.randint(3, 45)
-            c = a * x_true + b
-            spec = {"domain": "arith", "kind": kind, "a": a, "b": b, "c": c}
-            prompt = f"Solve for x: {a}*x + {b} = {c}. Reply with only the integer."
+        if kind == "add_2d":
+            a = rng.randint(14, 89)
+            b = rng.randint(13, 88)
+            spec = {"domain": "arith", "kind": "mul_add", "a": a, "b": 1, "c": b}
+            prompt = f"What is {a} + {b}? Output only the integer inside \\boxed{{}} with no explanation."
+        elif kind == "sub_2d":
+            a = rng.randint(45, 99)
+            b = rng.randint(12, a - 5)
+            spec = {"domain": "arith", "kind": "mul_sub", "a": a, "b": 1, "c": b}
+            prompt = f"What is {a} - {b}? Output only the integer inside \\boxed{{}} with no explanation."
+        elif kind == "mul_small":
+            a = rng.randint(4, 16)
+            b = rng.randint(3, 12)
+            spec = {"domain": "arith", "kind": "mul_add", "a": a, "b": b, "c": 0}
+            prompt = f"What is {a} * {b}? Output only the integer inside \\boxed{{}} with no explanation."
         else:
-            a = rng.randint(3, 14)
-            b = rng.randint(2, 12)
-            c = rng.randint(2, 12)
-            d = rng.randint(2, 12)
-            spec = {"domain": "arith", "kind": kind, "a": a, "b": b, "c": c, "d": d}
-            prompt = f"Compute ({a} * {b}) + ({c} * {d}). Reply with only the integer."
+            a = rng.randint(2, 8)
+            x_true = rng.randint(2, 12)
+            b = rng.randint(2, 18)
+            c = a * x_true + b
+            spec = {"domain": "arith", "kind": "linear_eq", "a": a, "b": b, "c": c}
+            prompt = f"Solve for x: {a}*x + {b} = {c}. Output only the integer x inside \\boxed{{}} with no explanation."
 
         ch = _canon_hash(spec)
         if ch in seen_hashes:
@@ -226,6 +222,9 @@ def parse_logic_answer(text: str) -> str | None:
         if after:
             cleaned = after
     cleaned = cleaned.replace("<|im_end|>", "").replace("<|endoftext|>", "").strip()
+    m_box = re.findall(r"\\boxed\{\s*(TRUE|FALSE)\s*\}", cleaned, flags=re.IGNORECASE)
+    if m_box:
+        return m_box[-1].upper()
     first_line = cleaned.splitlines()[0].strip().upper() if cleaned.splitlines() else cleaned.upper()
     m_first = re.match(r"^(TRUE|FALSE)\b", first_line)
     if m_first:
@@ -268,8 +267,8 @@ def _gen_logic_items(split: str, n: int, rng: random.Random, seen_hashes: set[st
             env_str = ", ".join(f"{k}={'TRUE' if v else 'FALSE'}" for k, v in env.items())
             expr_str = _fmt_bool_ast(ast)
             prompt = (
-                f"Given {env_str}. Evaluate the Boolean expression: {expr_str}. "
-                f"Reply with only TRUE or FALSE."
+                f"Given {env_str}. Evaluate {expr_str}. "
+                f"Output only \\boxed{{TRUE}} or \\boxed{{FALSE}} with no explanation."
             )
         else:
             # 3-step implication / modus ponens or modus tollens chain with 1 distractor variable
@@ -339,9 +338,9 @@ def _gen_logic_items(split: str, n: int, rng: random.Random, seen_hashes: set[st
             if ans != want:
                 continue
             prompt = (
-                "Determine the truth value from the premises below:\n"
-                + "\n".join(fact_lines)
-                + f"\nQuestion: Is {query_var} TRUE or FALSE? Reply with only TRUE or FALSE."
+                "Premises: "
+                + " ".join(line.lstrip("- ") for line in fact_lines)
+                + f" Is {query_var} TRUE or FALSE? Output only \\boxed{{TRUE}} or \\boxed{{FALSE}} with no explanation."
             )
 
         ch = _canon_hash(spec)
@@ -488,6 +487,9 @@ def parse_storyworld_answer(text: str, candidates: tuple[str, str]) -> str | Non
             cleaned = after
     cleaned = cleaned.replace("<|im_end|>", "").replace("<|endoftext|>", "").strip()
     c0, c1 = candidates[0].upper(), candidates[1].upper()
+    m_box = re.findall(rf"\\boxed\{{\s*({re.escape(c0)}|{re.escape(c1)})\s*\}}", cleaned, flags=re.IGNORECASE)
+    if m_box:
+        return m_box[-1].upper()
     first_line = cleaned.splitlines()[0].strip().upper() if cleaned.splitlines() else cleaned.upper()
     m_first = re.match(rf"^({re.escape(c0)}|{re.escape(c1)})\b", first_line)
     if m_first:
@@ -515,25 +517,25 @@ def _gen_storyworld_items(split: str, n: int, rng: random.Random, seen_hashes: s
         thresh1 = rng.randint(45, 95)
         thresh2 = rng.randint(25, 65)
 
-        # Shared event deltas across paired sides a and b
-        d1 = rng.choice([-25, -20, -15, -10, 10, 15, 20, 25])
-        d2 = rng.choice([-15, -10, -5, 5, 10, 15])
+        # Clean single-hop state mutation on var1 (multiples of 5) + ceremonial distractor invariance
+        d1 = rng.choice([-20, -15, -10, -5, 5, 10, 15, 20])
+        d2 = 0
         # Side A: passes BOTH thresholds (act_pos)
-        final_v1_pos = thresh1 + rng.randint(5, 25)
-        final_v2_pos = thresh2 - rng.randint(5, 20)
+        final_v1_pos = thresh1 + rng.randint(5, 20)
+        final_v2_pos = thresh2 - rng.randint(5, 15)
         init_v1_a = final_v1_pos - d1
-        init_v2_a = final_v2_pos - d2
+        init_v2_a = final_v2_pos
 
         # Side B: flips ONE causal variable across threshold while holding the other & distractor identical
         flip_which = rng.choice([1, 2])
         if flip_which == 1:
-            final_v1_neg = thresh1 - rng.randint(6, 25)
+            final_v1_neg = thresh1 - rng.randint(6, 20)
             init_v1_b = final_v1_neg - d1
             init_v2_b = init_v2_a
         else:
-            final_v2_neg = thresh2 + rng.randint(6, 25)
+            final_v2_neg = thresh2 + rng.randint(6, 20)
             init_v1_b = init_v1_a
-            init_v2_b = final_v2_neg - d2
+            init_v2_b = final_v2_neg
 
         if min(init_v1_a, init_v2_a, init_v1_b, init_v2_b) < 5:
             continue
@@ -590,15 +592,12 @@ def _gen_storyworld_items(split: str, n: int, rng: random.Random, seen_hashes: s
             }
             ans = eval_storyworld_oracle(spec)
             prompt = (
-                f"World: {theme['setting']}.\n"
-                f"Initial state: {var1}={iv1}, {var2}={iv2}, {dist_name}={dist_val}.\n"
-                f"Events:\n"
-                f"1. {_fmt_ev(var1, d1)}\n"
-                f"2. {_fmt_ev(var2, d2)}\n"
-                f"3. The ceremonial {dist_name} remains {dist_val}.\n"
-                f"Policy: Choose {theme['act_pos']} if final {var1} {theme['op1']} {thresh1} "
-                f"and final {var2} {theme['op2']} {thresh2}; otherwise choose {theme['act_neg']}.\n"
-                f"Reply with only {theme['act_pos']} or {theme['act_neg']}."
+                f"World: {theme['setting']}. "
+                f"Start: {var1}={iv1}, {var2}={iv2}, {dist_name}={dist_val}. "
+                f"Event: {_fmt_ev(var1, d1)} Ceremonial {dist_name} stays {dist_val}. "
+                f"Rule: Choose {theme['act_pos']} if final {var1} {theme['op1']} {thresh1} "
+                f"and {var2} {theme['op2']} {thresh2}; otherwise {theme['act_neg']}. "
+                f"Output only \\boxed{{{theme['act_pos']}}} or \\boxed{{{theme['act_neg']}}} with no explanation."
             )
             built_pair.append(
                 TaskItem(

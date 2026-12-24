@@ -534,29 +534,30 @@ class FrozenBasilBF16Harness:
         prompt_text: str,
         *,
         item_id: str,
-        diffusion_steps: int = 8,
+        diffusion_steps: int = 16,
         think: bool = False,
         capture_steps: tuple[int, ...] | None = None,
         reconstruct_hook: tuple[str, Callable[[torch.Tensor], torch.Tensor]] | None = None,
     ) -> dict[str, Any]:
-        """Deterministic block-diffusion decode (1 block = 32 tokens) using official confidence commit schedule.
+        """Deterministic official DUO ancestral uniform-posterior 1-block diffusion decode (temp=0, greedy_final=True).
 
-        At each diffusion step `d = 0..D-1`, commits `ceil(remaining / (D - d))` highest-confidence
-        unfrozen positions (exact deterministic stepwise-block schedule generalizing `generate_stepwise`
-        to `D` steps). Optionally evaluates a read-only reconstruction hook at a declared site
-        (`"prelude"`, `"core_v3"`, `"core_traj"`, `"coda"`) to measure exact oracle-verdict preservation.
+        Uses Basil-1B's exact official uniform-state posterior transition (`samplers.py:generate_ancestral`)
+        with deterministic per-item RNG streams (`xt0`, `s0`, `anc`) so every clean and reconstructed
+        rollout is 100% reproducible, all 32 block tokens denoise smoothly across `d=0..D-1` without
+        `<|pad|>` starvation, and `diffusion_step` `d` stays strictly separated from `recurrent_visit` `r`.
         """
         prompt_ids, cache = self.build_clean_prefix_cache(prompt_text, think=think, seed_tag=item_id)
         p_len = len(prompt_ids)
         block_index = p_len // self.block_size
         B_sz = self.block_size
+        V = self.cfg.vocab_size
         ts = torch.linspace(1.0, 0.0, diffusion_steps + 1)
-        alphas = [float(self.model.noise.alpha_t(ts[d]).item()) for d in range(diffusion_steps)]
+        alphas = [float(self.model.noise.alpha_t(ts[d]).item()) for d in range(diffusion_steps + 1)]
 
-        # Deterministic initial uniform-noise block xt_0
+        # Deterministic initial uniform-noise block xt_0 and posterior step RNG (CPU for cross-device parity)
         g_xt = torch.Generator().manual_seed(_make_deterministic_seed("xt0", item_id))
-        xt = torch.randint(0, self.cfg.vocab_size, (1, B_sz), dtype=torch.long, generator=g_xt, device=self.device)
-        frozen = torch.zeros(B_sz, dtype=torch.bool, device=self.device)
+        xt = torch.randint(0, V, (1, B_sz), dtype=torch.long, generator=g_xt).to(self.device)
+        g_anc = torch.Generator().manual_seed(_make_deterministic_seed("anc", item_id))
         latent_cur = None
 
         capture_set = set(capture_steps) if capture_steps is not None else set(range(diffusion_steps))
@@ -644,19 +645,23 @@ class FrozenBasilBF16Harness:
                 if d in capture_set:
                     captures.append(cap)
 
-            # Confidence-based deterministic unmasking/committing (greedy argmax + max prob score)
-            probs = F.softmax(logits_step, dim=-1)
-            conf, drawn = probs.max(dim=-1)
-            open_pos = (~frozen).cpu()
-            n_open = int(open_pos.sum().item())
-            if n_open > 0:
-                steps_left = diffusion_steps - d
-                k_commit = (n_open + steps_left - 1) // steps_left
-                k_commit = min(k_commit, n_open)
-                masked_conf = conf.masked_fill(~open_pos, float("-inf"))
-                picks = torch.topk(masked_conf, k_commit).indices
-                xt[0, picks.to(self.device)] = drawn[picks].to(self.device)
-                frozen[picks.to(self.device)] = True
+            # Official DUO ancestral uniform-state posterior transition (temperature=0.0, greedy_final=True)
+            argmax_tok = logits_step.argmax(dim=-1)  # (B_sz,) CPU long
+            if d == diffusion_steps - 1:
+                xt = argmax_tok.unsqueeze(0).to(self.device)
+            else:
+                at, as_ = alphas[d], alphas[d + 1]
+                xt_cpu = xt[0].cpu()
+                p_xt = (xt_cpu == argmax_tok).to(torch.float64)
+                denom = at * V * p_xt + (1.0 - at)
+                a_ts = at / max(as_, 1e-12)
+                unif_p = ((1.0 - a_ts) * (1.0 - as_) / denom).clamp(0.0, 1.0)
+                keep_p = ((at * V * p_xt + a_ts - at) / denom).clamp(0.0, 1.0)
+                thresh = torch.rand(B_sz, dtype=torch.float64, generator=g_anc)
+                unif_draw = torch.randint(0, V, (B_sz,), generator=g_anc)
+                keep_or_res = torch.where((unif_p + keep_p).clamp(max=1.0) > thresh, xt_cpu, argmax_tok)
+                drawn = torch.where(unif_p > thresh, unif_draw, keep_or_res)
+                xt = drawn.unsqueeze(0).to(self.device)
 
         toks = xt[0].cpu().tolist()
         if self.inf.stop_id in toks:

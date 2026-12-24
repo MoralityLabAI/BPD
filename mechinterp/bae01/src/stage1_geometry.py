@@ -271,6 +271,12 @@ def run_stage1_fork_and_amplification_probes(
         cap: StepCapture = rec["cap"]
         block_index: int = rec["block_index"]
         cache = rec["cache"]
+        if cap.logits.numel() == 0:
+            with harness._autocast_ctx():
+                fn_dev = cap.final_norm_h.unsqueeze(0).to(device=harness.device, dtype=torch.bfloat16)
+                clean_logits = harness.model.output(fn_dev)[0].float().cpu()
+        else:
+            clean_logits = cap.logits
 
         # (A) Same-prompt, same-diffusion-step fork with independent s0_noise draw
         cap_fork = harness.forward_block_instrumented(
@@ -287,7 +293,7 @@ def run_stage1_fork_and_amplification_probes(
             b = cap_fork.core_visits[r].float()
             rel = ((b - a).norm(dim=-1) / a.norm(dim=-1).clamp(min=1e-6)).mean().item()
             fork_visit_rel[f"v{r}"].append(float(rel))
-        fdist = compute_exact_readout_distortion(cap.logits, cap_fork.logits)
+        fdist = compute_exact_readout_distortion(clean_logits, cap_fork.logits)
         fork_logit_linf.append(float(fdist["logit_linf"].mean().item()))
         fork_tv.append(float(fdist["tv_dist"].mean().item()))
         fork_flip.append(float(fdist["top1_flip"].mean().item()))
@@ -316,7 +322,7 @@ def run_stage1_fork_and_amplification_probes(
             }
             for pk, h_pert in pert_map.items():
                 lg_hat, _, _ = harness.replay_from_site(s, h_pert, cap, block_index, cache)
-                d_met = compute_exact_readout_distortion(cap.logits, lg_hat)
+                d_met = compute_exact_readout_distortion(clean_logits, lg_hat)
                 amp_accum[s][pk]["logit_linf"].append(float(d_met["logit_linf"].mean().item()))
                 amp_accum[s][pk]["tv"].append(float(d_met["tv_dist"].mean().item()))
                 amp_accum[s][pk]["kl"].append(float(d_met["kl_clean_to_hat"].mean().item()))
