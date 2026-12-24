@@ -1,0 +1,105 @@
+{
+  "schema_version": "gauge-whir-01-interface-spec/v1",
+  "issued_by": "BPD-PKNT-GAUGE-02",
+  "status": "SPECIFICATION_ONLY_NO_END_TO_END_PROOF_CLAIMS",
+  "field": {
+    "name": "Goldilocks",
+    "prime_expr": "2^64 - 2^32 + 1",
+    "prime_decimal": "18446744069414584321",
+    "extension_degree": 2,
+    "fixed_point_scale_bits": 32,
+    "signed_magnitude_guard_bits": 48
+  },
+  "domain_separators": {
+    "certificate_root": "BPD-PKNT-GAUGE-02/INTRINSIC-CERT/V1",
+    "circuit_commit": "BPD-PKNT-GAUGE-02/CIRCUIT/V1",
+    "metric_commit": "BPD-PKNT-GAUGE-02/METRIC/V1",
+    "gramian_commit": "BPD-PKNT-GAUGE-02/GRAMIAN/V1",
+    "witness_commit": "BPD-PKNT-GAUGE-02/WITNESS/V1"
+  },
+  "allowed_metric_sources": {
+    "1": "input_anchored",
+    "2": "task_covariance",
+    "3": "controllability"
+  },
+  "prohibited_metric_sources": [
+    "unknown",
+    "readout_derived",
+    "gramian_derived",
+    "post_hoc_fitted"
+  ],
+  "public_inputs": [
+    {"name": "circuit_1_blake3", "type": "bytes32"},
+    {"name": "circuit_2_blake3", "type": "bytes32"},
+    {"name": "metric_1_blake3", "type": "bytes32"},
+    {"name": "metric_2_blake3", "type": "bytes32"},
+    {"name": "gramian_1_blake3", "type": "bytes32"},
+    {"name": "gramian_2_blake3", "type": "bytes32"},
+    {"name": "metric_source_id", "type": "u8", "constraint": "in {1, 2, 3}"},
+    {"name": "state_dim", "type": "u16"},
+    {"name": "dark_dim", "type": "u16"},
+    {"name": "horizon_T", "type": "u16"},
+    {"name": "domain_radius_q32", "type": "i64"},
+    {"name": "obs_threshold_q32", "type": "i64"},
+    {"name": "decision_margin_q32", "type": "i64"},
+    {"name": "eig_tol_q32", "type": "i64"},
+    {"name": "claimed_verdict_enum", "type": "u8", "values": {"1": "ACCEPT_INTRINSIC_EXACT", "2": "ACCEPT_INTRINSIC_NONLINEAR", "3": "UNKNOWN"}}
+  ],
+  "private_witness_gadgets": [
+    {
+      "gadget": "state_gauge_invertibility",
+      "witness_fields": ["G[d][d]", "G_inv[d][d]"],
+      "equation": "G * G_inv = S * I_d",
+      "max_degree": 2,
+      "logup_lookups": "signed_range_guard"
+    },
+    {
+      "gadget": "tied_diagonal_consistency",
+      "witness_fields": ["visit_perm[T][m]", "visit_scales[T][m]"],
+      "equation": "copy_eq on tied classes t1 ~_P t2 + LogUp permutation multiset equality",
+      "max_degree": 2,
+      "logup_lookups": "permutation_multiset + activation_sign_or_positivity"
+    },
+    {
+      "gadget": "metric_spd_ldlt",
+      "witness_fields": ["L[d][d] (unit lower tri)", "D[d] (diagonal pivots)", "Y[d][d] = L * diag(D)"],
+      "equation": "M1 = M1^T, Y = L * diag(D), Y * L^T = M1, D[i] >= D_min > 0",
+      "max_degree": 2,
+      "logup_lookups": "strict_positivity_range_check on D[0..d-1]"
+    },
+    {
+      "gadget": "consistent_metric_and_gramian_transport",
+      "witness_fields": ["U_M[d][d] = M2 * G", "U_W[d][d] = W2 * G"],
+      "equation": "|G^T * U_M - M1| <= eps_fp and |G^T * U_W - W1| <= eps_fp",
+      "max_degree": 2,
+      "logup_lookups": "slack_range_check"
+    },
+    {
+      "gadget": "generalized_eigenbasis_cert",
+      "witness_fields": ["V1[r][r]", "Lambda[r] (descending >= 0)"],
+      "equation": "|V1^T * M1_dark * V1 - I_r| <= eps_eig and |W1_dark * V1 - M1_dark * V1 * diag(Lambda)| <= eps_eig",
+      "max_degree": 2,
+      "logup_lookups": "monotonicity_and_residual_range_checks"
+    },
+    {
+      "gadget": "nonlinear_enclosure_and_margin_gate",
+      "witness_fields": ["r_seq[0..k]", "s_seq[0..k]", "R_k_q32", "readout_err_T_q32"],
+      "equation": "r_{j+1} >= L_M * r_j + (1/2) H_M * s_j^2 + eps_quant; ACCEPT requires sqrt(lam_dark) - R_k/rho - eig_tol > obs_threshold AND readout_err_T < decision_margin",
+      "max_degree": 2,
+      "logup_lookups": "strict_inequality_margin_and_threshold_checks"
+    }
+  ],
+  "mandatory_negative_test_vectors": [
+    "neg_inconsistent_metric_transport.json",
+    "neg_wrong_metric_gauge.json",
+    "neg_degenerate_metric_unbounded.json",
+    "neg_circular_metric_from_gramian.json",
+    "neg_fc1_naive_euclidean_ridge.json",
+    "neg_inconsistent_visit_gauge.json",
+    "neg_incomplete_evidence.json",
+    "neg_tampered_commitment.json",
+    "unknown_singular_pencil_nonidentifiable.json",
+    "unknown_nonlinear_enclosure_straddles.json",
+    "unknown_margin_crossing_quantized.json"
+  ]
+}

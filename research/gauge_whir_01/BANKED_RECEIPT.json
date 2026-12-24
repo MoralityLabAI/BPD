@@ -1,0 +1,47 @@
+{
+  "schema_version": "bpd-banked-experiment-receipt/v1",
+  "experiment_id": "GAUGE-WHIR-01",
+  "status": "BANKED_PROTOTYPE_QUALIFIED",
+  "pinned_commit": "b3a2e8bacec7ade36e205012206180fdef679534",
+  "branch": "review/gauge-whir-01",
+  "canonical_benchmark_uri": "https://github.com/MoralityLabAI/BPD/blob/b3a2e8bacec7ade36e205012206180fdef679534/research/gauge_whir_01/results/BENCHMARK_COMPARISON.md",
+  "proof_backend": "Client-Side-Proving/Plonky3@458ef546a251ab4d9d73c453d24a414334786ca0 (p3-whir + p3-blake3 + p3-goldilocks)",
+  "security": {
+    "assumption": "JohnsonBound",
+    "security_bits": 100,
+    "pow_bits": 12,
+    "field": "Goldilocks F_p -> F_{p^2}",
+    "hash": "BLAKE3",
+    "zero_knowledge": false
+  },
+  "headline_concrete_artifacts": {
+    "pknt3_seed0_full_gauge_proof_bytes": 23769,
+    "pknt3_seed0_full_gauge_verify_ms": 1.69,
+    "frozen_fixtures_total": 17,
+    "classical_false_accepts": 0,
+    "classical_false_rejects": 0,
+    "whir_false_accepts": 0,
+    "whir_false_rejects": 0,
+    "conservative_unknown_count": 1,
+    "tamper_tests_rejected": "6/6",
+    "lean_theorems_checked": 25
+  },
+  "proof_semantic_separation": {
+    "boundary_fixtures": [
+      "neg_abelian_sign_cocycle",
+      "neg_nonabelian_scott_cycle"
+    ],
+    "finding": "Accepting an arithmetized Layer-1 R1CS/LogUp relation does NOT establish Layer-2 behavioral assurance or un-arithmetized side-car quotient-lift consistency."
+  },
+  "honest_economic_verdict": {
+    "factored_classical_verify_ms_range": [0.142, 1.071],
+    "whir_logup_verify_ms_range": [1.03, 3.79],
+    "classical_faster_on_small_public_fixtures": true,
+    "value_proposition": "Independent witness-free verification without supplying the full gauge witness; NOT demonstrated latency superiority or zero knowledge on small public fixtures."
+  },
+  "next_qualification": {
+    "experiment_id": "GAUGE-WHIR-02",
+    "contract_source": "BPD-PKNT-GAUGE-02 (research/bpd-pknt-gauge-02 @ 0c948208)",
+    "contract_spec": "research/bpd_pknt_gauge_02/whir_interface_spec.json"
+  }
+}
