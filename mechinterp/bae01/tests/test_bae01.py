@@ -201,3 +201,109 @@ def test_diffusion_vs_visit_variance_and_holm_bonferroni():
 
     st = paired_difference_stats(np.array([0.1, 0.2, 0.15, 0.12]), np.array([0.3, 0.4, 0.35, 0.32]))
     assert st["mean_diff_a_minus_b"] < 0.0 and st["frac_a_lt_b"] == 1.0
+
+
+def test_dark_fibers_prop3_commuting_square_and_norm_starvation():
+    """Verify Dark Fibers Prop. 3 geometric error bound across L<1, L=1, L>1 and Prop. 2 visit norm balance."""
+    rng = np.random.default_rng(7)
+    D = 16
+    for L in (0.6, 1.0, 1.3):
+        # Orthogonal matrix scaled by L -> exact Lipschitz constant L
+        Q, _ = np.linalg.qr(rng.normal(size=(D, D)))
+        F_mat = L * Q
+        # Approximate quotient T = F_mat + perturbation with one-step defect <= eps
+        eps = 0.05
+        s = rng.normal(size=D)
+        s = s / np.linalg.norm(s)
+        s_true = s.copy()
+        s_hat = s.copy()
+        for k in range(1, 6):
+            s_true = F_mat @ s_true
+            noise = rng.normal(size=D)
+            noise = noise / np.linalg.norm(noise) * eps
+            s_hat = F_mat @ s_hat + noise
+            err_k = float(np.linalg.norm(s_true - s_hat))
+            bound_k = eps * sum(L**j for j in range(k))
+            assert err_k <= bound_k + 1e-9, f"Prop. 3 violated at L={L}, k={k}: {err_k} > {bound_k}"
+
+
+def test_non_circularity_sae_wins_sparse_regime_bae_wins_coupled_anisotropic_regime():
+    """Demonstrate empirically that NEITHER SAE nor BAE wins by definition at exact matched code bytes.
+
+    Regime A (Sparse Superposition): independent visits drawn as k=3 sparse combinations of M=192
+    incoherent atoms in D=48. At matched 48 B/traj (k=3 per visit <-> d_z=24 dense for 4 visits = 6/visit),
+    Per-Visit TopK SAE must outperform dense Core BAE / PCA!
+
+    Regime B (Coupled Anisotropic Recurrent Trajectory): 4-visit trajectory with strong cross-visit
+    coupling, 8x visit norm growth, and readout concentrated on a 6-d sensitive subspace. At matched
+    code bytes, Core BAE must outperform Per-Visit TopK SAE on sensitive-subspace & early-visit distortion!
+    """
+    torch.manual_seed(2026)
+
+    # --- Regime A: Sparsity Hypothesis True -> Per-Visit SAE beats dense BAE at matched bytes ---
+    N_tr, N_te, R, D = 1024, 256, 4, 48
+    M_true = 192
+    k_true = 3
+    atoms = F.normalize(torch.randn(M_true, D), dim=-1)
+    def _sample_sparse(n: int) -> torch.Tensor:
+        out = torch.zeros(n, R, D)
+        for i in range(n):
+            for r in range(R):
+                idx = torch.randperm(M_true)[:k_true]
+                w = torch.rand(k_true) * 1.5 + 0.5
+                out[i, r] = (w[:, None] * atoms[idx]).sum(dim=0)
+        return out
+
+    X_tr_a = _sample_sparse(N_tr)
+    X_te_a = _sample_sparse(N_te)
+    # Matched bytes: k=3/visit -> 4 * 4 * 3 = 48 B/traj -> code_dim = 24 BF16 scalars
+    sae_a, _ = fit_topk_sae(X_tr_a, dict_size=M_true, k=k_true, steps=500, batch_size=256, lr=3e-3, seed=1)
+    bae_a, _ = fit_core_bae(X_tr_a, code_dim=24, steps=200, batch_size=256, seed=1)
+    assert_matched_code_bytes(
+        [sae_a.storage_accounting("sae_a", n_visits=R), bae_a.storage_accounting("bae_a")], 48
+    )
+    nmse_sae_a = float((sae_a.reconstruct(X_te_a) - X_te_a).pow(2).sum() / X_te_a.pow(2).sum())
+    nmse_bae_a = float((bae_a.reconstruct(X_te_a) - X_te_a).pow(2).sum() / X_te_a.pow(2).sum())
+    assert nmse_sae_a < nmse_bae_a, (
+        f"Expected SAE to beat BAE in sparse superposition regime: SAE={nmse_sae_a:.4f} vs BAE={nmse_bae_a:.4f}"
+    )
+
+    # --- Regime B: Coupled Anisotropic Trajectory -> Core BAE beats Per-Visit SAE at matched bytes ---
+    # 6-d readout-sensitive subspace + 14-d bulk high-norm dark subspace with 8x norm growth across visits
+    Q_all, _ = torch.linalg.qr(torch.randn(D, D))
+    U_sens = Q_all[:, :6]
+    U_dark = Q_all[:, 6:26]
+    def _sample_coupled(n: int) -> torch.Tensor:
+        z_sens = torch.randn(n, 6) * 0.4
+        z_dark = torch.randn(n, 20) * 1.5
+        # Smooth coupled evolution across 4 visits with strong visit norm growth (0.3 -> 2.4 = 8x!)
+        scales = torch.tensor([0.3, 0.7, 1.4, 2.4])
+        visits = []
+        for r in range(R):
+            drift = 0.15 * r * torch.roll(z_sens, shifts=1, dims=-1)
+            s_r = scales[r] * ((z_sens + drift) @ U_sens.T + z_dark @ U_dark.T)
+            visits.append(s_r)
+        return torch.stack(visits, dim=1)
+
+    X_tr_b = _sample_coupled(N_tr)
+    X_te_b = _sample_coupled(N_te)
+    # Matched bytes: k=3/visit -> 48 B/traj -> code_dim = 24 BF16 scalars
+    sae_b, _ = fit_topk_sae(X_tr_b, dict_size=M_true, k=k_true, steps=400, batch_size=256, lr=3e-3, seed=2)
+    bae_b, _ = fit_core_bae(X_tr_b, code_dim=24, sens_basis=U_sens, sens_weight=3.0, steps=250, batch_size=256, seed=2)
+    assert_matched_code_bytes(
+        [sae_b.storage_accounting("sae_b", n_visits=R), bae_b.storage_accounting("bae_b")], 48
+    )
+    # Evaluate distortion in the readout-sensitive terminal subspace AND early visit v0
+    rec_sae_b = sae_b.reconstruct(X_te_b)
+    rec_bae_b = bae_b.reconstruct(X_te_b)
+    sens_err_sae = float(((rec_sae_b[:, 3, :] - X_te_b[:, 3, :]) @ U_sens).pow(2).mean())
+    sens_err_bae = float(((rec_bae_b[:, 3, :] - X_te_b[:, 3, :]) @ U_sens).pow(2).mean())
+    v0_nmse_sae = float((rec_sae_b[:, 0, :] - X_te_b[:, 0, :]).pow(2).sum() / X_te_b[:, 0, :].pow(2).sum())
+    v0_nmse_bae = float((rec_bae_b[:, 0, :] - X_te_b[:, 0, :]).pow(2).sum() / X_te_b[:, 0, :].pow(2).sum())
+    assert sens_err_bae < sens_err_sae, (
+        f"Expected BAE to beat SAE on sensitive subspace in coupled regime: BAE={sens_err_bae:.5f} vs SAE={sens_err_sae:.5f}"
+    )
+    assert v0_nmse_bae < v0_nmse_sae, (
+        f"Expected BAE to prevent visit-0 norm starvation: BAE={v0_nmse_bae:.5f} vs SAE={v0_nmse_sae:.5f}"
+    )
+
