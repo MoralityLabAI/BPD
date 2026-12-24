@@ -322,6 +322,37 @@ class TestBPDGoodfireInky01(unittest.TestCase):
         self.assertEqual(data["runtime"]["persisted_weight_bytes_on_disk"], 0)
         self.assertEqual(len(data["per_layer"]), 24)
 
+    def test_07_real_26b_live_eval_and_evalmath_invariants(self):
+        rp = THIS_DIR / "real_26b_artifacts" / "real_26b_results.json"
+        self.assertTrue(rp.is_file(), "real_26b_results.json must exist")
+        d = json.loads(rp.read_text(encoding="utf-8"))
+        self.assertEqual(d["evidence_class"], "exact_live_26.4b_official_nvfp4_mxfp8_bf16_stream_eval")
+        self.assertFalse(d["cuda_initialized"])
+        self.assertEqual(d["persistent_model_weights_bytes"], 0)
+        self.assertEqual(d["conf_split_sealed_status"], "STRICTLY_UNOPENED")
+        self.assertEqual(d["mam01_overall_verdict"], "HOLD_CONF_SPLIT_SEALED")
+        self.assertEqual(d["qk_sha256_verified"], "a11dc8f0f66ef98c9e60aaa6fd549e503d0407eb69c5ce6f994f5a7aa8118f80")
+        self.assertEqual(d["stock_header_sha256"], "4b1fa8297cb1a0f6484c707bef69e7f0f81d08325ccf2c5b25b86d528f64acf2")
+        self.assertEqual(len(d["lsa_visit_table_all_48"]), 48)
+        self.assertEqual(len(d["phase2_lsa_cross_pass_multiplexing"]), 12)
+        # Verify 0 all-zero dropout across all 48 visits on official 26.4B
+        self.assertTrue(all(e["q_zero_last_frac"] == 0.0 and e["k_zero_last_frac"] == 0.0 for e in d["lsa_visit_table_all_48"]))
+        # Verify genuine EvalMath v2 outputs (all 7 exit=2 BLOCKED, none schema-error exit=1 or None)
+        em = d["evalmath_98008b65_strict_preflights"]
+        self.assertEqual(len(em), 7)
+        for cid, row in em.items():
+            self.assertIn(row["exit_code"], (0, 2), f"EvalMath error on {cid}")
+            self.assertEqual(row["statistical_gate"], "BLOCKED")
+            self.assertIsNotNone(row["verdict"])
+            self.assertFalse(row["confirmation_authorized"])
+        # Verify cross-campaign bounded drifts in [0, 1]
+        for rep, regions in d["phase2_stability_summary"].items():
+            for rg in ("cal_all48", "dev_all48"):
+                self.assertGreaterEqual(regions[rg]["drift_var"], 0.0)
+                self.assertLessEqual(regions[rg]["drift_var"], 1.0)
+                self.assertGreaterEqual(regions[rg]["drift_flip"], 0.0)
+                self.assertLessEqual(regions[rg]["drift_flip"], 1.0)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
