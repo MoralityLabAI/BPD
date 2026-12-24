@@ -18,10 +18,13 @@ Verifies:
 from __future__ import annotations
 
 import json
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+os.environ.setdefault("CUDA_VISIBLE_DEVICES", "")
 
 import torch
 from safetensors.torch import save_file
@@ -255,6 +258,39 @@ class TestBPDGoodfireInky01(unittest.TestCase):
             self.assertTrue(all(v.qk_mode == "qk_neurons" for v in out_qk.visits))
             self.assertTrue(all(v.q_active_frac is not None and 0.0 <= v.q_active_frac <= 1.0 for v in out_qk.visits))
 
+            # 3. Layer-first variable-length batched streaming parity check (Stock & QK-Neurons!)
+            seqs = [[1, 7, 13, 22, 5, 31, 4], [2, 9, 14, 3], [5, 11, 18, 25, 42, 8, 19, 27, 6]]
+            opt_ids = [0, 3, 7, 15, 31, 59]
+            for label, r_obj in [("stock", runner), ("qk", runner_qk)]:
+                bout = r_obj.forward_batch_layer_first(seqs, option_token_ids=opt_ids, capture_qk=True)
+                self.assertEqual(bout.option_logits.shape, (3, len(opt_ids)))
+                self.assertEqual(bout.resid_post_last.shape, (3, 16, 32))
+                for i, seq in enumerate(seqs):
+                    sout = r_obj.forward(torch.tensor([seq], dtype=torch.long), capture_qk=True)
+                    opt_ref = sout.logits_last[opt_ids]
+                    self.assertLess(float((bout.option_logits[i] - opt_ref).abs().max().item()), 1e-4, f"{label} batch opt_logits mismatch on seq {i}")
+                    probs_ref = torch.softmax(sout.logits_last, dim=-1)
+                    top2_ref = torch.topk(sout.logits_last, 2).values
+                    ent_ref = float((probs_ref * probs_ref.clamp(min=1e-12).log()).sum().item())
+                    self.assertEqual(int(bout.full_top1_ids[i].item()), int(sout.logits_last.argmax().item()))
+                    self.assertAlmostEqual(float(bout.full_top1_prob[i].item()), float(probs_ref.max().item()), places=4)
+                    self.assertAlmostEqual(float(bout.full_margin[i].item()), float((top2_ref[0] - top2_ref[1]).item()), places=4)
+                    self.assertAlmostEqual(float(bout.full_neg_entropy[i].item()), ent_ref, places=4)
+                    # Check per-visit residual trace agreement (within float16 tolerance)
+                    ref_res = torch.stack([v.resid_post_last for v in sout.visits], dim=0)
+                    self.assertLess(float((bout.resid_post_last[i].float() - ref_res).abs().max().item()), 5e-3)
+
+            # 4. Dual Stock + QK shared-expert streaming parity check!
+            dual_st, dual_qk = runner_qk.forward_dual_stock_and_qk_layer_first(seqs, option_token_ids=opt_ids, capture_qk=True)
+            b_st_ref = runner.forward_batch_layer_first(seqs, option_token_ids=opt_ids, capture_qk=True)
+            b_qk_ref = runner_qk.forward_batch_layer_first(seqs, option_token_ids=opt_ids, capture_qk=True)
+            self.assertLess(float((dual_st.option_logits - b_st_ref.option_logits).abs().max().item()), 1e-5)
+            self.assertLess(float((dual_qk.option_logits - b_qk_ref.option_logits).abs().max().item()), 1e-5)
+            self.assertLess(float((dual_st.resid_post_last.float() - b_st_ref.resid_post_last.float()).abs().max().item()), 1e-5)
+            self.assertLess(float((dual_qk.qk_sparse_last.float() - b_qk_ref.qk_sparse_last.float()).abs().max().item()), 1e-5)
+            runner.close()
+            runner_qk.close()
+
     def test_03_splits_custody_disjointness_and_single_token_contract(self):
         sp_dir = THIS_DIR / "splits"
         manifest = json.loads((sp_dir / "SEALED_SPLITS_MANIFEST.json").read_text(encoding="utf-8"))
@@ -352,6 +388,55 @@ class TestBPDGoodfireInky01(unittest.TestCase):
                 self.assertLessEqual(regions[rg]["drift_var"], 1.0)
                 self.assertGreaterEqual(regions[rg]["drift_flip"], 0.0)
                 self.assertLessEqual(regions[rg]["drift_flip"], 1.0)
+
+    def test_08_real_26b_chat0_phase12_invariants(self):
+        rp = THIS_DIR / "real_26b_phase12_artifacts" / "real_26b_phase12_results.json"
+        self.assertTrue(rp.is_file(), "real_26b_phase12_results.json must exist")
+        d = json.loads(rp.read_text(encoding="utf-8"))
+        self.assertEqual(d["evidence_class"], "live_official_26b_phase12_dev_readonly")
+        self.assertTrue(d["protocol_custody"]["use_chat_wrap"])
+        self.assertEqual(d["protocol_custody"]["conf_split_sealed_status"], "STRICTLY_UNOPENED")
+        self.assertFalse(d["protocol_custody"]["unqualified_quantization"])
+        self.assertEqual(d["mam01_overall_verdict"], "HOLD_CONF_SPLIT_SEALED")
+        self.assertEqual(d["phase1_behavioral_and_fidelity"]["stock"]["peak_cuda_mib"], 0.0)
+        self.assertEqual(d["phase1_behavioral_and_fidelity"]["qk_neurons"]["peak_cuda_mib"], 0.0)
+        self.assertEqual(d["phase1_behavioral_and_fidelity"]["stock"]["n_roots"], 80)
+        self.assertEqual(d["phase1_behavioral_and_fidelity"]["qk_neurons"]["n_roots"], 80)
+        self.assertEqual(
+            d["pins"]["checkpoint_provenance"]["base_header_sha256"],
+            "4b1fa8297cb1a0f6484c707bef69e7f0f81d08325ccf2c5b25b86d528f64acf2",
+        )
+        self.assertEqual(
+            d["pins"]["checkpoint_provenance"]["tokenizer_sha256"],
+            "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6",
+        )
+        lsa = d["lsa_48visit_and_d2027_live_telemetry"]
+        self.assertEqual(len(lsa["q_rates_by_visit"]), 48)
+        self.assertEqual(len(lsa["k_rates_by_visit"]), 48)
+        # Verify 0.0% all-zero dropout on real 26.4B QK-Neurons
+        qk_stab = d["phase2_stability_and_bpd_analysis"]["qk_sparse_neurons"]
+        self.assertEqual(qk_stab["mean_all48_zero_vec_frac_a"], 0.0)
+        self.assertEqual(qk_stab["mean_all48_zero_vec_frac_var"], 0.0)
+        self.assertEqual(qk_stab["mean_all48_zero_vec_frac_flip"], 0.0)
+        # Verify bounded drifts in [0, 1] across all representations
+        for rep, sval in d["phase2_stability_and_bpd_analysis"].items():
+            self.assertGreaterEqual(sval["mean_all48_benign_var_drift"], 0.0)
+            self.assertLessEqual(sval["mean_all48_benign_var_drift"], 1.0)
+            self.assertGreaterEqual(sval["mean_all48_semantic_flip_drift"], 0.0)
+            self.assertLessEqual(sval["mean_all48_semantic_flip_drift"], 1.0)
+        # Verify standardized Platt calibrators converged cleanly
+        for arm in ("stock", "qk_neurons"):
+            for pname, pval in d["phase1_selective_reliability_and_calibration"][arm]["predictors"].items():
+                self.assertLess(pval["brier"], 0.35, f"Collapsed calibrator on {arm}.{pname}: Brier={pval['brier']}")
+        # Verify all 7 EvalMath@98008b65 strict preflights (n=80 >= 59)
+        em = d["evalmath_98008b65_strict_preflights"]
+        self.assertEqual(len(em), 7)
+        for row in em:
+            self.assertIn(row["exit_code"], (0, 2), f"EvalMath error on {row['lane']}")
+            self.assertEqual(row["schema"], "EvalMath/mechinterp-power-report/v2")
+            self.assertEqual(row["statistical_gate"], "BLOCKED")
+            self.assertIsNotNone(row["verdict"])
+            self.assertIsNotNone(row["upper_sham_quantile"])
 
 
 if __name__ == "__main__":
