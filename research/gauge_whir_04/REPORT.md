@@ -139,7 +139,8 @@ Verified with `lean -DwarningAsError=true` (`0` warnings, `0` `sorry`, construct
 
 ---
 
-## 8. Preservation of `GAUGE-05` Track & Banking Decision
+## 8. Preservation of `GAUGE-05` Track, Standardization Handoff & Banking Decision
 
 - **Proof-system expansion stops here (`BANK_GAUGE_WHIR_04_AND_STOP_PROOF_SYSTEM_EXPANSION`).** Revisit SNARK/WHIR proof systems only if a future requirement demands *either* (a) proving the neural forward pass itself (verifiable inference) or (b) bandwidth-constrained auditing of `N_cal >= 16,384` post-acquisition calibration sets where raw projected states cannot be shipped.
+- **Reusable Product Artifact (ControlTower & EvalMath Standardization):** The durable artifact from `GAUGE-WHIR-01..04` is the **provenance + D2 sorted-union disjointness contract** (paired with classical replay / Ed25519 receipts and MAM-01 three-axis accounting), not the WHIR proof engine. When standardizing this contract for **ControlTower** and **EvalMath** receipts, keep explicit that **hash witnesses establish exact normalized-example separation, not semantic independence** (near-duplicate paraphrases or shared templates require separate generation-level/semantic audits).
 - **`GAUGE-05` preserved untouched as a separate reliability track:** Its future empirical results can update the measurement qualification contract without rewriting `GAUGE-04` (`4706a6e5`) or `GAUGE-WHIR-04` evidence.
