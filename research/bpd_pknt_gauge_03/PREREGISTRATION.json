@@ -1,0 +1,69 @@
+{
+  "schema_version": "bpd-pknt-gauge-03-preregistration/v1",
+  "experiment_id": "BPD-PKNT-GAUGE-03-LEARNED-METRIC-QUAL",
+  "frozen_before_execution": true,
+  "compute_budget": "0 GPU, 0 QPU, no model steering, no weight edits to existing checkpoints, no private data (CPU only)",
+  "upstream_anchors": {
+    "gauge_01_bpd_frozen": "MoralityLabAI/BPD@a4ceeb5dd5639e7f2fd751b6f4f05304cfa6b88a",
+    "gauge_01_pknt_frozen": "patrickdugan/stego-bench@2bf021f1b6f73db906fa05934c144d2a2e394296",
+    "gauge_02_bpd": "MoralityLabAI/BPD@0c948208545f6224abb8d35f57463b6675ba2a61",
+    "gauge_whir_01_bpd": "MoralityLabAI/BPD@b3a2e8bacec7ade36e205012206180fdef679534",
+    "mature_looped_receipt_source": "MoralityLabAI/BPD@1967a17436faded68522d0dfe4719bdf9fc09db7"
+  },
+  "cohorts_never_pooled": {
+    "cohort_a_pknt3": {
+      "description": "Existing 4 frozen public 44-parameter PKNT III checkpoints (read-only, zero weight edits)",
+      "independent_unit": "pknt3_model_seed",
+      "unit_count": 4,
+      "pooling_policy": "NEVER pooled with Cohort B or Cohort C."
+    },
+    "cohort_b_learned_rnn_gru": {
+      "description": "Separately trained small TanhRNN and GRU checkpoints (d=8) on controlled exact-label 2-bit reversible state-tracking task RevReg2Track",
+      "architectures": [
+        {"name": "tanh_rnn", "hidden_dim": 8, "independent_seeds": 8, "seed_ids": ["rnn_s00", "rnn_s01", "rnn_s02", "rnn_s03", "rnn_s04", "rnn_s05", "rnn_s06", "rnn_s07"]},
+        {"name": "gru", "hidden_dim": 8, "independent_seeds": 8, "seed_ids": ["gru_s00", "gru_s01", "gru_s02", "gru_s03", "gru_s04", "gru_s05", "gru_s06", "gru_s07"]}
+      ],
+      "independent_model_units": 16,
+      "fresh_eval_roots_count": 64,
+      "calibration_roots_count": 128,
+      "train_roots_count": 512,
+      "train_horizons": [4, 6],
+      "eval_horizons": [4, 6, 8, 10],
+      "shifted_horizons": [8, 10],
+      "calibration_policy": "STRICTLY readout-blind frozen calibration split; zero access to readout weights, exact labels, or eval roots.",
+      "pooling_policy": "NEVER pool repeated certificate arms or items within a seed/root as independent experiments; register all uncertainty at independent model-seed (n=16, n=8/arch) or independent root (n=64) level."
+    },
+    "cohort_c_mature_looped_receipt": {
+      "description": "Read-only descriptive replication of committed Nanbeige looped-model receipts (npu_depth_diag_receipt.json, tgr01_receipt.json, phase1b_nanbeige_receipt.json)",
+      "independent_units": {"depth_roots": 11, "sensitivity_roots": 8, "phase1b_roots": 64},
+      "retraining_or_inference": false,
+      "pooling_policy": "Descriptive separate cohort ONLY; NEVER pooled with Cohort A or Cohort B."
+    }
+  },
+  "metric_strategies_compared": [
+    "supported_subspace_exact",
+    "calibrated_unknown_strict",
+    "covariant_regularization_control",
+    "ad_hoc_euclidean_ridge_rejected"
+  ],
+  "uncollapsed_outcomes_required": [
+    "conservative_unknown_rate",
+    "coverage",
+    "false_acceptance_rate_root_and_seed_level",
+    "correct_abstention_rate",
+    "intrinsic_vs_euclidean_gauge_invariance",
+    "predictive_validity_for_exact_state_tracking_correctness",
+    "breakdown_boundary_where_metric_stops_being_informative"
+  ],
+  "evalmath_preflight_contracts": {
+    "seed_level_gauge_and_prediction_unit": "independent_trained_model_seed_n16",
+    "root_level_eval_unit": "fresh_eval_task_root_n64",
+    "alpha": "1/20",
+    "scientific_min_effect": "1/10",
+    "target_effect": "1/4",
+    "measurement_resolution": "1/1000",
+    "sham_quantile": "19/20",
+    "sham_confidence": "19/20",
+    "planned_comparisons": 3
+  }
+}

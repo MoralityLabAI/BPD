@@ -1,0 +1,114 @@
+{
+  "depth_audit_by_loop_n11_roots": {
+    "L=1": {
+      "eucl_cosine_converged_false_positive_roots": 0,
+      "eucl_norm_bounded_false_positive_roots": 11,
+      "n_independent_roots": 11,
+      "n_items": 32,
+      "root_mean_eucl_bounded_heuristic": 1.0,
+      "root_mean_exact_bal": 0.0,
+      "root_mean_exit_cos_adj": null,
+      "root_mean_exit_l2_norm": 27.763,
+      "root_mean_schema_bal": 0.0
+    },
+    "L=2": {
+      "eucl_cosine_converged_false_positive_roots": 0,
+      "eucl_norm_bounded_false_positive_roots": 0,
+      "n_independent_roots": 11,
+      "n_items": 32,
+      "root_mean_eucl_bounded_heuristic": 0.0,
+      "root_mean_exact_bal": 0.590909,
+      "root_mean_exit_cos_adj": 0.07,
+      "root_mean_exit_l2_norm": 199.1758,
+      "root_mean_schema_bal": 1.0
+    },
+    "L=3": {
+      "eucl_cosine_converged_false_positive_roots": 11,
+      "eucl_norm_bounded_false_positive_roots": 0,
+      "n_independent_roots": 11,
+      "n_items": 32,
+      "root_mean_eucl_bounded_heuristic": 0.0,
+      "root_mean_exact_bal": 0.0,
+      "root_mean_exit_cos_adj": 0.7841,
+      "root_mean_exit_l2_norm": 203.3848,
+      "root_mean_schema_bal": 0.0
+    },
+    "L=4": {
+      "eucl_cosine_converged_false_positive_roots": 11,
+      "eucl_norm_bounded_false_positive_roots": 0,
+      "n_independent_roots": 11,
+      "n_items": 32,
+      "root_mean_eucl_bounded_heuristic": 0.0,
+      "root_mean_exact_bal": 0.0,
+      "root_mean_exit_cos_adj": 0.927,
+      "root_mean_exit_l2_norm": 215.5366,
+      "root_mean_schema_bal": 0.0
+    }
+  },
+  "intrinsic_observer_verdict_n11_roots": {
+    "calibrated_unknown_roots": 11,
+    "conservative_unknown_rate": 1.0,
+    "coverage_rate": 0.0,
+    "false_acceptance_cp95_upper": 0.238404,
+    "false_acceptance_roots": 0,
+    "missing_prerequisites_for_gauge_whir_02": [
+      "Readout-blind calibration split hidden-state low-rank covariance sketch Sigma_t = E_t Lambda_t E_t^T per loop visit t",
+      "Local readout and delayed-step Jacobian sketch (C_t, O_{t,k}) in matching coordinates",
+      "Calibration split SHA-256 / BLAKE3 manifest disjoint from evaluation roots",
+      "Finite-radius nonlinear remainder enclosure audit at verified quantization radius"
+    ],
+    "n_independent_roots": 11,
+    "verdict_code": "UNKNOWN_MISSING_CALIBRATION_METRIC_TENSOR"
+  },
+  "model_disclosure": "npu_depth_diag_receipt.json is frozen quantized nanbeige-4.2-3b-npu (Q4_1+Q8_0); phase1b_nanbeige_receipt.json is BF16 A0 SFT. Never conflated.",
+  "phase1b_bf16_a0_descriptive_n64_roots": {
+    "has_calibration_metric_tensor": false,
+    "n_independent_roots": 64,
+    "root_mean_exact_match": 0.861607,
+    "root_median_exact_match": 0.857143
+  },
+  "pooling_disclosure": "Separate descriptive cohort ONLY; NEVER pooled with Cohort A (PKNT III) or Cohort B (trained RNN/GRU).",
+  "read_only_replication": true,
+  "retraining_or_new_inference": false,
+  "schema": "bpd-pknt-gauge-03-cohort-c-mature-descriptive/v1",
+  "sensitivity_tangent_breakdown_n8_roots": {
+    "interpretation": "A locally linear regime has delta(0.05)/(5*delta(0.01)) ~= 1.0. Observed ratio ~0.20 proves severe nonlinear saturation/quantization jumps where tangent linearizations break down; simultaneously g_k < 1 at L=3,4 creates false Euclidean contraction signals on collapsed outputs.",
+    "median_cum_gain_eps01_L4": 338.36,
+    "median_tangent_linearity_ratio_L1": 0.2059,
+    "median_tangent_linearity_ratio_L4": 0.2277,
+    "n_independent_roots": 3,
+    "per_root": [
+      {
+        "apparent_eucl_contraction_at_L3_or_L4": true,
+        "mean_cum_gain_eps01_L4": 338.36,
+        "mean_tangent_linearity_ratio_L1": 0.1975,
+        "mean_tangent_linearity_ratio_L4": 0.2277,
+        "n_items": 3,
+        "root_id": "dev_pilot-root-42001"
+      },
+      {
+        "apparent_eucl_contraction_at_L3_or_L4": true,
+        "mean_cum_gain_eps01_L4": 375.679,
+        "mean_tangent_linearity_ratio_L1": 0.2152,
+        "mean_tangent_linearity_ratio_L4": 0.1913,
+        "n_items": 3,
+        "root_id": "dev_pilot-root-42002"
+      },
+      {
+        "apparent_eucl_contraction_at_L3_or_L4": true,
+        "mean_cum_gain_eps01_L4": 285.762,
+        "mean_tangent_linearity_ratio_L1": 0.2059,
+        "mean_tangent_linearity_ratio_L4": 0.244,
+        "n_items": 2,
+        "root_id": "dev_pilot-root-42003"
+      }
+    ],
+    "roots_with_apparent_eucl_contraction_at_collapsed_L3_L4": 3
+  },
+  "source_commit": "MoralityLabAI/BPD@1967a17436faded68522d0dfe4719bdf9fc09db7",
+  "verified_receipt_sha256": {
+    "npu_depth_diag_receipt.json": "c226653b3f0f54c43b395901bfcc227aefd1c15f965e95ed0c2ecba66ee59cf2",
+    "phase1b_nanbeige_receipt.json": "ef73f3d6207bd46aefc0fe522d0584db8401468ce70505a3f15b79c67b017f8c",
+    "tgr01_receipt.json": "d6170a2bf7e62b1790e589860216078514078de66d501c776d01586a7c261729"
+  }
+}

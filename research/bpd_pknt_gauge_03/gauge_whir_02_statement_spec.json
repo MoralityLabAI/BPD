@@ -1,0 +1,56 @@
+{
+  "schema_version": "gauge-whir-02/statement-contract/v1",
+  "extends_contract": "gauge-whir-01/statement-contract/v1",
+  "predecessor_commit": "b3a2e8bacec7ade36e205012206180fdef679534",
+  "status": "formal_interface_specification_only_zero_end_to_end_proving_claims",
+  "zero_knowledge": false,
+  "domain_tag": "BPD-PKNT-GAUGE-03/GAUGE-WHIR-02/V1",
+  "field_contract": {
+    "base_field": "Goldilocks (p = 2^64 - 2^32 + 1)",
+    "extension_field": "BinomialExtensionField<Goldilocks, 2>",
+    "hash": "BLAKE3-256",
+    "pcs_backend": "p3-whir (SecurityAssumption::JohnsonBound, 100-bit security, non-ZK)",
+    "anti_wraparound_limits": {
+      "max_common_denom": 16777216,
+      "max_abs_scaled_int": 4294967296
+    }
+  },
+  "allowed_metric_sources": [
+    "TASK_COVARIANCE_CONTRAVARIANT",
+    "REACHABILITY_CONTRAVARIANT",
+    "COVARIANT_BLEND_SIGMA_CTRL",
+    "INPUT_ANCHORED"
+  ],
+  "prohibited_metric_sources": [
+    "AD_HOC_EUCLIDEAN_RIDGE",
+    "MOORE_PENROSE_PSEUDOINVERSE",
+    "CIRCULAR_READOUT_OR_GRAMIAN_DERIVED",
+    "EVAL_SPLIT_LEAKED_COVARIANCE"
+  ],
+  "gadgets": [
+    {"id": "G1_state_gauge_invertibility", "degree": 2, "equation": "G_t * G_t^{-1} = I_d"},
+    {"id": "G2_contravariant_visit_metric_transport", "degree": 2, "equation": "Z_t = G_t * Sigma_{1,t}; Z_t * G_t^T = Sigma_{2,t}"},
+    {"id": "G3_supported_subspace_psd_factor", "degree": 2, "equation": "U_t = E_t * Lambda_t; U_t * E_t^T = Sigma_{1,t}; LogUp(Lambda_t > 0)"},
+    {"id": "G4_covariant_regularization_blend", "degree": 2, "equation": "G_t * C_{1,t} * G_t^T = C_{2,t}; Sigma_reg = (1-alpha)*Sigma + alpha*C"},
+    {"id": "G5_schur_dark_fiber_cov", "degree": 2, "equation": "V_t * V_t^{-1} = I_{d_y}; Sigma_{|C} = Sigma - Sigma C^T V_t^{-1} C Sigma; C * Sigma_{|C} = 0"},
+    {"id": "G6_output_space_observability_invariance", "degree": 2, "equation": "O_1 * Sigma_{1,|C} * O_1^T = O_2 * Sigma_{2,|C} * O_2^T"},
+    {"id": "G7_combined_uncertainty_tristate_gate", "degree": 2, "equation": "LogUp range checks for leakage <= tol, sqrt(lam_lo) - R_k/rho > tau, margin - err_total > 0"}
+  ],
+  "mandatory_negative_and_unknown_vectors": [
+    {"id": "neg_circular_metric_from_gramian", "expected_class": "REJECT", "reason": "Metric derived circularly from readout/Gramian"},
+    {"id": "neg_ad_hoc_euclidean_ridge", "expected_class": "REJECT", "reason": "Sigma + eps*I breaks GL_d contravariant transport (FC-1)"},
+    {"id": "neg_fc5_moore_penrose_pseudoinverse", "expected_class": "REJECT", "reason": "(G Sigma G^T)^+ != G^{-T} Sigma^+ G^{-1} for rank-deficient Sigma (FC-5)"},
+    {"id": "neg_readout_leaked_calibration_split", "expected_class": "REJECT", "reason": "calibration_split_blake3 equals eval_split_blake3 or readout_blind_attested=false"},
+    {"id": "neg_inconsistent_metric_transport", "expected_class": "REJECT", "reason": "Sigma_2 != G Sigma_1 G^T"},
+    {"id": "neg_degenerate_metric_unbounded", "expected_class": "REJECT", "reason": "Unbounded observable gain on zero-metric direction"},
+    {"id": "neg_inconsistent_visit_gauge", "expected_class": "REJECT", "reason": "Tied-parameter diagonal consistency broken across visits"},
+    {"id": "neg_tampered_commitment", "expected_class": "REJECT", "reason": "BLAKE3 statement or witness digest mismatch"},
+    {"id": "neg_incomplete_evidence", "expected_class": "REJECT", "reason": "Missing required certificate field"},
+    {"id": "neg_indefinite_metric_factor", "expected_class": "REJECT", "reason": "Negative eigenvalue in claimed PSD factor Lambda_t"},
+    {"id": "unknown_singular_pencil_nonidentifiable", "expected_class": "UNKNOWN", "reason": "ker(M) subseteq ker(W) non-identifiable subspace"},
+    {"id": "unknown_shifted_horizon_unsupported_subspace", "expected_class": "UNKNOWN", "reason": "Test displacement leaks outside calibrated supported subspace im(Sigma_t) (FC-6)"},
+    {"id": "unknown_calibration_or_enclosure_ambiguous", "expected_class": "UNKNOWN", "reason": "Combined finite-sample CI + nonlinear enclosure straddles threshold (FC-2)"},
+    {"id": "unknown_margin_unresolved", "expected_class": "UNKNOWN", "reason": "Propagated readout + calibration error crosses decision margin"},
+    {"id": "unknown_missing_calibration_metric_tensor", "expected_class": "UNKNOWN", "reason": "Scalar-only mature receipt lacks calibration covariance tensor (Cohort C)"}
+  ]
+}
