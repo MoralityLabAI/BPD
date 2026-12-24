@@ -1,0 +1,53 @@
+{
+  "schema_version": "bpd-pknt-gauge-02-preregistration/v1",
+  "experiment_id": "BPD-PKNT-GAUGE-02-INTRINSIC-SYNTH64",
+  "frozen_before_execution": true,
+  "compute_budget": "0 GPU, 0 QPU (deterministic CPU only)",
+  "latency_claim_policy": "Runtime savings are secondary; GAUGE-01 blocked wall-clock latency gate is NOT reopened here.",
+  "independent_unit": "fresh_synthetic_recurrent_circuit_root_gauge02",
+  "independent_roots_count": 64,
+  "root_id_pattern": "GAUGE02-ROOT-000 .. GAUGE02-ROOT-063",
+  "root_seed_derivation": "SHA256('BPD-PKNT-GAUGE-02::ROOT::' + root_id)",
+  "disjoint_from_gauge01_roots": true,
+  "separate_public_model_cohort": {
+    "name": "pinned_public_pknt3_models",
+    "source_commit": "patrickdugan/stego-bench@2bf021f1b6f73db906fa05934c144d2a2e394296",
+    "models": 4,
+    "pooling_policy": "NEVER pooled with synthetic 64-root cohort."
+  },
+  "architecture_strata": {
+    "state_dims": [2, 3, 4, 5],
+    "hidden_dims": [4, 6],
+    "activations": ["linear", "odd_cubic", "tanh"],
+    "horizons": [2, 3]
+  },
+  "matched_arms_per_root": [
+    {"arm": "pos_intrinsic_valid", "category": "certifiable_positive", "expected": "ACCEPT_INTRINSIC_EXACT or ACCEPT_INTRINSIC_NONLINEAR"},
+    {"arm": "ctrl_inconsistent_metric", "category": "negative_control", "expected": "REJECT_INCONSISTENT_METRIC_TRANSPORT"},
+    {"arm": "ctrl_fc1_naive_ridge", "category": "negative_control", "expected": "REJECT_INCONSISTENT_METRIC_TRANSPORT"},
+    {"arm": "ctrl_degenerate_unbounded", "category": "negative_control", "expected": "REJECT_DEGENERATE_METRIC_UNBOUNDED"},
+    {"arm": "ctrl_circular_metric", "category": "negative_control", "expected": "REJECT_CIRCULAR_METRIC"},
+    {"arm": "ctrl_singular_pencil", "category": "uncertain_abstention_control", "expected": "UNKNOWN_NON_IDENTIFIABLE_SUBSPACE"},
+    {"arm": "ctrl_ambiguous_enclosure_or_margin", "category": "uncertain_abstention_control", "expected": "UNKNOWN_ENCLOSURE_AMBIGUOUS or UNKNOWN_MARGIN_UNRESOLVED"}
+  ],
+  "acceptance_criteria_uncollapsed": {
+    "false_acceptance_max": 0,
+    "false_rejection_max": 0,
+    "unknown_on_decidable_arms_max": 0,
+    "unknown_on_uncertain_arms_min_fraction": 1.0,
+    "exact_replay_enclosure_containment_min_fraction": 1.0,
+    "intrinsic_eigenvalue_max_rel_err": 1e-9,
+    "reporting_rule": "Report false acceptance, false rejection, unknown rates (decidable vs uncertain), coverage, enclosure containment, and intrinsic vs Euclidean gauge stability separately. Never collapse into one score."
+  },
+  "evalmath_invariance_preflight_contract": {
+    "metric": "paired_gauge_error_reduction = min(1, rel_err_euclidean) - min(1, rel_err_intrinsic) in [-1, 1]",
+    "sham": "orthogonal_relabelling_eigensolver_repeatability_err",
+    "alpha": "1/20",
+    "scientific_min_effect": "1/5",
+    "target_effect": "1/2",
+    "measurement_resolution": "1/1000",
+    "sham_quantile": "19/20",
+    "sham_confidence": "19/20",
+    "planned_comparisons": 2
+  }
+}
