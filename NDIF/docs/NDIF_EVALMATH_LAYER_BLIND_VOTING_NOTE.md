@@ -70,13 +70,26 @@ On the **exact same single-position `read_pos` traces** of frozen `logit_clean` 
 
 ---
 
-## 5. Evaluation-Design Implications & Provenance
+## 5. Fixed-Schedule Corroboration (`NDIF-P2-05`): Stronger Single-Visit Decoding Still Collides with Layer-Blind Plurality
+
+To verify that this measurement failure is not merely an artifact of visit-schedule tuning, `NDIF-P2-05` (`MoralityLabAI/BPD@7763eb37`, [full report](NDIF_P2_05_BLOCK_STATE_QUALIFICATION_REPORT.md)) **held the visit schedule strictly fixed** at the banked 10 visits (`[20, 24, 29, 32, 35, 36, 39, 41, 43, 44]`) and held the official Phase 2 single-visit interface and 5-option plurality scoring rule unchanged, comparing banked `ilb_core_orth01` (`0 B`) against one prespecified general-purpose block-state-aware decoder, **`coda_self_decode_19`** (`0 B`, transporting `(h, block_states)` through `Inkling-2-Mini`'s own token-local `seq_len = 1` early Coda layers `L18..L19`), across **`464` fresh unique prompts** (`136` `dev` + `328` `confirm`, `0` overlap across all `1,358` prior prompts, `0/2,320` multi-token options).
+
+On one-shot fresh confirmation:
+- **Large, statistically significant gains in readout quality:** `coda_self_decode_19` nearly doubled `DIRECT_FINAL` accuracy (**`31/32 = 96.9%` vs `16/32 = 50.0%`**, discordant `15:0`, $p_{\text{Holm}} = 0.000244$; `direct_arith_add` `1/16 -> 15/16`), lifted `TWO_HOP_SIDF` (**`10/50 = 20.0%` vs `3/50 = 6.0%`**, `7:0`, $p_{\text{Holm}} = 0.0469$), unlocked strictly pre-Coda loop (`v20..v41`) paired top-10 recall across all 7 two-hop families (**`16/70 = 22.9%` vs `0/70 = 0.0%`**, `16:0`, $p_{\text{Holm}} = 0.000122$), and lifted post-confirmation official `submit.py --local` intermediate (`18..41`) recall by **`+31.25 pp`** (`27.50% -> 58.75%`, `22/80 -> 47/80`, `8.0 s` NDIF, `0` errors).
+- **Yet the official contest score did not budge and `SFDI` regressed via tie collapse:** Official practice pass rate remained flat at **`6/10` (`0.6000`)**, and included two-hop `SFDI` moved slightly backward (**`23/50 = 46.0%` vs `25/50 = 50.0%`**, `7:9`, $p_{\text{Holm}} = 0.804$) — driven by `arith_div_add` dropping **`6/10 -> 2/10`** with **`8/10` failures caused by `abstain_tie_unresolved`** precisely because newly unlocked pre-Coda loop votes (`0/10 -> 4/10`, line recall `0.181`) collided with the unweighted layer-blind tie rule.
+- **Unresolved symbolic portability preserved separately:** On excluded diagnostic `state_sym_lookup`, even native single-token early-Coda self-decoding remained **`0/10`** across `SFDI`, `SIDF`, and loop recall — reinforcing that symbolic indirection is a separate single-position readout limitation rather than a voting artifact. Per the preregistered rule, `NDIF-P2-05` issued **`HOLD_RETAIN_BANKED_6_OF_10_CANDIDATE`** (`2/5` floors) and banked `coda_self_decode_19` alongside its negative portability record.
+
+---
+
+## 6. Evaluation-Design Implications & Provenance
 
 1. **Preserve official contest metrics unchanged, and pair them with construct-specific measurement controls:** Whenever a benchmark evaluates models that stage intermediate and final computations across distinct layer visits, reporting a separate visit-indexed measurement control alongside the official layer-blind score immediately separates *aggregator-induced cancellation* from *readout failure*.
-2. **Enforce `MAM-01` anti-compensation floors rather than scalar votes alone:** A single aggregate or layer-blind vote can hide a `0%` intermediate failure behind `75–80%` final-answer recovery (or `0.60` descriptive practice parity).
-3. **Scope null readouts strictly to the tested readout class:** Report null single-position unembedded results as method-specific bounds, reserving information-theoretic or causal claims for explicit intervention or capacity-controlled tests.
+2. **Enforce `MAM-01` anti-compensation floors rather than scalar votes alone:** A single aggregate or layer-blind vote can hide a `0%` intermediate failure behind `75–80%` final-answer recovery (or keep official practice flat at `0.60` while intermediate loop recall jumps `+31.25 pp` and direct-final accuracy jumps `+46.9 pp`).
+3. **Scope null readouts strictly to the tested readout class:** Report null single-position results (both linear block-sphere and single-token early-Coda self-decoding) as method-specific bounds, reserving information-theoretic or causal claims for explicit intervention or capacity-controlled tests.
 
 ### Pinned Provenance Index
+- `NDIF-P2-05` fixed-schedule qualification receipt: `runs/ndif-p2-05/confirm_qualification_receipt.json` (SHA-256 `37cdf3178d68f4f1f6461038189ca551dead29d1287a1ea5319277dfef174c60`, `MoralityLabAI/BPD@7763eb3700be19074be3feaa68d84f8a64558a96`)
+- `NDIF-P2-05` official practice compliance receipt: `runs/ndif-p2-05/coda_self_decode_19_practice_receipt.json` (SHA-256 `88386b74cef1a77bb090be742e00dbd6ea037c720114288ff7878e989712debf`)
 - `NDIF-P2-04` fresh confirmation receipt: `runs/ndif-p2-04-mc/confirm_measurement_control_receipt.json` (SHA-256 `e1c140b2466131a9265c6fc60d48ba82f18618542c127962405a6ca53298536e`, commit `ddf43c2a847efccb2635f3daeef644af41976bb4`)
 - `NDIF-P2-04` dev freeze receipt: `runs/ndif-p2-04-mc/dev_freeze_receipt.json` (SHA-256 `bebe5b4eb69854e0ead5dae2445f86af31ea1359702af8d87f4e543301e4101e`)
 - `NDIF-P2-04` registration & zero-overlap audit: `runs/ndif-p2-04-mc/experiment_registration.json` (SHA-256 `409c8c886adabafbea9618662024c533380df34144221c96d6078138c7897847`)

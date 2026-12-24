@@ -35,7 +35,7 @@
 | **NDIF-P2-02** | [NDIF_P2_02_REPORT.md](docs/NDIF_P2_02_REPORT.md) | `ndif_p2_02/`, `runs/ndif-p2-02/`, `tests/test_ndif_p2_02.py` | Counterbalanced paired dev/confirm study of low-sample learned maps vs weight-free baseline | `HOLD` (`0/28` unseen intermediate recovery by learned maps) |
 | **NDIF-P2-01** | [NDIF_P2_01_REPORT.md](docs/NDIF_P2_01_REPORT.md) | `ndif_p2_01/`, `runs/ndif-p2-01/`, `tests/test_ndif_p2_01.py` | Phase 2 starter reproduction, weight-free `ilb_core_orth01`, counterfactual & block-patch controls | Banked weight-free candidate (`0/16` same-final counterfactual fidelity) |
 
-All receipt, split, source, and report checksums are pinned in [`SHA256SUMS.txt`](SHA256SUMS.txt).
+All receipt, split, source, and report checksums are pinned in [`SHA256SUMS.txt`](SHA256SUMS.txt). Banked zero-weight Phase 2 candidates (`ilb_core_orth01` retained at `6/10` and `coda_self_decode_19` banked with its `HOLD` and negative portability record; further 10-visit schedule tuning paused pending organizer feedback) are indexed in [`BANKED_CANDIDATES.md`](BANKED_CANDIDATES.md).
 
 ---
 
