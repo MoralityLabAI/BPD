@@ -1,0 +1,49 @@
+{
+  "schema_version": "bpd-gauge-05/whir-narrow-reliability-contract/v1",
+  "preserves_and_extends": {
+    "gauge_whir_03_provenance_contract": "MoralityLabAI/BPD@6bcbaba8ce96c5852445cabaa4843ff35c3aefe4",
+    "gauge_04_measurement_contract": "MoralityLabAI/BPD@4706a6e57e8bef353cf41fb02ef2292728d91039",
+    "evalmath_mam_01": "MoralityLabAI/EvalMath@98008b65123f2632f3979849d2bc36db05352c18"
+  },
+  "status": "narrow_measurement_contract_spec_only_zero_new_rust_whir_proving_claims",
+  "zero_knowledge": false,
+  "behavioral_relevance_status": "EXTERNAL_EMPIRICAL_ASSUMPTION_NOT_CERTIFIED_BY_PROOF",
+  "domain_tags": {
+    "statement": "BPD-GAUGE-05/WHIR-NARROW-CONTRACT/V1",
+    "split_item": "BPD-GAUGE-05/SPLIT-ITEM-DIGEST/V1:",
+    "split_set": "BPD-GAUGE-05/SPLIT-SET-ROOT/V1:"
+  },
+  "split_disjointness_mechanism": {
+    "closes_open_gap": "GAUGE-WHIR-03 PROVENANCE_CONTRACT.md Section 5.1 (unequal file hashes do not imply example disjointness)",
+    "method": "Canonical sorted 256-bit BLAKE3 item-digest partition witness enforcing strict monotonicity d_i < d_{i+1} and exact per-partition set-root digests across {gauge04_archive, gauge05_cal, gauge05_dev, gauge05_conf}",
+    "lean_theorem": "BPDGauge05.strictlySorted_cross_partition_disjoint"
+  },
+  "required_clauses": [
+    "whir03_provenance_bound == true",
+    "split_disjointness_witness_verified == true (zero example overlap across all 4 partitions)",
+    "cal_execution_and_decoding_parity_verified == true",
+    "native_schedule_preserved == true && steering_or_weight_edits == false",
+    "zero_knowledge == false",
+    "unconditional_fa_and_conditional_risk_both_reported_with_cp95 == true",
+    "mam01_noncompensatory_gate_respected (Layer-1 invariance NEVER overrides Layer-3 HOLD/BLOCKED)",
+    "unknown_cases_never_coerced_to_accept"
+  ],
+  "mandatory_vectors": [
+    {"id": "pos_hold_honest_with_disjoint_witness", "expected_class": "ACCEPT_HOLD_CONTRACT"},
+    {"id": "pos_promoted_when_all_mam01_floors_met", "expected_class": "ACCEPT_PROMOTED_CONTRACT"},
+    {"id": "unknown_trajectory_out_of_support", "expected_class": "UNKNOWN"},
+    {"id": "unknown_cross_loop_disagreement", "expected_class": "UNKNOWN"},
+    {"id": "unknown_margin_below_cal_floor", "expected_class": "UNKNOWN"},
+    {"id": "unknown_enclosure_exceeds_radius_ceiling", "expected_class": "UNKNOWN"},
+    {"id": "neg_example_overlap_despite_unequal_file_hashes", "expected_class": "REJECT"},
+    {"id": "neg_partition_set_root_tampered", "expected_class": "REJECT"},
+    {"id": "neg_geom_invariance_overriding_reliability_hold", "expected_class": "REJECT"},
+    {"id": "neg_coerced_unknown_to_accept", "expected_class": "REJECT"},
+    {"id": "neg_failed_cal_rope_parity", "expected_class": "REJECT"},
+    {"id": "neg_missing_conditional_risk_cp95", "expected_class": "REJECT"},
+    {"id": "neg_whir03_provenance_unbound", "expected_class": "REJECT"},
+    {"id": "neg_steering_or_weight_edit", "expected_class": "REJECT"},
+    {"id": "neg_zero_knowledge_misclaimed", "expected_class": "REJECT"},
+    {"id": "neg_tampered_statement_blake3", "expected_class": "REJECT"}
+  ]
+}

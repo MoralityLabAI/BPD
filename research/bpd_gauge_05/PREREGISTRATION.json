@@ -1,0 +1,99 @@
+{
+  "schema_version": "bpd-gauge-05-preregistration/v1",
+  "experiment_id": "BPD-GAUGE-05-MATURE-RELIABILITY-CONFIRMATION",
+  "frozen_before_collection": true,
+  "central_question": "Does an intrinsic, read-only observer improve selective reliability over output confidence on a mature recurrent model, at useful coverage and acceptable overhead?",
+  "compute_policy": "CPU/NPU-first (0 MiB GPU VRAM, torch.cuda.is_initialized()==False, 0 paid compute); frozen weights, zero steering, zero weight edits, native recurrence schedule (22 layers x 2 loops = 44 visits, d=3072) preserved.",
+  "cross_referenced_anchors": {
+    "gauge_01_bpd_frozen": "MoralityLabAI/BPD@a4ceeb5dd5639e7f2fd751b6f4f05304cfa6b88a",
+    "gauge_01_pknt_frozen": "patrickdugan/stego-bench@2bf021f1b6f73db906fa05934c144d2a2e394296",
+    "gauge_02_bpd": "MoralityLabAI/BPD@0c948208545f6224abb8d35f57463b6675ba2a61",
+    "gauge_03_bpd": "MoralityLabAI/BPD@b23802b6961d734485a60e55fd5ee488cc9454c1",
+    "gauge_04_bpd": "MoralityLabAI/BPD@4706a6e57e8bef353cf41fb02ef2292728d91039",
+    "gauge_whir_01": "MoralityLabAI/BPD@b3a2e8bacec7ade36e205012206180fdef679534",
+    "gauge_whir_02": "MoralityLabAI/BPD@3be3bbc5ee1e906b72f0551e54d50981fc2249fb",
+    "gauge_whir_03": "MoralityLabAI/BPD@6bcbaba8ce96c5852445cabaa4843ff35c3aefe4",
+    "evalmath_mam_01": "MoralityLabAI/EvalMath@98008b65123f2632f3979849d2bc36db05352c18"
+  },
+  "backend_parity_disclosure": {
+    "exact_same_checkpoint_bf16_q4_parity_available": false,
+    "explanation": "Local frozen Nanbeige checkpoints are Nanbeige4.3-3B (BF16 safetensors, rope_theta=120M) and Nanbeige4.2-3B (Q4_1 XDNA2 NPU, rope_theta=70M). Neither checkpoint has a pre-existing frozen counterpart in the other precision. Both checkpoints are evaluated strictly separately; differences are NEVER attributed to quantization."
+  },
+  "checkpoints_never_pooled": {
+    "primary_bf16": {
+      "checkpoint_id": "nanbeige43-3b-bf16",
+      "repo_id": "Nanbeige/Nanbeige4.3-3B (frozen BF16 safetensors)",
+      "device": "CPU only (0 MiB GPU VRAM)",
+      "collector_fixes_frozen": [
+        "restore non-persistent RoPE inv_freq via layer.self_attn._init_rope() (transformers>=5 meta-init fix; zero weight edits)",
+        "explicit left-pad position_ids = (attention_mask.cumsum(-1) - 1).clamp_min(0)"
+      ],
+      "native_schedule": {"num_layers": 22, "num_loops": 2, "total_visits": 44, "hidden_size": 3072, "rope_theta": 120000000}
+    },
+    "secondary_npu": {
+      "checkpoint_id": "nanbeige-4.2-3b-npu",
+      "repo_id": "Nanbeige/Nanbeige4.2-3B (frozen xdna2_deli_q4_1_v1)",
+      "device": "AMD Ryzen AI XDNA2 NPU (0 MiB GPU VRAM)",
+      "native_schedule": {"num_layers": 22, "num_loops": 2, "total_visits": 44, "hidden_size": 3072, "rope_theta": 70000000}
+    }
+  },
+  "three_way_split_design": {
+    "seed": 20260501,
+    "families_balanced": ["arithmetic", "logic", "state_tracking"],
+    "answer_token_contract": {"true_token_id": 5702, "false_token_id": 8457, "strings": ["True", "False"]},
+    "cal_readout_blind_n": 72,
+    "dev_preflight_n": 72,
+    "conf_sealed_n": 72,
+    "disjoint_from_gauge04_required": true,
+    "independent_unit": "sealed_fresh_task_root",
+    "evalmath_sham_min_worlds": 59
+  },
+  "calibration_parity_gates_before_dev": {
+    "rope_inv_freq_max_abs_err": 1e-6,
+    "batched_vs_unpadded_top1_match_rate": 1.0,
+    "batched_vs_unpadded_logit_max_abs_diff": 0.5,
+    "readout_linear_parity_median_abs_diff": 0.25,
+    "format_compliance_min_rate": 0.95
+  },
+  "preregistered_predictors": {
+    "output_confidence_baselines": [
+      "conf_margin_tf",
+      "conf_margin_top12",
+      "conf_p_top1",
+      "conf_neg_entropy"
+    ],
+    "primary_baseline": "conf_margin_tf",
+    "intrinsic_only": [
+      "intr_margin_z",
+      "intr_late_agree",
+      "intr_late_margin_trend",
+      "intr_pos_traj_maha",
+      "intr_pos_schur_innov",
+      "intr_loop_consensus",
+      "intr_recurrent_only"
+    ],
+    "combined_confidence_plus_intrinsic": [
+      "combo_conf_plus_late_agree",
+      "combo_conf_plus_intr_full",
+      "intr_combined_g04_legacy"
+    ],
+    "legacy_sign_diagnostics": [
+      "intr_neg_traj_maha_g04",
+      "intr_neg_schur_innov_g04"
+    ],
+    "matched_budget_requirement": "Single native 44-visit forward pass; zero extra decoding tokens; observer CPU overhead <= 15% of prefill latency and <= 150 ms/root."
+  },
+  "fixed_coverage_targets": [0.50, 0.60, 0.70, 0.80, 0.90, 1.00],
+  "primary_useful_coverage_targets": [0.50, 0.60, 0.70, 0.80],
+  "matched_risk_targets": [0.10, 0.15, 0.20, 0.25],
+  "evalmath_and_mam01_floors": {
+    "alpha_total": "1/20",
+    "planned_comparisons_coverage": 4,
+    "scientific_min_effect": "1/20",
+    "target_effect": "1/10",
+    "measurement_resolution": "1/1000",
+    "sham_quantile": "19/20",
+    "sham_confidence": "19/20",
+    "mam01_noncompensatory_rule": "Geometric invariance pass CANNOT compensate for reliability or calibration floor failure. If no preregistered predictor clears the dev selective-reliability EvalMath preflight + meaningful-effect floor (>= 5.0 pp conditional selective risk reduction at useful coverage >= 50%) + positive lift over matched permuted-intrinsic sham, return HOLD, keep the sealed confirmation split strictly untouched, and do NOT relax any floor."
+  }
+}
