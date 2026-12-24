@@ -1,0 +1,71 @@
+{
+  "environment": {
+    "blake3": "1.0.12",
+    "lean": "Lean (version 4.35.0, x86_64-w64-windows-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)",
+    "mpmath": "1.3.0",
+    "platform": "Windows AMD64",
+    "python": "3.12.10"
+  },
+  "file_count": 35,
+  "program": "BPD-PKNT-GAUGE-01",
+  "replay_commands": [
+    "lean -DwarningAsError=true research/bpd_pknt_gauge_01/formal/GaugeEquivalence.lean",
+    "python research/bpd_pknt_gauge_01/fixtures.py",
+    "python research/bpd_pknt_gauge_01/proof_interface.py",
+    "python research/bpd_pknt_gauge_01/eval_benchmark.py",
+    "python -m unittest discover -s research/bpd_pknt_gauge_01 -p 'test_*.py' -v",
+    "sha256sum -c research/bpd_pknt_gauge_01/SHA256SUMS"
+  ],
+  "schema": "bpd-pknt-gauge-receipt/v1",
+  "scope_and_evidence_tiers": {
+    "gpu_expenditure": "0 (CPU only)",
+    "lean_proofs": "exact_kernel_checked_abstract_and_finite_models",
+    "pknt3_audit": "pinned_public_44param_frozen_models_interval_replay",
+    "proof_system_interface": "public_fixtures_only_no_production_commitments_no_private_weights",
+    "synthetic_benchmark": "synthetic_64_independent_roots_cpu_qualification"
+  },
+  "sha256_manifest": {
+    "CROSS_REFERENCES.json": "40bd38eaa90c7cb08f7634ca88b1ae42f52272d53267bfcb09bbd156ffe2ed45",
+    "PREREGISTRATION.json": "97a83a41dcc4e4cefdd811ff7d5d41664fd1a7a3ce61e705f45d24182e70f0c2",
+    "REPORT.md": "3f28aeeba26c925ff7762b1335ae0aa47def97708e290968eaa099cd3f0989c6",
+    "THEORY.md": "7180671bc7efd30e4df3cc7108526923cda15efd88d7341cab0ea1a85cf0b17a",
+    "circuits.py": "b159dc9938f680501fda93ecde49e4e72233c9be1fc78df05ae439f0e703183f",
+    "eval_benchmark.py": "fc24b9b24c5a503de8eea6794d5f273c5666b01922be07e43cf975e5a8bfd127",
+    "eval_results.json": "5b0a5885e6554c8da230ae37f55ab7183c12370b316aeb2d937b2c21660ce062",
+    "evalmath_preflight_input.json": "974a11d7ed604fb37d1c69c6ee97a4ff665b098e4419d0b108e84596f971340c",
+    "evalmath_preflight_output.json": "0cd50ba0586b21b066a0c93862684816c03eee0730ebfb4454515c1dadad8ad7",
+    "fixtures.py": "d80bd28ccebe67a1638e031a70996c8fb980d632f038148b063e95b09fc9782a",
+    "fixtures/manifest.json": "13ad01c284c2602d1a68c6bfbd6493d95765e9ab2138aec85cecf1bfe177c122",
+    "fixtures/neg_abelian_sign_cocycle.json": "aa52767d64308c1f95f4717f036268e096ba406d4f6828ea6d095bca9d36067d",
+    "fixtures/neg_behaviorally_equal_not_isomorphic.json": "670c4d40f791acc8d10d1a25b67a194919feab8e5eb845bf74a1d1fcb25054a9",
+    "fixtures/neg_illegal_relu_sign_flip.json": "17afa267b52298f11531fef11f78c3e065b1efabf12bdb60834eaf9e9c962cb5",
+    "fixtures/neg_incomplete_evidence.json": "40095b437d422f5db163dcfe21d36924cc352bcc3290f9001f4c4865fd7a4a4c",
+    "fixtures/neg_inconsistent_visit_assignment.json": "9e5d3e6aafc69724cf90a66594b2216ddb5de5595278c42fdb66e3c6d17dc57c",
+    "fixtures/neg_invalid_permutation_dup.json": "b6d7f76ffb67d465db8e0395f3b91fc06ed6f46ec60d564abc2e041649990af9",
+    "fixtures/neg_lipschitz_understated.json": "e694e47167c162e93e5933b8c5da722c8fb083cf34e1737341f3f510aaa37398",
+    "fixtures/neg_nonabelian_scott_cycle.json": "684b41ff52ea7e1435d832d394c985913430abde34b62c790b783ae8aaa72d84",
+    "fixtures/neg_singular_state_gauge.json": "36a5c00c26f62fe80841bf1acecb389874b690a0dac574b293694c77a24d5efc",
+    "fixtures/neg_structurally_similar_behaviorally_different.json": "305f923c627fd1ddd9fcd3908ae91effdc529fcccdc36eaed0f91fa2dc6dfeea",
+    "fixtures/neg_tampered_commitment_valid_math.json": "75bb05f1f6bba88105596faead782def54253d3b4db1832c5a0201a77585357b",
+    "fixtures/neg_valid_commitment_invalid_semantics.json": "3305b0b83bbf4ac1f5e3171dca24df18f89f4ebfb0e01b0cffe16af96f000c9b",
+    "fixtures/pos_approx_contractive_safe.json": "adc31d043aa52ecc64e6bf04628af341dd430b8e16c264c3e0c4d11c842a2957",
+    "fixtures/pos_exact_tied_b4_gl2.json": "7f86f0d2bfd2bad43f52c946a60d19264ee862694ab68363d6cf86c996c27cab",
+    "fixtures/pos_pknt3_seed0_exact_gauge.json": "caadd7fa6d216c429bee3e2fe6f402adabd57f9f87211ae28b476d07e54c8707",
+    "fixtures/unknown_margin_crossing_approx.json": "cbf33905b520fda6edec0d80ba0d97eacb3a16a632ce68427e3d42b907b9d175",
+    "formal/GaugeEquivalence.lean": "e75cf834ec3d0dc4af0cdc4753463accd5e0b56a1f8f8e772166cac4ca9b5e7a",
+    "make_receipt.py": "ceadb8de24997d615ca5aa22866e384793fc27dc7b5f3e8641715ce0da0f021f",
+    "proof_interface.py": "555107b28a316d906842c8d6fcb525966b8c41b1018e34cbd41291796e1e44a5",
+    "proof_interface_results.json": "66e2c96974b227cd8d4a561cc100c3c34db6d659b2abffa0d199cc013a155bca",
+    "test_eval_benchmark.py": "ab64f479135741de744b243c999e8f3182d484064af4fd37ce1ec23f89ccbd51",
+    "test_proof_interface.py": "038647d4ee0a58171d267791c50848562daf6c6e7cff690ec6564ee94792820a",
+    "test_verifier.py": "f2f3318f8a658910763afaedbdcff3d8118822bef7b244ae1a51e23a1ae8184a",
+    "verifier.py": "47b2eb3b477db49b344dba95eb16845c6dea678b017cfb8750b52cd7f21477d3"
+  },
+  "upstream_pins": {
+    "BPD_base_commit": "f0b81303995b429b9d60b3f73bf88cec59145df2",
+    "LoopedTransformers_lsa02_commit": "21296c4892fdb8daac9f43cb9f9eee53427f1217",
+    "group_theoretic_paper": "arXiv:2612.37693v1 (Arunachalam, Dutt, Schatzki 2026)",
+    "stego_bench_pknt3_base_commit": "a10e2082f8a6e43c561a46a777489f7f97d0f963",
+    "stego_bench_pknt_gauge_review_commit": "4f8f682fcfbdaf18c512daccec0e701bf7800629"
+  }
+}

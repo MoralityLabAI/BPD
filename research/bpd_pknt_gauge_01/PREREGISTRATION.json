@@ -1,0 +1,91 @@
+{
+  "schema_version": "bpd-pknt-gauge-preregistration/v1",
+  "experiment_id": "BPD-PKNT-GAUGE-01-SYNTH64",
+  "frozen_before_execution": true,
+  "gpu_budget": "0 (CPU only, first qualification pass)",
+  "independent_unit": "synthetic_recurrent_circuit_root",
+  "independent_roots_count": 64,
+  "root_id_pattern": "GAUGE01-ROOT-000 .. GAUGE01-ROOT-063",
+  "root_seed_derivation": "SHA256('BPD-PKNT-GAUGE-01::ROOT::' + root_id)",
+  "separate_public_model_cohort": {
+    "name": "pinned_public_pknt3_models",
+    "source_commit": "patrickdugan/stego-bench@a10e2082f8a6e43c561a46a777489f7f97d0f963",
+    "models": 4,
+    "pooling_policy": "NEVER pooled with synthetic 64-root cohort; reported in separate evidence class."
+  },
+  "architecture_strata": {
+    "state_dims": [2, 3, 4, 6],
+    "hidden_dims": [4, 6, 8],
+    "activations": ["odd_cubic", "relu"],
+    "schedule_patterns": ["tied_R2", "tied_R3", "semi_tied_ABAB"],
+    "inputs_per_root_exact_replay": 16
+  },
+  "matched_arms_per_root": [
+    {
+      "arm": "pos_exact_gauge",
+      "category": "certifiable_positive",
+      "expected_verdict": "ACCEPT_EXACT",
+      "description": "Admissible tied gauge transform in G_adm(A) with valid BLAKE3 commitments."
+    },
+    {
+      "arm": "pos_approx_safe",
+      "category": "certifiable_positive",
+      "expected_verdict": "ACCEPT_APPROX",
+      "description": "Contractive circuit under admissible gauge plus small perturbation whose certified propagated readout error strictly clears decision margin."
+    },
+    {
+      "arm": "ctrl_inconsistent_visit",
+      "category": "negative_control",
+      "expected_verdict": "REJECT_DIAGONAL_CONSISTENCY",
+      "description": "Tied visits assigned distinct local permutations (violates ListIso diagonal subgroup)."
+    },
+    {
+      "arm": "ctrl_invalid_symmetry",
+      "category": "negative_control",
+      "expected_verdict": "REJECT_INVALID_SYMMETRY",
+      "description": "Duplicate permutation index (odd_cubic) or illegal negative sign flip (relu)."
+    },
+    {
+      "arm": "ctrl_behavioral_divergence",
+      "category": "negative_control",
+      "expected_verdict": "REJECT_RECONSTRUCTION_MISMATCH",
+      "description": "Structurally similar weights with perturbation violating tolerance and flipping actual replay decisions."
+    },
+    {
+      "arm": "ctrl_margin_ambiguous",
+      "category": "ambiguous_abstention_control",
+      "expected_verdict": "UNKNOWN_MARGIN_UNRESOLVED",
+      "description": "Perturbation within parameter and readout tolerances whose propagated recurrent bound crosses the decision margin; verifier must abstain."
+    },
+    {
+      "arm": "ctrl_incomplete_evidence",
+      "category": "negative_control",
+      "expected_verdict": "REJECT_INCOMPLETE_EVIDENCE",
+      "description": "Missing required inverse state-gauge matrices; fail-closed default rejection."
+    }
+  ],
+  "frozen_tolerances": {
+    "exact_param_tol": "0",
+    "approx_param_tol": "1/64",
+    "approx_readout_tol": "1/2",
+    "state_radius": "4",
+    "input_radius": "1"
+  },
+  "acceptance_criteria_uncollapsed": {
+    "false_acceptance_count_max": 0,
+    "false_rejection_count_max": 0,
+    "unknown_on_decidable_arms_max": 0,
+    "unknown_on_ambiguous_arm_min_fraction": 1.0,
+    "replay_consistency_on_accepted_min_fraction": 1.0,
+    "reporting_rule": "Report false acceptance, false rejection, unknown outcomes, verifier latency, replay latency, and coverage separately per stratum. Never collapse into one scalar score."
+  },
+  "evalmath_preflight_contract": {
+    "alpha": "1/20",
+    "sham_quantile": "19/20",
+    "sham_confidence": "19/20",
+    "latency_metric": "normalized_savings = (t_replay - t_verify) / max(t_replay, t_verify) in [-1, 1]",
+    "scientific_min_effect_latency_savings": "1/4",
+    "target_effect_latency_savings": "1/2",
+    "planned_comparisons": 2
+  }
+}
