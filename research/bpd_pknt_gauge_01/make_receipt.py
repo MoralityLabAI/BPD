@@ -44,7 +44,7 @@ def build_receipt(pknt_review_commit: str = "PENDING_CROSS_PIN") -> dict[str, An
         file_hashes[rel] = h
         sha_lines.append(f"{h}  {rel}")
 
-    (HERE / "SHA256SUMS").write_text("\n".join(sha_lines) + "\n", encoding="utf-8")
+    (HERE / "SHA256SUMS").write_text("\n".join(sha_lines) + "\n", encoding="utf-8", newline="\n")
 
     try:
         import blake3
@@ -99,7 +99,7 @@ def build_receipt(pknt_review_commit: str = "PENDING_CROSS_PIN") -> dict[str, An
         "file_count": len(file_hashes),
         "sha256_manifest": file_hashes,
     }
-    (HERE / "receipt.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    (HERE / "receipt.json").write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return receipt
 
 

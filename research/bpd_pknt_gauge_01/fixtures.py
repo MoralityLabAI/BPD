@@ -443,7 +443,7 @@ def write_fixtures(out_dir: Path) -> dict[str, Any]:
             "certificate": item["certificate"],
         }
         raw = json.dumps(payload, indent=2, sort_keys=True) + "\n"
-        path.write_text(raw, encoding="utf-8")
+        path.write_text(raw, encoding="utf-8", newline="\n")
         res = verify_certificate(item["certificate"])
         manifest["fixtures"][name] = {
             "file": f"{name}.json",
@@ -453,7 +453,7 @@ def write_fixtures(out_dir: Path) -> dict[str, Any]:
             "commitment_all_ok": res["commitment_integrity"].get("all_ok", False),
             "bytes": len(raw.encode("utf-8")),
         }
-    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return manifest
 
 

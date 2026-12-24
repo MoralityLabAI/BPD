@@ -515,7 +515,7 @@ def evaluate_proof_system_interface() -> dict[str, Any]:
 if __name__ == "__main__":
     out = evaluate_proof_system_interface()
     out_path = Path(__file__).resolve().parent / "proof_interface_results.json"
-    out_path.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    out_path.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     print(f"Wrote {out_path} ({out_path.stat().st_size} bytes)")
     print(json.dumps({
         "scaling": out["scaling_projection_public_synthetic"],

@@ -614,6 +614,6 @@ def run_benchmark() -> dict[str, Any]:
 if __name__ == "__main__":
     results = run_benchmark()
     preflight_in = results.pop("evalmath_preflight_input")
-    (HERE / "eval_results.json").write_text(json.dumps(results, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    (HERE / "evalmath_preflight_input.json").write_text(json.dumps(preflight_in, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    (HERE / "eval_results.json").write_text(json.dumps(results, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    (HERE / "evalmath_preflight_input.json").write_text(json.dumps(preflight_in, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(results["uncollapsed_gates"], indent=2, sort_keys=True))
