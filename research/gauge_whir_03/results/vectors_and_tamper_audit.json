@@ -1,0 +1,266 @@
+{
+  "malformed_and_tamper_cases": [
+    {
+      "case_id": "tamper_01_phase_a_proof_bitflip",
+      "detail": "WHIR W1 verify rejected: MerkleProofInvalid { position: 0, reason: \"Extension field Merkle multiproof verification failed\" }",
+      "mutation": "Flip 1 bit in middle of Phase A p3-whir proof bytes",
+      "regime": "REGIME_3_WHIR_PHASE_A",
+      "rejected_fail_closed": true,
+      "verdict": "REJECT_CRYPTO_PROOF_INVALID"
+    },
+    {
+      "case_id": "tamper_02_phase_b_proof_bitflip",
+      "detail": "WHIR W1 verify rejected: MerkleProofInvalid { position: 0, reason: \"Base field Merkle multiproof verification failed\" }",
+      "mutation": "Flip 1 bit in Phase B amortized query p3-whir proof bytes",
+      "regime": "REGIME_3_WHIR_PHASE_B",
+      "rejected_fail_closed": true,
+      "verdict": "REJECT_CRYPTO_PROOF_INVALID"
+    },
+    {
+      "case_id": "tamper_03_truncated_proof",
+      "detail": "bincode deserialize failed: io error: unexpected end of file",
+      "mutation": "Truncate 17 bytes from serialized WHIR proof (header updated)",
+      "regime": "REGIME_3_WHIR_PHASE_B",
+      "rejected_fail_closed": true,
+      "verdict": "REJECT_CRYPTO_PROOF_INVALID"
+    },
+    {
+      "case_id": "tamper_04_trailing_garbage_byte",
+      "detail": "trailing garbage bytes: parsed 76715, got 76716",
+      "mutation": "Append 1 trailing byte 0xAA to valid Phase A WHIR proof",
+      "regime": "REGIME_3_WHIR_PHASE_A",
+      "rejected_fail_closed": true,
+      "verdict": "REJECT_CRYPTO_PROOF_INVALID"
+    },
+    {
+      "case_id": "tamper_05_false_zero_knowledge_claim",
+      "detail": "false zero_knowledge=true claim rejected fail-closed",
+      "mutation": "Set zero_knowledge=true on non-ZK p3-whir receipt",
+      "regime": "REGIME_3_WHIR_PHASE_A",
+      "rejected_fail_closed": true,
+      "verdict": "REJECT_CRYPTO_PROOF_INVALID"
+    },
+    {
+      "case_id": "tamper_06_cross_receipt_splicing",
+      "detail": "cross-receipt splicing blocked: query qualified_metric_blake3 != metric digest",
+      "mutation": "Splice Phase B query onto different visit/model QualifiedMetricArtifact",
+      "regime": "REGIME_3_WHIR_PHASE_B",
+      "rejected_fail_closed": true,
+      "verdict": "REJECT_COMMITMENT_MISMATCH"
+    },
+    {
+      "case_id": "tamper_07_eval_split_leakage",
+      "detail": "deg3 sumcheck failed at round 1; deg2 sumcheck failed at round 0; deg3 sumcheck failed at round 1; deg2 sumcheck failed at round 1; deg2 sumcheck failed at round 0; WHIR W1 verify rejected: Sumcheck(InvalidPowWitness); calibration_split_blake3 must be non-empty and strictly disjoint from eval_split_blake3",
+      "mutation": "Set eval_split_blake3 == calibration_split_blake3 and recompute header digest",
+      "regime": "REGIME_3_WHIR_PHASE_A",
+      "rejected_fail_closed": true,
+      "verdict": "REJECT_CRYPTO_PROOF_INVALID"
+    },
+    {
+      "case_id": "tamper_08_readout_blind_false_signed",
+      "detail": "calibration split is not attested readout-blind",
+      "mutation": "Valid Ed25519 signature over readout_blind_attested=false metric",
+      "regime": "REGIME_2_ED25519",
+      "rejected_fail_closed": true,
+      "verdict": "REJECT_READOUT_LEAKED_CALIBRATION"
+    },
+    {
+      "case_id": "tamper_09_prohibited_ridge_signed",
+      "detail": "ad hoc Euclidean ridge violates GL_d contravariant transport (FC-1)",
+      "mutation": "Valid Ed25519 signature over prohibited AD_HOC_EUCLIDEAN_RIDGE estimator",
+      "regime": "REGIME_2_ED25519",
+      "rejected_fail_closed": true,
+      "verdict": "REJECT_AD_HOC_EUCLIDEAN_RIDGE"
+    },
+    {
+      "case_id": "tamper_10_ed25519_query_payload_tamper",
+      "detail": "Ed25519 query signature verification failed",
+      "mutation": "Inflate lam_out_top_q16 by +1.0 on Ed25519-signed query receipt",
+      "regime": "REGIME_2_ED25519",
+      "rejected_fail_closed": true,
+      "verdict": "REJECT_SIGNATURE_INVALID"
+    }
+  ],
+  "malformed_and_tamper_passed": 10,
+  "malformed_and_tamper_total": 10,
+  "schema": "gauge-whir-03/vectors-and-tamper/v1",
+  "statement_vectors": [
+    {
+      "actual": "ACCEPT_GAUGE_WHIR_02_INTRINSIC",
+      "expected": "ACCEPT_GAUGE_WHIR_02_INTRINSIC",
+      "id": "pos_supported_subspace_rank1_shear",
+      "matched": true,
+      "whir_accept_forge_blocked": null,
+      "whir_phase_b_proved": true,
+      "whir_phase_b_verified": true,
+      "whir_proof_bytes": 38614
+    },
+    {
+      "actual": "ACCEPT_GAUGE_WHIR_02_INTRINSIC",
+      "expected": "ACCEPT_GAUGE_WHIR_02_INTRINSIC",
+      "id": "pos_covariant_blend_full_rank",
+      "matched": true,
+      "whir_accept_forge_blocked": null,
+      "whir_phase_b_proved": true,
+      "whir_phase_b_verified": true,
+      "whir_proof_bytes": 39574
+    },
+    {
+      "actual": "REJECT_CIRCULAR_METRIC",
+      "expected": "REJECT_CIRCULAR_METRIC",
+      "id": "neg_circular_metric_from_gramian",
+      "matched": true,
+      "whir_accept_forge_blocked": null,
+      "whir_phase_b_proved": false,
+      "whir_phase_b_verified": null,
+      "whir_proof_bytes": null
+    },
+    {
+      "actual": "REJECT_AD_HOC_EUCLIDEAN_RIDGE",
+      "expected": "REJECT_AD_HOC_EUCLIDEAN_RIDGE",
+      "id": "neg_ad_hoc_euclidean_ridge",
+      "matched": true,
+      "whir_accept_forge_blocked": null,
+      "whir_phase_b_proved": false,
+      "whir_phase_b_verified": null,
+      "whir_proof_bytes": null
+    },
+    {
+      "actual": "REJECT_MOORE_PENROSE_PSEUDOINVERSE",
+      "expected": "REJECT_MOORE_PENROSE_PSEUDOINVERSE",
+      "id": "neg_fc5_moore_penrose_pseudoinverse",
+      "matched": true,
+      "whir_accept_forge_blocked": null,
+      "whir_phase_b_proved": false,
+      "whir_phase_b_verified": null,
+      "whir_proof_bytes": null
+    },
+    {
+      "actual": "REJECT_READOUT_LEAKED_CALIBRATION",
+      "expected": "REJECT_READOUT_LEAKED_CALIBRATION",
+      "id": "neg_readout_leaked_calibration_split",
+      "matched": true,
+      "whir_accept_forge_blocked": null,
+      "whir_phase_b_proved": false,
+      "whir_phase_b_verified": null,
+      "whir_proof_bytes": null
+    },
+    {
+      "actual": "REJECT_INCONSISTENT_METRIC_TRANSPORT",
+      "expected": "REJECT_INCONSISTENT_METRIC_TRANSPORT",
+      "id": "neg_inconsistent_metric_transport",
+      "matched": true,
+      "whir_accept_forge_blocked": null,
+      "whir_phase_b_proved": false,
+      "whir_phase_b_verified": null,
+      "whir_proof_bytes": null
+    },
+    {
+      "actual": "REJECT_DEGENERATE_METRIC_UNBOUNDED",
+      "expected": "REJECT_DEGENERATE_METRIC_UNBOUNDED",
+      "id": "neg_degenerate_metric_unbounded",
+      "matched": true,
+      "whir_accept_forge_blocked": null,
+      "whir_phase_b_proved": false,
+      "whir_phase_b_verified": null,
+      "whir_proof_bytes": null
+    },
+    {
+      "actual": "REJECT_DIAGONAL_CONSISTENCY",
+      "expected": "REJECT_DIAGONAL_CONSISTENCY",
+      "id": "neg_inconsistent_visit_gauge",
+      "matched": true,
+      "whir_accept_forge_blocked": null,
+      "whir_phase_b_proved": false,
+      "whir_phase_b_verified": null,
+      "whir_proof_bytes": null
+    },
+    {
+      "actual": "REJECT_COMMITMENT_MISMATCH",
+      "expected": "REJECT_COMMITMENT_MISMATCH",
+      "id": "neg_tampered_commitment",
+      "matched": true,
+      "whir_accept_forge_blocked": null,
+      "whir_phase_b_proved": false,
+      "whir_phase_b_verified": null,
+      "whir_proof_bytes": null
+    },
+    {
+      "actual": "REJECT_INCOMPLETE_EVIDENCE",
+      "expected": "REJECT_INCOMPLETE_EVIDENCE",
+      "id": "neg_incomplete_evidence",
+      "matched": true,
+      "whir_accept_forge_blocked": null,
+      "whir_phase_b_proved": false,
+      "whir_phase_b_verified": null,
+      "whir_proof_bytes": null
+    },
+    {
+      "actual": "REJECT_INDEFINITE_METRIC",
+      "expected": "REJECT_INDEFINITE_METRIC",
+      "id": "neg_indefinite_metric_factor",
+      "matched": true,
+      "whir_accept_forge_blocked": null,
+      "whir_phase_b_proved": false,
+      "whir_phase_b_verified": null,
+      "whir_proof_bytes": null
+    },
+    {
+      "actual": "UNKNOWN_NON_IDENTIFIABLE_SUBSPACE",
+      "expected": "UNKNOWN_NON_IDENTIFIABLE_SUBSPACE",
+      "id": "unknown_singular_pencil_nonidentifiable",
+      "matched": true,
+      "whir_accept_forge_blocked": null,
+      "whir_phase_b_proved": false,
+      "whir_phase_b_verified": null,
+      "whir_proof_bytes": null
+    },
+    {
+      "actual": "UNKNOWN_UNSUPPORTED_SUBSPACE",
+      "expected": "UNKNOWN_UNSUPPORTED_SUBSPACE",
+      "id": "unknown_shifted_horizon_unsupported_subspace",
+      "matched": true,
+      "whir_accept_forge_blocked": true,
+      "whir_phase_b_proved": true,
+      "whir_phase_b_verified": true,
+      "whir_proof_bytes": 40022
+    },
+    {
+      "actual": "UNKNOWN_CALIBRATION_OR_ENCLOSURE_AMBIGUOUS",
+      "expected": "UNKNOWN_CALIBRATION_OR_ENCLOSURE_AMBIGUOUS",
+      "id": "unknown_calibration_or_enclosure_ambiguous",
+      "matched": true,
+      "whir_accept_forge_blocked": true,
+      "whir_phase_b_proved": true,
+      "whir_phase_b_verified": true,
+      "whir_proof_bytes": 39958
+    },
+    {
+      "actual": "UNKNOWN_MARGIN_UNRESOLVED",
+      "expected": "UNKNOWN_MARGIN_UNRESOLVED",
+      "id": "unknown_margin_unresolved",
+      "matched": true,
+      "whir_accept_forge_blocked": true,
+      "whir_phase_b_proved": true,
+      "whir_phase_b_verified": true,
+      "whir_proof_bytes": 39958
+    },
+    {
+      "actual": "UNKNOWN_MISSING_CALIBRATION_METRIC_TENSOR",
+      "expected": "UNKNOWN_MISSING_CALIBRATION_METRIC_TENSOR",
+      "id": "unknown_missing_calibration_metric_tensor",
+      "matched": true,
+      "whir_accept_forge_blocked": null,
+      "whir_phase_b_proved": false,
+      "whir_phase_b_verified": null,
+      "whir_proof_bytes": null
+    }
+  ],
+  "statement_vectors_summary": {
+    "accept_forges_blocked": 3,
+    "matched": 17,
+    "total": 17,
+    "whir_proved": 5,
+    "whir_verified": 5
+  }
+}
