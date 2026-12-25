@@ -1,0 +1,179 @@
+{
+  "schema_version": "nb_sphere_energy_01.prospective_nested_loops.v1",
+  "status": "PROPOSAL_FOR_REVIEW_ONLY",
+  "implemented_for_training": false,
+  "training_authorized": false,
+  "base_checkpoint_pin": {
+    "repo_id": "Nanbeige/Nanbeige4.3-3B",
+    "commit": "1839e48bbb22c1991b1b7ff53122a26d981fc82d",
+    "total_params_exact": 4169800704,
+    "non_embedding_params_exact": 3149011968
+  },
+  "epistemological_warning": "Every architecture below modifies model dynamics and/or weights (unlike frozen Arms A-D). None is authorized for training in NB-SPHERE-ENERGY-01. Any future execution requires separate human approval, Stage B frozen-observer qualification, and EvalMath strict preflight passage.",
+  "proposals": [
+    {
+      "proposal_id": "P1_nanbeige_loop_conditioned_coda",
+      "title": "Dory 2.0-Inspired Zero-Init Loop Conditioning + Adaptive-Delta Exit + BPD Meta-Coda",
+      "inspiration_pins": ["dory_2_0_4b", "nanbeige_4_3_3b"],
+      "modifies_model_state": true,
+      "preserves_frozen_step0_equivalence": true,
+      "lsa_8tuple": {
+        "S": ["h", "h_in", "c_loop", "m_coda"],
+        "Phi": [
+          "L_22 (22 shared Nanbeige layers, frozen or LoRA)",
+          "Cond_MLP (sinusoidal (tau_i, kappa) -> d_c=256)",
+          "Adapt_22 (per-layer low-rank loop adapters rank r=64, zero-init)",
+          "Beta_gate (token-channel adaptive-delta exit gate, zero-init for loop>1)",
+          "MetaCoda_2 (2-layer lightweight readout/consistency head)"
+        ],
+        "w": "E_in . ((L_22[c_i] . N . DeltaGate_i)^K) . MetaCoda . H_lm",
+        "input": "h_0 = E_in(x); optional gated re-injection of h_in at loop entry i >= 2",
+        "g": "adapters + Cond_MLP + Beta_gate + MetaCoda only (base L_22 frozen in Stage 1; optional unfreeze in Stage 2)",
+        "sigma": "terminal logits + per-loop auxiliary BPD consistency loss + symbolic verifier reward",
+        "pi": "last_loop KV cache option for K > 2 to bound memory at 1-loop footprint",
+        "rho": "Euclidean Pre-RMSNorm inside L_22 + adaptive-delta loop update s_i = s_{i-1} + beta_i * (r_i - s_{i-1})"
+      },
+      "added_params_spec": {
+        "cond_mlp_hidden": 256,
+        "loop_adapter_rank": 64,
+        "meta_coda_layers": 2,
+        "meta_coda_hidden": 1024,
+        "estimated_added_params": 45027328
+      },
+      "risks_and_failure_modes": [
+        "Loop-conditioning parameters (even zero-init) can overfit small Stagecraft sets without diverse replay (cf. Dory 2.0 10% 1-loop rank override).",
+        "Adaptive-delta gating may collapse to beta_i ~ 0 (identity bypass) unless penalized or depth-distilled."
+      ]
+    },
+    {
+      "proposal_id": "P2a_nanbeige_tangent_spherical_adapters",
+      "title": "Tangent-Space Polar/Spherical Residual Adapters on Frozen Nanbeige (Retrofit Comparator)",
+      "inspiration_pins": ["dory_1_0_4b", "ngpt", "nanbeige_4_3_3b"],
+      "modifies_model_state": true,
+      "preserves_frozen_step0_equivalence": true,
+      "is_true_ngpt_hypersphere": false,
+      "lsa_8tuple": {
+        "S": ["h", "u", "r"],
+        "Phi": [
+          "L_22 (frozen Euclidean Nanbeige layers)",
+          "SphGate_22 (learned per-channel eigen-angle gate alpha_l on tangent space T_u S^{d-1} + separate radial gate gamma_l)"
+        ],
+        "w": "E_in . ((L_22 . TangentSphUpdate . N)^K) . H_lm",
+        "input": "h_0 = E_in(x)",
+        "g": "SphGate_22 only (base L_22 frozen)",
+        "sigma": "terminal logits + rewrite angular stability regularizer (explicitly NOT raw angular contraction)",
+        "pi": "per_loop KV cache",
+        "rho": "Separate tangent-sphere rotation + explicit radial scaling; base weights remain unconstrained Euclidean matrices (NOT nGPT)"
+      },
+      "added_params_spec": {
+        "tangent_adapter_rank": 32,
+        "radial_gate_dim": 3072,
+        "estimated_added_params": 4460544
+      },
+      "risks_and_failure_modes": [
+        "CRITICAL SCIENTIFIC CAVEAT: Retrofitting spherical projections onto a frozen Euclidean model is NOT mathematically equivalent to nGPT/Dory 1.0, because Nanbeige's frozen weight rows do not lie on S^{d-1} and its pre-RMSNorm residual stream carries meaningful radial scale.",
+        "Forcing unit norm between frozen layers without re-training breaks learned RMSNorm scale ratios."
+      ]
+    },
+    {
+      "proposal_id": "P2b_scratch_ngpt_nested_loop",
+      "title": "From-Scratch Intrinsic nGPT Hyperspherical Looped Backbone (Dory 1.0-Class)",
+      "inspiration_pins": ["dory_1_0_4b", "ngpt"],
+      "modifies_model_state": true,
+      "preserves_frozen_step0_equivalence": false,
+      "is_true_ngpt_hypersphere": true,
+      "requires_full_pretraining": true,
+      "lsa_8tuple": {
+        "S": ["u_S (unit sphere S^{d-1})"],
+        "Phi": [
+          "I_blk (unit-norm input layers)",
+          "R_blk (shared unit-norm recurrent layers with sqk, suv, attn_alpha, mlp_alpha)",
+          "O_blk (unit-norm output layers + sz logit scale)"
+        ],
+        "w": "I_blk . (R_blk)^K . O_blk . H_lm",
+        "input": "u_0 = justnorm(E_in(x)); optional normalized input re-injection into R_blk",
+        "g": "full pretraining (all weights unit-normalized after every optimizer step)",
+        "sigma": "next-token CE + elastic loop curriculum K in {1,2,4}",
+        "pi": "last_loop KV cache",
+        "rho": "h <- justnorm(h + |alpha| * (justnorm(block(h)) - h)); weights projected onto S^{d-1} each step"
+      },
+      "added_params_spec": {
+        "reference_scale": "Dory 1.0-4B class (3.975B total params)",
+        "estimated_added_params": 3975229440
+      },
+      "risks_and_failure_modes": [
+        "Requires multi-trillion-token pretraining (e.g. Dory 1.0 used 6T tokens) — completely outside local single-GPU budget.",
+        "BLC-22 already showed frozen Dory 1.0-4B still suffered genre-switch rewrite drift (N4 Drift=0.232) and YES-collapse (NegSp=0.069) despite intrinsic hyperspherical dynamics."
+      ]
+    },
+    {
+      "proposal_id": "P3_nanbeige_ebr_coda_refiner",
+      "title": "EBR-Inspired Compressed Bottleneck Energy Refiner Over Nanbeige Loop Exits",
+      "inspiration_pins": ["ebr", "nanbeige_4_3_3b"],
+      "modifies_model_state": true,
+      "preserves_frozen_step0_equivalence": true,
+      "lsa_8tuple": {
+        "S": ["h", "z_coda (R^{K_slots x d_z})"],
+        "Phi": [
+          "L_22 (frozen Nanbeige core)",
+          "Enc_z (linear projection h_exits -> z_0, d_z=256)",
+          "E_net (2-layer scalar energy transformer E_phi(z; h_ctx), d_z=256, 4 heads)",
+          "Dec_z (zero-init residual projection back to readout/coda head)"
+        ],
+        "w": "((L_22 . N)^2) . Enc_z . ((GradStep_E . SphereRMS)^C)^M . Dec_z . H_lm",
+        "input": "z_0 = Enc_z(h_exit_0, h_exit_1) + noise; context x_ctx = stopgrad(h_exit_1)",
+        "g": "E_net + Enc_z + Dec_z with second-order backprop through last grad_cycles=4 microsteps only",
+        "sigma": "microstep CE + EBR convergence loss on relative move r_t + forward SXM (explore_k=2)",
+        "pi": "z_coda carried across M outer segments, detached between segments",
+        "rho": "z_{t+1} = sphere_rms(rms_norm(z_t) + sigma * eps_t - alpha * grad_z E_phi(z_t; x_ctx))"
+      },
+      "added_params_spec": {
+        "bottleneck_dim": 256,
+        "energy_layers": 2,
+        "energy_heads": 4,
+        "energy_expansion": 4,
+        "inner_microsteps_C": 8,
+        "outer_segments_M": 2,
+        "estimated_added_params": 4523520
+      },
+      "risks_and_failure_modes": [
+        "CRITICAL SCIENTIFIC CAVEAT: EBR (arXiv:2611.08977v1) is validated on fixed-grid algorithmic CSPs (Sudoku, Maze, N-Queens, Graph Coloring), NOT open-vocabulary LLM hidden states.",
+        "Second-order differentiation through attention requires math/fused SDPA backend and multiplies training memory.",
+        "Unconstrained energy minimization can converge to low-energy false attractors (BLC-16 energy-deficit false consistency) unless grounded by external symbolic verifiers and SXM negative modes."
+      ]
+    },
+    {
+      "proposal_id": "P4_bpd_dual_timescale_meta_coda",
+      "title": "Proposed BPD Dual-Timescale Nested Meta-Coda (Outer Constraint Loop Wrapping Inner Nanbeige Loop)",
+      "inspiration_pins": ["nanbeige_4_3_3b", "dory_1_0_4b", "dory_2_0_4b", "ebr"],
+      "modifies_model_state": true,
+      "preserves_frozen_step0_equivalence": true,
+      "lsa_8tuple": {
+        "S": ["h_L (inner 3072-d Nanbeige stream)", "z_H (outer 512-d meta-coda constraint register)", "u_log (spherical coord stats)", "E_log (constraint energy)"],
+        "Phi": [
+          "L_22 (frozen Nanbeige 22-layer core)",
+          "Obs_SE (metric-transported spherical + radial + symbolic-energy encoder)",
+          "M_coda (2-layer outer meta-coda block over z_H with adaptive-delta gate + explicit UNKNOWN abstention head)",
+          "Bridge_HL (zero-init gated cross-timescale feedback z_H -> h_L for K_outer > 1)"
+        ],
+        "w": "E_in . (((L_22 . N)^2 . Obs_SE . M_coda . Bridge_HL)^K_outer) . Readout_Cal",
+        "input": "h_L0 = E_in(x); z_H0 = 0",
+        "g": "M_coda + Obs_SE + Bridge_HL only (L_22 frozen; last outer cycle gradient mask)",
+        "sigma": "calibrated task readout + symbolic Stagecraft transition supervision (RESOLVE/PRESERVE/REINFORCE_WRONG/REGRESS) + rewrite invariance penalty + abstention calibration",
+        "pi": "z_H carried across outer cycles; KV cache reset or last_loop per inner cycle",
+        "rho": "Inner L_22 stays exact Euclidean Pre-RMSNorm; outer z_H updates via adaptive-delta gated by calibrated support certificate"
+      },
+      "added_params_spec": {
+        "outer_coda_dim": 512,
+        "outer_coda_layers": 2,
+        "bridge_rank": 64,
+        "k_outer_default": 2,
+        "estimated_added_params": 8658432
+      },
+      "risks_and_failure_modes": [
+        "Requires passing Stage B frozen-observer qualification (Arms A-D on real Nanbeige 4.3-3B) BEFORE authorizing any outer feedback training.",
+        "Outer loop doubles total forward FLOPs per outer cycle (K_outer=2 -> 2x base cost = 88 effective layers), so cost-per-verified-quad must beat Arm A terminal confidence + Stage 2 symbolic solver."
+      ]
+    }
+  ]
+}

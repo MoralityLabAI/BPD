@@ -1,0 +1,127 @@
+{
+  "schema_version": "nb_sphere_energy_01.vramorama_gpu_manifest.v1",
+  "study_id": "NB-SPHERE-ENERGY-01",
+  "execution_policy": {
+    "execution_authorized": false,
+    "dry_run_only": true,
+    "training_launched_in_this_goal": false,
+    "paid_compute_launched_in_this_goal": false,
+    "note": "Compatibility and scheduling specification only. Do NOT run any command below without explicit Stage B human authorization."
+  },
+  "vramorama_contract": {
+    "binary_lookup": "vramorama (on PATH) or local vramorama release binary",
+    "verified_cli_version": "0.16.1",
+    "ledger_env_override": "VRAMORAMA_HOME",
+    "mandatory_preflight_commands": [
+      "vramorama ps",
+      "vramorama power",
+      "vramorama leases"
+    ],
+    "mandatory_scheduling_rules": [
+      "Always launch local Windows native and WSL2 CUDA jobs via `vramorama run --vram <SIZE> --owner <LABEL> ... -- <CMD>`.",
+      "Always include `--max-commit 92` for commit-charge safety.",
+      "Always include `--guard-power 60 --restart 3` for resumable multi-step inference/eval runs.",
+      "Never use `--detach`, WMI (Win32_Process), or Task Scheduler (preserves wake-lock, Job Object cleanup, and lease tags).",
+      "For WSL2 CUDA workloads (`wsl.exe -d <distro> ...`), pass `--pending-secs 3600` or call `vramorama renew <LEASE>` / `vramorama tag <LEASE> <VMWP_PID>`.",
+      "Never kill another session's GPU processes; queue politely with repeatable `--after <TARGET> --after-quiet 120`."
+    ]
+  },
+  "reference_host_hardware": {
+    "discrete_gpu": "NVIDIA GeForce RTX 5080 Laptop GPU (16,003 MiB VRAM, 80W default / 102W enforced limit)",
+    "host_ram_gib": 47.1,
+    "npu_primary_preference": "AMD Ryzen AI XDNA2 (aie2p, 0 MiB discrete GPU VRAM) — preferred for all frozen Nanbeige & Dory 1.0 inference/observer sweeps; see npu_deli_manifest.json."
+  },
+  "profiles": [
+    {
+      "profile_id": "stage_b_nanbeige43_bf16_frozen_arms_abcd",
+      "purpose": "Prospective Stage B frozen-weight BF16 observation of Arms A-D on Nanbeige/Nanbeige4.3-3B (single shared forward pass captures all 44 visits + 2 exits + logits)",
+      "model_pin": "Nanbeige/Nanbeige4.3-3B@1839e48bbb22c1991b1b7ff53122a26d981fc82d",
+      "precision": "bfloat16",
+      "weights_gib": 7.77,
+      "kv_cache_gib_seq2048_per_loop": 0.34,
+      "observer_capture_and_workspace_gib": 1.05,
+      "estimated_peak_vram_gib": 9.16,
+      "recommended_vram_lease": "11G",
+      "fits_rtx5080_16g": true,
+      "npu_alternative_preferred": true,
+      "vramorama_command_template": [
+        "vramorama", "run",
+        "--vram", "11G",
+        "--owner", "nb-se01-stageb-nb43-bf16",
+        "--max-commit", "92",
+        "--guard-power", "60",
+        "--restart", "3",
+        "--after-quiet", "120",
+        "--",
+        "python", "-u", "research/nb_sphere_energy_01/src/run_tournament.py",
+        "--mode", "stage_b_frozen_bf16",
+        "--checkpoint-dir", "$NANBEIGE43_BF16_DIR"
+      ],
+      "wsl2_command_note": "If executed inside WSL2 CUDA, prepend `--pending-secs 3600` before `--` and wrap python command with `wsl.exe -d <distro> --`."
+    },
+    {
+      "profile_id": "stage_b_dory10_bf16_comparator",
+      "purpose": "Prospective Stage B frozen BF16 comparator run on Dory 1.0-4B (nGPT hypersphere, R=2, last_loop KV)",
+      "model_pin": "nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16@ee517dd388a9b348890ae1e00dacc5eb4d0c750d",
+      "precision": "bfloat16",
+      "weights_gib": 7.40,
+      "kv_cache_gib_seq2048_last_loop": 0.17,
+      "estimated_peak_vram_gib": 8.40,
+      "recommended_vram_lease": "10G",
+      "fits_rtx5080_16g": true,
+      "npu_alternative_preferred": true,
+      "vramorama_command_template": [
+        "vramorama", "run",
+        "--vram", "10G",
+        "--owner", "nb-se01-stageb-dory10-bf16",
+        "--max-commit", "92",
+        "--guard-power", "60",
+        "--restart", "3",
+        "--",
+        "python", "-u", "<stage_b_dory10_collector.py>",
+        "--checkpoint-dir", "$DORY10_BF16_DIR",
+        "--loops", "2",
+        "--kv-mode", "last_loop"
+      ]
+    },
+    {
+      "profile_id": "stage_b_dory20_bf16_comparator",
+      "purpose": "Prospective Stage B frozen BF16 comparator run on Dory 2.0-4B (hybrid GDP + FullAttn, R=4, last_loop KV — no XDNA2 NPU kernel yet)",
+      "model_pin": "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16@d6a003a0790b0bf3b9b03a3b3f9e452b4b50d5be",
+      "precision": "bfloat16",
+      "weights_gib": 7.67,
+      "kv_cache_and_gdp_state_gib_seq2048": 0.06,
+      "estimated_peak_vram_gib": 8.80,
+      "recommended_vram_lease": "11G",
+      "fits_rtx5080_16g": true,
+      "npu_alternative_preferred": false,
+      "npu_gap_reason": "Dory 2.0 Gated DeltaProduct (Householder-3) + sinusoidal loop-conditioning kernels are not yet ported to Dexy-s-NPU-Runners.",
+      "vramorama_command_template": [
+        "vramorama", "run",
+        "--vram", "11G",
+        "--owner", "nb-se01-stageb-dory20-bf16",
+        "--max-commit", "92",
+        "--guard-power", "60",
+        "--restart", "3",
+        "--",
+        "python", "-u", "<stage_b_dory20_collector.py>",
+        "--checkpoint-dir", "$DORY20_BF16_DIR",
+        "--loops", "4",
+        "--kv-mode", "last_loop"
+      ]
+    },
+    {
+      "profile_id": "future_unauthorized_stage1_adapter_train_P1_P2a_P3_P4",
+      "purpose": "FOR REVIEW ONLY — Frozen-base adapter/meta-coda training envelope for Proposals P1/P2a/P3/P4 (strictly unauthorized in NB-SPHERE-ENERGY-01)",
+      "model_pin": "Nanbeige/Nanbeige4.3-3B@1839e48bbb22c1991b1b7ff53122a26d981fc82d",
+      "precision": "bf16_frozen_base_plus_fp32_adapter_opt",
+      "estimated_peak_vram_gib_range": [10.1, 13.4],
+      "recommended_vram_lease": "14G",
+      "fits_rtx5080_16g": true,
+      "full_bf16_adamw_unfrozen_vram_gib": 64.5,
+      "fits_rtx5080_16g_unfrozen_full_train": false,
+      "requires_80g_gpu_for_unfrozen_full_train": true,
+      "authorization_gate": "BLOCKED until Stage B frozen-observer qualification clears MAM-01 & EvalMath strict preflight AND receives explicit human approval."
+    }
+  ]
+}

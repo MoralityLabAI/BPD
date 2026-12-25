@@ -1,0 +1,84 @@
+{
+  "schema_version": "nb_sphere_energy_01.arm_config.v1",
+  "arm_id": "arm_d_combined_meta_coda",
+  "arm_label": "Arm D — Combined Spherical/Energy Observer for Proposed BPD Meta-Coda",
+  "enabled": true,
+  "model_pin_ref": "nanbeige_4_3_3b",
+  "model_commit": "1839e48bbb22c1991b1b7ff53122a26d981fc82d",
+  "comparator_pin_refs": ["dory_1_0_4b", "ngpt", "ebr", "dory_2_0_4b"],
+  "weights_frozen": true,
+  "model_state_mutation": false,
+  "coordinate_reparameterization": "combined_spherical_radial_energy_partial_chart",
+  "coordinate_vs_state_contract": {
+    "modifies_hidden_states": false,
+    "is_trained_meta_coda": false,
+    "note": "Read-only observer prototype of the proposed BPD meta-coda combining calibrated terminal confidence (Arm A), metric-transported spherical + separate radial trajectories (Arm B), and constraint-consistency energy (Arm C) with explicit UNKNOWN abstention out of support. Prospective trainable nested-loop meta-coda architectures are specified separately in prospective_nested_loops.json."
+  },
+  "lsa_schedule_word": "(L_22.N)^2.H_lm.(O_sph || O_eng).O_coda",
+  "lsa_compact_word": "(L_22.N)^2.H_lm.O_coda",
+  "backbone": {
+    "hidden_size": 3072,
+    "num_hidden_layers": 22,
+    "num_loops": 2,
+    "skip_loop_final_norm": false,
+    "rope_theta": 120000000,
+    "kv_cache_mode": "per_loop",
+    "capture_sites": "all_44_layer_visits_plus_2_loop_exits_plus_terminal_logits"
+  },
+  "observer": {
+    "kind": "combined_spherical_energy_bpd_meta_coda_observer",
+    "read_only": true,
+    "write_back_to_residual": false,
+    "inherits_arm_b_spherical_and_radius": true,
+    "inherits_arm_c_constraint_energy": true,
+    "inherits_arm_a_terminal_confidence": true,
+    "partial_chart_abstention": {
+      "enabled": true,
+      "unknown_label": "UNKNOWN",
+      "maha_support_quantile": 0.95,
+      "radial_support_z_max": 3.5,
+      "min_symbolic_extraction_validity": 0.5
+    },
+    "transition_taxonomy": [
+      "RESOLVE",
+      "PRESERVE_VALID",
+      "REINFORCE_WRONG",
+      "REGRESS",
+      "UNKNOWN"
+    ],
+    "fusion_weights_frozen_prior": {
+      "w_terminal_conf": 0.45,
+      "w_symbolic_energy": 0.30,
+      "w_spherical_transition": 0.15,
+      "w_radial_stability": 0.10
+    },
+    "presumes_angular_contraction_implies_correctness": false,
+    "presumes_energy_descent_implies_correctness": false,
+    "mam01_non_compensatory_floors": {
+      "min_selective_risk_gain_pp": 5.0,
+      "min_brier_gain_vs_terminal_conf": 0.01,
+      "must_beat_shuffled_visit_sham": true,
+      "must_beat_permuted_intrinsic_sham": true,
+      "invariance_cannot_override_reliability_hold": true
+    },
+    "calibration_split_policy": "readout_blind_cal_only",
+    "trainable_params": 0
+  },
+  "controls": {
+    "shuffled_visit_control": true,
+    "permuted_intrinsic_sham_control": true,
+    "terminal_confidence_baseline": true,
+    "symbolic_constraint_verifier": true,
+    "coordinate_vs_state_hash_check": true,
+    "out_of_support_unknown_abstention_check": true,
+    "gauge05_null_calibration_hold_check": true
+  },
+  "fixture_defaults": {
+    "hidden_size_fixture": 64,
+    "num_layers_fixture": 4,
+    "num_loops_fixture": 2,
+    "metric_subspace_rank_fixture": 8,
+    "n_predicates": 5,
+    "seed": 2026122504
+  }
+}

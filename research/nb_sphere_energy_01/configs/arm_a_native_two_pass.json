@@ -1,0 +1,56 @@
+{
+  "schema_version": "nb_sphere_energy_01.arm_config.v1",
+  "arm_id": "arm_a_native_two_pass",
+  "arm_label": "Arm A — Native Nanbeige Two-Pass Baseline",
+  "enabled": true,
+  "model_pin_ref": "nanbeige_4_3_3b",
+  "model_commit": "1839e48bbb22c1991b1b7ff53122a26d981fc82d",
+  "weights_frozen": true,
+  "model_state_mutation": false,
+  "coordinate_reparameterization": "none_native_euclidean",
+  "lsa_schedule_word": "((B_0.B_1.B_2.B_3.B_4.B_5.B_6.B_7.B_8.B_9.B_10.B_11.B_12.B_13.B_14.B_15.B_16.B_17.B_18.B_19.B_20.B_21).N)^2.H_lm.O_base",
+  "lsa_compact_word": "(L_22.N)^2.H_lm.O_base",
+  "backbone": {
+    "hidden_size": 3072,
+    "num_hidden_layers": 22,
+    "num_loops": 2,
+    "skip_loop_final_norm": false,
+    "rope_theta": 120000000,
+    "kv_cache_mode": "per_loop",
+    "capture_sites": "loop_exits_and_terminal_logits"
+  },
+  "observer": {
+    "kind": "native_terminal_confidence_and_euclidean_baseline",
+    "read_only": true,
+    "write_back_to_residual": false,
+    "features": [
+      "conf_margin_tf",
+      "conf_margin_top12",
+      "conf_p_top1",
+      "conf_neg_entropy",
+      "output_full_vocab_p1",
+      "output_binary_prob",
+      "euclidean_loop_cosine",
+      "euclidean_exit_norm_ratio",
+      "readout_margin_loop0",
+      "readout_margin_loop1",
+      "schur_dark_revision_z"
+    ],
+    "calibration_split_policy": "readout_blind_cal_only",
+    "support_gate_enabled": false,
+    "trainable_params": 0,
+    "calibration_buffer_scalars": 32
+  },
+  "controls": {
+    "shuffled_visit_control": true,
+    "terminal_confidence_comparator": true,
+    "symbolic_constraint_check": true,
+    "gl_gauge_invariance_audit": true
+  },
+  "fixture_defaults": {
+    "hidden_size_fixture": 64,
+    "num_layers_fixture": 4,
+    "num_loops_fixture": 2,
+    "seed": 2026122501
+  }
+}
