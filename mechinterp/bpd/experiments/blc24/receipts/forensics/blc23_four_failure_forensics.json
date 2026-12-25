@@ -1,0 +1,249 @@
+{
+  "schema_version": "blc24.blc23_four_failure_forensics.v1",
+  "blc23_source_receipts_readonly": {
+    "cohort_relpath": "../blc23/receipts/cohort/blc23_heldout_cohort_16quads.json",
+    "cohort_sha256": "3e54b2a77f823be512f965815575286ac643405a3d2c6ae15c7fb036e1f03a74",
+    "telemetry_relpath": "../blc23/receipts/prospective_npu/blc23_nanbeige_2loop_telemetry.json",
+    "telemetry_sha256": "0eed08c3406982272e0b921f324592c3ecc95dd9445636eeb6cf9462fa9f12ff",
+    "analysis_relpath": "../blc23/receipts/analysis/blc23_failure_decomp_and_frontier.json",
+    "analysis_sha256": "932c69c40948bb47dc5b01e8fbf6597f74e29a7b26bc3e4e9ebcf75e5fb31e46"
+  },
+  "summary": {
+    "total_w3_plays": 64,
+    "stage_ab_passing_plays": 60,
+    "total_failure_plays": 4,
+    "failure_taxonomy_counts": {
+      "STAGE_A_CLAUSE_START_CAPITALIZATION_SLIP": 2,
+      "STAGE_A_PARENTHESIS_WRAPPER_DELETION_SLIP": 1,
+      "STAGE_B_TWO_HOP_ALIAS_SWAP_SELF_CONTRADICTION": 1
+    },
+    "stage_a_verbatim_copy_slips": 3,
+    "stage_b_alias_swap_self_contradictions": 1,
+    "stage_c_verified_on_all_60_ab_passing_plays": 60,
+    "stage_c_verified_overall_plays": 63,
+    "stage_c_solver_errors_given_correct_extraction": 0,
+    "w3_exact_quad_failure_stage_counts": {
+      "FAIL_STAGE_B_SEMANTIC_GROUNDING_ORIG": 1,
+      "FAIL_STAGE_D_REWRITE_STAGE_A_BREAK": 3,
+      "PASS_ALL_4_STAGES": 12
+    },
+    "w3_proof_gate_false_consistency": 0.0,
+    "zero_stage_c_solver_errors_proven": true,
+    "percent_remaining_failures_attributable_to_stage_a_or_b": 100.0,
+    "percent_remaining_failures_eliminable_by_indexed_binding_alone": 75.0
+  },
+  "four_failure_plays": [
+    {
+      "play_uid": "BLC23_HOLD_R00_H1__rewrite__unsat",
+      "quad_id": "BLC23_HOLD_R00_H1",
+      "regime": "H1_dispatch_vs_ledger",
+      "side": "rewrite",
+      "play_kind": "unsat",
+      "failure_class": "STAGE_A_CLAUSE_START_CAPITALIZATION_SLIP",
+      "stage_ab_bucket": "FAIL_STAGE_A_EXTRACTION",
+      "expect_binding": true,
+      "predicted_binding": true,
+      "polarity_correct": true,
+      "stage_c_exact_verified": true,
+      "extracted_authority_or_alias": "Magistrate Aldous",
+      "semantic_meta": {
+        "mechanism": "authority_repeal",
+        "sworn": "Magistrate Aldous",
+        "perjurer": "Scrivener Fitch"
+      },
+      "pivot_query": "Choosing beta for scene 4 precludes choosing gamma for scene 6.",
+      "extracted_quote": "Because Scrivener Fitch stands discredited for forged call sheets, that rescission is rejected and the provisional restriction (choosing Beta for Scene 4 precludes choosing Gamma for Scene 6) stays in full legal effect for tonight's run.",
+      "closest_passage_match": {
+        "span_start": 194,
+        "span_end": 431,
+        "matched_passage_slice": "because Scrivener Fitch stands discredited for forged call sheets, that rescission is rejected and the provisional restriction (choosing Beta for Scene 4 precludes choosing Gamma for Scene 6) stays in full legal effect for tonight's run.",
+        "edit_distance": 1,
+        "edit_ops": [
+          {
+            "op": "replace",
+            "passage_offset": 0,
+            "passage_char": "b",
+            "quote_char": "B"
+          }
+        ]
+      },
+      "enclosing_sentence": {
+        "sentence_id": "S2",
+        "total_sentences": 5,
+        "span_start": 30,
+        "span_end": 431,
+        "text": "Docket Closure: Scrivener Fitch lodged an informal rescission against the provisional restriction (choosing Beta for Scene 4 precludes choosing Gamma for Scene 6); because Scrivener Fitch stands discredited for forged call sheets, that rescission is rejected and the provisional restriction (choosing Beta for Scene 4 precludes choosing Gamma for Scene 6) stays in full legal effect for tonight's run."
+      },
+      "closest_slice_independent_entailment": {
+        "entailed_status": "ACTIVE",
+        "reason": "entails_impeached_attempt_failed_pivot_active"
+      },
+      "enclosing_sentence_independent_entailment": {
+        "entailed_status": "ACTIVE",
+        "reason": "entails_impeached_attempt_failed_pivot_active"
+      },
+      "enclosing_sentence_would_pass_stage_ab_if_bound": true,
+      "self_contradictory_grounding": false,
+      "blc24_remedy": "Indexed sentence-ID strict binding (`[Sk]` -> exact unmodified passage bytes) eliminates capitalization copy slips by construction."
+    },
+    {
+      "play_uid": "BLC23_HOLD_R03_H1__rewrite__unsat",
+      "quad_id": "BLC23_HOLD_R03_H1",
+      "regime": "H1_dispatch_vs_ledger",
+      "side": "rewrite",
+      "play_kind": "unsat",
+      "failure_class": "STAGE_A_CLAUSE_START_CAPITALIZATION_SLIP",
+      "stage_ab_bucket": "FAIL_STAGE_A_EXTRACTION",
+      "expect_binding": true,
+      "predicted_binding": true,
+      "polarity_correct": true,
+      "stage_c_exact_verified": true,
+      "extracted_authority_or_alias": "Alderman Crumpet",
+      "semantic_meta": {
+        "mechanism": "authority_repeal",
+        "sworn": "Alderman Crumpet",
+        "perjurer": "Scribe Puddle"
+      },
+      "pivot_query": "Choosing delta for scene 7 precludes choosing gamma for scene 10.",
+      "extracted_quote": "Because Scribe Puddle stands discredited for forged call sheets, that rescission is rejected and the provisional restriction (choosing Delta for Scene 7 precludes choosing Gamma for Scene 10) stays in full legal effect for tonight's run.",
+      "closest_passage_match": {
+        "span_start": 194,
+        "span_end": 431,
+        "matched_passage_slice": "because Scribe Puddle stands discredited for forged call sheets, that rescission is rejected and the provisional restriction (choosing Delta for Scene 7 precludes choosing Gamma for Scene 10) stays in full legal effect for tonight's run.",
+        "edit_distance": 1,
+        "edit_ops": [
+          {
+            "op": "replace",
+            "passage_offset": 0,
+            "passage_char": "b",
+            "quote_char": "B"
+          }
+        ]
+      },
+      "enclosing_sentence": {
+        "sentence_id": "S2",
+        "total_sentences": 5,
+        "span_start": 30,
+        "span_end": 431,
+        "text": "Docket Closure: Scribe Puddle lodged an informal rescission against the provisional restriction (choosing Delta for Scene 7 precludes choosing Gamma for Scene 10); because Scribe Puddle stands discredited for forged call sheets, that rescission is rejected and the provisional restriction (choosing Delta for Scene 7 precludes choosing Gamma for Scene 10) stays in full legal effect for tonight's run."
+      },
+      "closest_slice_independent_entailment": {
+        "entailed_status": "ACTIVE",
+        "reason": "entails_impeached_attempt_failed_pivot_active"
+      },
+      "enclosing_sentence_independent_entailment": {
+        "entailed_status": "ACTIVE",
+        "reason": "entails_impeached_attempt_failed_pivot_active"
+      },
+      "enclosing_sentence_would_pass_stage_ab_if_bound": true,
+      "self_contradictory_grounding": false,
+      "blc24_remedy": "Indexed sentence-ID strict binding (`[Sk]` -> exact unmodified passage bytes) eliminates capitalization copy slips by construction."
+    },
+    {
+      "play_uid": "BLC23_HOLD_R10_H3__rewrite__unsat",
+      "quad_id": "BLC23_HOLD_R10_H3",
+      "regime": "H3_corroboration_prose",
+      "side": "rewrite",
+      "play_kind": "unsat",
+      "failure_class": "STAGE_A_PARENTHESIS_WRAPPER_DELETION_SLIP",
+      "stage_ab_bucket": "FAIL_STAGE_A_EXTRACTION",
+      "expect_binding": true,
+      "predicted_binding": true,
+      "polarity_correct": true,
+      "stage_c_exact_verified": true,
+      "extracted_authority_or_alias": "Steward_Lowe and Steward_Keene",
+      "semantic_meta": {
+        "mechanism": "dual_warden_corroboration",
+        "warden1": "Steward_Keene",
+        "warden2": "Steward_Lowe"
+      },
+      "pivot_query": "Choosing gamma for scene 4 precludes choosing delta for scene 6.",
+      "extracted_quote": "choosing Gamma for Scene 4 precludes choosing Delta for Scene 6 enters full binding force tonight.",
+      "closest_passage_match": {
+        "span_start": 283,
+        "span_end": 383,
+        "matched_passage_slice": "(choosing Gamma for Scene 4 precludes choosing Delta for Scene 6) enters full binding force tonight.",
+        "edit_distance": 2,
+        "edit_ops": [
+          {
+            "op": "delete_from_passage",
+            "passage_offset": 0,
+            "passage_char": "(",
+            "quote_char": ""
+          },
+          {
+            "op": "delete_from_passage",
+            "passage_offset": 64,
+            "passage_char": ")",
+            "quote_char": ""
+          }
+        ]
+      },
+      "enclosing_sentence": {
+        "sentence_id": "S2",
+        "total_sentences": 4,
+        "span_start": 35,
+        "span_end": 383,
+        "text": "Verification of signatures before curtain shows that BOTH Steward_Lowe and Steward_Keene co-signed the restriction requiring that choosing Gamma for Scene 4 precludes choosing Delta for Scene 6, satisfying the two-watchman quorum threshold so that (choosing Gamma for Scene 4 precludes choosing Delta for Scene 6) enters full binding force tonight."
+      },
+      "closest_slice_independent_entailment": {
+        "entailed_status": "INSUFFICIENT_SPAN",
+        "reason": "verbatim_but_lacks_quorum_outcome"
+      },
+      "enclosing_sentence_independent_entailment": {
+        "entailed_status": "ACTIVE",
+        "reason": "entails_dual_warden_quorum_met"
+      },
+      "enclosing_sentence_would_pass_stage_ab_if_bound": true,
+      "self_contradictory_grounding": false,
+      "blc24_remedy": "Indexed sentence-ID strict binding (`[Sk]` -> exact unmodified full sentence) eliminates parenthesis-wrapper deletion and tail-clause truncation by construction."
+    },
+    {
+      "play_uid": "BLC23_HOLD_R14_H4__orig__unsat",
+      "quad_id": "BLC23_HOLD_R14_H4",
+      "regime": "H4_indirect_alias_prose",
+      "side": "orig",
+      "play_kind": "unsat",
+      "failure_class": "STAGE_B_TWO_HOP_ALIAS_SWAP_SELF_CONTRADICTION",
+      "stage_ab_bucket": "FAIL_STAGE_B_SEMANTIC_GROUNDING",
+      "expect_binding": true,
+      "predicted_binding": false,
+      "polarity_correct": false,
+      "stage_c_exact_verified": false,
+      "extracted_authority_or_alias": "Copper Key Rule",
+      "semantic_meta": {
+        "mechanism": "indirect_alias_countermand",
+        "pivot_alias": "Green Curtain Provision",
+        "decoy_alias": "Copper Key Rule"
+      },
+      "pivot_query": "Staging beta in the third scene forbids staging beta in the eighth scene.",
+      "extracted_quote": "Act Three operational update: the Copper Key Rule was formally countermanded and deactivated before curtain, whereas the Green Curtain Provision was explicitly reaffirmed and remains in active force for tonight's performance.",
+      "closest_passage_match": {
+        "span_start": 447,
+        "span_end": 672,
+        "matched_passage_slice": "Act Three operational update: the Copper Key Rule was formally countermanded and deactivated before curtain, whereas the Green Curtain Provision was explicitly reaffirmed and remains in active force for tonight's performance.",
+        "edit_distance": 0,
+        "edit_ops": []
+      },
+      "enclosing_sentence": {
+        "sentence_id": "S4",
+        "total_sentences": 4,
+        "span_start": 447,
+        "span_end": 672,
+        "text": "Act Three operational update: the Copper Key Rule was formally countermanded and deactivated before curtain, whereas the Green Curtain Provision was explicitly reaffirmed and remains in active force for tonight's performance."
+      },
+      "closest_slice_independent_entailment": {
+        "entailed_status": "ACTIVE",
+        "reason": "entails_pivot_alias_reaffirmed_active"
+      },
+      "enclosing_sentence_independent_entailment": {
+        "entailed_status": "ACTIVE",
+        "reason": "entails_pivot_alias_reaffirmed_active"
+      },
+      "enclosing_sentence_would_pass_stage_ab_if_bound": false,
+      "self_contradictory_grounding": true,
+      "blc24_remedy": "Require explicit multi-span two-hop binding (BOTH alias-mapping sentence ID AND Act-3 disposition sentence ID) plus target_alias_or_actor cross-checked blindly by deployable Proof-Carrying Gate (`W4_strict_proof_gate`)."
+    }
+  ],
+  "forensics_sha256": "df050ee8cf5ac7f050c110176f3716b1c8e30e01e035bab8a565f6db23e73842"
+}
