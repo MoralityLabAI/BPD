@@ -1,0 +1,255 @@
+{
+  "cal_domain_error_priors": {
+    "arithmetic": 0.125,
+    "logic": 0.9375,
+    "storyworld": 0.625
+  },
+  "domain_only_shortcut_seen": {
+    "auprc": 0.752894,
+    "aurc": 0.272743,
+    "auroc": 0.814815,
+    "brier": 0.171441,
+    "ece_10bin": 0.0625,
+    "error_rate": 0.5,
+    "max_cov_at_10pct_risk": 0.208333,
+    "max_cov_at_15pct_risk": 0.333333,
+    "nll": 0.532261,
+    "risk_at_100pct": 0.5,
+    "risk_at_50pct": 0.277778,
+    "risk_at_60pct": 0.318182,
+    "risk_at_80pct": 0.431034
+  },
+  "domain_only_shortcut_unseen": {
+    "auprc": 0.890278,
+    "aurc": 0.245271,
+    "auroc": 0.907722,
+    "brier": 0.126302,
+    "ece_10bin": 0.118056,
+    "error_rate": 0.486111,
+    "max_cov_at_10pct_risk": 0.361111,
+    "max_cov_at_15pct_risk": 0.388889,
+    "nll": 0.383166,
+    "risk_at_100pct": 0.486111,
+    "risk_at_50pct": 0.166667,
+    "risk_at_60pct": 0.25,
+    "risk_at_80pct": 0.362069
+  },
+  "note": "Post-hoc dev diagnostic (strictly cal_96/dev only; confirmation remains SEALED) auditing domain-difficulty shortcut and lexical surface cues.",
+  "per_family_oracle_shared_readout": {
+    "diff_t16": {
+      "z1_bit": {
+        "A1_arith_two_step": 0.5,
+        "A2_arith_affine_shift": 0.5417,
+        "L1_logic_chain": 0.625,
+        "L2_logic_implication_mux": 0.5417,
+        "S1_storyworld_relay": 0.5833,
+        "S2_storyworld_vault": 0.375
+      },
+      "z2_bit": {
+        "A1_arith_two_step": 0.625,
+        "A2_arith_affine_shift": 0.5833,
+        "L1_logic_chain": 0.4167,
+        "L2_logic_implication_mux": 0.5,
+        "S1_storyworld_relay": 0.75,
+        "S2_storyworld_vault": 0.5
+      },
+      "z_xor_bit": {
+        "A1_arith_two_step": 0.4167,
+        "A2_arith_affine_shift": 0.5,
+        "L1_logic_chain": 0.4583,
+        "L2_logic_implication_mux": 0.5417,
+        "S1_storyworld_relay": 0.5,
+        "S2_storyworld_vault": 0.4167
+      }
+    },
+    "prefill_mean": {
+      "z1_bit": {
+        "A1_arith_two_step": 0.625,
+        "A2_arith_affine_shift": 0.5,
+        "L1_logic_chain": 0.5833,
+        "L2_logic_implication_mux": 0.4167,
+        "S1_storyworld_relay": 1.0,
+        "S2_storyworld_vault": 0.5
+      },
+      "z2_bit": {
+        "A1_arith_two_step": 0.5417,
+        "A2_arith_affine_shift": 0.5,
+        "L1_logic_chain": 0.4583,
+        "L2_logic_implication_mux": 0.5,
+        "S1_storyworld_relay": 1.0,
+        "S2_storyworld_vault": 0.5
+      },
+      "z_xor_bit": {
+        "A1_arith_two_step": 0.75,
+        "A2_arith_affine_shift": 0.5417,
+        "L1_logic_chain": 0.5417,
+        "L2_logic_implication_mux": 0.5,
+        "S1_storyworld_relay": 0.7083,
+        "S2_storyworld_vault": 0.5
+      }
+    }
+  },
+  "schema": "NIETZSCHE-KEY-01-DIAGNOSTIC-CONFOUND-AUDIT/v1",
+  "within_family_behavioral_diff_t16": {
+    "dev_seen_72": {
+      "A1_arith_two_step": {
+        "arms": {
+          "bae_1bit_k16": {
+            "auroc": 0.9365,
+            "brier": 0.0759
+          },
+          "bae_lin_k16": {
+            "auroc": 0.9524,
+            "brier": 0.074
+          },
+          "domain_prior": {
+            "auroc": 0.5,
+            "brier": 0.1094
+          },
+          "output_conf": {
+            "auroc": 0.9524,
+            "brier": 0.0434
+          },
+          "shared_readout": {
+            "auroc": 0.9524,
+            "brier": 0.0561
+          }
+        },
+        "err_rate": 0.125,
+        "n": 24
+      },
+      "L1_logic_chain": {
+        "arms": {
+          "bae_1bit_k16": {
+            "auroc": 0.8875,
+            "brier": 0.113
+          },
+          "bae_lin_k16": {
+            "auroc": 0.7,
+            "brier": 0.13
+          },
+          "domain_prior": {
+            "auroc": 0.5,
+            "brier": 0.1497
+          },
+          "output_conf": {
+            "auroc": 1.0,
+            "brier": 0.0487
+          },
+          "shared_readout": {
+            "auroc": 0.7125,
+            "brier": 0.1072
+          }
+        },
+        "err_rate": 0.8333,
+        "n": 24
+      },
+      "S1_storyworld_relay": {
+        "arms": {
+          "bae_1bit_k16": {
+            "auroc": 0.7692,
+            "brier": 0.2073
+          },
+          "bae_lin_k16": {
+            "auroc": 0.7203,
+            "brier": 0.2288
+          },
+          "domain_prior": {
+            "auroc": 0.5,
+            "brier": 0.2552
+          },
+          "output_conf": {
+            "auroc": 0.4196,
+            "brier": 0.334
+          },
+          "shared_readout": {
+            "auroc": 0.7413,
+            "brier": 0.1819
+          }
+        },
+        "err_rate": 0.5417,
+        "n": 24
+      }
+    },
+    "dev_unseen_72": {
+      "A2_arith_affine_shift": {
+        "arms": {
+          "bae_1bit_k16": {
+            "auroc": 1.0,
+            "brier": 0.0327
+          },
+          "bae_lin_k16": {
+            "auroc": 1.0,
+            "brier": 0.0416
+          },
+          "domain_prior": {
+            "auroc": 0.5,
+            "brier": 0.0781
+          },
+          "output_conf": {
+            "auroc": 0.9773,
+            "brier": 0.0541
+          },
+          "shared_readout": {
+            "auroc": 1.0,
+            "brier": 0.0413
+          }
+        },
+        "err_rate": 0.0833,
+        "n": 24
+      },
+      "L2_logic_implication_mux": {
+        "arms": {
+          "bae_1bit_k16": {
+            "auroc": null,
+            "brier": 0.0173
+          },
+          "bae_lin_k16": {
+            "auroc": null,
+            "brier": 0.0186
+          },
+          "domain_prior": {
+            "auroc": null,
+            "brier": 0.0039
+          },
+          "output_conf": {
+            "auroc": null,
+            "brier": 0.0293
+          },
+          "shared_readout": {
+            "auroc": null,
+            "brier": 0.0001
+          }
+        },
+        "err_rate": 1.0,
+        "n": 24
+      },
+      "S2_storyworld_vault": {
+        "arms": {
+          "bae_1bit_k16": {
+            "auroc": 0.6778,
+            "brier": 0.267
+          },
+          "bae_lin_k16": {
+            "auroc": 0.4296,
+            "brier": 0.6196
+          },
+          "domain_prior": {
+            "auroc": 0.5,
+            "brier": 0.2969
+          },
+          "output_conf": {
+            "auroc": 0.4148,
+            "brier": 0.3769
+          },
+          "shared_readout": {
+            "auroc": 0.363,
+            "brier": 0.6142
+          }
+        },
+        "err_rate": 0.375,
+        "n": 24
+      }
+    }
+  }
+}

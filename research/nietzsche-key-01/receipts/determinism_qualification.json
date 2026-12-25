@@ -1,0 +1,75 @@
+{
+  "Q1_repeat_bs1_same_seed": {
+    "exact_text_matches": 4,
+    "max_abs_diff_diffusion": 0.0,
+    "max_abs_diff_prefill": 0.0,
+    "n_tested": 4,
+    "passed": true
+  },
+  "Q2_seed_a_vs_seed_b_bs1": {
+    "boxed_present_seed_a": 8,
+    "correctness_flips": 0,
+    "degenerate_loops_seed_a": 0,
+    "extracted_answer_flips": 1,
+    "n_tested": 12,
+    "per_family_seed_a": {
+      "A1_arith_two_step": {
+        "correct": 2,
+        "total": 2
+      },
+      "A2_arith_affine_shift": {
+        "correct": 2,
+        "total": 2
+      },
+      "L1_logic_chain": {
+        "correct": 0,
+        "total": 2
+      },
+      "L2_logic_implication_mux": {
+        "correct": 0,
+        "total": 2
+      },
+      "S1_storyworld_relay": {
+        "correct": 1,
+        "total": 2
+      },
+      "S2_storyworld_vault": {
+        "correct": 1,
+        "total": 2
+      }
+    },
+    "seed_a_acc": 0.5,
+    "seed_a_correct": 6,
+    "seed_b_acc": 0.5,
+    "seed_b_correct": 6
+  },
+  "Q3a_naive_global_rng_batch4_order_sensitivity": {
+    "block0_step0_top1_agreement": 0.820312,
+    "core_v3_max_abs_diff_ord_vs_rev": 20.207844,
+    "finding": "Confirms Basil README: naive global-RNG batching couples item noise to batch layout.",
+    "logits_max_abs_diff_ord_vs_rev": 3.039062
+  },
+  "Q3b_matched_noise_batch4_vs_bs1_bf16_gemm_drift": {
+    "finding": "Measures pure BF16 GEMM/SDPA batch-layout numerical drift with identical per-sample noise.",
+    "ord_vs_bs1_core_v3_max_abs_diff": 2.634562,
+    "ord_vs_bs1_logits_max_abs_diff": 0.4375,
+    "rev_vs_bs1_core_v3_max_abs_diff": 2.634562,
+    "rev_vs_bs1_logits_max_abs_diff": 0.4375
+  },
+  "Q4_upstream_parity_and_overhead": {
+    "capture_overhead_ms_per_root": -496.787,
+    "capture_overhead_pct": -5.845,
+    "mean_clean_ms_per_root": 8499.328,
+    "mean_traced_ms_per_root": 8002.541,
+    "parity_passed": true,
+    "prompt_conditioning_cross_domain_block_mean_kl": 2.045468,
+    "prompt_conditioning_cross_domain_pos0_kl": 2.283603,
+    "prompt_conditioning_p0_kl": 2.045468,
+    "prompt_conditioning_same_family_block_mean_kl": 0.092603,
+    "prompt_conditioning_same_family_pos0_kl": 0.032858,
+    "upstream_basil_inference_max_logit_diff": 0.0
+  },
+  "locked_collection_layout": "bs=1 per-root deterministic SHA-256 derived seed (eliminates Q3a/Q3b batch-layout drift)",
+  "n_qualify_roots": 12,
+  "schema": "NIETZSCHE-KEY-01-DETERMINISM-QUALIFICATION/v1"
+}

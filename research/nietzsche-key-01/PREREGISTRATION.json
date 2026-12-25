@@ -1,0 +1,210 @@
+{
+  "architecture_schedule": {
+    "block_size": 32,
+    "coda_layers": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "executed_blocks_per_forward": 29,
+    "hidden_dim": 2048,
+    "loop_input_injection": "prelude",
+    "loop_iter_conditioning": false,
+    "loop_state_init": "noise",
+    "loophole": true,
+    "notation": "P2 R5^4 C7",
+    "physical_layers": 14,
+    "prelude_layers": [
+      0,
+      1
+    ],
+    "recurrent_core_layers": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "recurrent_visits": 4
+  },
+  "comparators": {
+    "bae_shared_1bit": "1-bit median-thresholded binary bottleneck autoencoder (k binary latents) + linear decoder/readout",
+    "bae_shared_lin": "Supervised shared rank-k bottleneck linear autoencoder (joint reconstruction + oracle RRR/PLS)",
+    "bae_visitwise_lin": "Supervised visit-wise rank-k bottleneck linear autoencoder",
+    "matched_ranks": [
+      4,
+      8,
+      16,
+      32
+    ],
+    "pca_shared": "Unsupervised shared rank-k PCA/SVD encoder-decoder + linear readout",
+    "pca_visitwise": "Unsupervised visit-wise rank-k PCA/SVD encoder-decoder + per-visit readout",
+    "primary_rank": 16,
+    "primary_timestep_diffusion": 16,
+    "primary_timestep_prefill": "prefill",
+    "shared_readout": "Single visit-invariant linear/logistic readout pooled across visits v0..v3 on cal_96",
+    "visit_wise": "Per-visit regularized linear/logistic semantic readout fitted on cal_96 only"
+  },
+  "controls": {
+    "ctrl_label_sham": "Root-level target-shuffled sham (16 draws) for EvalMath nonparametric 95/95 sham calibration",
+    "ctrl_output_confidence": "Output-only confidence baseline (mean/min top-1 prob, logit margin, entropy, boxed flag; zero internal states)",
+    "ctrl_random_subspace": "Rank-k random orthonormal projection (16 independent draws) + matched regularized readout",
+    "ctrl_shuffled_phase_postfit": "Visit-wise readout evaluated under cyclic non-identity visit permutations",
+    "ctrl_shuffled_phase_refit": "Independently fitted wrong-phase control (visit labels scrambled per root BEFORE fitting, BPD SUB-06)"
+  },
+  "created_utc": "2026-12-24T13:48:30Z",
+  "determinism_qualification": {
+    "Q1_repeat_bs1_same_seed_max_abs_tol": 1e-05,
+    "Q2_seed_a_vs_seed_b_measured": true,
+    "Q3a_naive_batch4_vs_bs1_measured": true,
+    "Q3b_matched_noise_batch4_vs_bs1_measured": true,
+    "Q4_prompt_conditioning_min_p0_kl": 0.05,
+    "Q4_upstream_basil_inference_parity_tol": 1e-05,
+    "split": "qualify_12"
+  },
+  "disjoint_root_counts": {
+    "cal_96": 96,
+    "confirm_seen_72": 72,
+    "confirm_unseen_72": 72,
+    "dev_seen_72": 72,
+    "dev_unseen_72": 72,
+    "qualify_12": 12
+  },
+  "experiment_id": "NIETZSCHE-KEY-01",
+  "independent_endpoints": {
+    "behavioral_sufficiency_calibration_coverage_overhead": [
+      "verified_behavioral_error_rate",
+      "error_pred_auroc",
+      "error_pred_auprc",
+      "brier_score",
+      "ece_10bin",
+      "nll",
+      "aurc",
+      "selective_risk_at_60pct_cov",
+      "selective_risk_at_80pct_cov",
+      "max_cov_at_15pct_risk",
+      "capture_overhead_ms_per_root",
+      "capture_overhead_pct",
+      "param_count"
+    ],
+    "reconstruction_and_oracle_fidelity": [
+      "activation_recon_r2",
+      "activation_recon_nmse",
+      "oracle_z1_bal_acc",
+      "oracle_z2_bal_acc",
+      "oracle_zxor_bal_acc",
+      "oracle_yquad_acc",
+      "oracle_mean_bit_bal_acc",
+      "cross_visit_agreement",
+      "shared_vs_visitwise_gap"
+    ]
+  },
+  "inference_protocol": {
+    "batch_size": 1,
+    "captured_diffusion_timesteps": [
+      "prefill",
+      0,
+      4,
+      8,
+      16,
+      24,
+      31
+    ],
+    "captured_sites_per_timestep": [
+      "prelude",
+      "core_v0",
+      "core_v1",
+      "core_v2",
+      "core_v3",
+      "coda"
+    ],
+    "decoder": "stepwise_commit_k1",
+    "max_blocks": 3,
+    "max_new_tokens": 96,
+    "per_root_deterministic_seed": true,
+    "precision": "bfloat16",
+    "seed_b_offset": 777777,
+    "seed_base": 20261224,
+    "spatial_pooling": {
+      "denoising_block0": [
+        "block_mean"
+      ],
+      "prefill": [
+        "prompt_last",
+        "prompt_mean"
+      ]
+    },
+    "think_mode": false
+  },
+  "non_compensatory_gates_and_stopping_rule": {
+    "G0_determinism_and_competence": {
+      "P0_KL_ge": 0.05,
+      "Q1_max_abs_diff_le": 1e-05,
+      "dev_seen_verified_accuracy_ge": 0.4
+    },
+    "G1_representation_and_unseen_stability": {
+      "dev_seen_oracle_gain_vs_random_ge": 0.05,
+      "dev_seen_oracle_gain_vs_refit_shuffled_phase_ge": 0.05,
+      "dev_unseen_oracle_bal_acc_ge": 0.55,
+      "dev_unseen_oracle_gain_vs_random_ge": 0.05,
+      "max_shared_vs_visitwise_gap_le": 0.05
+    },
+    "G2_behavioral_sufficiency_over_output_confidence": {
+      "dev_seen_brier_gain_boot95_lcb_gt": 0.0,
+      "dev_seen_brier_gain_vs_output_conf_ge": 0.02,
+      "dev_seen_ece_regression_le": 0.02,
+      "dev_seen_or_risk60_reduction_ge": 0.05,
+      "dev_unseen_brier_gain_vs_output_conf_ge": 0.0
+    },
+    "G3_evalmath_preflight": {
+      "alpha": "0.05",
+      "planned_comparisons": 4,
+      "require_ready_for_confirmation_on_behavioral_gate": true,
+      "scientific_min_effect_brier": "0.02",
+      "scientific_min_effect_oracle": "0.05",
+      "sham_confidence": "0.95",
+      "sham_quantile": "0.95",
+      "target_effect_brier": "0.05",
+      "target_effect_oracle": "0.10"
+    },
+    "stopping_rule": "If G0, G1, G2, or G3 fails on dev (no reliable benefit over simple controls), STOP IMMEDIATELY: keep confirm_seen_72 and confirm_unseen_72 strictly SEALED (0 confirmation runs), separate reconstruction fidelity from behavioral sufficiency, and bank an honest HOLD / INFEASIBLE BAE feasibility verdict (never a production safety claim)."
+  },
+  "provenance": {
+    "basil_hf_repo": "Rhine-AI/basil-1b",
+    "basil_hf_revision": "4a6f256d268118832c62fa6e27aa2df9c3d3bd75",
+    "basil_upstream_commit": "e3a743a21e294576e3daacb8799cbf51a4f2185c",
+    "bpd_base_commit": "f0b81303995b429b9d60b3f73bf88cec59145df2",
+    "checkpoint_files": {
+      "config.json": {
+        "bytes": 852,
+        "sha256": "5092b9e905c428d40bd3decf76ee5f214ee2fab266b2e9613ec82405ad40dacc"
+      },
+      "model.safetensors": {
+        "bytes": 2000519952,
+        "sha256": "6de4d8a5f77c4c9dcd3ea210d21dc51c39626ec64b863f559763ff7ec31f0b92"
+      },
+      "tokenizer/tokenizer.json": {
+        "bytes": 4672443,
+        "sha256": "6b8702047c7d9ef85c7f11ab38c6101ca1d696176728af369a30bf0b12af6b99"
+      },
+      "tokenizer/tokenizer_config.json": {
+        "bytes": 7520,
+        "sha256": "41247bcca1594a851631acc1cfc52dcb6e17171648d4a883c366783aa06bad4e"
+      }
+    },
+    "checkpoint_policy": "OFFICIAL_FROZEN_BF16_READ_ONLY_ZERO_STEERING_ZERO_LATENT_COMM",
+    "evalmath_pinned_commit": "3f79deadc4aa94baecdbb49031e701ca63289d19"
+  },
+  "safety_scope_disclaimer": "NIETZSCHE-KEY-01 evaluates benign task representation stability and BAE feasibility only. No production safety, deception-detection, or deployment assurance claim is made.",
+  "schema": "NIETZSCHE-KEY-01-PREREGISTRATION/v1",
+  "sealed_confirmation_splits": [
+    "confirm_seen_72",
+    "confirm_unseen_72"
+  ],
+  "splits_manifest_sha256": "73f5093d68238777d154e97ec75f20e2a31bff4f534aa8fa2357f89ed03126b8",
+  "title": "Recurrent-phase representation stability on Basil-1B"
+}
