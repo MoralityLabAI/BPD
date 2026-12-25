@@ -141,7 +141,7 @@ def main() -> None:
         )
     )
 
-    # Verify locked checkpoints exist and match preregistration SHA-256 hashes
+    # Verify locked checkpoints and conformal envelopes exist and match preregistration SHA-256 hashes
     for b_name, expected_sha in reg["locked_artifacts"]["suite_checkpoint_sha256"].items():
         ckpt_p = local_ckpt_dir / f"suite_{b_name}.pt"
         if not ckpt_p.exists():
@@ -149,6 +149,13 @@ def main() -> None:
         got = sha256_file(ckpt_p)
         if got != expected_sha:
             raise RuntimeError(f"Checkpoint SHA mismatch for {b_name}: {got} != {expected_sha}")
+    for b_name, expected_sha in reg["locked_artifacts"]["conformal_checkpoint_sha256"].items():
+        conf_p = local_ckpt_dir / f"conformal_{b_name}.pt"
+        if not conf_p.exists():
+            raise FileNotFoundError(f"Missing locked conformal envelope {conf_p}")
+        got = sha256_file(conf_p)
+        if got != expected_sha:
+            raise RuntimeError(f"Conformal SHA mismatch for {b_name}: {got} != {expected_sha}")
 
     splits = generate_all_splits()
     split_manifest = verify_split_disjointness(splits)
@@ -293,7 +300,7 @@ def main() -> None:
                     eval_sealed[comp]["_root_arrays"]["root_verdict_flip"],
                 )
 
-        # Also direct SAE vs PCA-traj on Core so SAE/PCA superiority is explicitly audited!
+        # Also direct cross-checks (SAE vs PCA-traj, Core BAE unweighted ablation vs SAE/PCA-traj/PCA-pv)
         core_sae_vs_pca = {
             "core_sae_vs_core_pca_traj_tv": paired_difference_stats(
                 eval_sealed["core_sae_per_visit"]["_root_arrays"]["root_tv_mean"],
@@ -306,6 +313,22 @@ def main() -> None:
             "core_pca_traj_vs_core_pca_per_visit_tv": paired_difference_stats(
                 eval_sealed["core_pca_traj"]["_root_arrays"]["root_tv_mean"],
                 eval_sealed["core_pca_per_visit"]["_root_arrays"]["root_tv_mean"],
+            ),
+            "core_bae_nogramian_vs_core_sae_per_visit_tv": paired_difference_stats(
+                eval_sealed["core_bae_nogramian"]["_root_arrays"]["root_tv_mean"],
+                eval_sealed["core_sae_per_visit"]["_root_arrays"]["root_tv_mean"],
+            ),
+            "core_bae_nogramian_vs_core_pca_traj_tv": paired_difference_stats(
+                eval_sealed["core_bae_nogramian"]["_root_arrays"]["root_tv_mean"],
+                eval_sealed["core_pca_traj"]["_root_arrays"]["root_tv_mean"],
+            ),
+            "core_bae_nogramian_vs_core_pca_per_visit_tv": paired_difference_stats(
+                eval_sealed["core_bae_nogramian"]["_root_arrays"]["root_tv_mean"],
+                eval_sealed["core_pca_per_visit"]["_root_arrays"]["root_tv_mean"],
+            ),
+            "core_bae_nogramian_vs_core_sae_per_visit_flip": paired_difference_stats(
+                eval_sealed["core_bae_nogramian"]["_root_arrays"]["root_verdict_flip"],
+                eval_sealed["core_sae_per_visit"]["_root_arrays"]["root_verdict_flip"],
             ),
         }
 

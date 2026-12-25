@@ -641,7 +641,8 @@ def evaluate_suite_on_split(
     if eval_full_decode:
         clean_correct_arr = np.array([1 if g["correct"] else 0 for g in split_col.clean_grades], dtype=np.int64)
         clean_parsed_list = [g["parsed"] for g in split_col.clean_grades]
-        for arm in all_arms:
+        for arm_idx, arm in enumerate(all_arms):
+            t_arm0 = time.perf_counter()
             model = models[arm]
             hook_site = "prelude" if arm.startswith("prelude_") else ("coda" if arm.startswith("coda_") else "core_traj")
             recon_fn = lambda x, m=model: _reconstruct_any(m, x)
@@ -683,6 +684,12 @@ def evaluate_suite_on_split(
                 "by_domain_verdict_flip_rate": {d: round(float(np.mean(v)), 4) for d, v in sorted(by_dom_flip.items())},
                 "root_verdict_flip_vec": root_flip_vec,
             }
+            print(
+                f"    [eval_full_decode {split_col.split_name}] ({arm_idx+1}/{len(all_arms)}) "
+                f"{arm:20s}: acc={per_arm_oracle[arm]['recon_oracle_accuracy']:.4f} "
+                f"flip={per_arm_oracle[arm]['oracle_verdict_flip_rate']:.4f} ({time.perf_counter()-t_arm0:.1f}s)",
+                flush=True,
+            )
 
     # Summarize every arm + build root-level independent unit arrays for Theorem 3 & Holm-Bonferroni!
     for arm in all_arms:
