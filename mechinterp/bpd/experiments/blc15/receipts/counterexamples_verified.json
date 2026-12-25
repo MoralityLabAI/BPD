@@ -1,0 +1,221 @@
+{
+  "all_assertions_passed": true,
+  "ce1_consistency_insufficient": {
+    "ce1a_sudoku4": {
+      "cell_index": 2,
+      "false_consistency_indicator": 1.0,
+      "given_peer_legal_set": [
+        1,
+        2,
+        3
+      ],
+      "globally_correct": false,
+      "phi_1hop_given_legal": true,
+      "puzzle_4x4": [
+        4,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0,
+        4,
+        0,
+        0,
+        0,
+        3,
+        0,
+        1,
+        0,
+        2
+      ],
+      "true_digit": 3,
+      "true_solution_4x4": [
+        4,
+        2,
+        3,
+        1,
+        1,
+        3,
+        2,
+        4,
+        2,
+        4,
+        1,
+        3,
+        3,
+        1,
+        4,
+        2
+      ],
+      "wrong_locally_consistent_digit": 1
+    },
+    "ce1b_horn_boolean_dag": {
+      "false_consistency_indicator": 1.0,
+      "globally_correct": false,
+      "inputs": {
+        "x0": 1,
+        "x1": 0,
+        "x2": 1,
+        "x3": 0
+      },
+      "model_hallucinated_hidden": {
+        "u0": 0,
+        "u1": 1,
+        "u2": 1
+      },
+      "model_output": 1,
+      "num_backward_preimages_for_q1": 5,
+      "phi_local_output_gate_consistent": true,
+      "true_hidden": {
+        "u0": 0,
+        "u1": 1,
+        "u2": 0
+      },
+      "true_output": 0
+    },
+    "ce1c_sudoku9_s4_stalled": {
+      "cell_index": 1,
+      "false_consistency_indicator": 1.0,
+      "given_peer_legal_set": [
+        1,
+        2,
+        4,
+        6
+      ],
+      "global_solution_count_if_committed": 0,
+      "passes_1hop_m1": true,
+      "passes_1round_g_prop_without_conflict": true,
+      "prop_rounds_from_givens": 0,
+      "puzzle_9x9": "8..........36......7..9.2...5...7.......457.....1...3...1....68..85...1..9....4..",
+      "stratum": "S4_stalled",
+      "true_digit": 1,
+      "wrong_digit": 2
+    }
+  },
+  "ce2_redundancy_and_theorem1": {
+    "missing_constraint_case_theorem1_exact_check": {
+      "acc_proj": 0.538,
+      "acc_raw": 0.342,
+      "delta_nll_abs_err": 2.220446049250313e-16,
+      "delta_nll_empirical": 0.743779557081796,
+      "delta_nll_theory_gold_free": 0.7437795570817958,
+      "delta_same_abs_err": 0.0,
+      "delta_same_empirical": 0.196,
+      "delta_same_theory_v_times_arec": 0.196,
+      "false_consistency_gap": 0.25299999999999995,
+      "mu_viol": 0.49253418964307094,
+      "v_c": 0.405
+    },
+    "redundant_internalized_case": {
+      "acc_proj": 0.5,
+      "acc_raw": 0.5,
+      "delta_nll_abs_err": 8.071321389024888e-17,
+      "delta_nll_empirical": 1.1102230246251565e-16,
+      "delta_nll_theory_gold_free": 3.0309088572266776e-17,
+      "delta_same_abs_err": 0.0,
+      "delta_same_empirical": 0.0,
+      "delta_same_theory_v_times_arec": 0.0,
+      "false_consistency_gap": 0.5,
+      "forward_next_step_acc": 0.62,
+      "joint_minus_forward_next": -0.12,
+      "mu_viol": 3.0309088572266776e-17,
+      "v_c": 0.0,
+      "winner": "forward_only"
+    }
+  },
+  "ce3_soft_prior_harm_and_substitution": {
+    "ce3a_pointwise_soft_prior_harm": {
+      "forward_correct": true,
+      "joint_correct": false,
+      "p_s": [
+        0.55,
+        0.45,
+        0.0
+      ],
+      "pointwise_harm": -1.0,
+      "pred_forward_only": 0,
+      "pred_joint_weighted": 1,
+      "ratio_check_w_over_p": {
+        "p_true_over_p_wrong": 1.2222222222222223,
+        "theorem3_flip_condition_holds": true,
+        "w_wrong_over_w_true": 1.5
+      },
+      "w_soft_scarcity": [
+        0.3333333333333333,
+        0.5,
+        0.16666666666666666
+      ],
+      "y_star": 0
+    },
+    "ce3b_weak_model_substitution": {
+      "backward_only_acc": 0.75,
+      "forward_only_acc": 0.336,
+      "joint_acc": 0.543,
+      "joint_minus_backward": -0.20699999999999996,
+      "joint_minus_forward": 0.20700000000000002,
+      "n_instances": 2000,
+      "winner": "backward_only"
+    }
+  },
+  "ce4_cold_vs_amortized_inverse_table": {
+    "benchmarks": [
+      {
+        "amortized_q1024_composed_us": 0.0406,
+        "amortized_q256_composed_us": 0.0922,
+        "cold_composed_slower_than_fwd_ratio": 75.11,
+        "cold_winner_single_query": "forward_only",
+        "depth": 8,
+        "n_sym": 64,
+        "q_star_composed_beats_fwd": 84,
+        "q_star_layered_beats_unindexed_rev": 10,
+        "t_build_composed_inv_us": 17.6095,
+        "t_build_layered_inv_us": 20.934,
+        "t_cold_composed_inv_us": 17.6329,
+        "t_cold_layered_inv_us": 21.2654,
+        "t_fwd_us": 0.2348,
+        "t_lookup_composed_inv_us": 0.0234,
+        "t_lookup_layered_inv_us": 0.3314,
+        "t_unindexed_rev_us": 2.5747
+      },
+      {
+        "amortized_q1024_composed_us": 0.0857,
+        "amortized_q256_composed_us": 0.2755,
+        "cold_composed_slower_than_fwd_ratio": 248.76,
+        "cold_winner_single_query": "forward_only",
+        "depth": 8,
+        "n_sym": 256,
+        "q_star_composed_beats_fwd": 273,
+        "q_star_layered_beats_unindexed_rev": 9,
+        "t_build_composed_inv_us": 64.784,
+        "t_build_layered_inv_us": 80.973,
+        "t_cold_composed_inv_us": 64.8065,
+        "t_cold_layered_inv_us": 81.2795,
+        "t_fwd_us": 0.2605,
+        "t_lookup_composed_inv_us": 0.0225,
+        "t_lookup_layered_inv_us": 0.3065,
+        "t_unindexed_rev_us": 9.5927
+      },
+      {
+        "amortized_q1024_composed_us": 0.383,
+        "amortized_q256_composed_us": 1.451,
+        "cold_composed_slower_than_fwd_ratio": 1293.31,
+        "cold_winner_single_query": "forward_only",
+        "depth": 8,
+        "n_sym": 1024,
+        "q_star_composed_beats_fwd": 1431,
+        "q_star_layered_beats_unindexed_rev": 12,
+        "t_build_composed_inv_us": 364.5375,
+        "t_build_layered_inv_us": 492.635,
+        "t_cold_composed_inv_us": 364.5645,
+        "t_cold_layered_inv_us": 493.1096,
+        "t_fwd_us": 0.2819,
+        "t_lookup_composed_inv_us": 0.027,
+        "t_lookup_layered_inv_us": 0.4746,
+        "t_unindexed_rev_us": 44.4022
+      }
+    ],
+    "schema": "blc15.ce4_amortization.v1"
+  },
+  "schema": "blc15.counterexamples.v1"
+}

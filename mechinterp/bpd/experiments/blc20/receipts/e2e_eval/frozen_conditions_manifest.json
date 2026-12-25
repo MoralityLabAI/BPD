@@ -1,0 +1,77 @@
+{
+  "schema_version": "blc20.frozen_conditions_manifest.v1",
+  "foundation_pin": "BLC-19 @ 5e3a1e3792dfd4fac4bb41b030dd934d397d0fb0",
+  "frozen_blc19_extractor_sha256": "55c90384150b09c9416e8d25bb47101227d4bc52a37b50e9a9a6b191019a3b38",
+  "evalmath_preflight_git_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150",
+  "sealed_reserve_untouched": true,
+  "dev_calibration": {
+    "dev_roots": 12,
+    "dev_twin_pairs": 36,
+    "dev_plays": 72,
+    "target_blc_resolve_ms": 1.53352,
+    "chosen_eq_cost_restarts": 24,
+    "blc_restarts": 4,
+    "restart_sweep": [
+      {
+        "restarts": 8,
+        "rr_resolve_ms": 0.47779
+      },
+      {
+        "restarts": 12,
+        "rr_resolve_ms": 0.6481
+      },
+      {
+        "restarts": 16,
+        "rr_resolve_ms": 0.79418
+      },
+      {
+        "restarts": 20,
+        "rr_resolve_ms": 1.25216
+      },
+      {
+        "restarts": 24,
+        "rr_resolve_ms": 1.0538
+      },
+      {
+        "restarts": 28,
+        "rr_resolve_ms": 1.04303
+      },
+      {
+        "restarts": 32,
+        "rr_resolve_ms": 1.26159
+      },
+      {
+        "restarts": 40,
+        "rr_resolve_ms": 1.4166
+      }
+    ]
+  },
+  "eval_design": {
+    "n_independent_roots": 64,
+    "twin_pairs_per_root": 8,
+    "total_twin_pairs": 512,
+    "total_unseen_plays": 1024,
+    "within_root_slots": "2x N1_repealed_protocol, 2x N2_perjured_supersession, 2x N3_corroborated_indirect, 2x N4_independent_prose",
+    "anti_goodhart_gate": {
+      "min_neg_specificity": 0.5,
+      "min_auroc": 0.55
+    }
+  },
+  "contestants": {
+    "narrative_only": [
+      "frozen_blc18_evid_exact",
+      "frozen_blc19_comp_full_exact",
+      "frozen_blc19_comp_full_blc",
+      "goodhart_overconstrain_exact",
+      "goodhart_overconstrain_blc",
+      "nested_ref_plus_exact",
+      "nested_ref_plus_eq_cost_rr",
+      "nested_ref_plus_blc_bounded"
+    ],
+    "upper_bound_oracle_controls": [
+      "ORACLE_CTRL_exact",
+      "ORACLE_CTRL_blc"
+    ]
+  },
+  "manifest_sha256": "a3dc775ec4ad457f864d34a206294682bab08c145c247d9aa4a6d5783635d004"
+}

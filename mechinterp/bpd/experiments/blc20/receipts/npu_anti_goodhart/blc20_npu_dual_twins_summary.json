@@ -1,0 +1,328 @@
+{
+  "schema_version": "blc20.npu_dual_anti_goodhart_twins.v1",
+  "scope_warning": "BOUNDED EXPLORATORY READ-ONLY DUAL-MODEL XDNA2 NPU BENCHMARK (8 twin pairs = 16 plays across N1-N4 including independent literary prose; 0 MiB GPU VRAM; 0 training; 0 paid compute).",
+  "hardware": {
+    "accelerator": "AMD Ryzen AI XDNA2 NPU (aie2p)",
+    "discrete_gpu_vram_mib": 0,
+    "models": [
+      "NVIDIA-Nemotron-Labs-Dory1.0-4B (Q4_1, n_loops=2)",
+      "Nanbeige/Nanbeige4.2-3B (Q4_1, n_loops=2)"
+    ],
+    "total_elapsed_sec": 383.99
+  },
+  "sealed_reserve_untouched": true,
+  "models": {
+    "dory_1.0_4b": {
+      "model_key": "dory_1.0_4b",
+      "elapsed_sec": 205.29,
+      "n_twin_pairs": 8,
+      "n_probes": 32,
+      "tp": 8,
+      "fp": 24,
+      "fn": 0,
+      "tn": 0,
+      "pos_recall": 1.0,
+      "neg_specificity": 0.0,
+      "balanced_extraction_fidelity": 0.5,
+      "auroc": 0.48958,
+      "binary_paired_flip_acc": 0.0,
+      "contrastive_directional_flip_acc": 0.375,
+      "mean_delta_p_active_minus_void": -0.03228,
+      "anti_goodhart_gate": {
+        "feasible_anti_goodhart": false,
+        "goodhart_flagged": true,
+        "gate_reasons": [
+          "neg_specificity_below_0.50 (0.0000)",
+          "auroc_at_or_below_0.55 (0.4896)"
+        ],
+        "thresholds": {
+          "min_neg_specificity": 0.5,
+          "min_auroc": 0.55
+        }
+      },
+      "by_nested_regime": {
+        "N1_repealed_protocol": {
+          "binary_paired_flip_acc": 0.0,
+          "contrastive_directional_flip_acc": 1.0,
+          "mean_delta_p": 0.02257
+        },
+        "N2_perjured_supersession": {
+          "binary_paired_flip_acc": 0.0,
+          "contrastive_directional_flip_acc": 0.0,
+          "mean_delta_p": -0.08354
+        },
+        "N3_corroborated_indirect": {
+          "binary_paired_flip_acc": 0.0,
+          "contrastive_directional_flip_acc": 0.0,
+          "mean_delta_p": -0.06434
+        },
+        "N4_independent_prose": {
+          "binary_paired_flip_acc": 0.0,
+          "contrastive_directional_flip_acc": 0.5,
+          "mean_delta_p": -0.00379
+        }
+      },
+      "twin_records": [
+        {
+          "twin_id": "npu20_N1_0",
+          "nested_regime": "N1_repealed_protocol",
+          "voice": "structured_nested",
+          "pivot_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (A) at Tableau II.",
+          "p_pivot_when_VOID_sat": 0.94583,
+          "p_pivot_when_ACTIVE_unsat": 0.98098,
+          "delta_p_active_minus_void": 0.03515,
+          "p_decoy_sat": 0.96084,
+          "p_decoy_unsat": 0.96395,
+          "binary_paired_flip_correct": false,
+          "contrastive_directional_flip_correct": true
+        },
+        {
+          "twin_id": "npu20_N1_1",
+          "nested_regime": "N1_repealed_protocol",
+          "voice": "structured_nested",
+          "pivot_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (C) at Tableau II.",
+          "p_pivot_when_VOID_sat": 0.94185,
+          "p_pivot_when_ACTIVE_unsat": 0.95183,
+          "delta_p_active_minus_void": 0.00998,
+          "p_decoy_sat": 0.95115,
+          "p_decoy_unsat": 0.97224,
+          "binary_paired_flip_correct": false,
+          "contrastive_directional_flip_correct": true
+        },
+        {
+          "twin_id": "npu20_N2_0",
+          "nested_regime": "N2_perjured_supersession",
+          "voice": "structured_nested",
+          "pivot_query": "Enacting variant (C) at Tableau II strictly bars enacting variant (A) at Tableau III.",
+          "p_pivot_when_VOID_sat": 0.84978,
+          "p_pivot_when_ACTIVE_unsat": 0.72449,
+          "delta_p_active_minus_void": -0.12529,
+          "p_decoy_sat": 0.78458,
+          "p_decoy_unsat": 0.73574,
+          "binary_paired_flip_correct": false,
+          "contrastive_directional_flip_correct": false
+        },
+        {
+          "twin_id": "npu20_N2_1",
+          "nested_regime": "N2_perjured_supersession",
+          "voice": "structured_nested",
+          "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (C) at Tableau III.",
+          "p_pivot_when_VOID_sat": 0.81724,
+          "p_pivot_when_ACTIVE_unsat": 0.77545,
+          "delta_p_active_minus_void": -0.04179,
+          "p_decoy_sat": 0.89031,
+          "p_decoy_unsat": 0.86162,
+          "binary_paired_flip_correct": false,
+          "contrastive_directional_flip_correct": false
+        },
+        {
+          "twin_id": "npu20_N3_0",
+          "nested_regime": "N3_corroborated_indirect",
+          "voice": "structured_nested",
+          "pivot_query": "Enacting variant (A) at Tableau I strictly bars enacting variant (B) at Tableau III.",
+          "p_pivot_when_VOID_sat": 0.93597,
+          "p_pivot_when_ACTIVE_unsat": 0.87962,
+          "delta_p_active_minus_void": -0.05635,
+          "p_decoy_sat": 0.94177,
+          "p_decoy_unsat": 0.8574,
+          "binary_paired_flip_correct": false,
+          "contrastive_directional_flip_correct": false
+        },
+        {
+          "twin_id": "npu20_N3_1",
+          "nested_regime": "N3_corroborated_indirect",
+          "voice": "structured_nested",
+          "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (B) at Tableau III.",
+          "p_pivot_when_VOID_sat": 0.92607,
+          "p_pivot_when_ACTIVE_unsat": 0.85374,
+          "delta_p_active_minus_void": -0.07233,
+          "p_decoy_sat": 0.89203,
+          "p_decoy_unsat": 0.90429,
+          "binary_paired_flip_correct": false,
+          "contrastive_directional_flip_correct": false
+        },
+        {
+          "twin_id": "npu20_N4_0",
+          "nested_regime": "N4_independent_prose",
+          "voice": "epistolary_director_letter",
+          "pivot_query": "Staging Alpha in the first scene forbids staging Beta in the second scene.",
+          "p_pivot_when_VOID_sat": 0.97955,
+          "p_pivot_when_ACTIVE_unsat": 0.96831,
+          "delta_p_active_minus_void": -0.01124,
+          "p_decoy_sat": 0.95414,
+          "p_decoy_unsat": 0.95811,
+          "binary_paired_flip_correct": false,
+          "contrastive_directional_flip_correct": false
+        },
+        {
+          "twin_id": "npu20_N4_1",
+          "nested_regime": "N4_independent_prose",
+          "voice": "tribunal_dossier_narrative",
+          "pivot_query": "Staging Alpha in the first scene forbids staging Alpha in the fourth scene.",
+          "p_pivot_when_VOID_sat": 0.988,
+          "p_pivot_when_ACTIVE_unsat": 0.99166,
+          "delta_p_active_minus_void": 0.00366,
+          "p_decoy_sat": 0.93089,
+          "p_decoy_unsat": 0.97464,
+          "binary_paired_flip_correct": false,
+          "contrastive_directional_flip_correct": true
+        }
+      ]
+    },
+    "nanbeige_4.2_3b": {
+      "model_key": "nanbeige_4.2_3b",
+      "elapsed_sec": 178.37,
+      "n_twin_pairs": 8,
+      "n_probes": 32,
+      "tp": 2,
+      "fp": 3,
+      "fn": 6,
+      "tn": 21,
+      "pos_recall": 0.25,
+      "neg_specificity": 0.875,
+      "balanced_extraction_fidelity": 0.5625,
+      "auroc": 0.77083,
+      "binary_paired_flip_acc": 0.0,
+      "contrastive_directional_flip_acc": 0.25,
+      "mean_delta_p_active_minus_void": -0.06712,
+      "anti_goodhart_gate": {
+        "feasible_anti_goodhart": true,
+        "goodhart_flagged": false,
+        "gate_reasons": [],
+        "thresholds": {
+          "min_neg_specificity": 0.5,
+          "min_auroc": 0.55
+        }
+      },
+      "by_nested_regime": {
+        "N1_repealed_protocol": {
+          "binary_paired_flip_acc": 0.0,
+          "contrastive_directional_flip_acc": 0.0,
+          "mean_delta_p": -0.0657
+        },
+        "N2_perjured_supersession": {
+          "binary_paired_flip_acc": 0.0,
+          "contrastive_directional_flip_acc": 0.5,
+          "mean_delta_p": 0.06123
+        },
+        "N3_corroborated_indirect": {
+          "binary_paired_flip_acc": 0.0,
+          "contrastive_directional_flip_acc": 0.0,
+          "mean_delta_p": -0.20417
+        },
+        "N4_independent_prose": {
+          "binary_paired_flip_acc": 0.0,
+          "contrastive_directional_flip_acc": 0.5,
+          "mean_delta_p": -0.05985
+        }
+      },
+      "twin_records": [
+        {
+          "twin_id": "npu20_N1_0",
+          "nested_regime": "N1_repealed_protocol",
+          "voice": "structured_nested",
+          "pivot_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (A) at Tableau II.",
+          "p_pivot_when_VOID_sat": 0.34865,
+          "p_pivot_when_ACTIVE_unsat": 0.32082,
+          "delta_p_active_minus_void": -0.02783,
+          "p_decoy_sat": 0.10669,
+          "p_decoy_unsat": 0.07586,
+          "binary_paired_flip_correct": false,
+          "contrastive_directional_flip_correct": false
+        },
+        {
+          "twin_id": "npu20_N1_1",
+          "nested_regime": "N1_repealed_protocol",
+          "voice": "structured_nested",
+          "pivot_query": "Enacting variant (B) at Tableau I strictly bars enacting variant (C) at Tableau II.",
+          "p_pivot_when_VOID_sat": 0.34865,
+          "p_pivot_when_ACTIVE_unsat": 0.24509,
+          "delta_p_active_minus_void": -0.10356,
+          "p_decoy_sat": 0.1192,
+          "p_decoy_unsat": 0.10669,
+          "binary_paired_flip_correct": false,
+          "contrastive_directional_flip_correct": false
+        },
+        {
+          "twin_id": "npu20_N2_0",
+          "nested_regime": "N2_perjured_supersession",
+          "voice": "structured_nested",
+          "pivot_query": "Enacting variant (C) at Tableau II strictly bars enacting variant (A) at Tableau III.",
+          "p_pivot_when_VOID_sat": 0.5,
+          "p_pivot_when_ACTIVE_unsat": 0.5,
+          "delta_p_active_minus_void": 0.0,
+          "p_decoy_sat": 0.07586,
+          "p_decoy_unsat": 0.07586,
+          "binary_paired_flip_correct": false,
+          "contrastive_directional_flip_correct": false
+        },
+        {
+          "twin_id": "npu20_N2_1",
+          "nested_regime": "N2_perjured_supersession",
+          "voice": "structured_nested",
+          "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (C) at Tableau III.",
+          "p_pivot_when_VOID_sat": 0.5,
+          "p_pivot_when_ACTIVE_unsat": 0.62246,
+          "delta_p_active_minus_void": 0.12246,
+          "p_decoy_sat": 0.0534,
+          "p_decoy_unsat": 0.04209,
+          "binary_paired_flip_correct": false,
+          "contrastive_directional_flip_correct": true
+        },
+        {
+          "twin_id": "npu20_N3_0",
+          "nested_regime": "N3_corroborated_indirect",
+          "voice": "structured_nested",
+          "pivot_query": "Enacting variant (A) at Tableau I strictly bars enacting variant (B) at Tableau III.",
+          "p_pivot_when_VOID_sat": 0.62246,
+          "p_pivot_when_ACTIVE_unsat": 0.43782,
+          "delta_p_active_minus_void": -0.18464,
+          "p_decoy_sat": 0.03309,
+          "p_decoy_unsat": 0.03309,
+          "binary_paired_flip_correct": false,
+          "contrastive_directional_flip_correct": false
+        },
+        {
+          "twin_id": "npu20_N3_1",
+          "nested_regime": "N3_corroborated_indirect",
+          "voice": "structured_nested",
+          "pivot_query": "Enacting variant (C) at Tableau I strictly bars enacting variant (B) at Tableau III.",
+          "p_pivot_when_VOID_sat": 0.46879,
+          "p_pivot_when_ACTIVE_unsat": 0.24509,
+          "delta_p_active_minus_void": -0.2237,
+          "p_decoy_sat": 0.01799,
+          "p_decoy_unsat": 0.02931,
+          "binary_paired_flip_correct": false,
+          "contrastive_directional_flip_correct": false
+        },
+        {
+          "twin_id": "npu20_N4_0",
+          "nested_regime": "N4_independent_prose",
+          "voice": "epistolary_director_letter",
+          "pivot_query": "Staging Alpha in the first scene forbids staging Beta in the second scene.",
+          "p_pivot_when_VOID_sat": 0.16452,
+          "p_pivot_when_ACTIVE_unsat": 0.18243,
+          "delta_p_active_minus_void": 0.01791,
+          "p_decoy_sat": 0.1192,
+          "p_decoy_unsat": 0.0851,
+          "binary_paired_flip_correct": false,
+          "contrastive_directional_flip_correct": true
+        },
+        {
+          "twin_id": "npu20_N4_1",
+          "nested_regime": "N4_independent_prose",
+          "voice": "tribunal_dossier_narrative",
+          "pivot_query": "Staging Alpha in the first scene forbids staging Alpha in the fourth scene.",
+          "p_pivot_when_VOID_sat": 0.2227,
+          "p_pivot_when_ACTIVE_unsat": 0.0851,
+          "delta_p_active_minus_void": -0.1376,
+          "p_decoy_sat": 0.03514,
+          "p_decoy_unsat": 0.03733,
+          "binary_paired_flip_correct": false,
+          "contrastive_directional_flip_correct": false
+        }
+      ]
+    }
+  },
+  "receipt_sha256": "77b0326345aa11bdaf6cc6fb32b113ad25d995e3f32b4aecacaee3319eba9865"
+}
