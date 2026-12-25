@@ -1,0 +1,80 @@
+{
+  "schema_version": "nb_ebr_pt_01.upstream_pins.v1",
+  "study_id": "NB-EBR-PT-01",
+  "title": "Nanbeige Nested Meta-Coda Qualification (Decoupled Supervised Energy Observer Post-Training Package)",
+  "resolved_at_utc": "2026-12-25T15:35:00Z",
+  "epistemological_boundary": "NB-EBR-PT-01 is a narrow decoupled observer post-training qualification package (NOT a general reasoning SFT and NOT a coupled backbone retrofit). A calibrated observer that predicts verified semantic transitions on unseen worlds and meaning-preserving rewrites is a valuable standalone result even without improving Nanbeige's task score.",
+  "pins": {
+    "nanbeige_4_3_3b_bf16": {
+      "role": "Frozen native two-pass recurrent base model",
+      "repo_id": "Nanbeige/Nanbeige4.3-3B",
+      "resolved_commit": "1839e48bbb22c1991b1b7ff53122a26d981fc82d",
+      "last_modified_utc": "2026-12-23T14:50:25.000Z",
+      "pinned_url": "https://huggingface.co/Nanbeige/Nanbeige4.3-3B/tree/1839e48bbb22c1991b1b7ff53122a26d981fc82d",
+      "pinned_config_url": "https://huggingface.co/Nanbeige/Nanbeige4.3-3B/blob/1839e48bbb22c1991b1b7ff53122a26d981fc82d/config.json",
+      "verified_spec": {
+        "hidden_size": 3072,
+        "intermediate_size": 10752,
+        "num_hidden_layers": 22,
+        "num_loops": 2,
+        "logical_visits": 44,
+        "skip_loop_final_norm": false,
+        "rope_theta": 120000000,
+        "num_attention_heads": 48,
+        "num_key_value_heads": 8,
+        "head_dim": 128,
+        "vocab_size": 166144,
+        "total_params_exact": 4169800704,
+        "non_embedding_params_exact": 3149011968,
+        "bf16_tensor_bytes_exact": 8339601408,
+        "weights_frozen": true
+      }
+    },
+    "blc_21_stagecraft": {
+      "role": "Benign Stagecraft 4-play Quad world generator, dual-side evidence anchors, and rewrite-invariance contract",
+      "repo": "MoralityLabAI/BPD",
+      "resolved_commit": "805f235debc3394838014013308c94231489cecf",
+      "path": "mechinterp/bpd/experiments/blc21",
+      "pinned_url": "https://github.com/MoralityLabAI/BPD/tree/805f235debc3394838014013308c94231489cecf/mechinterp/bpd/experiments/blc21",
+      "verdict_url": "https://github.com/MoralityLabAI/BPD/blob/805f235debc3394838014013308c94231489cecf/mechinterp/bpd/experiments/blc21/VERDICT.md"
+    },
+    "ebr_section3_appendix_a": {
+      "role": "Primary source for energy descent, convergence supervision Eq. (4)-(5), SXM §3.2, Muon+AdamW Appendix A.2, and second-order gradient stability Appendix A.3",
+      "arxiv_id": "2611.08977",
+      "arxiv_version": "v1",
+      "submitted_utc": "2026-11-06T04:40:47Z",
+      "pinned_html_url": "https://arxiv.org/html/2611.08977v1",
+      "github_repo": "wwillchen/ebr",
+      "resolved_commit": "5036bda850a3db12f0db381935d1a4cbbfda9c30",
+      "pinned_code_url": "https://github.com/wwillchen/ebr/tree/5036bda850a3db12f0db381935d1a4cbbfda9c30",
+      "key_equations_used": [
+        "Eq. (2): z_{t+1} = Pi_M(rms_norm(z_t) + sigma*eps - alpha * grad_z E_theta(z_t; x))",
+        "Eq. (4): r_n = (1/H) sum ||z_t - z_{t-1}|| / ||z_{t-1}||",
+        "Eq. (5): L_conv = BCE(sigma((delta - r_n)/kappa), 1[y_hat(z_n) == y])",
+        "Appendix A.2: Muon (5 Newton-Schulz iters, mom=0.95, Nesterov, LR*0.2*sqrt(max(m,n))) for 2D hidden weights + AdamW (beta1=0.9, beta2=0.95, wd=0.1) for vectors/heads",
+        "Appendix A.3: Gradient clipping required for second-order dE/dz stability"
+      ]
+    },
+    "gauge_05_negative_calibration": {
+      "role": "Negative calibration control on frozen Nanbeige 4.3-3B (BF16 CPU) & 4.2-3B (Q4_1 NPU): terminal confidence beats intrinsic probes, permuted shams tie attenuation, MAM-01 HOLD",
+      "repo": "MoralityLabAI/BPD",
+      "resolved_commit": "6352667aa22181283794f6631d0a584fad0ed58f",
+      "path": "research/bpd_gauge_05/REPORT.md",
+      "pinned_url": "https://github.com/MoralityLabAI/BPD/blob/6352667aa22181283794f6631d0a584fad0ed58f/research/bpd_gauge_05/REPORT.md"
+    },
+    "qwen_gimme_ebr_01_frozen_retrofit": {
+      "role": "Frozen-retrofit baseline (NO-GO/HOLD 0/5 gates on frozen Qwen3.5-0.8B nested parent): O2_deep_ctrl beat E1/E2; E1 beat E2 on retention KL; 79.4%-95.1% low-energy false consistency; 1.64x-2.54x eager autograd wall-clock penalty",
+      "repo": "MoralityLabAI/DataGoblin",
+      "resolved_commit": "691351b111f01bde6e7ba4cd2caa389d92d00dfc",
+      "path": "Gimme/qwen_gimme_ebr_01/REPORT.md",
+      "pinned_url": "https://github.com/MoralityLabAI/DataGoblin/blob/691351b111f01bde6e7ba4cd2caa389d92d00dfc/Gimme/qwen_gimme_ebr_01/REPORT.md"
+    },
+    "prior_stage_a_tournament": {
+      "role": "Sibling frozen-observer geometry benchmark (NB-SPHERE-ENERGY-01, PR #441)",
+      "repo": "MoralityLabAI/BPD",
+      "resolved_commit": "125e9dc7f502abc1f0b70799d362b9e85ddb6090",
+      "path": "research/nb_sphere_energy_01/REPORT.md",
+      "pinned_url": "https://github.com/MoralityLabAI/BPD/blob/125e9dc7f502abc1f0b70799d362b9e85ddb6090/research/nb_sphere_energy_01/REPORT.md"
+    }
+  }
+}

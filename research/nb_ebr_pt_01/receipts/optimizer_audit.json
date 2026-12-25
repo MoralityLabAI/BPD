@@ -1,0 +1,92 @@
+{
+  "analytic_vs_autograd_audit": {
+    "batch_size": 32,
+    "d_model": 64,
+    "parity": {
+      "exact_parity_pass": true,
+      "max_abs_diff_E1": 0.0,
+      "max_abs_diff_param_grads": 7.450580596923828e-09,
+      "max_abs_diff_r_ebr": 1.0477378964424133e-09,
+      "max_abs_diff_tan_grad_norm": 4.656612873077393e-10
+    },
+    "wall_clock_ms_per_batch": {
+      "analytic_infer_ms": 3.6762,
+      "analytic_train_step_ms": 20.1577,
+      "autograd_infer_ms": 7.0731,
+      "autograd_train_step_ms": 16.5366,
+      "infer_speedup_analytic_vs_autograd": 1.924,
+      "train_speedup_analytic_vs_autograd": 0.82
+    }
+  },
+  "analytic_vs_autograd_audit_full_d3072": {
+    "batch_size": 16,
+    "d_model": 3072,
+    "parity": {
+      "exact_parity_pass": true,
+      "max_abs_diff_E1": 0.0,
+      "max_abs_diff_param_grads": 3.725290298461914e-09,
+      "max_abs_diff_r_ebr": 8.731149137020111e-11,
+      "max_abs_diff_tan_grad_norm": 5.820766091346741e-11
+    },
+    "wall_clock_ms_per_batch": {
+      "analytic_infer_ms": 18.6084,
+      "analytic_train_step_ms": 55.8708,
+      "autograd_infer_ms": 24.0423,
+      "autograd_train_step_ms": 45.9249,
+      "infer_speedup_analytic_vs_autograd": 1.292,
+      "train_speedup_analytic_vs_autograd": 0.822
+    }
+  },
+  "optimizer_comparison": {
+    "adamw_cos_clip1_bcema": {
+      "dev_transition_acc": 0.9514,
+      "dev_valid_brier": 0.07289,
+      "elapsed_sec": 4.248,
+      "ema_init_weight_retention_theoretical": 0.0,
+      "grad_norm_max": 4.4237,
+      "grad_norm_median": 2.6685,
+      "label": "AdamW (beta2=0.95, wd=0.01, cosine, clip=1.0, bias-corrected EMA=0.99)",
+      "non_finite_grad_steps": 0,
+      "proj_z_spectral_norm": 7.4236,
+      "total_steps": 240
+    },
+    "adamw_raw_ebr_ema_0999_trap": {
+      "dev_transition_acc": 0.8889,
+      "dev_valid_brier": 0.13146,
+      "elapsed_sec": 4.599,
+      "ema_init_weight_retention_theoretical": 0.7865,
+      "grad_norm_max": 7.2563,
+      "grad_norm_median": 2.6538,
+      "label": "CONTROL TRAP: Raw EBR EMA=0.999 without bias correction on short horizon",
+      "non_finite_grad_steps": 0,
+      "proj_z_spectral_norm": 2.0623,
+      "total_steps": 240
+    },
+    "adamw_unclipped_autograd_2nd_order": {
+      "dev_transition_acc": 0.9028,
+      "dev_valid_brier": 0.08998,
+      "elapsed_sec": 4.493,
+      "ema_init_weight_retention_theoretical": 0.0,
+      "grad_norm_max": 4.4875,
+      "grad_norm_median": 2.4297,
+      "label": "Unclipped AdamW + Eager Autograd 2nd-Order (EBR App. A.3 stability stress)",
+      "non_finite_grad_steps": 0,
+      "proj_z_spectral_norm": 10.3411,
+      "total_steps": 240
+    },
+    "muon_adamw_ebr_appA2_bcema": {
+      "dev_transition_acc": 0.9653,
+      "dev_valid_brier": 0.05411,
+      "elapsed_sec": 5.905,
+      "ema_init_weight_retention_theoretical": 0.0,
+      "grad_norm_max": 4.3759,
+      "grad_norm_median": 2.7134,
+      "label": "Muon+AdamW Hybrid (EBR App. A.2, 5-NS, clip=1.0, bias-corrected EMA=0.99)",
+      "non_finite_grad_steps": 0,
+      "proj_z_spectral_norm": 1.5527,
+      "total_steps": 240
+    }
+  },
+  "recommended_optimizer": "muon_adamw_ebr_appA2_bcema (or adamw_cos_clip1_bcema; NEVER unclipped autograd or un-warmed raw EMA=0.999 on <2k steps)",
+  "schema_version": "nb_ebr_pt_01.optimizer_audit.v1"
+}

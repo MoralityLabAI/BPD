@@ -1,0 +1,78 @@
+{
+  "schema_version": "nb_ebr_pt_01.matched_controls.v1",
+  "study_id": "NB-EBR-PT-01",
+  "base_model_frozen": true,
+  "decoupled_observer_only": true,
+  "matched_compute_budget": {
+    "seeds": [202601, 202602, 202603],
+    "cpu_ref_epochs": 40,
+    "cpu_ref_batch_size": 32,
+    "stage_b_planned_epochs": 30,
+    "stage_b_planned_batch_size": 32,
+    "param_match_tolerance_pct": 2.5,
+    "target_params_full_d3072": 1610000,
+    "target_params_cpu_ref_d64": 26000
+  },
+  "controls": [
+    {
+      "control_id": "ctrl0_native_output_confidence",
+      "label": "Control 0 — Native Output Confidence Baseline (GAUGE-05 Winner)",
+      "kind": "terminal_confidence_calibrator",
+      "uses_hidden_states": false,
+      "features": ["conf_margin_tf", "conf_margin_top12", "output_full_vocab_p1", "conf_neg_entropy"],
+      "trainable_params_full_d3072": 20,
+      "trainable_params_cpu_ref_d64": 20,
+      "role": "Primary calibration & selective-reliability baseline from GAUGE-05."
+    },
+    {
+      "control_id": "ctrl1_ordinary_supervised_observer",
+      "label": "Control 1 — Ordinary Supervised Observer (Gimme O1/O2 Matched Control)",
+      "kind": "ordinary_mlp_observer",
+      "uses_hidden_states": true,
+      "input_representation": "Concatenated Euclidean [h_exit0, h_exit1, h_exit1 - h_exit0, mean_pool(H_visits), terminal_conf_4]",
+      "architecture_full_d3072": {"proj_dim": 128, "hidden_dim": 256},
+      "architecture_cpu_ref_d64": {"proj_dim": 64, "hidden_dim": 128},
+      "role": "Tests whether ordinary supervised transition classification matches or beats energy/spherical structure (cf. Gimme O2_deep_ctrl)."
+    },
+    {
+      "control_id": "ctrl2_spherical_observer",
+      "label": "Control 2 — Hyperspherical + Separate-Radius Supervised Observer",
+      "kind": "spherical_polar_observer",
+      "uses_hidden_states": true,
+      "input_representation": "Polar unit vectors [u_exit0, u_exit1, u_exit1 - u_exit0] + separately retained [log r_0, log r_1, d_log_r, rad_vol, theta_exit, rho_theta, mean_curv, terminal_conf_4]",
+      "architecture_full_d3072": {"proj_dim": 128, "hidden_dim": 256},
+      "architecture_cpu_ref_d64": {"proj_dim": 64, "hidden_dim": 128},
+      "role": "Tests whether polar coordinate reparameterization (with radius retained separately) improves transition prediction & rewrite invariance over Euclidean Control 1."
+    },
+    {
+      "control_id": "ctrl3_ebr_inspired_observer",
+      "label": "Control 3 — EBR-Inspired Decoupled Scalar Energy Observer (EBR §3 & App. A)",
+      "kind": "ebr_energy_observer",
+      "uses_hidden_states": true,
+      "uses_closed_form_analytic_grad_option": true,
+      "input_representation": "Unit-RMS normalized states (z_hat0, z_hat1) anchored to prelude/mean context u_hat; computes E_phi(z_hat0; u_hat), E_phi(z_hat1; u_hat), delta_E, tangent grad norm ||grad_M E||, k=1 virtual EBR descent residual r_ebr (Eq. 4), convergence score p_conv = sigma((delta - r_ebr)/kappa) (Eq. 5), plus 4-class transition head.",
+      "loss_terms": {
+        "w_transition_ce": 1.0,
+        "w_ebr_conv_bce_eq5": 0.5,
+        "w_contrastive_energy_rank": 0.4,
+        "w_rewrite_consistency_train_only": 0.25
+      },
+      "ebr_hyperparams": {
+        "convergence_delta": 0.25,
+        "convergence_kappa": 0.05,
+        "virtual_step_alpha": 0.35,
+        "ema_decay_bias_corrected": 0.99
+      },
+      "architecture_full_d3072": {"d_energy": 242, "coda_hidden": 128},
+      "architecture_cpu_ref_d64": {"d_energy": 74, "coda_hidden": 64},
+      "role": "Tests whether EBR §3 scalar energy + Eq. (5) convergence supervision separates verified semantic progress from mere latent stationarity better than Controls 0, 1, and 2."
+    }
+  ],
+  "non_compensatory_stage1_gates": {
+    "G1_beat_native_confidence": "Unseen dev paired root 95% CI LCB > 0.0 AND (Brier improvement >= 0.015 OR selective risk@60 gain >= 5.0 pp) vs ctrl0_native_output_confidence",
+    "G2_beat_ordinary_and_spherical_or_pareto": "Beat or strictly dominate ctrl1_ordinary_supervised_observer and ctrl2_spherical_observer on progress-vs-stationarity AUROC or transition macro-F1 (paired CI > 0) at matched compute/wall-clock",
+    "G3_rewrite_calibration_preservation": "Meaning-preserving rewrite Brier shift |delta_Brier_rew| <= 0.03 AND rewrite invariance accuracy >= 0.85 AND outperforms shuffled-visit sham",
+    "G4_false_consistency_discipline": "Stationary-wrong hard-negative false-accept rate <= 0.20 (cf. Gimme 79%-95% false consistency failure)",
+    "G5_runtime_and_optimizer_stability": "Zero NaN/Inf gradients under second-order / analytic grad, finite clipped grad norms, and wall-clock overhead documented honestly (solving Gimme 1.64x-2.54x eager autograd penalty via closed-form analytic grad_z E)"
+  }
+}
