@@ -635,6 +635,10 @@ def evaluate_suite_on_split(
                         per_arm_comm_defect[arm][r].append(float((comm_num / comm_den).mean().item()))
 
         del cache
+        if (i + 1) % 16 == 0:
+            gc.collect()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
 
     # Optional end-to-end deterministic block decode -> independent oracle preservation!
     per_arm_oracle: dict[str, Any] = {}

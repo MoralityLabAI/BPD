@@ -178,24 +178,40 @@ def main() -> None:
     primary_eps_tv = float(reg["protocol"]["primary_eps_tv"])
     alpha_target = float(reg["protocol"]["conformal_alpha"])
 
-    # Collect `train` active states ONLY for fitting read-only linear behavioral probes (never refitting representations!)
-    # and collect `sealed_confirm` (144 items, 120 independent roots) ONCE!
+    # Collect `sealed_confirm` (144 items, 120 independent roots) ONCE, keeping host RAM minimal!
     print("[BAE-01 Sealed] Collecting read-only trajectories on `sealed_confirm` (144 items / 120 roots)...", flush=True)
     sealed_col = collect_split_trajectories(
         harness, splits["sealed_confirm"], split_name="sealed_confirm",
         diffusion_steps=diffusion_steps, capture_steps=capture_steps_eval,
     )
     sealed_act = extract_active_tensors(sealed_col, active_window=active_window)
+    # Free redundant stacked copies immediately (captures_per_item retains the exact per-step tensors)
+    sealed_col.prelude_h = torch.empty(0, dtype=torch.bfloat16)
+    sealed_col.core_visits = torch.empty(0, dtype=torch.bfloat16)
+    sealed_col.coda_h = torch.empty(0, dtype=torch.bfloat16)
 
-    print("[BAE-01 Sealed] Collecting read-only `train` features for linear code-probe fit (models stay frozen)...", flush=True)
+    print("[BAE-01 Sealed] Collecting compact `train` active features for linear code-probe fit (models stay frozen)...", flush=True)
     train_col = collect_split_trajectories(
         harness, splits["train"], split_name="train",
         diffusion_steps=diffusion_steps, capture_steps=capture_steps_eval,
     )
     train_act_probe = extract_active_tensors(train_col, active_window=active_window)
+    # Keep only the 3 tensors needed by read-only probes (~90 MB total) and drop full train_col immediately
+    train_act_probe.pop("core_grid", None)
+    del train_col
+    import gc
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+    print(f"[BAE-01 Sealed] Ready for locked scoring. RSS={_rss_gb()} GB, Peak VRAM={_gpu_peak_vram_mib()} MiB", flush=True)
 
     sealed_by_budget: dict[str, Any] = {}
     for b_name in reg["protocol"]["budgets"]:
+        partial_path = local_ckpt_dir / f"sealed_partial_{b_name}_{reg_sha[:12]}.json"
+        if partial_path.exists():
+            print(f"[BAE-01 Sealed] Resuming verified completed budget `{b_name}` from {partial_path.name}", flush=True)
+            sealed_by_budget[b_name] = json.loads(partial_path.read_text(encoding="utf-8"))
+            continue
         print(f"[BAE-01 Sealed] Scoring locked budget `{b_name}` on `sealed_confirm`...", flush=True)
         blob = torch.load(local_ckpt_dir / f"suite_{b_name}.pt", map_location="cpu", weights_only=False)
         conf_raw = torch.load(local_ckpt_dir / f"conformal_{b_name}.pt", map_location="cpu", weights_only=False)
@@ -360,6 +376,11 @@ def main() -> None:
             "noncore_sae_vs_baselines": noncore_paired,
             "core_baseline_cross_checks": core_sae_vs_pca,
         }
+        partial_path.write_text(json.dumps(sealed_by_budget[b_name], indent=2), encoding="utf-8")
+        del blob, suite, eval_sealed, probes_sealed
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
 
     harness.assert_frozen()
 
