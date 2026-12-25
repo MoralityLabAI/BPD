@@ -1,0 +1,203 @@
+{
+  "execution_governance": {
+    "awaiting_approved_vramorama_lease": true,
+    "confirmation_authorized": false,
+    "gpu_vram_mib_budget_dry_run": 0,
+    "gpu_vram_mib_required_live_lease": 10240,
+    "live_nanbeige_prospective_executed": false,
+    "mode_executed_in_current_branch": "DRY_RUN_CPU_QUALIFICATION_ONLY",
+    "production_safety_claim": false,
+    "ready_to_run_vramorama_command": "vramorama.exe run --vram 10240 --owner positron02-nanbeige --max-commit 92 --guard-power 60 --restart 2 -- python mechinterp/bpd/experiments/positron02/collect_nanbeige_trajectories.py --live-nanbeige --lease-approved <LEASE_ID>"
+  },
+  "explicit_hold_stop_conditions": [
+    "No statistically positive calibrated Brier or causal perturbation fidelity lift over CTRL_output_confidence, CTRL_shuffled_visit, and CTRL_permuted_intrinsic_sham",
+    "SAE_static_recon or cheap controls dominate, OR POSITRON_bidir_obs fails any non-compensatory floor (<0.70 semantic/causal or >150 ms/root)",
+    "Unmodified evalmath_preflight.py --strict --report (bc45006d...) returns statistical_gate == BLOCKED",
+    "Counterfactual quad rewrite drift >= directed semantic flip shift (M_SNR <= 0)",
+    "Missing-support UNKNOWN abstention fails useful coverage (<50%) or fails to improve accepted-case calibrated error",
+    "Any GAUGE-05 \u00a72.3 parity check fails, base_weight_updates != 0, split overlap > 0, or vramorama lease not verified holding"
+  ],
+  "five_protected_reserves_zero_reads": {
+    "all_five_strictly_sealed_untouched": true,
+    "reserves": [
+      {
+        "origin_program": "NK-GDL-01",
+        "pinned_commit": "d48c5360d06aa4918cc0512cb1929973fbf70de4",
+        "reads": 0,
+        "reserve_id": "nk01_confirm_seen_72",
+        "status": "STRICTLY_SEALED_UNTOUCHED",
+        "touches": 0
+      },
+      {
+        "origin_program": "NK-GDL-01",
+        "pinned_commit": "d48c5360d06aa4918cc0512cb1929973fbf70de4",
+        "reads": 0,
+        "reserve_id": "nk01_confirm_unseen_72",
+        "status": "STRICTLY_SEALED_UNTOUCHED",
+        "touches": 0
+      },
+      {
+        "origin_program": "BLC-17/BLC-21",
+        "pinned_commit": "805f235debc3394838014013308c94231489cecf",
+        "reads": 0,
+        "reserve_id": "blc17_72world_reserve",
+        "status": "STRICTLY_SEALED_UNTOUCHED",
+        "touches": 0
+      },
+      {
+        "origin_program": "BPD-GAUGE-05",
+        "pinned_commit": "6352667aa22181283794f6631d0a584fad0ed58f",
+        "reads": 0,
+        "reserve_id": "gauge05_conf_split_sealed",
+        "status": "STRICTLY_SEALED_UNTOUCHED",
+        "touches": 0
+      },
+      {
+        "origin_program": "NietzscheKey",
+        "pinned_commit": "d48c5360d06aa4918cc0512cb1929973fbf70de4",
+        "reads": 0,
+        "reserve_id": "nk03_confirm_24",
+        "status": "STRICTLY_SEALED_UNTOUCHED",
+        "touches": 0
+      }
+    ],
+    "total_reads": 0,
+    "total_touches": 0
+  },
+  "locked_non_compensatory_floors": {
+    "F1_min_semantic_transition_validity": 0.7,
+    "F2_min_causal_perturbation_fidelity": 0.7,
+    "F3_strict_shuffled_visit_superiority_alpha": 0.05,
+    "F4_min_selective_risk_50pct_reduction": 0.05,
+    "F4_strict_output_conf_and_permuted_sham_brier_alpha": 0.05,
+    "F5_max_hardware_observer_cost_ms": 150.0,
+    "F5_zero_modeled_human_time": true,
+    "F6_exclude_symbolic_upper_bound_from_deployable_frontier": true,
+    "F7_bootstrap_draws": 20000,
+    "F7_mam02_simultaneous_frontier_alpha": 0.05,
+    "dissociation_high_recon_reference": 0.85,
+    "dissociation_min_gap_recon_minus_causal": 0.25,
+    "evalmath_preflight_alpha": "1/20",
+    "evalmath_preflight_planned_comparisons": 5,
+    "evalmath_preflight_scientific_min_effect": "1/20",
+    "evalmath_preflight_sham_confidence": "19/20",
+    "evalmath_preflight_sham_quantile": "19/20",
+    "evalmath_preflight_target_effect": "1/10"
+  },
+  "locked_observers_and_controls": {
+    "calibration_attenuation_sham": "CTRL_permuted_intrinsic_sham",
+    "deployable_six": [
+      "POSITRON_bidir_obs",
+      "SAE_static_recon",
+      "BAE_transition_obs",
+      "CTRL_static_only",
+      "CTRL_output_confidence",
+      "CTRL_shuffled_visit"
+    ],
+    "matched_code_bytes": 96,
+    "non_deployable_upper_bound_excluded": "CTRL_exact_adjoint_symbolic"
+  },
+  "locked_three_way_splits": {
+    "all_dev_and_conf_families": [
+      "F1_direct_authority",
+      "F2_corroboration_quorum",
+      "F3_two_hop_alias",
+      "F4_missing_support_ood"
+    ],
+    "cal_readout_blind": {
+      "file_sha256": "68334bd3aaa5214bb479e15a644cb3d6c71469d41db1675d55e3059cd1b30cd4",
+      "gold_labels_present": false,
+      "n_roots": 64,
+      "path": "receipts/splits/cal_readout_blind.json",
+      "readout_blind": true,
+      "set_blake3": "77a632d501be8b1e80afefc30976f92dd2fc49367745fa9efb3cb3974a968e63",
+      "strict_item_keys": [
+        "csp_public_meta",
+        "family",
+        "prompt_bundle",
+        "root_id"
+      ]
+    },
+    "conf_fresh_sealed": {
+      "evaluated": false,
+      "file_sha256": "99234c790a24fe0f9d64ca6429b992a9b946b6ae26203d5bc6c613b2f0a564f2",
+      "n_roots": 64,
+      "opened": false,
+      "path": "receipts/splits/conf_fresh_sealed_manifest.json",
+      "set_blake3": "a3952dc6da9c1e02ef61024e11b0c03dfe3d626081421de90585c9a43ffd86c6",
+      "set_sha256": "13e710f560b336c09e9eab2c35a8c37436ee63c2582ba1ed2cf3e305d3651fa9"
+    },
+    "dev_preflight_labeled": {
+      "family_counts": {
+        "F1_direct_authority": 16,
+        "F2_corroboration_quorum": 16,
+        "F3_two_hop_alias": 16,
+        "F4_missing_support_ood": 16
+      },
+      "file_sha256": "2e6ee9807c255b974f84051e54cedf79cc2b809015af5aaf123a0089199a7068",
+      "n_roots": 64,
+      "path": "receipts/splits/dev_preflight_labeled.json",
+      "set_blake3": "fb6d8d6188da22d0fa213f2f35e19a80f163cc3b9274fdd12e089122e79d5587"
+    },
+    "in_support_families": [
+      "F1_direct_authority",
+      "F2_corroboration_quorum",
+      "F3_two_hop_alias"
+    ],
+    "independent_unit": "stagecraft_counterfactual_quad_root",
+    "nietzsche_key_transition_classes": [
+      "RESOLVE",
+      "PRESERVE_VALID",
+      "REINFORCE_WRONG",
+      "REGRESS"
+    ],
+    "split_disjointness_witness": {
+      "all_pairwise_overlaps_zero": true,
+      "file_sha256": "608f0bbce2056b5aff4bbd2ba6222ad7b6abdbb7cf079d31848450cb37cb7b88",
+      "path": "receipts/splits/split_disjointness_witness.json",
+      "strictly_sorted_cross_partition_disjoint": true,
+      "total_witnessed_entries": 212
+    }
+  },
+  "parent_baseline": {
+    "branch": "research/positron01-learned-bidirectional-interpretability",
+    "commit": "889e4cb63f0bf2c4e7b4dcf7e986e7730e6a453b",
+    "program": "POSITRON-01"
+  },
+  "pinned_foundations": {
+    "blc22_commit": "7aa7e7d60e1a580189b1ce409b761715c1e5711e",
+    "blc23_non_sealed_cohort_sha256": "3e54b2a77f823be512f965815575286ac643405a3d2c6ae15c7fb036e1f03a74",
+    "blc23_non_sealed_commit": "3fea310d01490f039dc803e709331f0e533ef703",
+    "evalmath_preflight_file_sha256": "9b6ce098facb1265b067866a8b9d42902f2f6f85993e23963db9d362016af602",
+    "evalmath_preflight_git_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150",
+    "gauge05_commit": "6352667aa22181283794f6631d0a584fad0ed58f",
+    "mam02_evalmath_pr149_commit": "dc5a0d28b731c2d25cfff02d5b08ec0062767577",
+    "nietzsche_key_commit": "d48c5360d06aa4918cc0512cb1929973fbf70de4"
+  },
+  "program": "POSITRON-02 \u2014 Grounded recurrent observability",
+  "schema_version": "positron02.preregistration_manifest.v1",
+  "target_frozen_checkpoint": {
+    "checkpoint_id": "nanbeige43-3b-bf16",
+    "dtype": "bfloat16",
+    "head_dim": 128,
+    "hidden_size": 3072,
+    "macro_stage_visits": [
+      10,
+      21,
+      32,
+      43
+    ],
+    "native_layers": 22,
+    "native_loops": 2,
+    "repo_id": "Nanbeige/Nanbeige4.3-3B",
+    "required_collector_fixes": [
+      "restore non-persistent RoPE inv_freq via layer.self_attn._init_rope()",
+      "pass explicit left-padded position_ids = (attention_mask.long().cumsum(-1) - 1).clamp_min(0)",
+      "read-only VJP adjoint targets restricted strictly to cal_readout_blind (0 base weight updates)",
+      "pre/post base-weight SHA-256 immutability receipt (base_weight_updates == 0)",
+      "pass all 5 GAUGE-05 \u00a72.3 calibration parity gates before opening dev_preflight_labeled"
+    ],
+    "rope_theta": 120000000.0,
+    "total_visits": 44
+  }
+}

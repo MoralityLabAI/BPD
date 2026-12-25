@@ -1,0 +1,75 @@
+{
+  "awaiting_approved_vramorama_lease": true,
+  "gate_decision": "REFUSED_AWAITING_APPROVED_VRAMORAMA_LEASE",
+  "gpu_vram_mib_used_by_positron02": 0,
+  "lease_verified_holding": false,
+  "live_nanbeige_prospective_executed": false,
+  "live_vramorama_outputs_sanitized": {
+    "leases": "NVIDIA GeForce RTX 5080 Laptop GPU: 16,003 MiB; 15,441 in use, 0 reserved by running jobs, 512 headroom: 50 available for a new lease\n  WARNING 8,424 MiB spilled into system memory by pid 59432 (8,424 MiB): dedicated memory is full, so these jobs run many times slower without failing. Stop or pause one job; start GPU jobs with `vramorama run` so they queue instead.\nLEASE     STATE      VRAM MiB     USING      PID    AGE  OWNER                SESSION         COMMAND\n3ea0545d  holding       3,500     2,351    54080 13h12m  bae01-sealed-confirm \u2013               <LOCAL_PATH_SCRUBBED> -u <LOCAL_PATH_SCRUBBED>\nc53818c8  holding       7,178    10,275    44448 12h37m  nmc-100m-sft-v2      \u2013               <LOCAL_PATH_SCRUBBED> -u <LOCAL_PATH_SCRUBBED>\n10db8397  holding       8,500     2,809    22312 12h00m  bg-paired-n5-all3-v2 \u2013               <LOCAL_PATH_SCRUBBED> -u <LOCAL_PATH_SCRUBBED>\nb8eda2f9  deferred     14,000         0        \u2013  8h23m  w02-train-w1         \u2013               powershell -ExecutionPolicy Bypass -File <LOCAL_PATH_SCRUBBED>\n5b65e3f2  waiting       5,120         0        \u2013  7h58m  tgr-tok03-lm         \u2013               <LOCAL_PATH_SCRUBBED> -u -m src.r\u2026\n  WARNING lease c53818c8 uses 10,275 MiB vs 7,178 MiB leased (+3,097 MiB over lease)\n  WARNING overrun pressure on NVIDIA GeForce RTX 5080 Laptop GPU: `vramorama preempt --force` would push lease 10db8397 (using 2,809 MiB vs 8,500 MiB leased) back into the queue\n  lease b8eda2f9 waits for this work to unload: --after owner:agonist-uce02b-tokmatch, owner:bae01-sealed-confirm",
+    "power": "NVIDIA GeForce RTX 5080 Laptop GPU: drawing 62 W at 100% use; enforced limit 100 W, default limit 80 W: ok\n  read from NVML at 2026-12-26 00:13:31; clock events: \nGPU resets logged by Windows in the last 24 h: 3 (latest 1h47m ago); a reset kills the jobs on the card",
+    "ps": "NVIDIA GeForce RTX 5080 Laptop GPU: 15,465 MiB of 16,003 in use; 15,459 in the processes below, 6 elsewhere\n  WARNING 8,360 MiB spilled into system memory by pid 59432 (8,360 MiB): dedicated memory is full, so these jobs run many times slower without failing. Stop or pause one job; start GPU jobs with `vramorama run` so they queue instead.\n    PID  VRAM MiB  GPU%  STARTED      OWNER                                         COMMAND\n  59432    11,107     0  12-25 21:36  nmc-100m-sft-v2 #c53818c8                     python.exe [antigravity] -u <LOCAL_PATH_SCRUBBED>\n  35864     2,255    16  12-25 15:40  bae01-sealed-confirm #3ea0545d                python.exe [BPD-bae01] -u <LOCAL_PATH_SCRUBBED>\n  23536     2,097     0  12-25 22:12  bg-paired-n5-all3-v2 #10db8397                python.exe [antigravity] -u <LOCAL_PATH_SCRUBBED>"
+  },
+  "operator_runbook_notes": [
+    "Inspect `vramorama ps`, `vramorama power`, and `vramorama leases` until RTX 5080 has >= 10,240 MiB free and 0 MiB spilled.",
+    "Obtain an approved holding lease via `vramorama.exe run --vram 10240 --owner positron02-nanbeige ...`.",
+    "Pass `--live-nanbeige --lease-approved <LEASE_ID>` only after lease state == `holding`.",
+    "Base-model weights remain strictly frozen (`base_weight_updates = 0`); read-only VJP targets run on `cal_readout_blind` ONLY.",
+    "Never open `conf_fresh_sealed_manifest.json` or any of the five protected sealed reserves."
+  ],
+  "parsed_live_gpu_telemetry": {
+    "gpu_full_or_insufficient_for_nanbeige": true,
+    "gpu_name": "NVIDIA GeForce RTX 5080 Laptop GPU",
+    "holding_leases": [
+      {
+        "lease_id": "3ea0545d",
+        "owner": "bae01-sealed-confirm",
+        "state": "holding",
+        "vram_requested_mib": 3500,
+        "vram_using_mib": 2351
+      },
+      {
+        "lease_id": "c53818c8",
+        "owner": "nmc-100m-sft-v2",
+        "state": "holding",
+        "vram_requested_mib": 7178,
+        "vram_using_mib": 10275
+      },
+      {
+        "lease_id": "10db8397",
+        "owner": "bg-paired-n5-all3-v2",
+        "state": "holding",
+        "vram_requested_mib": 8500,
+        "vram_using_mib": 2809
+      }
+    ],
+    "power_line": "NVIDIA GeForce RTX 5080 Laptop GPU: drawing 62 W at 100% use; enforced limit 100 W, default limit 80 W: ok",
+    "queued_or_deferred_leases": [
+      {
+        "lease_id": "b8eda2f9",
+        "owner": "w02-train-w1",
+        "state": "deferred",
+        "vram_requested_mib": 14000,
+        "vram_using_mib": 0
+      },
+      {
+        "lease_id": "5b65e3f2",
+        "owner": "tgr-tok03-lm",
+        "state": "waiting",
+        "vram_requested_mib": 5120,
+        "vram_using_mib": 0
+      }
+    ],
+    "vram_available_for_new_lease_mib": 50,
+    "vram_in_use_mib": 15465,
+    "vram_spilled_mib": 8360,
+    "vram_total_mib": 16003
+  },
+  "ready_to_run_vramorama_command": "vramorama.exe run --vram 10240 --owner positron02-nanbeige --max-commit 92 --guard-power 60 --restart 2 -- python mechinterp/bpd/experiments/positron02/collect_nanbeige_trajectories.py --live-nanbeige --lease-approved <LEASE_ID>",
+  "requested_lease_id": null,
+  "required_vram_mib": 10240,
+  "schema_version": "positron02.vramorama_lease_gate.v1",
+  "target_checkpoint": "Nanbeige/Nanbeige4.3-3B",
+  "target_checkpoint_id": "nanbeige43-3b-bf16",
+  "torch_cuda_initialized": false,
+  "vramorama_binary_detected": true
+}
