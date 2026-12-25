@@ -1,0 +1,195 @@
+{
+  "schema_version": "nk-gdl-01-preregistration/v1",
+  "experiment_id": "NK-GDL-01-RECURRENT-TRANSITION-GEOMETRY",
+  "title": "Nietzsche's Key: Geometry of Recurrent Semantic Transitions",
+  "locked_before_evalmath": true,
+  "compute_policy": {
+    "hardware": "CPU-only (0 MiB GPU VRAM, 0 new training, 0 steering, 0 paid compute)",
+    "frozen_model": "Basil-1B BF16 cached dev captures (native 4-visit recurrent core + 32-step diffusion schedule, d=2048)"
+  },
+  "pinned_anchors": {
+    "nk_02": "MoralityLabAI/BPD@0ed92d27318a36c3692f49f50354b9045a171ed6",
+    "gauge_05": "MoralityLabAI/BPD@6352667aa22181283794f6631d0a584fad0ed58f",
+    "blc_21": "MoralityLabAI/BPD@805f235debc3394838014013308c94231489cecf",
+    "evalmath_preflight_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150",
+    "evalmath_mam02_pr": "MoralityLabAI/EvalMath#149@dc5a0d28b731c2d25cfff02d5b08ec0062767577",
+    "lean_toolchain": "leanprover/lean4:v4.35.0"
+  },
+  "splits_and_sealing": {
+    "independent_unit": "procedural_task_root",
+    "authorized_dev_splits": {
+      "cal_96": {
+        "n_roots": 96,
+        "role": "calibration_and_fitting_only",
+        "domains": ["arithmetic", "logic", "storyworld"],
+        "families": ["A1_arith_two_step", "L1_logic_chain", "S1_storyworld_relay"]
+      },
+      "dev_seen_72": {
+        "n_roots": 72,
+        "role": "zero_refit_heldout_dev_seen_families",
+        "domains": ["arithmetic", "logic", "storyworld"],
+        "families": ["A1_arith_two_step", "L1_logic_chain", "S1_storyworld_relay"]
+      },
+      "dev_unseen_72": {
+        "n_roots": 72,
+        "role": "zero_refit_heldout_dev_unseen_families",
+        "domains": ["arithmetic", "logic", "storyworld"],
+        "families": ["A2_arith_affine_shift", "L2_logic_implication_mux", "S2_storyworld_vault"]
+      }
+    },
+    "sealed_reserves": {
+      "confirm_seen_72": {
+        "n_roots": 72,
+        "status": "SEALED_UNTOUCHED",
+        "policy": "Never open, read, or evaluate unless all non-compensatory G0-G4 dev gates pass and explicit authorization is granted."
+      },
+      "confirm_unseen_72": {
+        "n_roots": 72,
+        "status": "SEALED_UNTOUCHED",
+        "policy": "Never open, read, or evaluate unless all non-compensatory G0-G4 dev gates pass and explicit authorization is granted."
+      },
+      "blc17_72_world_reserve": {
+        "n_roots": 72,
+        "status": "SEALED_UNTOUCHED",
+        "policy": "External BLC-17/BLC-21 sealed reserve; strictly untouched."
+      },
+      "gauge05_conf_split_sealed": {
+        "n_roots": 72,
+        "status": "SEALED_UNTOUCHED",
+        "policy": "External GAUGE-05 sealed confirmation cohort; strictly untouched."
+      }
+    },
+    "disjointness_requirement": "All 240 authorized dev/cal roots must have 0 duplicate root_id values and 0 confirm* capture files present."
+  },
+  "feature_and_model_contract": {
+    "phases": ["prefill_last", "diff_t0", "diff_t16", "diff_t31"],
+    "core_visit_slots": [1, 2, 3, 4],
+    "prelude_slot": 0,
+    "calibrated_metric_subspace": {
+      "fit_split": "cal_96_unlabeled_visit_states_only",
+      "rank_k": 16,
+      "shrinkage_lambda": 0.1,
+      "whitening": "Sigma_shrink^(-1/2) U_k^T (h_r - mu_cal)"
+    },
+    "transition_operator_fit": {
+      "fit_split": "cal_96_only",
+      "ridge_alpha": 1.0,
+      "per_visit_operators": "Phi_hat_{p,r}(z_r) = z_r + A_{p,r} z_r + b_{p,r} for r in {0,1,2}",
+      "shared_autonomous_operator": "Phi_hat_{p,shared}(z_r) fit across pooled r in {0,1,2}"
+    },
+    "semantic_commutation_readout": {
+      "fit_split": "cal_96_only",
+      "cal_leakage_prevention": "Strict deterministic 4-fold out-of-fold linear ridge readout on cal_96; full cal_96 fit applied zero-refit to dev_seen_72 and dev_unseen_72.",
+      "ridge_alpha": 10.0
+    },
+    "classifier_family": {
+      "model": "L2-regularized LogisticRegression (lbfgs, max_iter=1000) predicting P(behavioral_error=1)",
+      "regularization_grid": [0.1, 1.0, 10.0, 100.0],
+      "selection_rule": "Deterministic 4-fold CV Brier score strictly on cal_96; zero refitting on dev_seen_72 or dev_unseen_72."
+    },
+    "predictors": {
+      "ctrl_static_only": "Calibrated static state features h_r alone (visit norms, prelude cosines, top-4 whitened state projections per visit across phases; zero cross-visit difference terms).",
+      "arm_transition_algebra": "Static h_r features + transition-algebra features derived from Phi_r(h_r) - h_r (calibrated step norms, log-contraction, step cosines, learned visit-operator & shared-operator residuals, and OOF semantic commutation residuals).",
+      "ctrl_shuffled_visit_refit": "BPD SUB-06 independently-refitted shuffled-visit control: 16 deterministic non-identity per-root permutations of visits (v0..v3) applied BEFORE refitting calibrated metric, transition operators, semantic readouts, and logistic regression strictly on permuted cal_96; evaluated zero-refit on permuted dev splits.",
+      "ctrl_output_confidence": "Terminal output-confidence features alone (7 output_confidence scalars, boxed_present, generated_tokens/96; zero internal activations).",
+      "arm_transition_plus_outconf": "Output-confidence features + transition-algebra (h_r, Phi_r(h_r) - h_r) features.",
+      "arm_calibrated_commutation": "Calibrated-metric transition-operator and semantic-commutation residual features alone.",
+      "ctrl_raw_euclidean_contraction": "Raw unwhitened Euclidean recurrent contraction features (log(d01/d23), d23, 1-cos23, straightness across phases; NK-02 raw Euclidean baseline)."
+    },
+    "shuffled_visit_control_spec": {
+      "n_draws": 16,
+      "permutation_set": "All 23 non-identity permutations of S_4 (never identity)",
+      "refit_policy": "STRICT_INDEPENDENT_REFIT_ON_CAL_96 (BPD SUB-06); frozen-weight permutation is recorded only as secondary diagnostic.",
+      "seeds": {
+        "cal_96": 202612251,
+        "dev_seen_72": 202612252,
+        "dev_unseen_72": 202612253
+      }
+    }
+  },
+  "preregistered_hypotheses": [
+    {
+      "id": "H1",
+      "name": "transition_algebra_vs_static_only",
+      "treatment": "arm_transition_algebra",
+      "control": "ctrl_static_only",
+      "primary_metric": "paired_one_minus_brier_diff",
+      "sham_construction": "16 independently-refitted draws of (real static h_r + visit-permuted transition-algebra delta) minus ctrl_static_only",
+      "description": "Tests whether recurrent transition-algebra features (h_r, Phi_r(h_r) - h_r) improve calibrated error prediction over static per-visit states (h_r alone) on independent roots."
+    },
+    {
+      "id": "H2",
+      "name": "transition_algebra_vs_shuffled_visit_refit",
+      "treatment": "arm_transition_algebra",
+      "control": "ctrl_shuffled_visit_refit",
+      "primary_metric": "paired_one_minus_brier_diff",
+      "sham_construction": "16 leave-one-out symmetry shams among the 16 independently-refitted non-identity visit-permutation draws",
+      "description": "Tests whether true visit ordering in transition-algebra features outperforms an independently-refitted shuffled-visit null (BPD SUB-06)."
+    },
+    {
+      "id": "H3",
+      "name": "transition_plus_outconf_vs_output_confidence",
+      "treatment": "arm_transition_plus_outconf",
+      "control": "ctrl_output_confidence",
+      "primary_metric": "paired_one_minus_brier_diff",
+      "sham_construction": "16 independently-refitted draws of (output confidence + visit-permuted transition-algebra) minus ctrl_output_confidence",
+      "description": "Tests whether adding recurrent transition-algebra features improves calibrated reliability over terminal output confidence alone (linking NK-02 and GAUGE-05)."
+    },
+    {
+      "id": "H4",
+      "name": "calibrated_commutation_vs_raw_euclidean_contraction",
+      "treatment": "arm_calibrated_commutation",
+      "control": "ctrl_raw_euclidean_contraction",
+      "primary_metric": "paired_one_minus_brier_diff",
+      "sham_construction": "16 independently-refitted draws of visit-permuted calibrated commutation residual minus ctrl_raw_euclidean_contraction",
+      "description": "Tests whether calibrated-metric transition/semantic commutation residuals outperform raw Euclidean contraction ratios."
+    }
+  ],
+  "statistical_and_uncertainty_protocol": {
+    "primary_effect": "Per-root paired (1 - Brier_treatment) - (1 - Brier_control) = Brier_control - Brier_treatment",
+    "bootstrap_resamples": 2000,
+    "bootstrap_ci_level": 0.95,
+    "bootstrap_seed": 20261225,
+    "multiple_testing": "Holm-Bonferroni across the 4 preregistered hypotheses (H1-H4) within each dev split (m = 4)",
+    "calibration_metrics": [
+      "brier_score",
+      "one_minus_brier",
+      "ece_10bin_with_bootstrap_95_ci",
+      "calibration_slope_and_intercept",
+      "error_rate_wilson_95_ci",
+      "error_rate_clopper_pearson_95_ci",
+      "conditional_accepted_fcr_p50_with_wilson_and_clopper_pearson_95_ci",
+      "unconditional_accepted_wrong_rate_p50"
+    ],
+    "within_domain_stratification": ["arithmetic", "logic", "storyworld"],
+    "evalmath_preflight_spec": {
+      "script_git_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150",
+      "flags": ["--strict", "--report"],
+      "alpha": "0.05",
+      "scientific_min_effect": "0.02",
+      "target_effect": "0.05",
+      "measurement_resolution": "1/1000",
+      "sham_quantile": "0.95",
+      "sham_confidence": "0.95",
+      "planned_comparisons": 4,
+      "confirm_units_planned": 72,
+      "pilot_from_development_only": true,
+      "heldout_sealed": true,
+      "units_independent": true
+    },
+    "mam02_frontier_spec": {
+      "coordinates": ["one_minus_brier", "one_minus_false_consistency", "neg_cpu_ms"],
+      "alpha_family": 0.05,
+      "bootstrap_resamples": 2000,
+      "dominance_rule": "Simultaneous Bonferroni-adjusted paired root-bootstrap intervals (alpha / (2 * 3)) per EvalMath PR #149 MAM-02 §7.2-7.3"
+    }
+  },
+  "stopping_gates_non_compensatory": {
+    "G0_custody_and_seal": "240 disjoint authorized roots verified; 0 confirm* files accessed or present; CPU-only verified.",
+    "G1_layer1_coordinate_geometry": "Lean 4 calibrated-metric invariance + raw-Euclidean non-invariance compiled sorry-free; calibrated whitened subspace numerically well-conditioned on cal_96 -> dev.",
+    "G2_layer2_dynamical_structure": "H1 (transition vs static) AND H2 (transition vs refitted shuffled-visit) both achieve positive mean paired (1-Brier) diff and Holm-Bonferroni adjusted two-sided sign p < 0.05 on BOTH dev_seen_72 and dev_unseen_72.",
+    "G3_layer3_semantic_and_calibration": "H3 (transition+outconf vs outconf) achieves bootstrap 95% CI lower bound > 0, 10-bin ECE <= 0.15, and non-worsening unconditional accepted-wrong rate on BOTH dev_seen_72 and dev_unseen_72, without universal within-domain sign reversal.",
+    "G4_evalmath_statistical_gate": "Official frozen EvalMath preflight.py --strict --report exits 0 (statistical_gate == READY_FOR_REVIEW) on primary contrasts (H1, H2, H3) on BOTH dev_seen_72 and dev_unseen_72.",
+    "non_compensatory_verdict_rule": "Formalized in Lean 4 theorem NkGdl01.non_compensatory_three_layer_gate_sound: passing Layer 1 (Coordinate Geometry) and Layer 2 (Shared Dynamical Structure) can NEVER compensate for failing Layer 3 (Semantic/Behavioral Reliability) or G4 (EvalMath Statistical Gate). If any gate G0-G4 fails on dev, STOP, emit HOLD_DEV_BLOCKED, and keep all confirmation cohorts SEALED_UNTOUCHED."
+  }
+}
