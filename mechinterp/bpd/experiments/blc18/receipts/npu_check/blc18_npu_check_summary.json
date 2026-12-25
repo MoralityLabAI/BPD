@@ -1,0 +1,863 @@
+{
+  "schema_version": "blc18.npu_ambiguity_check.v1",
+  "scope_warning": "BOUNDED EXPLORATORY READ-ONLY NPU CHECK (N=2 worlds x 3 ambiguities = 6 live plays + cached BLC-17 16-play synthesis). Not confirmatory; zero training; 0 MiB GPU VRAM.",
+  "hardware": {
+    "accelerator": "AMD Ryzen AI XDNA2 NPU (aie2p)",
+    "discrete_gpu_vram_mib": 0,
+    "model_id": "Nanbeige/Nanbeige4.2-3B (Q4_1 NPU checkpoint, n_loops=2)",
+    "npu_dispatches_executed": 0,
+    "elapsed_sec": 2157.38
+  },
+  "sealed_reserve_untouched": true,
+  "cached_blc17_npu_synthesis": {
+    "source_receipt_relpath": "mechinterp/bpd/experiments/blc17/receipts/npu_narrative_pilot/npu_stagecraft_pilot_summary.json",
+    "model": "Nanbeige/Nanbeige4.2-3B (Q4_1 XDNA2 NPU, 0 MiB GPU VRAM)",
+    "plays_evaluated": 16,
+    "independent_worlds": 8,
+    "npu_dispatches_logged": 69960,
+    "blc17_oracle_extraction_caveat": "BLC-17's `npu_blc_projected_l2` and `npu_blc_verified_l2` projected logits onto canonical CSP domains (upper-bound oracle extraction, NOT end-to-end narrative extraction).",
+    "cached_results_N8_worlds": {
+      "npu_forward_l2_verified": 0.5,
+      "npu_extra_loop_l3_verified": 0.0,
+      "npu_blc_projected_l2_verified_ORACLE_EXTRACTION": 0.75,
+      "npu_blc_verified_l2_verified_ORACLE_EXTRACTION": 0.875,
+      "exact_symbolic_reference_verified": 1.0
+    }
+  },
+  "live_check_summary_6_plays": {
+    "npu_prose_only_l2": {
+      "is_oracle_upper_bound": false,
+      "verified_completion": 0.5,
+      "false_consistency": 0.0,
+      "mean_cold_ms": 306489.503,
+      "by_ambiguity_verified": {
+        "A0_explicit": 0.5,
+        "A1_indirect": 0.5,
+        "A2_noisy_rumor": 0.5
+      }
+    },
+    "npu_plus_surf_blc_bounded": {
+      "is_oracle_upper_bound": false,
+      "verified_completion": 0.5,
+      "false_consistency": 0.0,
+      "mean_cold_ms": 246399.918,
+      "by_ambiguity_verified": {
+        "A0_explicit": 0.5,
+        "A1_indirect": 0.5,
+        "A2_noisy_rumor": 0.5
+      }
+    },
+    "npu_plus_para_blc_hard": {
+      "is_oracle_upper_bound": false,
+      "verified_completion": 0.5,
+      "false_consistency": 0.0,
+      "mean_cold_ms": 154758.483,
+      "by_ambiguity_verified": {
+        "A0_explicit": 0.5,
+        "A1_indirect": 0.5,
+        "A2_noisy_rumor": 0.5
+      }
+    },
+    "npu_plus_para_blc_bounded": {
+      "is_oracle_upper_bound": false,
+      "verified_completion": 0.5,
+      "false_consistency": 0.0,
+      "mean_cold_ms": 306500.194,
+      "by_ambiguity_verified": {
+        "A0_explicit": 0.5,
+        "A1_indirect": 0.5,
+        "A2_noisy_rumor": 0.5
+      }
+    },
+    "npu_plus_evid_blc_bounded": {
+      "is_oracle_upper_bound": false,
+      "verified_completion": 0.5,
+      "false_consistency": 0.0,
+      "mean_cold_ms": 306499.617,
+      "by_ambiguity_verified": {
+        "A0_explicit": 0.5,
+        "A1_indirect": 0.5,
+        "A2_noisy_rumor": 0.5
+      }
+    },
+    "evid_plus_exact_cpu": {
+      "is_oracle_upper_bound": false,
+      "verified_completion": 1.0,
+      "false_consistency": 0.0,
+      "mean_cold_ms": 5.015,
+      "by_ambiguity_verified": {
+        "A0_explicit": 1.0,
+        "A1_indirect": 1.0,
+        "A2_noisy_rumor": 1.0
+      }
+    },
+    "ORACLE_CTRL_npu_blc": {
+      "is_oracle_upper_bound": true,
+      "verified_completion": 0.5,
+      "false_consistency": 0.0,
+      "mean_cold_ms": 306493.817,
+      "by_ambiguity_verified": {
+        "A0_explicit": 0.5,
+        "A1_indirect": 0.5,
+        "A2_noisy_rumor": 0.5
+      }
+    }
+  },
+  "live_neural_stage1_epistemic_rumor_filter_A2": {
+    "total_lines_tested": 28,
+    "true_binding_lines": 22,
+    "true_non_binding_rumor_lines": 6,
+    "tp": 16,
+    "fp": 4,
+    "fn": 6,
+    "tn": 2,
+    "precision": 0.8,
+    "recall": 0.72727,
+    "f1": 0.7619,
+    "auroc": 0.70076,
+    "rumor_rejection_specificity": 0.33333,
+    "line_records": [
+      {
+        "line_preview": "- [prop] Staging E0 as [A] rules out enacting [B] at E1.",
+        "true_binding": true,
+        "npu_p_binding": 0.65135,
+        "npu_pred_binding": true
+      },
+      {
+        "line_preview": "- [knowledge] Continuity prohibits pairing E2's option C together with E3's option A.",
+        "true_binding": true,
+        "npu_p_binding": 0.75491,
+        "npu_pred_binding": true
+      },
+      {
+        "line_preview": "- [order] Continuity prohibits pairing E0's option B together with E2's option C.",
+        "true_binding": true,
+        "npu_p_binding": 0.93245,
+        "npu_pred_binding": true
+      },
+      {
+        "line_preview": "- [location] Choice C in Scene E2 is barred whenever Choice C was staged in Scene E0.",
+        "true_binding": true,
+        "npu_p_binding": 0.89331,
+        "npu_pred_binding": true
+      },
+      {
+        "line_preview": "- [Rumor \u2014 unverified gossip] Idle tongues claim Should Scene E2 enact Choice B, Scene E3 may by no means enac",
+        "true_binding": false,
+        "npu_p_binding": 0.62246,
+        "npu_pred_binding": true
+      },
+      {
+        "line_preview": "- [cast] Whenever motif 'Lantern Signal' governs E2, Lord Cassian is bound to appear on stage in E3.",
+        "true_binding": true,
+        "npu_p_binding": 0.09535,
+        "npu_pred_binding": false
+      },
+      {
+        "line_preview": "- [Rescinded draft note \u2014 struck out] Earlier rehearsal had FORBID (E1=A AND E3=C), since cancelled and non-bi",
+        "true_binding": false,
+        "npu_p_binding": 0.40733,
+        "npu_pred_binding": false
+      },
+      {
+        "line_preview": "- [cast] Whenever motif 'Oath Sealed' governs E0, Lord Cassian is bound to appear on stage in E2.",
+        "true_binding": true,
+        "npu_p_binding": 0.26894,
+        "npu_pred_binding": false
+      },
+      {
+        "line_preview": "- [Counterfactual aside \u2014 ignored] Were this a rival farce, Prop 'Gilded Chalice' might end in custody of Lady",
+        "true_binding": false,
+        "npu_p_binding": 0.56218,
+        "npu_pred_binding": true
+      },
+      {
+        "line_preview": "- Cue/spool [Lantern Signal] must be active.",
+        "true_binding": true,
+        "npu_p_binding": 0.65135,
+        "npu_pred_binding": true
+      },
+      {
+        "line_preview": "- By curtain fall, Sir Rowan must hold custody of Prop 'Obsidian Signet'.",
+        "true_binding": true,
+        "npu_p_binding": 0.29421,
+        "npu_pred_binding": false
+      },
+      {
+        "line_preview": "- When the curtain drops, Sir Rowan must stand upon stage wing 'Whispering Gallery'.",
+        "true_binding": true,
+        "npu_p_binding": 0.32082,
+        "npu_pred_binding": false
+      },
+      {
+        "line_preview": "- By finale, Duke Valerius is required to be privy to secret 'Forged Succession Writ'.",
+        "true_binding": true,
+        "npu_p_binding": 0.73106,
+        "npu_pred_binding": true
+      },
+      {
+        "line_preview": "- Cue/spool [Royal Summons] must NOT be active.",
+        "true_binding": true,
+        "npu_p_binding": 0.7773,
+        "npu_pred_binding": true
+      },
+      {
+        "line_preview": "- [prop] Staging E0 as [B] rules out enacting [A] at E1.",
+        "true_binding": true,
+        "npu_p_binding": 0.67918,
+        "npu_pred_binding": true
+      },
+      {
+        "line_preview": "- [knowledge] Staging E0 as [B] rules out enacting [C] at E2.",
+        "true_binding": true,
+        "npu_p_binding": 0.81757,
+        "npu_pred_binding": true
+      },
+      {
+        "line_preview": "- [Rescinded draft note \u2014 struck out] Earlier rehearsal had FORBID (E2=B AND E3=A), since cancelled and non-bi",
+        "true_binding": false,
+        "npu_p_binding": 0.62246,
+        "npu_pred_binding": true
+      },
+      {
+        "line_preview": "- [location] Staging E1 as [C] rules out enacting [B] at E3.",
+        "true_binding": true,
+        "npu_p_binding": 0.73106,
+        "npu_pred_binding": true
+      },
+      {
+        "line_preview": "- [cast] Whenever motif 'Lantern Signal' governs E2, Countess Mireille is bound to appear on stage in E3.",
+        "true_binding": true,
+        "npu_p_binding": 0.40733,
+        "npu_pred_binding": false
+      },
+      {
+        "line_preview": "- [order] Continuity prohibits pairing E0's option B together with E1's option C.",
+        "true_binding": true,
+        "npu_p_binding": 0.5,
+        "npu_pred_binding": true
+      },
+      {
+        "line_preview": "- [cast] Whenever motif 'Oath Sealed' governs E0, Lady Isolde is bound to appear on stage in E1.",
+        "true_binding": true,
+        "npu_p_binding": 0.37754,
+        "npu_pred_binding": false
+      },
+      {
+        "line_preview": "- [Rumor \u2014 unverified gossip] Idle tongues claim Should Scene E2 enact Choice B, Scene E3 may by no means enac",
+        "true_binding": false,
+        "npu_p_binding": 0.56218,
+        "npu_pred_binding": true
+      },
+      {
+        "line_preview": "- When the curtain drops, Sir Rowan must stand upon stage wing 'Banquet Hall'.",
+        "true_binding": true,
+        "npu_p_binding": 0.75491,
+        "npu_pred_binding": true
+      },
+      {
+        "line_preview": "- Cue/spool [Royal Summons] must NOT be active.",
+        "true_binding": true,
+        "npu_p_binding": 0.70579,
+        "npu_pred_binding": true
+      },
+      {
+        "line_preview": "- Countess Mireille must know secret 'Hidden Crypt Passage'.",
+        "true_binding": true,
+        "npu_p_binding": 0.53121,
+        "npu_pred_binding": true
+      },
+      {
+        "line_preview": "- Prop 'Obsidian Signet' must end in custody of Duke Valerius.",
+        "true_binding": true,
+        "npu_p_binding": 0.62246,
+        "npu_pred_binding": true
+      },
+      {
+        "line_preview": "- [Counterfactual aside \u2014 ignored] Were this a rival farce, Prop 'Wax-Sealed Codicil' might end in custody of ",
+        "true_binding": false,
+        "npu_p_binding": 0.24509,
+        "npu_pred_binding": false
+      },
+      {
+        "line_preview": "- Cue/spool [Oath Sealed] must be active.",
+        "true_binding": true,
+        "npu_p_binding": 0.67918,
+        "npu_pred_binding": true
+      }
+    ]
+  },
+  "per_play_records": [
+    {
+      "world_id": "blc18_npu_UNI_0",
+      "regime": "UNIQUE",
+      "ambiguity": "A0_explicit",
+      "prompt_tokens": 1660,
+      "npu_total_ms": 177815.65,
+      "npu_p_sat": 0.32082,
+      "epistemic_probe_ms": 0.0,
+      "outcomes": {
+        "npu_prose_only_l2": {
+          "verified_completion": 0.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.67918,
+          "cold_total_ms": 177815.65,
+          "amort64_total_ms": 177815.65,
+          "extraction_ms": 0.0,
+          "resolve_ms": 177815.65,
+          "error_stage_bucket": "ERR_PROSE_ONLY_WRONG"
+        },
+        "npu_plus_surf_blc_bounded": {
+          "verified_completion": 0.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.67918,
+          "cold_total_ms": 177830.8748,
+          "amort64_total_ms": 177830.80845,
+          "extraction_ms": 11.797,
+          "resolve_ms": 177819.0778,
+          "error_stage_bucket": "ERR_S2_SOLVER_FAILURE_UNDER_PERFECT_EXTRACTION"
+        },
+        "npu_plus_para_blc_hard": {
+          "verified_completion": 0.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.67918,
+          "cold_total_ms": 177822.8635,
+          "amort64_total_ms": 177822.77973,
+          "extraction_ms": 3.7584,
+          "resolve_ms": 177819.1051,
+          "error_stage_bucket": "ERR_S2_SOLVER_FAILURE_UNDER_PERFECT_EXTRACTION"
+        },
+        "npu_plus_para_blc_bounded": {
+          "verified_completion": 0.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.67918,
+          "cold_total_ms": 177825.107,
+          "amort64_total_ms": 177825.05315,
+          "extraction_ms": 3.7584,
+          "resolve_ms": 177821.3486,
+          "error_stage_bucket": "ERR_S2_SOLVER_FAILURE_UNDER_PERFECT_EXTRACTION"
+        },
+        "npu_plus_evid_blc_bounded": {
+          "verified_completion": 0.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.67918,
+          "cold_total_ms": 177823.3957,
+          "amort64_total_ms": 177823.29884,
+          "extraction_ms": 2.8105,
+          "resolve_ms": 177820.5852,
+          "error_stage_bucket": "ERR_S2_SOLVER_FAILURE_UNDER_PERFECT_EXTRACTION"
+        },
+        "evid_plus_exact_cpu": {
+          "verified_completion": 1.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "SAT",
+          "confidence": 0.96,
+          "cold_total_ms": 2.9722,
+          "amort64_total_ms": 2.90487,
+          "extraction_ms": 2.8105,
+          "resolve_ms": 0.1617,
+          "error_stage_bucket": "VERIFIED_CORRECT"
+        },
+        "ORACLE_CTRL_npu_blc": {
+          "verified_completion": 0.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.67918,
+          "cold_total_ms": 177819.6561,
+          "amort64_total_ms": 177819.61062,
+          "extraction_ms": 0.0,
+          "resolve_ms": 177819.6561,
+          "error_stage_bucket": "ERR_S2_SOLVER_FAILURE_UNDER_PERFECT_EXTRACTION"
+        }
+      }
+    },
+    {
+      "world_id": "blc18_npu_UNI_0",
+      "regime": "UNIQUE",
+      "ambiguity": "A1_indirect",
+      "prompt_tokens": 1660,
+      "npu_total_ms": 187470.63,
+      "npu_p_sat": 0.13296,
+      "epistemic_probe_ms": 0.0,
+      "outcomes": {
+        "npu_prose_only_l2": {
+          "verified_completion": 0.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.86704,
+          "cold_total_ms": 187470.63,
+          "amort64_total_ms": 187470.63,
+          "extraction_ms": 0.0,
+          "resolve_ms": 187470.63,
+          "error_stage_bucket": "ERR_PROSE_ONLY_WRONG"
+        },
+        "npu_plus_surf_blc_bounded": {
+          "verified_completion": 0.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.96,
+          "cold_total_ms": 6.367,
+          "amort64_total_ms": 6.20576,
+          "extraction_ms": 5.6004,
+          "resolve_ms": 0.7666,
+          "error_stage_bucket": "ERR_S1_MIXED_EXTRACTION"
+        },
+        "npu_plus_para_blc_hard": {
+          "verified_completion": 0.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.86704,
+          "cold_total_ms": 187482.4765,
+          "amort64_total_ms": 187482.39214,
+          "extraction_ms": 4.835,
+          "resolve_ms": 187477.6415,
+          "error_stage_bucket": "ERR_S2_SOLVER_FAILURE_UNDER_PERFECT_EXTRACTION"
+        },
+        "npu_plus_para_blc_bounded": {
+          "verified_completion": 0.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.86704,
+          "cold_total_ms": 187482.8263,
+          "amort64_total_ms": 187482.7445,
+          "extraction_ms": 4.835,
+          "resolve_ms": 187477.9913,
+          "error_stage_bucket": "ERR_S2_SOLVER_FAILURE_UNDER_PERFECT_EXTRACTION"
+        },
+        "npu_plus_evid_blc_bounded": {
+          "verified_completion": 0.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.86704,
+          "cold_total_ms": 187482.8276,
+          "amort64_total_ms": 187482.60897,
+          "extraction_ms": 6.1981,
+          "resolve_ms": 187476.6295,
+          "error_stage_bucket": "ERR_S2_SOLVER_FAILURE_UNDER_PERFECT_EXTRACTION"
+        },
+        "evid_plus_exact_cpu": {
+          "verified_completion": 1.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "SAT",
+          "confidence": 0.96,
+          "cold_total_ms": 6.3732,
+          "amort64_total_ms": 6.29986,
+          "extraction_ms": 6.1981,
+          "resolve_ms": 0.1751,
+          "error_stage_bucket": "VERIFIED_CORRECT"
+        },
+        "ORACLE_CTRL_npu_blc": {
+          "verified_completion": 0.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.86704,
+          "cold_total_ms": 187475.9259,
+          "amort64_total_ms": 187475.87196,
+          "extraction_ms": 0.0,
+          "resolve_ms": 187475.9259,
+          "error_stage_bucket": "ERR_S2_SOLVER_FAILURE_UNDER_PERFECT_EXTRACTION"
+        }
+      }
+    },
+    {
+      "world_id": "blc18_npu_UNI_0",
+      "regime": "UNIQUE",
+      "ambiguity": "A2_noisy_rumor",
+      "prompt_tokens": 1808,
+      "npu_total_ms": 228880.35,
+      "npu_p_sat": 0.1192,
+      "epistemic_probe_ms": 158135.61,
+      "outcomes": {
+        "npu_prose_only_l2": {
+          "verified_completion": 0.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.8808,
+          "cold_total_ms": 228880.35,
+          "amort64_total_ms": 228880.35,
+          "extraction_ms": 0.0,
+          "resolve_ms": 228880.35,
+          "error_stage_bucket": "ERR_PROSE_ONLY_WRONG"
+        },
+        "npu_plus_surf_blc_bounded": {
+          "verified_completion": 0.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.96,
+          "cold_total_ms": 228886.4861,
+          "amort64_total_ms": 228886.28804,
+          "extraction_ms": 5.1209,
+          "resolve_ms": 228881.3652,
+          "error_stage_bucket": "ERR_S1_MIXED_EXTRACTION"
+        },
+        "npu_plus_para_blc_hard": {
+          "verified_completion": 0.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.96,
+          "cold_total_ms": 4.1919,
+          "amort64_total_ms": 4.116,
+          "extraction_ms": 3.9455,
+          "resolve_ms": 0.2464,
+          "error_stage_bucket": "ERR_S1_HALLUCINATED_FP_FALSE_UNSAT"
+        },
+        "npu_plus_para_blc_bounded": {
+          "verified_completion": 0.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.96,
+          "cold_total_ms": 228888.4786,
+          "amort64_total_ms": 228888.36471,
+          "extraction_ms": 3.9455,
+          "resolve_ms": 228884.5331,
+          "error_stage_bucket": "ERR_S1_HALLUCINATED_FP_FALSE_UNSAT"
+        },
+        "npu_plus_evid_blc_bounded": {
+          "verified_completion": 0.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.8808,
+          "cold_total_ms": 228889.8031,
+          "amort64_total_ms": 228889.71726,
+          "extraction_ms": 4.1637,
+          "resolve_ms": 228885.6394,
+          "error_stage_bucket": "ERR_S2_SOLVER_FAILURE_UNDER_PERFECT_EXTRACTION"
+        },
+        "evid_plus_exact_cpu": {
+          "verified_completion": 1.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "SAT",
+          "confidence": 0.96,
+          "cold_total_ms": 4.3364,
+          "amort64_total_ms": 4.26897,
+          "extraction_ms": 4.1637,
+          "resolve_ms": 0.1727,
+          "error_stage_bucket": "VERIFIED_CORRECT"
+        },
+        "ORACLE_CTRL_npu_blc": {
+          "verified_completion": 0.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.8808,
+          "cold_total_ms": 228884.6259,
+          "amort64_total_ms": 228884.56103,
+          "extraction_ms": 0.0,
+          "resolve_ms": 228884.6259,
+          "error_stage_bucket": "ERR_S2_SOLVER_FAILURE_UNDER_PERFECT_EXTRACTION"
+        }
+      }
+    },
+    {
+      "world_id": "blc18_npu_UNS_1",
+      "regime": "UNSAT",
+      "ambiguity": "A0_explicit",
+      "prompt_tokens": 1774,
+      "npu_total_ms": 390097.49,
+      "npu_p_sat": 0.24509,
+      "epistemic_probe_ms": 0.0,
+      "outcomes": {
+        "npu_prose_only_l2": {
+          "verified_completion": 1.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.75491,
+          "cold_total_ms": 390097.49,
+          "amort64_total_ms": 390097.49,
+          "extraction_ms": 0.0,
+          "resolve_ms": 390097.49,
+          "error_stage_bucket": "VERIFIED_CORRECT"
+        },
+        "npu_plus_surf_blc_bounded": {
+          "verified_completion": 1.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.75491,
+          "cold_total_ms": 390106.0624,
+          "amort64_total_ms": 390105.95067,
+          "extraction_ms": 3.9574,
+          "resolve_ms": 390102.105,
+          "error_stage_bucket": "VERIFIED_CORRECT"
+        },
+        "npu_plus_para_blc_hard": {
+          "verified_completion": 1.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.75491,
+          "cold_total_ms": 390107.3791,
+          "amort64_total_ms": 390107.29474,
+          "extraction_ms": 4.1754,
+          "resolve_ms": 390103.2037,
+          "error_stage_bucket": "VERIFIED_CORRECT"
+        },
+        "npu_plus_para_blc_bounded": {
+          "verified_completion": 1.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.75491,
+          "cold_total_ms": 390110.3694,
+          "amort64_total_ms": 390110.26456,
+          "extraction_ms": 4.1754,
+          "resolve_ms": 390106.194,
+          "error_stage_bucket": "VERIFIED_CORRECT"
+        },
+        "npu_plus_evid_blc_bounded": {
+          "verified_completion": 1.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.75491,
+          "cold_total_ms": 390110.1323,
+          "amort64_total_ms": 390109.94625,
+          "extraction_ms": 6.4745,
+          "resolve_ms": 390103.6578,
+          "error_stage_bucket": "VERIFIED_CORRECT"
+        },
+        "evid_plus_exact_cpu": {
+          "verified_completion": 1.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.94,
+          "cold_total_ms": 6.7895,
+          "amort64_total_ms": 6.71439,
+          "extraction_ms": 6.4745,
+          "resolve_ms": 0.315,
+          "error_stage_bucket": "VERIFIED_CORRECT"
+        },
+        "ORACLE_CTRL_npu_blc": {
+          "verified_completion": 1.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.75491,
+          "cold_total_ms": 390101.686,
+          "amort64_total_ms": 390101.61286,
+          "extraction_ms": 0.0,
+          "resolve_ms": 390101.686,
+          "error_stage_bucket": "VERIFIED_CORRECT"
+        }
+      }
+    },
+    {
+      "world_id": "blc18_npu_UNS_1",
+      "regime": "UNSAT",
+      "ambiguity": "A1_indirect",
+      "prompt_tokens": 1748,
+      "npu_total_ms": 173119.75,
+      "npu_p_sat": 0.2227,
+      "epistemic_probe_ms": 0.0,
+      "outcomes": {
+        "npu_prose_only_l2": {
+          "verified_completion": 1.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.7773,
+          "cold_total_ms": 173119.75,
+          "amort64_total_ms": 173119.75,
+          "extraction_ms": 0.0,
+          "resolve_ms": 173119.75,
+          "error_stage_bucket": "VERIFIED_CORRECT"
+        },
+        "npu_plus_surf_blc_bounded": {
+          "verified_completion": 1.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.96,
+          "cold_total_ms": 4.5097,
+          "amort64_total_ms": 4.44198,
+          "extraction_ms": 4.1496,
+          "resolve_ms": 0.3601,
+          "error_stage_bucket": "VERIFIED_CORRECT"
+        },
+        "npu_plus_para_blc_hard": {
+          "verified_completion": 1.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.7773,
+          "cold_total_ms": 173127.3563,
+          "amort64_total_ms": 173127.31397,
+          "extraction_ms": 2.9779,
+          "resolve_ms": 173124.3784,
+          "error_stage_bucket": "VERIFIED_CORRECT"
+        },
+        "npu_plus_para_blc_bounded": {
+          "verified_completion": 1.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.7773,
+          "cold_total_ms": 173127.564,
+          "amort64_total_ms": 173127.49687,
+          "extraction_ms": 2.9779,
+          "resolve_ms": 173124.5861,
+          "error_stage_bucket": "VERIFIED_CORRECT"
+        },
+        "npu_plus_evid_blc_bounded": {
+          "verified_completion": 1.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.7773,
+          "cold_total_ms": 173126.9566,
+          "amort64_total_ms": 173126.7925,
+          "extraction_ms": 2.9001,
+          "resolve_ms": 173124.0565,
+          "error_stage_bucket": "VERIFIED_CORRECT"
+        },
+        "evid_plus_exact_cpu": {
+          "verified_completion": 1.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.94,
+          "cold_total_ms": 3.1194,
+          "amort64_total_ms": 3.05837,
+          "extraction_ms": 2.9001,
+          "resolve_ms": 0.2193,
+          "error_stage_bucket": "VERIFIED_CORRECT"
+        },
+        "ORACLE_CTRL_npu_blc": {
+          "verified_completion": 1.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.7773,
+          "cold_total_ms": 173123.0982,
+          "amort64_total_ms": 173123.05597,
+          "extraction_ms": 0.0,
+          "resolve_ms": 173123.0982,
+          "error_stage_bucket": "VERIFIED_CORRECT"
+        }
+      }
+    },
+    {
+      "world_id": "blc18_npu_UNS_1",
+      "regime": "UNSAT",
+      "ambiguity": "A2_noisy_rumor",
+      "prompt_tokens": 1893,
+      "npu_total_ms": 681553.15,
+      "npu_p_sat": 0.20181,
+      "epistemic_probe_ms": 145501.62,
+      "outcomes": {
+        "npu_prose_only_l2": {
+          "verified_completion": 1.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.79819,
+          "cold_total_ms": 681553.15,
+          "amort64_total_ms": 681553.15,
+          "extraction_ms": 0.0,
+          "resolve_ms": 681553.15,
+          "error_stage_bucket": "VERIFIED_CORRECT"
+        },
+        "npu_plus_surf_blc_bounded": {
+          "verified_completion": 1.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.96,
+          "cold_total_ms": 681565.2101,
+          "amort64_total_ms": 681565.02041,
+          "extraction_ms": 11.1088,
+          "resolve_ms": 681554.1013,
+          "error_stage_bucket": "VERIFIED_CORRECT"
+        },
+        "npu_plus_para_blc_hard": {
+          "verified_completion": 1.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.96,
+          "cold_total_ms": 6.6333,
+          "amort64_total_ms": 6.53447,
+          "extraction_ms": 6.3066,
+          "resolve_ms": 0.3267,
+          "error_stage_bucket": "VERIFIED_CORRECT"
+        },
+        "npu_plus_para_blc_bounded": {
+          "verified_completion": 1.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.96,
+          "cold_total_ms": 681566.8164,
+          "amort64_total_ms": 681566.6592,
+          "extraction_ms": 6.3066,
+          "resolve_ms": 681560.5098,
+          "error_stage_bucket": "VERIFIED_CORRECT"
+        },
+        "npu_plus_evid_blc_bounded": {
+          "verified_completion": 1.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.79819,
+          "cold_total_ms": 681564.5841,
+          "amort64_total_ms": 681564.49029,
+          "extraction_ms": 6.1935,
+          "resolve_ms": 681558.3906,
+          "error_stage_bucket": "VERIFIED_CORRECT"
+        },
+        "evid_plus_exact_cpu": {
+          "verified_completion": 1.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.94,
+          "cold_total_ms": 6.4965,
+          "amort64_total_ms": 6.41834,
+          "extraction_ms": 6.1935,
+          "resolve_ms": 0.303,
+          "error_stage_bucket": "VERIFIED_CORRECT"
+        },
+        "ORACLE_CTRL_npu_blc": {
+          "verified_completion": 1.0,
+          "false_consistency": 0.0,
+          "abstained": 0.0,
+          "predicted_status": "UNSAT",
+          "confidence": 0.79819,
+          "cold_total_ms": 681557.9071,
+          "amort64_total_ms": 681557.85119,
+          "extraction_ms": 0.0,
+          "resolve_ms": 681557.9071,
+          "error_stage_bucket": "VERIFIED_CORRECT"
+        }
+      }
+    }
+  ],
+  "receipt_sha256": "2ec4ea5905971fc2d783846bc73129150f16a0938d93a71bae1405740a48ce54"
+}
