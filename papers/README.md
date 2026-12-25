@@ -13,6 +13,7 @@
 | ECA-04 sufficient statistics and posterior headroom | [Report](BPD_ECA04_TWO_STATISTIC_POSTERIOR_HEADROOM_20261118.md) |
 | Stanford Spring 2026 (CS 221M & Goodfire `causalab`) literature triage | [Overview](stanford2026/README.md) and [Bibliography](stanford2026/references.bib) |
 | Montoya (2026) — Behavior Tracing & Eval Math Baselines | [Overview](montoya2026/README.md) and [Bibliography](montoya2026/references.bib) |
+| Nietzsche's Key — Platonic representation literature and recurrent semantic transition atlas | [Research family](NietzscheKey/README.md) · [Survey](NietzscheKey/LITERATURE_SURVEY.md) · [Design](NietzscheKey/PERSPECTIVAL_TRANSITION_ATLAS.md) |
 
 ## Research inventory
 
