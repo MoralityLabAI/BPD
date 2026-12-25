@@ -1,0 +1,136 @@
+{
+  "schema_version": "blc23.preregistration_manifest.v1",
+  "status": "FROZEN_BEFORE_PROSPECTIVE_NPU_EXECUTION",
+  "foundation_pins": {
+    "blc22_verdict": "MoralityLabAI/BPD@7aa7e7d60e1a580189b1ce409b761715c1e5711e",
+    "blc21_frozen_quad_contract": "MoralityLabAI/BPD@805f235debc3394838014013308c94231489cecf",
+    "evalmath_mechanism_03": "MoralityLabAI/EvalMath@04005a4cdcf4b4fd7141b83dd42ffff03e76e64c",
+    "evalmath_preflight_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150"
+  },
+  "sealed_reserve_governance": {
+    "blc17_reserve_72_worlds": "UNOPENED (evaluated: false, 0 overlaps)",
+    "historical_blc22_six_model_panel": "PRESERVED_UNMODIFIED",
+    "training_steps": 0,
+    "paid_compute_usd": 0.0,
+    "discrete_gpu_vram_mib": 0
+  },
+  "frozen_model_under_test": {
+    "model_key": "nanbeige_4.2_3b",
+    "display": "Nanbeige/Nanbeige4.2-3B (Q4_1 AMD XDNA2 NPU)",
+    "n_loops_frozen": 2,
+    "temperature": 0.0,
+    "enable_thinking": false,
+    "rationale": "Frozen at native 2-loop operating point per BLC-22; tests grounded extraction vs deeper recurrence."
+  },
+  "frozen_prospective_cohort": {
+    "cohort_path": "receipts/cohort/blc23_heldout_cohort_16quads.json",
+    "cohort_sha256": "3e54b2a77f823be512f965815575286ac643405a3d2c6ae15c7fb036e1f03a74",
+    "n_independent_roots": 16,
+    "n_prospective_plays": 64,
+    "regimes": [
+      "H1_dispatch_vs_ledger",
+      "H2_marginalia_vs_affidavit",
+      "H3_corroboration_prose",
+      "H4_indirect_alias_prose"
+    ],
+    "cohort_role": "PROSPECTIVE_AUTHOR_HELDOUT_DEVELOPMENT_COHORT (never opens sealed 72-world confirmation reserve)"
+  },
+  "locked_stage2_budgets": {
+    "blc_restarts": 12,
+    "eq_cost_restarts": 21,
+    "calibrated_on": "4 DEV quads (disjoint from prospective 16 quads)"
+  },
+  "workflows_and_arms": {
+    "W1_fixed_prob_workflow": "Frozen single-pass YES/NO logit workflow (no verbatim extraction, no Stage 2 solver).",
+    "W2_single_shot_json": "Single-shot JSON extraction -> {fixed_no_solver, exact_on_extracted, blc_on_extracted, eq_cost_rr_on_extracted}.",
+    "W3_grounded_decomposed": "Decomposed grounded interpretation (authority/mechanism + verbatim disposition quote + decoy check + binding) at IDENTICAL frozen 2-loop Nanbeige -> {fixed_no_solver, exact_on_extracted, blc_on_extracted, eq_cost_rr_on_extracted}, plus proof-carrying semantic-validator gate.",
+    "ORACLE_EXTRACTION_CEILING": "Diagnostic upper bound ONLY (exact & BLC on oracle CSP) \u2014 NEVER deployable evidence."
+  },
+  "preregistered_contrasts_N16_roots": [
+    {
+      "id": "C1_grounded_vs_raw_json",
+      "contrast": "W3_grounded_decomposed__exact - W2_single_shot_json__exact",
+      "metrics": [
+        "stage_b_play_rate",
+        "stage_d_final_joint"
+      ],
+      "alpha_bonferroni": 0.0125
+    },
+    {
+      "id": "C2_exact_vs_fixed_workflow",
+      "contrast": "W3_grounded_decomposed__exact - W3_grounded_decomposed__fixed_no_solver",
+      "metrics": [
+        "stage_c_play_rate",
+        "stage_d_final_joint"
+      ],
+      "alpha_bonferroni": 0.0125
+    },
+    {
+      "id": "C3_exact_vs_blc_same_evidence",
+      "contrast": "W3_grounded_decomposed__exact - W3_grounded_decomposed__blc",
+      "metrics": [
+        "stage_c_play_rate",
+        "stage_d_final_joint"
+      ],
+      "alpha_bonferroni": 0.0125
+    },
+    {
+      "id": "C4_blc_vs_eqrr_same_evidence",
+      "contrast": "W3_grounded_decomposed__blc - W3_grounded_decomposed__eq_cost_rr",
+      "metrics": [
+        "stage_c_play_rate",
+        "stage_d_final_joint"
+      ],
+      "alpha_bonferroni": 0.0125
+    }
+  ],
+  "cost_accounting_discipline_mech03": {
+    "measured_hardware_metrics": [
+      "inference_tokens",
+      "measured_npu_wall_s",
+      "measured_cpu_solve_ms"
+    ],
+    "modeled_human_review_time_used": false,
+    "replay_only_supported": true
+  },
+  "evalmath_pre_execution_dev64_calibration": {
+    "dev64_exact_vs_blc__shuffled_sham": {
+      "experiment_id": "BLC23_PREREG_DEV64_exact_vs_blc",
+      "n_dev_roots": 64,
+      "decision": "REDESIGN_OR_PILOT_ONLY",
+      "verdict": "TARGET_BELOW_EFFECT_FLOOR",
+      "statistical_gate": "BLOCKED",
+      "confirmation_authorized": false,
+      "mean_pilot_effect": 0.42969,
+      "upper_sham_quantile": 0.25,
+      "mechanistic_variation_floor": 0.25,
+      "approx_worlds_for_80pct_power": null,
+      "minimum_sign_roots": null,
+      "reasons": [
+        "target_below_mechanistic_variation_floor",
+        "confirmation_underpowered"
+      ]
+    },
+    "dev64_blc_vs_eqrr__blc_seed_sham": {
+      "experiment_id": "BLC23_PREREG_DEV64_blc_vs_eqrr",
+      "n_dev_roots": 64,
+      "decision": "REDESIGN_OR_PILOT_ONLY",
+      "verdict": "TARGET_BELOW_EFFECT_FLOOR",
+      "statistical_gate": "BLOCKED",
+      "confirmation_authorized": false,
+      "mean_pilot_effect": 0.44922,
+      "upper_sham_quantile": 0.5,
+      "mechanistic_variation_floor": 0.5,
+      "approx_worlds_for_80pct_power": null,
+      "minimum_sign_roots": null,
+      "reasons": [
+        "target_below_mechanistic_variation_floor",
+        "pilot_effect_not_above_mechanistic_variation_floor",
+        "confirmation_underpowered"
+      ]
+    }
+  },
+  "preregistered_decision_rule": "Decompose all prospective failures cleanly into Stage A (verbatim extraction), Stage B (independent semantic meaning & authority/relation interpretation), Stage C (conditional constraint solving), and Stage D (rewrite invariance / joint correctness). If Stage A+B extraction errors dominate remaining failures OR W3_grounded lifts Stage B/D at frozen native n_loops=2 without changing loop depth, bank extraction/grounding as the binding bottleneck instead of attributing failure to loop architecture. Keep BLC confirmation BLOCKED unless unmodified evalmath_preflight.py passes.",
+  "elapsed_sec": 25.28,
+  "preregistration_sha256": "2d3c4923101fa11ead79ec151699482d9d6c28bbb9f1f50e1ab0559051e944b8"
+}

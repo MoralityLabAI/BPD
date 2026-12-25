@@ -1,0 +1,78 @@
+{
+  "schema_version": "blc21.frozen_conditions_manifest.v1",
+  "foundation_pin": "BLC-20 @ caa66b34afe8cfe64221d0776493f895c34ab63b",
+  "frozen_blc19_extractor_sha256": "55c90384150b09c9416e8d25bb47101227d4bc52a37b50e9a9a6b191019a3b38",
+  "evalmath_preflight_git_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150",
+  "sealed_reserve_untouched": true,
+  "dev_calibration": {
+    "dev_roots": 12,
+    "dev_quads": 36,
+    "dev_plays": 144,
+    "target_blc_resolve_ms": 1.68577,
+    "chosen_eq_cost_restarts": 40,
+    "blc_restarts": 4,
+    "restart_sweep": [
+      {
+        "restarts": 8,
+        "rr_resolve_ms": 0.43712
+      },
+      {
+        "restarts": 12,
+        "rr_resolve_ms": 0.58165
+      },
+      {
+        "restarts": 16,
+        "rr_resolve_ms": 0.74787
+      },
+      {
+        "restarts": 20,
+        "rr_resolve_ms": 1.25196
+      },
+      {
+        "restarts": 24,
+        "rr_resolve_ms": 1.09978
+      },
+      {
+        "restarts": 28,
+        "rr_resolve_ms": 1.2684
+      },
+      {
+        "restarts": 32,
+        "rr_resolve_ms": 1.47034
+      },
+      {
+        "restarts": 40,
+        "rr_resolve_ms": 1.91314
+      }
+    ]
+  },
+  "eval_design": {
+    "n_independent_roots": 64,
+    "quads_per_root": 8,
+    "total_quads": 512,
+    "total_unseen_plays": 2048,
+    "within_root_slots": "2x N1_repealed_protocol, 2x N2_perjured_supersession, 2x N3_corroborated_indirect, 2x N4_independent_prose (Author A vs Author B)",
+    "primary_metric": "joint_evid_flip_and_invariance = evid_flip(orig) AND evid_flip(rewrite) AND rewrite_invariance",
+    "anti_goodhart_gate": {
+      "min_neg_specificity": 0.5,
+      "min_auroc": 0.55
+    }
+  },
+  "contestants": {
+    "narrative_only": [
+      "frozen_blc18_evid_exact",
+      "frozen_blc19_comp_full_exact",
+      "goodhart_overconstrain_exact",
+      "ungrounded_no_void_evid_exact",
+      "unstable_rewrite_sens_exact",
+      "nested_evid_ref_plus_exact",
+      "nested_evid_ref_plus_eq_cost_rr",
+      "nested_evid_ref_plus_blc_bounded"
+    ],
+    "upper_bound_oracle_controls": [
+      "ORACLE_CTRL_exact",
+      "ORACLE_CTRL_blc"
+    ]
+  },
+  "manifest_sha256": "ba5e4de1eaa9e5b74d34908ee2ccfc4d397b39ff8182d5ea046081a007611b77"
+}
