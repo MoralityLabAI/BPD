@@ -1,0 +1,93 @@
+{
+  "all_passed": true,
+  "classifier_128_case_exhaustive_audit": {
+    "all_theorems_9_and_10_verified": true,
+    "total_boolean_cases": 128,
+    "verdict_distribution_across_128_cases": {
+      "ABSTAIN_UNSUPPORTED": 64,
+      "CHART_DISAGREE": 47,
+      "COMMON_ERROR_MIRAGE": 16,
+      "RELIABLE_SHARED": 1
+    }
+  },
+  "counterexamples": {
+    "CE-GDL2-1": {
+      "claim": "Local k-NN identical (1.000) does not imply global RDM agreement (Spearman rho < 0)",
+      "euclidean_dim": 7,
+      "euclidean_n": 48,
+      "fin4_cross_pair_spearman_rho": -1.0,
+      "fin4_exact_metric_valid": true,
+      "fin4_mutual_knn_k1": 1.0,
+      "global_rdm_kendall_tau": -0.571745,
+      "global_rdm_spearman_rho": -0.426372,
+      "lean_theorem": "NkGdl02.counterexample_local_relational_not_global_relational",
+      "mutual_knn_k1": 1.0,
+      "mutual_knn_k5": 1.0,
+      "passed": true
+    },
+    "CE-GDL2-2": {
+      "claim": "Global RDM Spearman/Kendall = 1.000 does not preserve metric distance ratios (2x vs 5x)",
+      "fin3_mutual_knn_k1": 1.0,
+      "fin3_ratio_d02_over_d01_space1": 2.0,
+      "fin3_ratio_d02_over_d01_space2": 5.0,
+      "fin3_ratio_distortion_factor": 2.5,
+      "fin3_rdm_kendall_tau": 1.0,
+      "fin3_rdm_spearman_rho": 1.0,
+      "lean_theorem": "NkGdl02.counterexample_global_relational_not_metric",
+      "passed": true,
+      "warped_n12_metric_pearson_r": 0.66072,
+      "warped_n12_rdm_kendall_tau": 1.0,
+      "warped_n12_rdm_spearman_rho": 1.0,
+      "warped_n12_step_ratio_space1": 2.0,
+      "warped_n12_step_ratio_space2": 5.0
+    },
+    "CE-GDL2-3": {
+      "claim": "Exact local + global + isometric metric equality (0.0 error) does not imply dynamical conjugation",
+      "euclidean_n": 24,
+      "fin3_any_conjugating_map_exists": false,
+      "lean_theorem": "NkGdl02.counterexample_relational_and_metric_not_transition_dynamics",
+      "linear_cka": 1.0,
+      "mutual_knn_k5": 1.0,
+      "operator_conjugation_residual_rel": 2.0,
+      "passed": true,
+      "rdm_kendall_tau": 1.0,
+      "rdm_spearman_rho": 1.0,
+      "static_procrustes_error": 3.0428880767161696e-16
+    },
+    "CE-GDL2-4": {
+      "atlas_cell_verdict": "COMMON_ERROR_MIRAGE",
+      "chart_agreement_rate": 1.0,
+      "claim": "100% local/global/metric/dynamics/chart agreement with 0% external truth classifies as COMMON_ERROR_MIRAGE",
+      "external_oracle_accuracy": 0.0,
+      "joint_coverage": 0.958333,
+      "lean_theorem": "NkGdl02.counterexample_common_error_agreement_not_external_truth",
+      "linear_cka": 1.0,
+      "mutual_knn_k5": 1.0,
+      "n_dev": 24,
+      "operator_conjugation_residual_rel": 0.0,
+      "passed": true,
+      "rdm_spearman_rho": 1.0
+    },
+    "CE-GDL2-5": {
+      "atlas_cell_verdict": "ABSTAIN_UNSUPPORTED",
+      "claim": "Partial abstention yields 0% OOD false consistency (ABSTAIN_UNSUPPORTED) vs forced total completion (>= 50% error)",
+      "fin2_all_total_completions_error_rates": [
+        0.5,
+        0.5
+      ],
+      "fin2_partial_error_both_truths": 0.0,
+      "forced_total_completion_coverage": 1.0,
+      "forced_total_completion_error_rate": 0.541667,
+      "lean_theorem": "NkGdl02.counterexample_forced_total_completion_creates_false_consistency",
+      "min_ood_mahal_distance": 46.810965,
+      "n_ood": 24,
+      "partial_abstain_rate": 1.0,
+      "partial_coverage": 0.0,
+      "partial_unconditional_false_consistency": 0.0,
+      "passed": true,
+      "tau_ood": 2.069626
+    }
+  },
+  "lean_reference": "lean/NkGdl02/PerspectivalAtlas.lean",
+  "schema": "NK-GDL-02-LATTICE-COUNTEREXAMPLES/v1"
+}

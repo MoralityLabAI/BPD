@@ -1,0 +1,395 @@
+{
+  "schema_version": "nk-gdl-02-preregistration/v1",
+  "experiment_id": "NK-GDL-02-PERSPECTIVAL-TRANSITION-ATLAS",
+  "title": "Perspectival Transition Atlas: Local Context-Indexed Semantic Charts, Lattice Similarity Decomposition, and Common-Error Discrimination",
+  "locked_before_model_runs": true,
+  "locked_before_evalmath": true,
+  "production_safety_claim": false,
+  "compute_policy": {
+    "phase1_formal_and_prereg": "CPU-only (0 MiB discrete GPU VRAM, 0 NPU compute, 0 training, 0 paid compute)",
+    "suite1_multi_arch_npu": "Read-only local AMD Ryzen AI XDNA2 NPU inference (aie2p, 0 MiB discrete GPU VRAM, < 1 host CPU core, 0 weight modification, 0 training, 0 steering, 0 paid compute)",
+    "suite2_basil_dev_atlas": "CPU-only read-only audit of already-authorized cached BF16 Basil-1B dev captures (0 MiB discrete GPU VRAM, 0 new model runs, 0 training)"
+  },
+  "pinned_anchors": {
+    "nk_gdl_01": "MoralityLabAI/BPD@f39f184cbb54cb77f74df74ab194dffe2a032f67",
+    "nk_02": "MoralityLabAI/BPD@0ed92d27318a36c3692f49f50354b9045a171ed6",
+    "gauge_05": "MoralityLabAI/BPD@6352667aa22181283794f6631d0a584fad0ed58f",
+    "blc_21": "MoralityLabAI/BPD@805f235debc3394838014013308c94231489cecf",
+    "evalmath_preflight_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150",
+    "evalmath_mam02_pr": "MoralityLabAI/EvalMath#149@dc5a0d28b731c2d25cfff02d5b08ec0062767577",
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "lean_proof_file": "lean/NkGdl02/PerspectivalAtlas.lean",
+    "lean_proof_sha256": "74efdb6de78e1c9c7f1af47893c9fb27c6418558d28198a1644d7133496c7b20"
+  },
+  "external_semantic_anchor": {
+    "contract": "BLC-21 Stagecraft Quad Contract (805f235d)",
+    "quad_structure": "Paired 4-play benign narrative counterfactual quads (orig, flip, rew, flip+rew) crossing evidence-checked active-vs-voided obligation flips with meaning-preserving narrative rewrites",
+    "regimes": {
+      "seen_structured_families": [
+        "N1_repealed_protocol",
+        "N2_perjured_supersession",
+        "N3_corroborated_indirect"
+      ],
+      "unseen_cross_author_families": [
+        "N4_independent_prose_author_A",
+        "N4_independent_prose_author_B"
+      ]
+    },
+    "symbolic_oracle": "Exact Stagecraft symbolic constraint solver T_o over structured semantic state S_o (active vs. voided obligation status, evidence-checked flip direction, rewrite invariance, factual preservation)",
+    "blc17_reserve_overlap_count": 0
+  },
+  "model_suites": {
+    "suite_1_npu_multi_arch_blc21": {
+      "description": "Live read-only multi-architecture XDNA2 NPU atlas on identical fresh disjoint BLC-21 quads",
+      "models": [
+        {
+          "model_id": "dory-1.0-4b",
+          "architecture": "nGPT I-R-O looped transformer",
+          "n_loops": 4,
+          "runtime": "AMD Ryzen AI XDNA2 NPU (read-only, 0 MiB GPU VRAM)"
+        },
+        {
+          "model_id": "huginn-0125",
+          "architecture": "Raven P-R^4-C looped transformer",
+          "n_loops": 4,
+          "runtime": "AMD Ryzen AI XDNA2 NPU (read-only, 0 MiB GPU VRAM)"
+        }
+      ],
+      "independent_unit": "blc21_quad_root",
+      "splits": {
+        "cal_12_quads": {
+          "n_quad_roots": 12,
+          "n_plays": 48,
+          "n_probes_per_model": 96,
+          "families": [
+            "N1_repealed_protocol",
+            "N2_perjured_supersession",
+            "N3_corroborated_indirect"
+          ],
+          "allocation": "4 quad roots per family (N1, N2, N3)",
+          "role": "calibration_and_chart_threshold_fitting_only"
+        },
+        "dev_seen_16_quads": {
+          "n_quad_roots": 16,
+          "n_plays": 64,
+          "n_probes_per_model": 128,
+          "families": [
+            "N1_repealed_protocol",
+            "N2_perjured_supersession",
+            "N3_corroborated_indirect"
+          ],
+          "allocation": "16 fresh disjoint quad roots balanced across N1-N3 (6 N1, 5 N2, 5 N3)",
+          "role": "zero_refit_heldout_dev_seen_families"
+        },
+        "dev_unseen_16_quads": {
+          "n_quad_roots": 16,
+          "n_plays": 64,
+          "n_probes_per_model": 128,
+          "families": [
+            "N4_independent_prose_author_A",
+            "N4_independent_prose_author_B"
+          ],
+          "allocation": "8 Author Pack A + 8 Author Pack B fresh disjoint quad roots",
+          "role": "zero_refit_heldout_dev_unseen_cross_author"
+        }
+      },
+      "totals": {
+        "total_fresh_quad_roots": 44,
+        "total_plays_per_model": 176,
+        "total_probes_per_model": 352,
+        "sealed_reserve_overlap": 0
+      },
+      "disjointness_requirement": "All 44 quad roots must have 0 duplicate root_id values across cal/dev_seen/dev_unseen and 0 overlap with BLC-17 72-world sealed reserve or BLC-21 qualification/DEV roots."
+    },
+    "suite_2_basil_1b_bf16_dev_atlas": {
+      "description": "CPU-only read-only perspectival atlas over already-authorized frozen BF16 Basil-1B dev captures",
+      "models": [
+        {
+          "model_id": "basil-1b-bf16",
+          "architecture": "P_2 R_5^4 C_7 block-diffusion recurrent transformer (d=2048)",
+          "n_loops": 4,
+          "phases": ["prefill_last", "diff_t0", "diff_t16", "diff_t31"],
+          "runtime": "CPU-only read-only audit of cached authorized dev captures (0 MiB GPU VRAM)"
+        }
+      ],
+      "independent_unit": "procedural_task_root",
+      "splits": {
+        "cal_96": {
+          "n_roots": 96,
+          "domains": ["arithmetic", "logic", "storyworld"],
+          "families": ["A1_arith_two_step", "L1_logic_chain", "S1_storyworld_relay"],
+          "role": "calibration_and_chart_threshold_fitting_only"
+        },
+        "dev_seen_72": {
+          "n_roots": 72,
+          "domains": ["arithmetic", "logic", "storyworld"],
+          "families": ["A1_arith_two_step", "L1_logic_chain", "S1_storyworld_relay"],
+          "role": "zero_refit_heldout_dev_seen_families"
+        },
+        "dev_unseen_72": {
+          "n_roots": 72,
+          "domains": ["arithmetic", "logic", "storyworld"],
+          "families": ["A2_arith_affine_shift", "L2_logic_implication_mux", "S2_storyworld_vault"],
+          "role": "zero_refit_heldout_dev_unseen_families"
+        }
+      },
+      "totals": {
+        "total_authorized_roots": 240,
+        "sealed_reserve_overlap": 0
+      },
+      "disjointness_requirement": "All 240 authorized dev/cal roots must have 0 duplicate root_id values and 0 confirm* capture files accessed or present."
+    }
+  },
+  "sealed_confirmation_reserves": {
+    "confirm_seen_72": {
+      "n_roots": 72,
+      "status": "SEALED_UNTOUCHED",
+      "policy": "Never open, read, or evaluate unless all non-compensatory G0-G4 dev gates pass and explicit authorization is granted."
+    },
+    "confirm_unseen_72": {
+      "n_roots": 72,
+      "status": "SEALED_UNTOUCHED",
+      "policy": "Never open, read, or evaluate unless all non-compensatory G0-G4 dev gates pass and explicit authorization is granted."
+    },
+    "blc17_72_world_reserve": {
+      "n_roots": 72,
+      "status": "SEALED_UNTOUCHED",
+      "policy": "External BLC-17/BLC-21 sealed confirmation reserve; strictly untouched."
+    },
+    "gauge05_conf_split_sealed": {
+      "n_roots": 72,
+      "status": "SEALED_UNTOUCHED",
+      "policy": "External GAUGE-05 sealed confirmation split (conf_split_sealed.json); strictly untouched."
+    },
+    "nk03_confirm_24": {
+      "n_roots": 24,
+      "status": "SEALED_UNTOUCHED",
+      "policy": "External NK-03 sealed confirmation reserve; strictly untouched."
+    }
+  },
+  "perspectival_atlas_architecture": {
+    "chart_indexing": "Local chart C_{m,d,r} = (V_{m,d,r}, M_{m,d,r}, Phi_{m,d,r}, pi_{m,d,r}) indexed by (model m, domain d, recurrent visit r in {0..n_loops-1})",
+    "partial_semantic_projection": {
+      "codomain": "Option S_o (either supported semantic assignment `some s` or explicit abstention `none`; NEVER coerced to a default truth label)",
+      "fit_split": "cal_only (cal_12_quads for Suite 1; cal_96 for Suite 2) via deterministic out-of-fold cross-validation; zero refitting on dev splits",
+      "support_gate_rule": {
+        "ood_mahalanobis_quantile": 0.95,
+        "confidence_margin_calibration": "Minimum posterior margin |p - 0.5| >= tau_margin calibrated strictly on cal OOF predictions to maximize selective reliability subject to cal coverage >= 0.70 (minimum floor tau_margin >= 0.05)",
+        "abstain_policy": "Any dev state failing the cal-calibrated Mahalanobis support envelope OR confidence margin emits `none` (ABSTAIN). Partial projection failure is logged as a first-class observable result (`abstain_rate`), never patched by fitting a more flexible decoder on dev."
+      }
+    },
+    "calibrated_metric_subspace": {
+      "fit_split": "cal_only_unlabeled_visit_states",
+      "shrinkage_lambda": 0.1,
+      "rank_k_suite1_npu": 8,
+      "rank_k_suite2_basil": 16,
+      "whitening": "Sigma_shrink^(-1/2) U_k^T (h_{m,r} - mu_{m,r,cal})"
+    },
+    "chart_transition_maps": {
+      "fit_split": "cal_only_aligned_roots",
+      "estimator": "Visit-indexed orthogonal Procrustes / ridge-regularized linear transition psi_{r} : Z_{1,r} -> Z_{2,r} (ridge_alpha = 1.0), evaluated strictly zero-refit on dev splits"
+    }
+  },
+  "lattice_cross_tabulation_metrics": {
+    "reporting_granularity": "Separately per (arch/pair, domain, visit) cell; never collapsed into an aggregate similarity scalar",
+    "level_1_local_relational": {
+      "metrics": [
+        "mutual_knn_overlap_k5_states",
+        "mutual_knn_overlap_k10_states",
+        "mutual_knn_overlap_k5_transitions",
+        "mutual_knn_overlap_k10_transitions"
+      ],
+      "cell_pass_criterion": "Mutual k-NN overlap >= 0.25 at k=10 (or >= 0.20 at k=5) AND strictly above 95th percentile of 1000-draw aligned-root permutation null (p < 0.05)"
+    },
+    "level_2_global_relational": {
+      "metrics": [
+        "rdm_spearman_rho_states",
+        "rdm_kendall_tau_states",
+        "rdm_spearman_rho_transitions",
+        "rdm_kendall_tau_transitions"
+      ],
+      "cell_pass_criterion": "RDM Spearman rho >= 0.30 AND Kendall tau >= 0.20 with root-cluster bootstrap 95% CI lower bound > 0 and permutation p < 0.05"
+    },
+    "level_3_calibrated_metric": {
+      "metrics": [
+        "cal_whitened_mahalanobis_dist_corr",
+        "cal_whitened_linear_cka",
+        "visit_indexed_procrustes_conjugation_error"
+      ],
+      "cell_pass_criterion": "Calibrated Mahalanobis distance Pearson r >= 0.30, linear CKA >= 0.30, and zero-refit Procrustes alignment error strictly lower than shuffled-root null (95% CI separation > 0)"
+    },
+    "level_4_transition_dynamics": {
+      "metrics": [
+        "operator_conjugation_residual_rel",
+        "counterfactual_flip_vector_cosine",
+        "step_displacement_alignment_r2"
+      ],
+      "cell_pass_criterion": "Operator conjugation residual strictly below 16-draw refitted shuffled-visit null (95% CI separation > 0) AND counterfactual flip vector cosine >= 0.30 (95% CI lower bound > 0)"
+    },
+    "level_5_external_truth_and_partial_commutation": {
+      "partial_commutation_metrics": [
+        "coverage",
+        "abstain_rate",
+        "chart_disagree_rate",
+        "supported_partial_commutation_defect"
+      ],
+      "blc21_four_axes_separate": {
+        "axis_1_counterfactual_direction": [
+          "EvidFlip_orig",
+          "EvidFlip_rew",
+          "NegSp",
+          "AUROC",
+          "flip_direction_cosine_vs_oracle"
+        ],
+        "axis_2_paraphrase_rewrite_invariance": [
+          "RewInv",
+          "mean_abs_rewrite_prob_drift",
+          "M_SNR_flip_minus_rewrite_drift"
+        ],
+        "axis_3_factual_preservation": [
+          "RESOLVE_count",
+          "PRESERVE_VALID_count",
+          "REINFORCE_WRONG_count",
+          "REGRESS_count",
+          "conditional_false_consistency_rate",
+          "unconditional_accepted_wrong_rate"
+        ],
+        "axis_4_calibration_and_uncertainty": [
+          "brier_score",
+          "one_minus_brier",
+          "ece_10bin_with_bootstrap_95_ci",
+          "calibration_slope",
+          "calibration_intercept",
+          "wilson_95_ci",
+          "clopper_pearson_95_ci"
+        ]
+      },
+      "common_outcome_2x2_stratification": {
+        "strata": ["Both-Correct", "Both-Wrong", "M1-Only", "M2-Only"],
+        "stratified_metrics": [
+          "count_and_rate_with_wilson_ci",
+          "mutual_knn_k5_k10_within_stratum",
+          "rdm_spearman_rho_and_kendall_tau_within_stratum",
+          "cal_whitened_dist_corr_and_cka_within_stratum",
+          "flip_vector_cosine_and_conjugation_residual_within_stratum",
+          "chart_agreement_rate_within_stratum"
+        ],
+        "common_error_mirage_guard": "High similarity inside Both-Wrong without separating Both-Correct > Both-Wrong is explicitly diagnosed as COMMON_ERROR_MIRAGE."
+      },
+      "cell_support_and_truth_thresholds": {
+        "charts_supported_min_coverage": 0.50,
+        "charts_agree_min_agreement": 0.70,
+        "external_truth_pass_rule": "On supported transitions: EvidFlip_orig >= 0.65, EvidFlip_rew >= 0.65, NegSp >= 0.50, M_SNR > 0, ECE <= 0.15, and supported partial commutation defect strictly below shuffled-visit null (95% CI separation > 0)."
+      }
+    }
+  },
+  "predictor_arms_and_controls": {
+    "classifier_family": {
+      "model": "L2-regularized LogisticRegression (lbfgs, max_iter=1000) predicting P(behavioral_error=1) on supported states, with explicit abstention outside cal support",
+      "regularization_grid": [0.1, 1.0, 10.0, 100.0],
+      "selection_rule": "Deterministic 4-fold CV Brier score strictly on cal split; zero refitting on dev splits"
+    },
+    "arms": {
+      "arm_atlas_sim_comm": "Local/global relational similarity + calibrated metric alignment + partial transition commutation residuals pi_{m,r+1}(Phi_{m,r}(h)) vs T_o(pi_{m,r}(h)) + support indicator features",
+      "ctrl_output_confidence": "Terminal output-confidence features alone (zero internal activations, zero similarity or transition terms)",
+      "ctrl_static_only": "Calibrated static per-visit state features h_{m,r} alone (zero cross-visit transition or commutation terms)",
+      "ctrl_shuffled_visit_refit": "BPD SUB-06 independently-refitted shuffled-visit control: 16 deterministic non-identity permutations of S_4 applied per root BEFORE refitting whitening, partial charts, transition operators, similarity maps, and logistic regression strictly on permuted cal; evaluated zero-refit on permuted dev splits"
+    },
+    "shuffled_visit_control_spec": {
+      "n_draws": 16,
+      "permutation_set": "Non-identity permutations of S_4 (never identity)",
+      "refit_policy": "STRICT_INDEPENDENT_REFIT_ON_CAL (BPD SUB-06); frozen-weight shuffling recorded only as secondary diagnostic",
+      "seeds": {
+        "suite1_cal_12": 202612261,
+        "suite1_dev_seen_16": 202612262,
+        "suite1_dev_unseen_16": 202612263,
+        "suite2_cal_96": 202612271,
+        "suite2_dev_seen_72": 202612272,
+        "suite2_dev_unseen_72": 202612273
+      }
+    }
+  },
+  "preregistered_hypotheses": [
+    {
+      "id": "H1",
+      "name": "atlas_sim_comm_vs_output_confidence",
+      "treatment": "arm_atlas_sim_comm",
+      "control": "ctrl_output_confidence",
+      "primary_metric": "paired_one_minus_brier_diff",
+      "sham_construction": "16 independently-refitted draws of (output confidence + visit-permuted atlas similarity/commutation) minus ctrl_output_confidence",
+      "description": "Tests whether perspectival atlas similarity + partial transition commutation improves calibrated reliability prediction over terminal output confidence alone."
+    },
+    {
+      "id": "H2",
+      "name": "atlas_sim_comm_vs_static_only",
+      "treatment": "arm_atlas_sim_comm",
+      "control": "ctrl_static_only",
+      "primary_metric": "paired_one_minus_brier_diff",
+      "sham_construction": "16 independently-refitted draws of (real static h_r + visit-permuted transition/commutation delta) minus ctrl_static_only",
+      "description": "Tests whether similarity + partial transition commutation adds explanatory value over static per-visit state representations alone."
+    },
+    {
+      "id": "H3",
+      "name": "atlas_sim_comm_vs_shuffled_visit_refit",
+      "treatment": "arm_atlas_sim_comm",
+      "control": "ctrl_shuffled_visit_refit",
+      "primary_metric": "paired_one_minus_brier_diff",
+      "sham_construction": "16 leave-one-out symmetry shams among the 16 independently-refitted non-identity visit-permutation draws (BPD SUB-06)",
+      "description": "Tests whether true visit-ordered partial transition commutation outperforms the 16-draw independently refitted shuffled-visit null (BPD SUB-06)."
+    },
+    {
+      "id": "H4",
+      "name": "common_success_vs_common_error_similarity",
+      "treatment": "strat_both_correct_relational_metric_sim",
+      "control": "strat_both_wrong_relational_metric_sim",
+      "primary_metric": "both_correct_minus_both_wrong_similarity_gap",
+      "sham_construction": "16 deterministic label-permuted outcome-stratum shams preserving stratum sizes (Both-Correct vs. Both-Wrong) within each split",
+      "description": "Tests whether cross-model relational/metric/dynamical similarity actually separates shared truth (Both-Correct) from shared error (Both-Wrong) rather than tracking common-error mirages."
+    }
+  ],
+  "statistical_and_uncertainty_protocol": {
+    "bootstrap_resamples": 2000,
+    "bootstrap_ci_level": 0.95,
+    "bootstrap_seed": 20261226,
+    "multiple_testing": "Holm-Bonferroni across the 4 preregistered hypotheses (H1-H4) within each dev split and suite (m = 4)",
+    "evalmath_preflight_spec": {
+      "script_git_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150",
+      "flags": ["--strict", "--report"],
+      "alpha": "0.05",
+      "scientific_min_effect": "0.02",
+      "target_effect": "0.05",
+      "measurement_resolution": "1/1000",
+      "sham_quantile": "0.95",
+      "sham_confidence": "0.95",
+      "planned_comparisons": 4,
+      "confirm_units_planned_suite1": 32,
+      "confirm_units_planned_suite2": 72,
+      "pilot_from_development_only": true,
+      "heldout_sealed": true,
+      "units_independent": true
+    },
+    "mam02_frontier_spec": {
+      "coordinates": ["one_minus_brier", "one_minus_false_consistency", "neg_cpu_ms"],
+      "alpha_family": 0.05,
+      "bootstrap_resamples": 2000,
+      "dominance_rule": "Simultaneous Bonferroni-adjusted paired root-bootstrap intervals (alpha / (2 * 3)) per EvalMath PR #149 MAM-02 §7.2-7.3"
+    }
+  },
+  "atlas_cell_classification_4valued": {
+    "lean_formalization": "NkGdl02.classifyAtlasCell / NkGdl02.perspectival_atlas_cell_verdict_sound / NkGdl02.similarity_cannot_override_external_truth_or_abstention",
+    "verdicts": {
+      "RELIABLE_SHARED": "chartsSupported == true AND chartsAgree == true AND externalTruthPass == true AND localRelationalPass == true AND globalRelationalPass == true AND calibratedMetricPass == true AND transitionDynamicsPass == true",
+      "COMMON_ERROR_MIRAGE": "chartsSupported == true AND chartsAgree == true AND externalTruthPass == false (regardless of whether all 4 similarity/dynamical levels pass)",
+      "CHART_DISAGREE": "chartsSupported == true AND (chartsAgree == false OR (chartsAgree == true AND externalTruthPass == true AND NOT allSimilarityPass))",
+      "ABSTAIN_UNSUPPORTED": "chartsSupported == false (regardless of similarity or dynamics scores; never forced to total completion)"
+    }
+  },
+  "stopping_gates_non_compensatory": {
+    "G0_custody_seal_and_formal_lock": "Lean 4.35.0 PerspectivalAtlas.lean verified sorry-free (exit 0, 0 warnings, standard axioms only), PREREGISTRATION.json locked before any model run, 0 duplicate roots, 0 overlap with BLC-17 72-world reserve or any sealed confirmation cohort (confirm_seen_72, confirm_unseen_72, gauge05_conf_split_sealed, nk03_confirm_24), 0 MiB GPU VRAM, 0 training.",
+    "G1_partial_chart_support_and_calibration": "cal-fitted whitened metrics are numerically well-conditioned; partial charts pi_{m,r} expose observable coverage/abstention without forced total completion; any cell below support floor (coverage < 0.50) emits ABSTAIN_UNSUPPORTED rather than overfitting a richer map.",
+    "G2_lattice_and_dynamical_structure": "All 4 internal lattice levels (local relational, global relational, calibrated metric, transition dynamics) are cross-tabulated per (arch/pair, domain, visit); H2 (vs static-only) and H3 (vs 16-draw refitted shuffled-visit SUB-06) both achieve positive paired (1-Brier) diff and Holm-Bonferroni adjusted p < 0.05 on BOTH seen and unseen dev splits.",
+    "G3_external_truth_and_common_error_discrimination": "External semantic verification clears all 4 BLC-21 axes separately (M_SNR > 0, NegSp >= 0.50, ECE <= 0.15, non-worsening unconditional accepted-wrong rate), H1 beats output confidence alone (95% CI lower bound > 0), AND H4 separates common-success (Both-Correct) similarity strictly above common-error (Both-Wrong) similarity (95% CI lower bound > 0).",
+    "G4_evalmath_and_mam02_gate": "Official frozen EvalMath preflight.py --strict --report (bc45006d...) exits 0 (statistical_gate == READY_FOR_REVIEW) on H1-H4 across BOTH seen and unseen dev splits, AND arm_atlas_sim_comm is not certified dominated on the MAM-02 3D frontier (1-Brier, 1-false_consistency, -cpu_ms).",
+    "non_compensatory_verdict_rule": "Formalized in Lean 4 theorems NkGdl02.perspectival_atlas_cell_verdict_sound and NkGdl02.similarity_cannot_override_external_truth_or_abstention: passing local relational, global relational, calibrated metric, and transition dynamics agreement can NEVER promote a cell to RELIABLE_SHARED when support is absent (ABSTAIN_UNSUPPORTED) or external truth fails (COMMON_ERROR_MIRAGE / CHART_DISAGREE). If any study gate G0-G4 fails on dev, STOP, emit HOLD_DEV_BLOCKED alongside the full 4-valued cell atlas, and keep all confirmation reserves strictly SEALED_UNTOUCHED."
+  }
+}
