@@ -1,0 +1,81 @@
+{
+  "schema_version": "nb_sphere_energy_01.npu_deli_manifest.v1",
+  "study_id": "NB-SPHERE-ENERGY-01",
+  "execution_policy": {
+    "execution_authorized": false,
+    "dry_run_only": true,
+    "npu_first_policy": "Always prefer AMD Ryzen AI XDNA2 NPU (0 MiB discrete GPU VRAM, <1 CPU core) over CPU fallback or GPU preemption for supported frozen inference and DeliHookBus observation sweeps."
+  },
+  "runner_provenance": {
+    "canonical_repo": "https://github.com/patrickdugan/Dexys-NPU-Runners",
+    "required_env_vars": {
+      "PYTHONPATH": "$DEXY_NPU_RUNNERS/shared/xdna2-deli-engine",
+      "NPU_DELI_MODELS_DIR": "$NPU_DELI_MODELS_DIR",
+      "NPU_DELI_FLM_DIR": "$NPU_DELI_FLM_DIR"
+    },
+    "target_silicon": "AMD Ryzen AI XDNA2 (aie2p, 32 cores; Strix Point / Ryzen AI 9 365 verified)",
+    "discrete_gpu_vram_mib": 0
+  },
+  "model_compatibility": [
+    {
+      "model_id": "Nanbeige4.3-3B",
+      "upstream_pin": "Nanbeige/Nanbeige4.3-3B@1839e48bbb22c1991b1b7ff53122a26d981fc82d",
+      "npu_supported": true,
+      "supported_formats": [
+        {
+          "format": "xdna2_deli_q4_1_v1",
+          "est_disk_gb": 2.83,
+          "convert_command": "python -m npu_deli.cli convert nanbeige4.3",
+          "parity_note": "Required for exact same-checkpoint BF16-vs-Q4_1 parity (rope_theta=120M). Do NOT conflate with pre-existing Nanbeige 4.2-3B NPU checkpoint (rope_theta=70M)."
+        },
+        {
+          "format": "direct_gguf_q4_k_m",
+          "est_disk_gb": 2.6,
+          "verified_parity_cos_vs_cpu_l2": 0.993200,
+          "verified_deli_hook_sites_l2": "45/45",
+          "verified_throughput_l2_b64_tok_s": 60.99,
+          "verified_cpu_cores_b1": 0.13
+        }
+      ],
+      "deli_hook_capture_contract": {
+        "hook_bus": "DeliHookBus",
+        "sites_at_loops_2": 45,
+        "arms_supported_single_pass": [
+          "arm_a_native_two_pass",
+          "arm_b_spherical_observer",
+          "arm_c_energy_observer",
+          "arm_d_combined_meta_coda"
+        ],
+        "loop_checkpoint_api": "NanbeigeLoopCheckpoint (run_loop0_checkpoint / forward_from_loop0)"
+      },
+      "serve_command_template": "python -u -m npu_deli.openai_server --model nanbeige4.3 --mode fast --loops 2 --host 127.0.0.1 --port 18341",
+      "backend_parity_disclosure_from_gauge05": "Local pre-converted folder nanbeige-4.2-3b-npu holds Nanbeige 4.2-3B (rope_theta=70M). Converting Nanbeige 4.3-3B (rope_theta=120M) via `convert nanbeige4.3` or loading Nanbeige4.3-3B-Q4_K_M.gguf closes GAUGE-05's exact_same_checkpoint_bf16_q4_parity gap."
+    },
+    {
+      "model_id": "Dory1.0-4B",
+      "upstream_pin": "nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16@ee517dd388a9b348890ae1e00dacc5eb4d0c750d",
+      "npu_supported": true,
+      "preconverted_local_folder_name": "dory-1.0-4b-npu",
+      "format": "xdna2_deli_q4_1_v1",
+      "measured_disk_gb": 2.64,
+      "elastic_loops": [1, 2, 4],
+      "kv_modes": ["last_loop", "per_loop"],
+      "mechinterp_mode_flag": "--mode mechinterp",
+      "serve_command_template": "python -u -m npu_deli.openai_server --model dory --mode fast --loops 2 --kv-mode last_loop --host 127.0.0.1 --port 18340"
+    },
+    {
+      "model_id": "Dory2.0-4B",
+      "upstream_pin": "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16@d6a003a0790b0bf3b9b03a3b3f9e452b4b50d5be",
+      "npu_supported": false,
+      "fallback_policy": "GPU BF16 via vramorama_gpu_manifest.json (11G lease) or CPU BF16 (~10 GiB RAM)",
+      "unsupported_reason": "Hybrid Gated DeltaProduct (Householder-3) linear attention + sinusoidal progress/budget loop conditioning + rank-256 loop adapters do not yet have an XDNA2 NPU runner in Dexy-s-NPU-Runners."
+    },
+    {
+      "model_id": "EBR-Algorithmic",
+      "upstream_pin": "wwillchen/ebr@5036bda850a3db12f0db381935d1a4cbbfda9c30",
+      "npu_supported": false,
+      "fallback_policy": "CPU PyTorch (~1.9M params on fixed algorithmic boards) or GPU via vramorama for second-order SXM training",
+      "unsupported_reason": "Requires PyTorch autograd dE/dz inside inference microsteps and second-order create_graph=True during training; XDNA2 NPU deli kernels are forward-only."
+    }
+  ]
+}

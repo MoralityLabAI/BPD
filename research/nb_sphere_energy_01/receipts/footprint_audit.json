@@ -1,0 +1,185 @@
+{
+  "frozen_observer_arms": {
+    "arm_a_native_two_pass": {
+      "base_model_params_frozen": 4169800704,
+      "base_prefill_flops_seq2048": 30153891643392,
+      "calibration_buffer_bytes": 12416,
+      "observer_flops_overhead_pct": 2e-06,
+      "observer_flops_per_root": 676864,
+      "per_item_capture_buffer_bytes": 24576,
+      "trainable_params": 0
+    },
+    "arm_b_spherical_observer": {
+      "base_model_params_frozen": 4169800704,
+      "base_prefill_flops_seq2048": 30153891643392,
+      "calibration_buffer_bytes": 197168,
+      "observer_flops_overhead_pct": 1.8e-05,
+      "observer_flops_per_root": 5376896,
+      "per_item_capture_buffer_bytes": 565248,
+      "trainable_params": 0
+    },
+    "arm_c_energy_observer": {
+      "base_model_params_frozen": 4169800704,
+      "base_prefill_flops_seq2048": 30153891643392,
+      "calibration_buffer_bytes": 64864,
+      "observer_flops_overhead_pct": 5e-06,
+      "observer_flops_per_root": 1436528,
+      "per_item_capture_buffer_bytes": 565248,
+      "trainable_params": 0
+    },
+    "arm_d_combined_meta_coda": {
+      "base_model_params_frozen": 4169800704,
+      "base_prefill_flops_seq2048": 30153891643392,
+      "calibration_buffer_bytes": 274704,
+      "observer_flops_overhead_pct": 2.5e-05,
+      "observer_flops_per_root": 7492288,
+      "per_item_capture_buffer_bytes": 565248,
+      "trainable_params": 0
+    }
+  },
+  "prospective_nested_loop_proposals": {
+    "P1_nanbeige_loop_conditioned_coda": {
+      "added_trainable_params": 45027328,
+      "est_stage1_train_vram_gib_frozen_base": 10.64,
+      "fits_rtx5080_16g_stage1_adapter_train": true,
+      "pct_of_base_params": 1.08,
+      "training_authorized": false
+    },
+    "P2a_nanbeige_tangent_spherical_adapters": {
+      "added_trainable_params": 4460544,
+      "est_stage1_train_vram_gib_frozen_base": 10.03,
+      "fits_rtx5080_16g_stage1_adapter_train": true,
+      "pct_of_base_params": 0.107,
+      "training_authorized": false
+    },
+    "P2b_scratch_ngpt_nested_loop": {
+      "added_trainable_params": 3975229440,
+      "est_full_pretrain_vram_gib": 71.24,
+      "fits_rtx5080_16g_stage1_adapter_train": false,
+      "pct_of_base_params": 95.334,
+      "training_authorized": false
+    },
+    "P3_nanbeige_ebr_coda_refiner": {
+      "added_trainable_params": 4523520,
+      "est_stage1_train_vram_gib_frozen_base": 11.33,
+      "fits_rtx5080_16g_stage1_adapter_train": true,
+      "pct_of_base_params": 0.108,
+      "training_authorized": false
+    },
+    "P4_bpd_dual_timescale_meta_coda": {
+      "added_trainable_params": 8658432,
+      "est_stage1_train_vram_gib_frozen_base": 10.1,
+      "fits_rtx5080_16g_stage1_adapter_train": true,
+      "pct_of_base_params": 0.208,
+      "training_authorized": false
+    }
+  },
+  "schema_version": "nb_sphere_energy_01.footprint_audit.v1",
+  "upstream_models": {
+    "dory_1_0_4b_l2_last_loop": {
+      "bf16_inference_gib_seq2048": 8.38,
+      "bf16_weight_bytes": 7950458880,
+      "effective_depth": 112,
+      "embedding_and_head_params": 671219712,
+      "fits_rtx5080_16g_bf16_full_train": false,
+      "fits_rtx5080_16g_bf16_infer": true,
+      "kv_cache_bytes_per_token_bf16": 147456,
+      "kv_cache_gib_at_seq2048": 0.1758,
+      "kv_cache_gib_at_seq8192": 0.3867,
+      "kv_cache_mode": "last_loop",
+      "model_id": "Dory1.0-4B (loops=2, kv=last_loop)",
+      "non_embedding_params": 3304009728,
+      "prefill_flops_per_token_seq2048": 11554209792,
+      "q4_1_npu_est_bytes": 2635192000,
+      "resolved_pin": "nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16@ee517dd388a9b348890ae1e00dacc5eb4d0c750d",
+      "total_params": 3975229440,
+      "xdna2_npu_vram_mib": 0
+    },
+    "dory_1_0_4b_l2_per_loop": {
+      "bf16_inference_gib_seq2048": 8.478,
+      "bf16_weight_bytes": 7950458880,
+      "effective_depth": 112,
+      "embedding_and_head_params": 671219712,
+      "fits_rtx5080_16g_bf16_full_train": false,
+      "fits_rtx5080_16g_bf16_infer": true,
+      "kv_cache_bytes_per_token_bf16": 229376,
+      "kv_cache_gib_at_seq2048": 0.2734,
+      "kv_cache_gib_at_seq8192": 0.6016,
+      "kv_cache_mode": "per_loop",
+      "model_id": "Dory1.0-4B (loops=2, kv=per_loop)",
+      "non_embedding_params": 3304009728,
+      "prefill_flops_per_token_seq2048": 11889754112,
+      "q4_1_npu_est_bytes": 2635192000,
+      "resolved_pin": "nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16@ee517dd388a9b348890ae1e00dacc5eb4d0c750d",
+      "total_params": 3975229440,
+      "xdna2_npu_vram_mib": 0
+    },
+    "dory_2_0_4b_l4_last_loop": {
+      "bf16_inference_gib_seq2048": 8.522,
+      "bf16_weight_bytes": 8232405632,
+      "effective_depth": 124,
+      "embedding_and_head_params": 805306368,
+      "fits_rtx5080_16g_bf16_full_train": false,
+      "fits_rtx5080_16g_bf16_infer": true,
+      "kv_cache_bytes_per_token_bf16": 24576,
+      "kv_cache_gib_at_seq2048": 0.0553,
+      "kv_cache_gib_at_seq8192": 0.1959,
+      "kv_cache_mode": "last_loop",
+      "model_id": "Dory2.0-4B (loops=4, kv=last_loop)",
+      "non_embedding_params": 3310896448,
+      "prefill_flops_per_token_seq2048": 16671233052,
+      "q4_1_npu_est_bytes": 2753820692,
+      "resolved_pin": "nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-BF16@d6a003a0790b0bf3b9b03a3b3f9e452b4b50d5be",
+      "total_params": 4116202816,
+      "xdna2_npu_vram_mib": 0
+    },
+    "ebr_algorithmic_ref": {
+      "bf16_weight_mib": 4.139,
+      "flops_max_84_microsteps_board": 87307186176,
+      "flops_per_microstep_board": 1039371264,
+      "microsteps_max": 84,
+      "model_id": "EBR Reference (Sudoku-Extreme 9x9, ebr.yaml)",
+      "resolved_pin": "wwillchen/ebr@5036bda850a3db12f0db381935d1a4cbbfda9c30",
+      "scope_warning": "Fixed-grid algorithmic CSP model (~1.9M params); not an LLM checkpoint.",
+      "total_params_est": 2169856
+    },
+    "nanbeige_4_3_3b_l2": {
+      "bf16_inference_gib_seq2048": 8.911,
+      "bf16_weight_bytes": 8339601408,
+      "effective_depth": 44,
+      "embedding_and_head_params": 1020788736,
+      "fits_rtx5080_16g_bf16_full_train": false,
+      "fits_rtx5080_16g_bf16_infer": true,
+      "kv_cache_bytes_per_token_bf16": 180224,
+      "kv_cache_gib_at_seq2048": 0.3438,
+      "kv_cache_gib_at_seq8192": 1.375,
+      "kv_cache_mode": "per_loop",
+      "model_id": "Nanbeige4.3-3B (loops=2)",
+      "non_embedding_params": 3149011968,
+      "prefill_flops_per_token_seq2048": 14723579904,
+      "q4_1_npu_est_bytes": 2829422976,
+      "resolved_pin": "Nanbeige/Nanbeige4.3-3B@1839e48bbb22c1991b1b7ff53122a26d981fc82d",
+      "total_params": 4169800704,
+      "xdna2_npu_vram_mib": 0
+    },
+    "nanbeige_4_3_3b_l4_elastic": {
+      "bf16_inference_gib_seq2048": 9.254,
+      "bf16_weight_bytes": 8339601408,
+      "effective_depth": 88,
+      "embedding_and_head_params": 1020788736,
+      "fits_rtx5080_16g_bf16_full_train": false,
+      "fits_rtx5080_16g_bf16_infer": true,
+      "kv_cache_bytes_per_token_bf16": 360448,
+      "kv_cache_gib_at_seq2048": 0.6875,
+      "kv_cache_gib_at_seq8192": 2.75,
+      "kv_cache_mode": "per_loop",
+      "model_id": "Nanbeige4.3-3B (loops=4)",
+      "non_embedding_params": 3149011968,
+      "prefill_flops_per_token_seq2048": 28426371072,
+      "q4_1_npu_est_bytes": 2829422976,
+      "resolved_pin": "Nanbeige/Nanbeige4.3-3B@1839e48bbb22c1991b1b7ff53122a26d981fc82d",
+      "total_params": 4169800704,
+      "xdna2_npu_vram_mib": 0
+    }
+  }
+}

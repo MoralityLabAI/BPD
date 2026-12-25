@@ -1,0 +1,115 @@
+{
+  "schema_version": "nb_sphere_energy_01.tournament_matrix.v1",
+  "study_id": "NB-SPHERE-ENERGY-01",
+  "title": "Nanbeige Recurrent Geometry Tournament — Frozen CPU Fixture Qualification Matrix",
+  "execution_policy": {
+    "evidence_tier": "APPARATUS_QUALIFICATION_CPU_FIXTURE_ONLY",
+    "frozen_weights_only": true,
+    "cpu_fixtures_only": true,
+    "launch_training": false,
+    "launch_paid_compute": false,
+    "gpu_compute_authorized": false,
+    "sealed_cohorts_accessed": false,
+    "requires_exact_upstream_pin_resolution": true
+  },
+  "upstream_pins_file": "configs/upstream_pins.json",
+  "prospective_architectures_file": "configs/prospective_nested_loops.json",
+  "arms": [
+    {"arm_id": "arm_a_native_two_pass", "config_file": "configs/arm_a_native_two_pass.json", "enabled": true},
+    {"arm_id": "arm_b_spherical_observer", "config_file": "configs/arm_b_spherical_observer.json", "enabled": true},
+    {"arm_id": "arm_c_energy_observer", "config_file": "configs/arm_c_energy_observer.json", "enabled": true},
+    {"arm_id": "arm_d_combined_meta_coda", "config_file": "configs/arm_d_combined_meta_coda.json", "enabled": true}
+  ],
+  "scoring_dimensions": {
+    "dimension_1_semantic_transitions": {
+      "metrics": [
+        "symbolic_constraint_accuracy",
+        "transition_macro_f1",
+        "unknown_abstention_recall_on_ood",
+        "blc21_quad_pos_recall",
+        "blc21_quad_neg_specificity",
+        "blc21_quad_auroc",
+        "blc21_binary_joint_flip_and_inv",
+        "anti_goodhart_gate",
+        "selective_risk_at_60pct_coverage_cp95",
+        "unconditional_false_accept_at_60pct_cp95"
+      ],
+      "independent_unit": "stagecraft_root_quad"
+    },
+    "dimension_2_rewrite_calibration": {
+      "metrics": [
+        "brier_orig",
+        "brier_rewrite",
+        "delta_brier_rewrite",
+        "ece_10bin_orig",
+        "ece_10bin_rewrite",
+        "delta_ece_rewrite",
+        "mean_delta_p_flip",
+        "mean_rewrite_prob_drift_abs",
+        "invariance_M_SNR",
+        "paired_brier_vs_terminal_conf",
+        "paired_brier_vs_shuffled_visit_sham"
+      ],
+      "independent_unit": "stagecraft_root_quad"
+    },
+    "dimension_3_computational_cost": {
+      "metrics": [
+        "base_model_params_exact",
+        "observer_trainable_params",
+        "observer_calibration_buffer_bytes",
+        "base_flops_per_token_seq2048",
+        "observer_flops_per_root",
+        "observer_flops_overhead_pct",
+        "measured_cpu_fixture_ms_per_root",
+        "measured_cpu_overhead_pct_vs_arm_a",
+        "bf16_memory_gib_seq2048",
+        "xdna2_q4_1_memory_gib_seq2048"
+      ]
+    }
+  },
+  "fixture_suites": {
+    "suite_1_micro_nanbeige_mechanism_regimes": {
+      "description": "Deterministic Stagecraft quad benchmark driven by a frozen micro-Nanbeige-architecture model (identical loop/RMSNorm/RoPE/SwiGLU topology) paired with controlled mechanistic regimes including explicit negative controls.",
+      "n_cal_roots": 24,
+      "n_dev_roots": 42,
+      "plays_per_quad": 4,
+      "probes_per_quad": 8,
+      "seed_cal": 2026122510,
+      "seed_dev": 2026122520,
+      "regimes_per_dev_split": {
+        "POSITIVE_RESOLVE": 6,
+        "PRESERVE_VALID": 6,
+        "WRONG_ATTRACTOR_CONTRACTING": 6,
+        "INVARIANT_BUT_WRONG": 6,
+        "REWRITE_FRAGILE": 6,
+        "DARK_REVISION_NONCONTRACTING": 6,
+        "OUT_OF_SUPPORT_OOD": 6
+      },
+      "narrative_channels": ["N1_structured_repeal", "N4_dialogue_vs_tribunal", "N5_independent_prose_fixture"]
+    },
+    "suite_2_gauge05_null_calibration_stress": {
+      "description": "Realistic negative-result calibration stress fixture mirroring GAUGE-05 (where terminal output confidence dominates intrinsic visit geometry and permuted shams tie intrinsic attenuation), verifying that the harness reports HOLD honestly.",
+      "n_cal_roots": 24,
+      "n_dev_roots": 36,
+      "seed_cal": 2026122530,
+      "seed_dev": 2026122540,
+      "expected_mam01_verdict": "HOLD"
+    }
+  },
+  "mandatory_controls": {
+    "coordinate_vs_state_bit_identity": true,
+    "gl_d_non_orthogonal_gauge_audit": {
+      "block_size": 4,
+      "scale_range": [0.25, 4.0],
+      "seed": 2026122550,
+      "raw_sphere_expected_invariant": false,
+      "transported_metric_sphere_expected_invariant": true,
+      "max_invariant_error_tol": 1e-10
+    },
+    "shuffled_visit_controls": {
+      "modes": ["within_loop_shuffle", "cross_loop_full_shuffle", "cross_root_matched_sham"],
+      "n_permutations": 32,
+      "seed": 2026122560
+    }
+  }
+}

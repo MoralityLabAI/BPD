@@ -1,0 +1,72 @@
+{
+  "schema_version": "nb_sphere_energy_01.arm_config.v1",
+  "arm_id": "arm_b_spherical_observer",
+  "arm_label": "Arm B — Dory-Inspired Hyperspherical Observer (Radius Retained Separately)",
+  "enabled": true,
+  "model_pin_ref": "nanbeige_4_3_3b",
+  "model_commit": "1839e48bbb22c1991b1b7ff53122a26d981fc82d",
+  "comparator_pin_refs": ["dory_1_0_4b", "ngpt"],
+  "weights_frozen": true,
+  "model_state_mutation": false,
+  "coordinate_reparameterization": "polar_unit_sphere_plus_separate_radius",
+  "coordinate_vs_state_contract": {
+    "modifies_hidden_states": false,
+    "equivalent_to_ngpt_dynamics": false,
+    "note": "Passive polar decomposition h_v = r_v * u_v on frozen Euclidean states; explicitly tracks raw O(d)-invariant sphere metrics AND metric-transported GL_d-covariant sphere metrics while retaining log(r_v) separately."
+  },
+  "lsa_schedule_word": "(L_22.N)^2.H_lm.O_sph",
+  "lsa_compact_word": "(L_22.N)^2.H_lm.O_sph",
+  "backbone": {
+    "hidden_size": 3072,
+    "num_hidden_layers": 22,
+    "num_loops": 2,
+    "skip_loop_final_norm": false,
+    "rope_theta": 120000000,
+    "kv_cache_mode": "per_loop",
+    "capture_sites": "all_44_layer_visits_plus_2_loop_exits"
+  },
+  "observer": {
+    "kind": "polar_hyperspherical_plus_radial_observer",
+    "read_only": true,
+    "write_back_to_residual": false,
+    "retain_radius_separately": true,
+    "norm_eps": 1e-08,
+    "metric_modes": ["raw_euclidean_sphere", "calibrated_metric_transported_sphere"],
+    "metric_subspace_rank": 16,
+    "angular_observables": [
+      "visit_geodesic_step_theta",
+      "cross_loop_exit_angle",
+      "angular_contraction_ratio",
+      "tangent_turning_curvature",
+      "loop_aligned_angular_drift_rewrite"
+    ],
+    "radial_observables": [
+      "log_radius_trajectory",
+      "cross_loop_log_radius_delta",
+      "radial_step_volatility",
+      "radial_angular_coupling_corr",
+      "rewrite_radial_drift"
+    ],
+    "presumes_angular_contraction_implies_correctness": false,
+    "calibration_split_policy": "readout_blind_cal_only",
+    "support_gate_enabled": true,
+    "support_maha_quantile": 0.95,
+    "trainable_params": 0,
+    "calibration_buffer_formula": "k_sub * d + k_sub + 2 * V_visits + 32"
+  },
+  "controls": {
+    "shuffled_visit_control": true,
+    "coordinate_vs_state_hash_check": true,
+    "orthogonal_and_radial_invariance_check": true,
+    "gl_gauge_non_invariance_vs_transport_check": true,
+    "wrong_attractor_contraction_control": true,
+    "dark_revision_noncontracting_control": true
+  },
+  "fixture_defaults": {
+    "hidden_size_fixture": 64,
+    "num_layers_fixture": 4,
+    "num_loops_fixture": 2,
+    "metric_subspace_rank_fixture": 8,
+    "seed": 2026122502
+  }
+}
