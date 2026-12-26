@@ -1,0 +1,80 @@
+{
+  "schema": "BAE-01/sealed-confirmation-preregistration/v1",
+  "locked_at_utc": "2026-12-25T00:11:00+00:00",
+  "campaign": "BAE-01 — Bounded Autoencoders for Looped Transformers",
+  "theoretical_anchor": {
+    "document": "papers/shared_weights_dark_fibers/CAUSAL_QUOTIENT_ARG03.md",
+    "commit": "6d3ca23a817095f38789751004594777f54cf7d8",
+    "theory_note": "mechinterp/bae01/THEORY.md"
+  },
+  "model": {
+    "repo_id": "Rhine-AI/basil-1b",
+    "dtype": "bfloat16",
+    "schedule": "P2_R5x4_C7",
+    "read_only": true,
+    "frozen_weights": true,
+    "no_hidden_channel_or_steering": true,
+    "config_sha256": "5092b9e905c428d40bd3decf76ee5f214ee2fab266b2e9613ec82405ad40dacc",
+    "safetensors_sha256": "6de4d8a5f77c4c9dcd3ea210d21dc51c39626ec64b863f559763ff7ec31f0b92",
+    "weight_checksum": "a923940cfbde13e678fada3c988e09f9fa102e4247534a54111f9c113f65a8ed"
+  },
+  "sealed_confirm_status_at_lock": "strictly_untouched",
+  "locked_artifacts": {
+    "stage1_receipt_sha256": "be2bbd8e3458158e064ff5dda4539976d87966394bc5f542152ecd740087e1f0",
+    "pilot_dev_receipt_sha256": "0eb4075bc82652c1107bc689623d77059b6681980935b2153a03de5eafef0ebf",
+    "qual_split_sha256": "7342e6b09957e0cd4004e29721df2efe0846f453258fb0aa090bb77486d99177",
+    "train_split_sha256": "ab3844c0a867f3d84b9c1d128770467a59f28aaa74b11c30491e75f7d4e41387",
+    "cal_split_sha256": "d5a22801f431b47996ba834efbbaff48c3dad11866c547105c46ee87414bf240",
+    "dev_split_sha256": "914a5600a24d71550bde29d18ab2f02640414ceb6835fba4e79e7a08c133e4d2",
+    "sealed_confirm_split_sha256": "e7ce39e202f415bb8bba344bafd01961ff8200edc478846c51f211fef25e4c7c",
+    "sens_basis_core_r64_sha256": "bd94bf8bf2b07ed8090d9fd2e32bf03386ac866b6b68211ee308a68a45eca08e",
+    "suite_checkpoint_sha256": {
+      "tight_256B": "dbe876e3a733ef3b337501eb5368eb22a47a4385dd3231a439ea9ebad9811e0b",
+      "med_512B": "64a868bc3cbaf552e10bfe074d2fb5cf133c2902c8a98cac14dcd4aadf7eaef6"
+    },
+    "conformal_checkpoint_sha256": {
+      "tight_256B": "f2fe17949d3418a4b1aee794461547c24db38902121b482b98cfb37ce310d7f4",
+      "med_512B": "088e38d4ab255d178848f465b8cb30bbdb56ba07c7d64a1838ef255e40c6d54a"
+    }
+  },
+  "protocol": {
+    "sampler": "official_duo_ancestral_deterministic_temp0_greedy_final",
+    "think_mode": false,
+    "diffusion_steps": 32,
+    "capture_steps_train": [0, 5, 10, 15, 21, 25, 28, 31],
+    "capture_steps_eval": [0, 10, 21, 31],
+    "active_window_eval": 8,
+    "budgets": ["tight_256B", "med_512B"],
+    "matched_code_bytes": {
+      "tight_256B": {"single_site": 64, "core_4visit_traj": 256, "k_per_visit": 16, "dict_size": 4096},
+      "med_512B": {"single_site": 128, "core_4visit_traj": 512, "k_per_visit": 32, "dict_size": 4096}
+    },
+    "arms": [
+      "prelude_sae", "prelude_pca", "prelude_rnd_haar",
+      "coda_sae", "coda_pca", "coda_rnd_haar",
+      "core_bae", "core_bae_nogramian", "core_sae_per_visit",
+      "core_pca_per_visit", "core_pca_traj", "core_rnd_haar", "core_rnd_sparse"
+    ],
+    "independent_statistical_unit": "problem_root (n=120 sealed roots: 48 arith + 48 logic + 24 paired storyworld roots = 144 items)",
+    "eps_grid_tv": [0.05, 0.10, 0.15, 0.25],
+    "primary_eps_tv": 0.15,
+    "conformal_alpha": 0.10,
+    "fwer_alpha": 0.05,
+    "multiplicity_correction": "Holm-Bonferroni across the 5 primary Core BAE vs baseline comparisons per budget"
+  },
+  "hypotheses": {
+    "H0_stage1_established_on_dev": "Core (R5^4) requires a distinct representation from Prelude (P2) and Coda (C7), already established in Stage-1 pilot (20.4x RMS span, 450x kurtosis jump, 3.56x 4-visit coupling, 0.85-1.09 RMS-matched cross-stage transfer NMSE).",
+    "H1_core_bae_vs_baselines_tv": "Primary confirmatory test: at matched code bytes on n=120 sealed roots, compare Core BAE (and unweighted trajectory Core BAE ablation) against Ordinary Per-Visit SAE, Per-Visit PCA, Trajectory PCA, Haar Random, and Random Sparse controls on root-level downstream TV distortion (Holm-Bonferroni adjusted Wilcoxon p < 0.05 and bootstrap 95% CI excluding 0). Symmetric: Per-Visit SAE wins if it significantly lowers TV relative to Core BAE; Trajectory PCA wins or ties if Core BAE fails to beat it.",
+    "H2_coupled_trajectory_advantage": "Coupling all 4 recurrent visits (Core BAE / Trajectory PCA) significantly reduces behavioral distortion relative to Per-Visit PCA at exact matched code bytes.",
+    "H3_tier1_and_tier2_bound_validity": "Tier-I deterministic bounds (Theorem 1: TV <= 0.25*osc, KL <= 0.125*osc^2, zero-flip when osc < margin) must record exactly 0.0 violations across all arms; Tier-II split-conformal envelopes calibrated on `cal` must preserve joint accept-and-violate rate <= alpha + 0.05 on `sealed_confirm`.",
+    "H4_low_nmse_insufficiency": "Confirm on sealed roots that lower Euclidean NMSE does not monotonically imply lower behavioral distortion or lower oracle verdict flip rate across sites (Prelude SAE vs Coda SAE) or arms.",
+    "H5_oracle_and_probe_fidelity": "Report exact end-to-end 32-step independent-oracle accuracy preservation, verdict flip rate, Prop. 3 recurrent-visit continuation distortion, read-only linear probe AUROC/R^2 vs full BF16 ceiling, and exact parameter/FLOP/latency resource costs."
+  },
+  "non_circular_verdict_rules": {
+    "CORE_BAE_CONFIRMED_OVER_SAE_PCA_AND_RANDOM": "Core BAE significantly beats all 5 Core baselines on root-level TV after Holm-Bonferroni (p < 0.05, 95% CI < 0) AND conformal joint violation rate <= alpha + 0.05.",
+    "TRAJECTORY_COMPACT_CONFIRMED_OVER_SAE_PCA_COMPETITIVE_WITH_BAE": "Core BAE beats Per-Visit SAE and both Random controls with valid conformal calibration, while PCA matches or beats Core BAE.",
+    "SPARSITY_SAE_CONFIRMED_OVER_CORE_BAE": "Ordinary Per-Visit SAE significantly beats Core BAE on root-level TV after Holm-Bonferroni (p < 0.05, 95% CI > 0).",
+    "CORE_BAE_LOWER_DISTORTION_BUT_CONFORMAL_CALIBRATION_FAILED": "Core BAE beats all 5 baselines on TV, but locked split-conformal joint violation exceeds alpha + 0.05.",
+    "MIXED_OR_INCONCLUSIVE_UNDER_PREREGISTERED_GATE": "Any outcome not meeting the strict gates above (reported verbatim with all paired effect sizes and resource trade-offs)."
+  }
+}

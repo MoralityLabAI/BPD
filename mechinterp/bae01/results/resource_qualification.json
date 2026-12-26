@@ -1,0 +1,178 @@
+{
+  "schema": "BAE-01/resource-qualification/v1",
+  "recorded_at_utc": "2026-12-24T21:52:52.641085+00:00",
+  "qualified_for_vramorama_bf16_pilot": true,
+  "elapsed_s": 20.321,
+  "custody": {
+    "repo_id": "Rhine-AI/basil-1b",
+    "schedule": "P2_R5x4_C7",
+    "config_sha256": "5092b9e905c428d40bd3decf76ee5f214ee2fab266b2e9613ec82405ad40dacc",
+    "safetensors_sha256": "6de4d8a5f77c4c9dcd3ea210d21dc51c39626ec64b863f559763ff7ec31f0b92",
+    "matches_expected_sha256": true,
+    "weight_checksum": "a923940cfbde13e678fada3c988e09f9fa102e4247534a54111f9c113f65a8ed",
+    "dtype": "bfloat16",
+    "device": "cpu",
+    "dim": 2048,
+    "block_size": 32,
+    "n_layers_physical": 14,
+    "n_layers_executed": 29,
+    "loop_layers": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "loop_inference_loops": 4,
+    "loop_input_injection": "prelude",
+    "loop_state_init": "noise",
+    "loop_iter_conditioning": false,
+    "loophole": true,
+    "w_out_2_to_inf_norm": 1.882632
+  },
+  "host_resources": {
+    "ram_total_gb": 47.12,
+    "ram_available_gb": 17.32,
+    "cpu_count_logical": 20,
+    "disk_c_free_gb": 16.82,
+    "disk_d_free_gb": 21.18,
+    "process_rss_before_load_gb": 0.481,
+    "process_rss_after_load_gb": 3.241,
+    "process_rss_peak_gb": 3.334,
+    "cpu_load_s": 13.848,
+    "cpu_single_block_fwd_s": 0.674
+  },
+  "vramorama_snapshot": {
+    "power_ok": true,
+    "power": "NVIDIA GeForce RTX 5080 Laptop GPU: drawing 110 W at 94% use; enforced limit 110 W, default limit 80 W: ok\n  read from NVML at 2026-12-25 05:52:34; clock events: sw_power_cap\nGPU resets logged by Windows in the last 24 h: 1 (latest 22h58m ago); a reset kills the jobs on the card",
+    "ps": "NVIDIA GeForce RTX 5080 Laptop GPU: 11,379 MiB of 16,003 in use (2 active VRAMorama sibling leases; host paths redacted)",
+    "leases": "NVIDIA GeForce RTX 5080 Laptop GPU: 16,003 MiB; 11,379 in use, 3,385 reserved by running jobs, 512 headroom: 727 available for a new lease (2 pending, 5 waiting; host paths redacted)",
+    "doctor_summary": [
+      "vramorama doctor: read-only checks; it changes no setting (as of 2026-12-25 05:52)",
+      "",
+      "RISK  3 GPU reset(s) in the last 24 h, 8 in the last 7 days.",
+      "        A reset kills the jobs of every session on the card. Common causes: a kernel running past the 2 s",
+      "        Windows limit (often under a power cap), an old or unstable driver, or power-state transitions such",
+      "        as Modern Standby. `vramorama crashes` lines them up with the reboots.",
+      "RISK  6 unexpected reboot(s) in the event log window: 0 in Modern Standby or sleep, 1 in the graphics stack.",
+      "        `vramorama crashes` gives each one with its cause; record the minutes before the next with",
+      "        `vramorama watch --quiet --log FILE`.",
+      "warn  AMD Radeon(TM) 880M Graphics driver 32.0.13050.18 is 619 days old (2025-04-15).",
+      "        Display-driver faults are a common cause of GPU crashes and fixes ship every few weeks. Install the",
+      "        current driver from the GPU vendor (a clean install if the problems began after an upgrade), then"
+    ]
+  },
+  "split_manifest": {
+    "qual": {
+      "n_items": 18,
+      "n_roots": 15,
+      "by_domain": {
+        "arith": 6,
+        "logic": 6,
+        "storyworld": 6
+      },
+      "sha256": "7342e6b09957e0cd4004e29721df2efe0846f453258fb0aa090bb77486d99177"
+    },
+    "train": {
+      "n_items": 108,
+      "n_roots": 90,
+      "by_domain": {
+        "arith": 36,
+        "logic": 36,
+        "storyworld": 36
+      },
+      "sha256": "ab3844c0a867f3d84b9c1d128770467a59f28aaa74b11c30491e75f7d4e41387"
+    },
+    "cal": {
+      "n_items": 72,
+      "n_roots": 60,
+      "by_domain": {
+        "arith": 24,
+        "logic": 24,
+        "storyworld": 24
+      },
+      "sha256": "d5a22801f431b47996ba834efbbaff48c3dad11866c547105c46ee87414bf240"
+    },
+    "dev": {
+      "n_items": 72,
+      "n_roots": 60,
+      "by_domain": {
+        "arith": 24,
+        "logic": 24,
+        "storyworld": 24
+      },
+      "sha256": "914a5600a24d71550bde29d18ab2f02640414ceb6835fba4e79e7a08c133e4d2"
+    },
+    "sealed_confirm": {
+      "n_items": 144,
+      "n_roots": 120,
+      "by_domain": {
+        "arith": 48,
+        "logic": 48,
+        "storyworld": 48
+      },
+      "sha256": "e7ce39e202f415bb8bba344bafd01961ff8200edc478846c51f211fef25e4c7c"
+    }
+  },
+  "cpu_identity_replay_parity": {
+    "prelude": {
+      "max_logit_linf": 0.0,
+      "max_tv": 0.0,
+      "max_coda_diff": 0.0,
+      "max_next_visit_diff": 0.0,
+      "exact_identity_pass": true
+    },
+    "core_v0": {
+      "max_logit_linf": 0.0,
+      "max_tv": 0.0,
+      "max_coda_diff": 0.0,
+      "max_next_visit_diff": 0.0,
+      "exact_identity_pass": true
+    },
+    "core_v1": {
+      "max_logit_linf": 0.0,
+      "max_tv": 0.0,
+      "max_coda_diff": 0.0,
+      "max_next_visit_diff": 0.0,
+      "exact_identity_pass": true
+    },
+    "core_v2": {
+      "max_logit_linf": 0.0,
+      "max_tv": 0.0,
+      "max_coda_diff": 0.0,
+      "max_next_visit_diff": 0.0,
+      "exact_identity_pass": true
+    },
+    "core_v3": {
+      "max_logit_linf": 0.0,
+      "max_tv": 0.0,
+      "max_coda_diff": 0.0,
+      "max_next_visit_diff": 0.0,
+      "exact_identity_pass": true
+    },
+    "coda": {
+      "max_logit_linf": 0.0,
+      "max_tv": 0.0,
+      "max_coda_diff": 0.0,
+      "max_next_visit_diff": 0.0,
+      "exact_identity_pass": true
+    }
+  },
+  "all_6_sites_exact_identity_pass": true,
+  "vram_and_memory_budget": {
+    "model_weights_bf16_mib": 1908,
+    "cuda_runtime_and_workspaces_mib": 500,
+    "kv_cache_and_block_activations_mib": 64,
+    "coda_jacobian_sketch_mib": 180,
+    "sae_bae_trainer_mib": 250,
+    "estimated_peak_vram_mib": 2902,
+    "vramorama_requested_lease_mib": 3800,
+    "host_activation_store_est_mb": {
+      "train_108_items_x_4steps_x_32tok_bf16": 324.0,
+      "cal_72_items_x_4steps_x_32tok_bf16": 216.0,
+      "dev_72_items_x_4steps_x_32tok_bf16": 216.0,
+      "sealed_144_items_x_4steps_x_32tok_bf16": 432.0
+    },
+    "recommended_vramorama_cmd": "vramorama run --vram 3800M --owner bae01-pilot --max-commit 92 --guard-power 60 --restart 3 -- <python_cmd>"
+  }
+}
