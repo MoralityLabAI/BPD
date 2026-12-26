@@ -183,29 +183,30 @@ def _run_site_remote(
             opt = torch.optim.Adam([W_enc, b_enc, W_dec, b_dec], lr=SAE_LR)
             curve = []
             for step in range(SAE_STEPS):
-                pre = F.relu(F.linear(X_tr - b_dec, W_enc, b_enc))
-                vals, idx = torch.topk(pre, k=k_sparse, dim=-1)
-                f = torch.zeros_like(pre)
-                f.scatter_(-1, idx, vals)
-                x_hat = F.linear(f, W_dec, b_dec)
-                loss = ((x_hat - X_tr) ** 2).mean() / xtr_var
-                opt.zero_grad()
-                loss.backward()
-                opt.step()
-                with torch.no_grad():
-                    W_dec.div_(W_dec.norm(dim=0, keepdim=True).clamp_min(1e-8))
+                with torch.amp.autocast("cuda", enabled=False):
+                    pre = F.relu(F.linear(X_tr - b_dec, W_enc, b_enc))
+                    vals, idx = torch.topk(pre, k=k_sparse, dim=-1)
+                    f = torch.zeros_like(pre)
+                    f.scatter_(-1, idx, vals)
+                    x_hat = F.linear(f, W_dec, b_dec)
+                    loss = ((x_hat - X_tr) ** 2).mean() / xtr_var
+                    opt.zero_grad()
+                    loss.backward()
+                    opt.step()
+                    with torch.no_grad():
+                        W_dec.div_(W_dec.norm(dim=0, keepdim=True).clamp_min(1e-8))
                 if step in (0, SAE_STEPS // 2, SAE_STEPS - 1):
                     curve.append(round(float(loss.item()), 5))
             loss_curves_out[bk] = curve
 
             # Compute fp16-wire-roundtripped eval reconstructions on NDIF GPU
-            with torch.no_grad():
-                pre_e = F.relu(F.linear(X_ev - b_dec, W_enc, b_enc))
+            with torch.no_grad(), torch.amp.autocast("cuda", enabled=False):
+                pre_e = F.relu(F.linear(X_ev - b_dec, W_enc, b_enc)).float()
                 vals_e, idx_e = torch.topk(pre_e, k=k_sparse, dim=-1)
-                vals_eq = vals_e.clamp(-65000.0, 65000.0).to(torch.float16).float()
+                vals_eq = vals_e.clamp(-65000.0, 65000.0).to(torch.float16).to(pre_e.dtype)
                 f_eq = torch.zeros_like(pre_e)
                 f_eq.scatter_(-1, idx_e, vals_eq)
-                hat_sae = F.linear(f_eq, W_dec, b_dec)
+                hat_sae = F.linear(f_eq, W_dec.float(), b_dec.float())
                 # Active atom utilization on eval
                 n_unique_atoms = int(torch.unique(idx_e).numel())
 
