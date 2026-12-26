@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""BAE-05-NANBEIGE WP1: Checkpoint SHA Lock, True Visit Mapping, LSA & Astra Gate.
+"""BAE-05-NANBEIGE WP1: Checkpoint SHA Lock (`Nanbeige/Nanbeige4.2-3B`), True Visit Mapping, LSA & Astra Gate.
 
-Freezes:
-  1. Canonical Hugging Face revision `Nanbeige/Nanbeige4.3-3B @ 1839e48bbb22c1991b1b7ff53122a26d981fc82d`
-     with exact file sizes and SHA-256 digests for all model/tokenizer/code files.
-  2. Exact 2-pass visit mapping derived from `modeling_nanbeige.py` (`P_0 R_22^2 C_0 + InterLoopRMSNorm`,
-     22 physical layers x 2 loops = 44 logical visits, `skip_loop_final_norm = false`,
-     Markovian inter-loop boundary `h^(1) = RMSNorm(F_22(h^(0)))`, zero cross-pass skip states).
-  3. Exact LSA typed architecture comparison across Basil-1B (BAE-01), Qwen3.5-0.8B (BAE-03),
-     Inkling-2-Mini (BAE-04-INKY), and Nanbeige4.3-3B (BAE-05).
-  4. Locked observation/intervention sites and fail-closed Astra conformal-distortion gate
-     (`ASTRA_CONFORMAL_PREDICTION_SLOT.json`) blocking prospective Nanbeige runs until Astra's
-     conformal-distortion prediction is formally frozen and integrated.
+Amended per Astra BAE-CONFORMAL-01 (`3036475f` frozen predictions / `e6d14ff7` final report):
+  - Prospective target checkpoint: `Nanbeige/Nanbeige4.2-3B @ b82e54bd609793562a75cbf9337970a93369eab5`
+    (Nanbeige4.3-3B is explicitly reserved as a separate replication, NOT the prospective test!).
+  - Exact 2-pass visit mapping from `modeling_nanbeige.py` (`P_0 R_22^2 C_0 + InterLoopRMSNorm`,
+    22 physical layers x 2 loops = 44 logical visits, `skip_loop_final_norm = false`,
+    `rope_theta = 70_000_000`, `has_cos_cached = false`, exact single-token `True=5702` / `False=8457`).
+  - Primary prospective Astra target: `R=2` native full stack exits `[p0_L21_norm, p1_L21_norm]`
+    (both simultaneous replacement AND single-site Pass-0 continuation), plus secondary `R=4`
+    half-stack aligned trajectory `[p0_L10, p0_L21_norm, p1_L10, p1_L21_norm]` (Inkling `[B1, B2]` analog).
+  - Integrates Astra's frozen predictions (`3036475f`, `PREDICTIONS.md` SHA `609edb2b...`, bit-identical
+    at `e6d14ff7`), including both audit corrections (Basil raw-vs-centered kurtosis; Qwen BAE-03
+    dense-vs-hybrid point Pareto dominance in 4/6 cells, not 6/6) and qualified `C-BAE` arm (`THEORY.md §5`).
 """
 from __future__ import annotations
 
@@ -24,43 +25,40 @@ HERE = Path(__file__).resolve().parent
 RECEIPTS_DIR = HERE / "receipts"
 
 # =============================================================================
-# 1. Canonical Checkpoint Lock (`Nanbeige/Nanbeige4.3-3B`)
+# 1. Canonical Prospective Checkpoint Lock (`Nanbeige/Nanbeige4.2-3B`)
 # =============================================================================
 
-CANONICAL_HF_REPO = "Nanbeige/Nanbeige4.3-3B"
-CANONICAL_HF_REVISION = "1839e48bbb22c1991b1b7ff53122a26d981fc82d"
+CANONICAL_HF_REPO = "Nanbeige/Nanbeige4.2-3B"
+CANONICAL_HF_REVISION = "b82e54bd609793562a75cbf9337970a93369eab5"
 
-# Exact canonical SHA-256 digests verified against HF commit 1839e48bbb22c1991b1b7ff53122a26d981fc82d
-# Note: commit df3a5efdaaf6 (#7) removed unused _cos_cached/_sin_cached buffers saving 5.50 GiB BF16 VRAM,
-# and commit 2840e39d4ab7 (#11) fixed transformers 5.x compatibility, RoPE meta-init NaN, and multi-loop KV cache.
 CANONICAL_CHECKPOINT_FILES: dict[str, dict[str, Any]] = {
     "config.json": {
-        "bytes": 1063,
-        "sha256": "350d5eb349adc6b8c55d9cea729680357742bca0f272436e69d13fa6d7c5393d",
+        "bytes": 1019,
+        "sha256": "f6cb15b22847664f3a6049dc4b58fdd10f1650d112ac99a1da3d051f17c2ca19",
     },
     "configuration_nanbeige.py": {
-        "bytes": 10326,
-        "sha256": "525b87d8d24b971915c0e13d626178a719759b85c2919d3f30ec3f85273d5adb",
+        "bytes": 26677,
+        "sha256": "b9a68ef0f8e477638c3eac979904ac2ab5d210f654bafd52e12f7cbbd030a743",
     },
     "generation_config.json": {
         "bytes": 187,
         "sha256": "68c690ce23efb6caae30c006ff3c1efd826297ff1df4338c04f7ac6f685d8746",
     },
     "modeling_nanbeige.py": {
-        "bytes": 90129,
-        "sha256": "81fb8a49e9ba1f3d4f667b064338b819c20dba62cde80852be892ee938d455bd",
+        "bytes": 125310,
+        "sha256": "e4f2ef33b3fc5f0f1cb8cb0dfcf9ae1e1c8bdbc52d590f0a3849283d3109ff45",
     },
     "model.safetensors.index.json": {
         "bytes": 16519,
-        "sha256": "736e328f9f487891967582308f0f3fa79e9115447dbead79e0d9342ee630486c",
+        "sha256": "30d8da0fa8b97abc6d9eddfd017a0cb7a649bcbd58caa57804c56c767db5c0f1",
     },
     "model-00001-of-00002.safetensors": {
-        "bytes": 4998795368,
-        "sha256": "77c7bb12fccd97c6a8df862029a2433519b4d183222450f8f0627dcd7420fe5f",
+        "bytes": 4973547960,
+        "sha256": "09d265d5ec837bc64462796b7f8c110be9a135a55ed7a6eb5d07e0e90c976a94",
     },
     "model-00002-of-00002.safetensors": {
-        "bytes": 3340829360,
-        "sha256": "eb7d0fdba95d4491c6da9473099b5143964d398a0c68510def3ac0c3027b2405",
+        "bytes": 3366076760,
+        "sha256": "31019e7870a044f44bc3f7e981f8c5ecd42d341e5ca6cfdbfd07fb95d95be389",
     },
     "tokenizer.json": {
         "bytes": 18450979,
@@ -68,11 +66,11 @@ CANONICAL_CHECKPOINT_FILES: dict[str, dict[str, Any]] = {
     },
     "tokenizer.model": {
         "bytes": 2782298,
-        "sha256": "fb41d04798b714520a9b075727b226538b7330254299062742c50ec8374bc36",
+        "sha256": "fb41d04798b714520a9b075727b0226538b7330254299062742c50ec8374bc36",
     },
     "tokenizer_config.json": {
-        "bytes": 11088,
-        "sha256": "e4aeed7be22ab77857e9ceb8e99b3ac5c5156660622269dd44363f8932eaa69d",
+        "bytes": 10990,
+        "sha256": "3edfa64a0826a77e9412b9008f1febf3fe906a68fd616b6de4cd15897a8c8518",
     },
     "special_tokens_map.json": {
         "bytes": 623,
@@ -85,11 +83,12 @@ CANONICAL_CHECKPOINT_FILES: dict[str, dict[str, Any]] = {
 }
 
 NANBEIGE_ARCH: dict[str, Any] = {
+    "model_name": "Nanbeige4.2-3B",
     "model_type": "nanbeige",
     "architectures": ["NanbeigeForCausalLM"],
     "dtype": "bfloat16",
-    "bf16_weight_bytes": 8_339_601_408,
-    "bf16_weight_gib": round(8_339_601_408 / (1024**3), 4),
+    "bf16_weight_bytes": 4_973_547_960 + 3_366_076_760,
+    "bf16_weight_gib": round((4_973_547_960 + 3_366_076_760) / (1024**3), 4),
     "num_hidden_layers_physical": 22,
     "num_loops": 2,
     "total_logical_visits": 44,
@@ -100,11 +99,13 @@ NANBEIGE_ARCH: dict[str, Any] = {
     "head_dim": 128,
     "vocab_size": 166144,
     "rms_norm_eps": 1e-5,
-    "rope_theta": 120_000_000.0,
+    "rope_theta": 70_000_000.0,
+    "max_position_embeddings": 262144,
     "skip_loop_final_norm": False,
     "tie_word_embeddings": False,
+    "has_cos_cached_vram_bug": False,
     "use_cache_required_for_exact_eval": False,
-    # Verified exact single-token answer IDs after prompt suffix "Answer:\n":
+    # Exact single-token answer IDs verified on tokenizer.json (SHA 1d858a0f...):
     "answer_prompt_suffix": "Answer:\n",
     "true_token_str": "True",
     "false_token_str": "False",
@@ -114,12 +115,13 @@ NANBEIGE_ARCH: dict[str, Any] = {
     "alt_space_false_token_id": 10367,
 }
 
+
 # =============================================================================
 # 2. True Visit Mapping & LSA Typed Architecture Comparison
 # =============================================================================
 
 def build_nanbeige_visit_mapping() -> list[dict[str, Any]]:
-    """Exact 44-visit execution schedule of Nanbeige4.3-3B (`P_0 R_22^2 C_0 + InterLoopRMSNorm`)."""
+    """Exact 44-visit execution schedule of Nanbeige4.2-3B (`P_0 R_22^2 C_0 + InterLoopRMSNorm`)."""
     visits: list[dict[str, Any]] = []
     for loop_idx in range(NANBEIGE_ARCH["num_loops"]):
         for phys_layer in range(NANBEIGE_ARCH["num_hidden_layers_physical"]):
@@ -140,13 +142,29 @@ def build_nanbeige_visit_mapping() -> list[dict[str, Any]]:
     return visits
 
 
-# Locked observation & intervention sites for BAE-05-NANBEIGE
 LOCKED_INTERVENTION_SITES: dict[str, Any] = {
+    "primary_2exit_stack_boundaries": {
+        "description": (
+            "Primary prospective Astra PREDICTIONS.md target for Nanbeige4.2-3B: "
+            "native two full stack exits [p0_L21_norm (v=21, loop-0 Markovian boundary), "
+            "p1_L21_norm (v=43, loop-1 readout boundary)] -> shape [N, R=2, D=3072] (D_traj=6144). "
+            "Scored under BOTH simultaneous 2-exit replacement AND Pass-0 single-site continuation "
+            "(replacing p0_L21_norm only and running Pass 1 cleanly through all 22 layers + norm)."
+        ),
+        "n_passes": 2,
+        "n_visits_total": 2,
+        "d_unit": 3072,
+        "d_traj": 6144,
+        "slots": [
+            {"slot_idx": 0, "name": "p0_L21_norm", "loop_idx": 0, "phys_layer": 21, "visit_idx": 21, "post_norm": True},
+            {"slot_idx": 1, "name": "p1_L21_norm", "loop_idx": 1, "phys_layer": 21, "visit_idx": 43, "post_norm": True},
+        ],
+    },
     "primary_2pass_aligned_trajectory": {
         "description": (
-            "Direct 2-pass structural counterpart to Inkling BAE-04 [B1, B2] x 3 passes: "
+            "Secondary 4-visit structural counterpart to Inkling BAE-04 [B1, B2] x 3 passes: "
             "two half-stack checkpoints per loop (H1=layer 10 output, H2=layer 21 post-RMSNorm output) "
-            "across both loops (loop 0 & loop 1) -> shape [N, P=2, 2*D=6144], or 4-visit view [N, 4, D=3072]."
+            "across both loops -> shape [N, P=2, 2*D=6144] / [N, 4, D=3072] (D_traj=12288)."
         ),
         "n_passes": 2,
         "blocks_per_pass": 2,
@@ -164,23 +182,13 @@ LOCKED_INTERVENTION_SITES: dict[str, Any] = {
     "inter_loop_rmsnorm_boundary_dissection": {
         "description": (
             "Explicitly separates pre-norm loop-0 exit (model.layers[21] call 0) from post-norm "
-            "loop-0 exit (model.norm call 0) to isolate RMSNorm projective radial contraction + "
-            "diagonal weight anisotropy from transformer-block Jacobian conformal distortion."
+            "loop-0 exit (model.norm call 0) to isolate RMSNorm rank-1 radial projection + "
+            "diagonal weight anisotropy from 22-layer transformer block Jacobian conformal distortion."
         ),
         "pre_norm_site": {"module": "model.layers[21]", "call_idx": 0, "visit_idx": 21},
         "post_norm_site": {"module": "model.norm", "call_idx": 0, "visit_idx": 21},
         "loop1_pre_norm_site": {"module": "model.layers[21]", "call_idx": 1, "visit_idx": 43},
         "loop1_post_norm_site": {"module": "model.norm", "call_idx": 1, "visit_idx": 43},
-    },
-    "functional_early_vs_late_single_sites": {
-        "description": (
-            "Because Nanbeige4.3 is P_0 R_22^2 C_0 (no dedicated prelude/coda weights), "
-            "early Pass-0 (v=5) vs loop-0 exit (v=21_norm) vs late Pass-1 readout (v=43_norm) "
-            "tests functional prelude/coda differentiation under shared weights."
-        ),
-        "early_pass0": {"module": "model.layers[5]", "call_idx": 0, "visit_idx": 5},
-        "mid_loop0_boundary": {"module": "model.norm", "call_idx": 0, "visit_idx": 21},
-        "late_pass1_readout": {"module": "model.norm", "call_idx": 1, "visit_idx": 43},
     },
 }
 
@@ -227,8 +235,8 @@ LSA_CROSS_ARCHITECTURE_TABLE: dict[str, dict[str, Any]] = {
         "inter_loop_rmsnorm_reset": False,
         "attention_residual_memory_blocks": 2,
     },
-    "nanbeige43_3b_bae05": {
-        "pinned_commit": "HF:Nanbeige/Nanbeige4.3-3B@1839e48bbb22c1991b1b7ff53122a26d981fc82d",
+    "nanbeige42_3b_bae05": {
+        "pinned_commit": f"HF:{CANONICAL_HF_REPO}@{CANONICAL_HF_REVISION}",
         "lsa_schedule": "P0 R22^2 C0 + InterLoopRMSNorm",
         "clocks": ["recurrent_loop_p in {0,1} x phys_layer l in {0..21} (no diffusion clock)"],
         "hidden_size": 3072,
@@ -237,7 +245,7 @@ LSA_CROSS_ARCHITECTURE_TABLE: dict[str, dict[str, Any]] = {
         "loop_passes": 2,
         "prelude_layers": 0,
         "coda_layers": 0,
-        "cross_pass_residual_type": "Markovian full-stack loop with mandatory InterLoopRMSNorm reset (skip_loop_final_norm=False)",
+        "cross_pass_residual_type": "Markovian full-stack 2-pass loop with mandatory InterLoopRMSNorm reset (skip_loop_final_norm=False, independent pass KV)",
         "inter_loop_rmsnorm_reset": True,
         "attention_residual_memory_blocks": 0,
     },
@@ -245,15 +253,38 @@ LSA_CROSS_ARCHITECTURE_TABLE: dict[str, dict[str, Any]] = {
 
 
 # =============================================================================
-# 3. Fail-Closed Checkpoint Verifier & Astra Conformal-Distortion Gate
+# 3. Fail-Closed Checkpoint Verifier & Frozen Astra BAE-CONFORMAL-01 Gate
 # =============================================================================
+
+ASTRA_FREEZE_COMMIT_SHA = "3036475f6bac6dfc85dc12ad0111d4031d8899f1"
+ASTRA_REPORT_COMMIT_SHA = "e6d14ff7424ce52bf536dfdc4594f32d00cc1c4f"
+ASTRA_PREDICTIONS_URI = (
+    f"https://github.com/MoralityLabAI/BPD/blob/{ASTRA_FREEZE_COMMIT_SHA}"
+    "/research/bae-conformal-01/PREDICTIONS.md"
+)
+ASTRA_REPORT_URI = (
+    f"https://github.com/MoralityLabAI/BPD/blob/{ASTRA_REPORT_COMMIT_SHA}"
+    "/research/bae-conformal-01/REPORT.md"
+)
+ASTRA_NEON_URI = (
+    f"https://github.com/MoralityLabAI/BPD/blob/{ASTRA_REPORT_COMMIT_SHA}"
+    "/research/bae-conformal-01/NEON.md"
+)
+ASTRA_THEORY_URI = (
+    f"https://github.com/MoralityLabAI/BPD/blob/{ASTRA_REPORT_COMMIT_SHA}"
+    "/research/bae-conformal-01/THEORY.md"
+)
+ASTRA_PREDICTIONS_SHA256 = "609edb2b3b00789626c16b3cb2609bc88bcdc5194df96ef2b6c9373fb81c9257"
+ASTRA_THEORY_SHA256 = "66393bcce52aa1af08562387b34aed022e1e9b7f7da4788dc65d64b8ea208e93"
+ASTRA_REPORT_SHA256 = "4d5af2be94bc7620464a1ed674f92a6c6945fda20c17fe8d857dd440cc42ea78"
+
 
 def verify_checkpoint_directory(
     model_dir: Path,
     *,
     verify_weight_shards: bool = True,
 ) -> dict[str, Any]:
-    """Fail-closed SHA-256 verification against canonical HF revision 1839e48bbb22."""
+    """Fail-closed SHA-256 verification against canonical HF Nanbeige/Nanbeige4.2-3B @ b82e54bd."""
     results: dict[str, Any] = {}
     all_match = True
     mismatches: list[str] = []
@@ -299,7 +330,7 @@ def verify_checkpoint_directory(
 
 
 def default_astra_prediction_slot() -> dict[str, Any]:
-    """Canonical schema for Astra's conformal-distortion prediction & C-BAE qualification lock."""
+    """Unfilled template schema for fail-closed Astra gate unit tests."""
     return {
         "schema": "bae05-astra-conformal-prediction-slot-v1",
         "status": "AWAITING_ASTRA_FROZEN_PREDICTION",
@@ -319,16 +350,92 @@ def default_astra_prediction_slot() -> dict[str, Any]:
             "derivation_provided": False,
             "derivation_qualified": False,
             "c_bae_arm_enabled": False,
+            "qualification_notes": "Awaiting Astra derivation.",
+        },
+    }
+
+
+def frozen_astra_bae_conformal_01_lock() -> dict[str, Any]:
+    """Integrated frozen Astra BAE-CONFORMAL-01 prediction & qualified C-BAE derivation lock.
+
+    Pinned verbatim to:
+      - Pre-synthetic frozen predictions: `3036475f6bac6dfc85dc12ad0111d4031d8899f1` (`PREDICTIONS.md` SHA `609edb2b...`)
+      - Final report & Neon protocol: `e6d14ff7424ce52bf536dfdc4594f32d00cc1c4f` (`PREDICTIONS.md` bit-identical!)
+    Target amended to `Nanbeige/Nanbeige4.2-3B` so this is the exact prospective test (not a 4.3 replication).
+    """
+    return {
+        "schema": "bae05-astra-conformal-prediction-slot-v1",
+        "status": "FROZEN_AND_VERIFIED",
+        "prospective_nanbeige_authorized": True,
+        "locked_before_nanbeige_prospective_run": True,
+        "target_model": CANONICAL_HF_REPO,
+        "target_revision": CANONICAL_HF_REVISION,
+        "source_branch": "research/bae-conformal-01",
+        "original_freeze_commit": ASTRA_FREEZE_COMMIT_SHA,
+        "report_commit": ASTRA_REPORT_COMMIT_SHA,
+        "source_commit_or_uri": ASTRA_PREDICTIONS_URI,
+        "report_uri": ASTRA_REPORT_URI,
+        "neon_protocol_uri": ASTRA_NEON_URI,
+        "theory_uri": ASTRA_THEORY_URI,
+        "prediction_sha256": ASTRA_PREDICTIONS_SHA256,
+        "theory_sha256": ASTRA_THEORY_SHA256,
+        "report_sha256": ASTRA_REPORT_SHA256,
+        "astra_audit_corrections_integrated": {
+            "basil_kurtosis_was_raw_not_centered": (
+                "BAE-01 stage1_geometry.py reported raw across-channel excess (740.92..782.08) and raw Hoyer "
+                "(0.550..0.554); post-visit-mean dynamic excess kurtosis was missing in the archived aggregate."
+            ),
+            "bae03_dense_vs_hybrid_pareto_4_of_6_not_6_of_6": (
+                "BAE-03 point Pareto dominance of Dense over standard Hybrid holds in 4 of 6 cells "
+                "(Stock 256, Q1 256, Q2 256, Q2 512), NOT 6/6 (Hybrid wins point TV at Stock 512 & Q1 512)."
+            ),
+            "synthetic_conformal_selector_unqualified": (
+                "Astra's frozen heuristic hit 4/8 synthetic cells (mean excess TV 0.001598), while suppressing "
+                "the conformal defect (fix delta=0.21) tied 4/8 and improved mean excess TV to 0.000857. "
+                "The polar theorem survives; the predictive conformal hypothesis is unqualified and tested "
+                "prospectively here with its defect ablation."
+            ),
+        },
+        "astra_conformal_distortion_prediction": {
+            "predicted_nanbeige_conformal_regime": "NATIVE_2PASS_NANBEIGE42_WEAK_COUPLED_OVER_SAE",
+            "predicted_fixed_byte_recon_winner_256B": "Dense",
+            "predicted_fixed_byte_recon_winner_512B": "PCA",
+            "predicted_fixed_byte_recon_winner": "Dense@256B / PCA@512B (weak coupled advantage over SAE at 256B, smaller gap or tie at 512B; low confidence)",
+            "predicted_counterfactual_swap_winner": "LoopedBiBAE (Inkling transfer test: tied Bi over unsup SAE for k=8 margin recovery at 256B; separate objective from replay TV)",
+            "predicted_rotation_vs_anisotropy_profile": (
+                "Whitened polar decomposition J = s Q H on excited/observable subspaces with independent metrics "
+                "(M_phys = I, M_cal = inverse-RMS block metric); conformal defect delta = 0.5*log(sigma_1/sigma_k) "
+                "and rank loss reported strictly separately from orthogonal rotation Q."
+            ),
+            "predicted_jacobian_conformal_log_std_interval": [0.0, 0.20],
+            "astra_ordinal_rule_thresholds": {
+                "heavy_kurt_ctr_min": 8.0,
+                "heavy_concentration_min": 0.55,
+                "coupled_balanced_reuse_U_min": 0.55,
+                "angular_conformal_defect_delta_max": 0.20,
+                "angular_radius_cv_V_min": 0.25,
+                "defect_ablation_fixed_delta": 0.21,
+            },
+            "quantitative_falsification_criterion": (
+                "Held-out predicted TV winner worse by >0.002 TV on simultaneous lower confidence bound fails "
+                "that cell; compare full rule vs defect-suppressed ablation (delta=0.21, loss=0) on Nanbeige4.2-3B."
+            ),
+        },
+        "c_bae_experimental_arm_qualification": {
+            "derivation_provided": True,
+            "derivation_qualified": True,
+            "c_bae_arm_enabled": True,
+            "wire_budget_equation": "2*R (fp16 radii) + 2*m (fp16 Gramian angular plane) + 4*k (u16+fp16 sparse residuals) == B",
+            "allocations_R2_exits": {"256B": {"R": 2, "m": 94, "k": 16}, "512B": {"R": 2, "m": 190, "k": 32}},
+            "allocations_R4_macro": {"256B": {"R": 4, "m": 92, "k": 16}, "512B": {"R": 4, "m": 188, "k": 32}},
+            "error_bound": "|a_r - a_hat_r| + 2 * a_r * ||e_ang_r|| (THEORY.md §5)",
             "qualification_notes": (
-                "C-BAE is held as a separately preregistered experimental arm slot and will ONLY "
-                "be enabled once Astra's conformal-distortion derivation is frozen, hashed, and passes "
-                "mathematical + unit-test qualification."
+                "Separately preregistered experimental arm per BAE-CONFORMAL-01 THEORY.md §5 & observers.py "
+                "(tested alongside SCT-BAE ablation so radial bit opportunity cost is measured explicitly)."
             ),
         },
         "gate_policy": (
-            "HARD WP1 GATE: Prospective Nanbeige4.3-3B GPU evaluation (WP2 Nanbeige geometry, "
-            "WP3 tournament, WP4 live verification) MUST remain strictly locked (`exit 2`) until "
-            "Astra's conformal-distortion prediction is integrated and frozen here."
+            "FROZEN PRIOR TO PROSPECTIVE NANBEIGE4.2-3B TRACE: Astra 3036475f/e6d14ff7 integrated and locked."
         ),
     }
 
@@ -336,11 +443,7 @@ def default_astra_prediction_slot() -> dict[str, Any]:
 def validate_astra_prediction_gate(slot_path: Path) -> tuple[bool, dict[str, Any]]:
     """Fail-closed validation of Astra's frozen conformal-distortion prediction gate."""
     if not slot_path.is_file():
-        return False, {
-            "gate_passed": False,
-            "reason": "astra_prediction_file_missing",
-            "c_bae_enabled": False,
-        }
+        return False, {"gate_passed": False, "reason": "astra_prediction_file_missing", "c_bae_enabled": False}
     doc = json.loads(slot_path.read_text(encoding="utf-8"))
     pred = doc.get("astra_conformal_distortion_prediction", {})
     cbae = doc.get("c_bae_experimental_arm_qualification", {})
@@ -353,13 +456,14 @@ def validate_astra_prediction_gate(slot_path: Path) -> tuple[bool, dict[str, Any
         pred.get("predicted_counterfactual_swap_winner"),
         pred.get("quantitative_falsification_criterion"),
     ]
-    status_ok = doc.get("status") == "FROZEN_AND_VERIFIED"
-    locked_ok = bool(doc.get("locked_before_nanbeige_prospective_run"))
-    auth_ok = bool(doc.get("prospective_nanbeige_authorized"))
-    fields_ok = all(x is not None and str(x).strip() != "" for x in required_non_null)
-    sha_ok = isinstance(doc.get("prediction_sha256"), str) and len(doc["prediction_sha256"]) == 64
-
-    passed = bool(status_ok and locked_ok and auth_ok and fields_ok and sha_ok)
+    passed = bool(
+        doc.get("status") == "FROZEN_AND_VERIFIED"
+        and bool(doc.get("locked_before_nanbeige_prospective_run"))
+        and bool(doc.get("prospective_nanbeige_authorized"))
+        and all(x is not None and str(x).strip() != "" for x in required_non_null)
+        and isinstance(doc.get("prediction_sha256"), str)
+        and len(doc["prediction_sha256"]) == 64
+    )
     c_bae_enabled = bool(
         passed
         and cbae.get("derivation_provided") is True
@@ -377,35 +481,23 @@ def validate_astra_prediction_gate(slot_path: Path) -> tuple[bool, dict[str, Any
 
 
 def write_wp1_lock_receipts(out_dir: Path = RECEIPTS_DIR) -> dict[str, Any]:
-    """Emit WP1 checkpoint/LSA/visit lock and Astra gate slot receipts (CPU-only, zero GPU)."""
+    """Emit WP1 Nanbeige4.2-3B checkpoint/LSA/visit lock and frozen Astra BAE-CONFORMAL-01 lock."""
     out_dir.mkdir(parents=True, exist_ok=True)
     visits = build_nanbeige_visit_mapping()
     lock_doc = {
-        "schema": "bae05-wp1-checkpoint-lsa-visit-lock-v1",
+        "schema": "bae05-wp1-checkpoint-lsa-visit-lock-v2-nanbeige42",
         "canonical_hf_repo": CANONICAL_HF_REPO,
         "canonical_hf_revision": CANONICAL_HF_REVISION,
+        "amendment_note": (
+            "Amended from Nanbeige4.3-3B to Nanbeige4.2-3B so this experiment is the exact prospective "
+            "test of Astra BAE-CONFORMAL-01 frozen predictions (3036475f / e6d14ff7). Nanbeige4.3-3B is "
+            "reserved as a separate post-trained replication."
+        ),
         "canonical_files": CANONICAL_CHECKPOINT_FILES,
         "architecture": NANBEIGE_ARCH,
         "lsa_cross_architecture_table": LSA_CROSS_ARCHITECTURE_TABLE,
         "locked_intervention_sites": LOCKED_INTERVENTION_SITES,
         "visit_mapping_44": visits,
-        "local_checkpoint_preflight_audit_note": {
-            "pre_existing_local_copy_revision": "e46ac262e4e8baad8ac4c34ea96e49ab4d3a81de",
-            "finding_1_shard1_sha_mismatch": (
-                "Pre-existing local shard-1 SHA 5c247415... != canonical HF LFS SHA 77c7bb12... "
-                "(shard-2 eb7d0fdb... and tokenizer.json 1d858a0f... matched)."
-            ),
-            "finding_2_modeling_py_vram_savings": (
-                "Pre-existing local modeling_nanbeige.py (b680e549...) still registers unused "
-                "_cos_cached/_sin_cached buffers (~5.50 GiB BF16 VRAM). Canonical HF 1839e48bbb22 "
-                "modeling_nanbeige.py (81fb8a49...) removes those buffers (#7) and fixes transformers 5.x "
-                "RoPE meta-init (#11)."
-            ),
-            "remediation_policy": (
-                "Fail-closed SHA-256 verification refuses any unverified/corrupted shard or pre-#7 "
-                "modeling_nanbeige.py; clean snapshot of 1839e48bbb22 is required before live GPU execution."
-            ),
-        },
     }
     lock_bytes = json.dumps(lock_doc, indent=2, sort_keys=True).encode("utf-8")
     lock_doc["lock_sha256"] = hashlib.sha256(lock_bytes).hexdigest()
@@ -414,14 +506,13 @@ def write_wp1_lock_receipts(out_dir: Path = RECEIPTS_DIR) -> dict[str, Any]:
     )
 
     astra_path = out_dir / "ASTRA_CONFORMAL_PREDICTION_SLOT.json"
-    if not astra_path.exists():
-        astra_doc = default_astra_prediction_slot()
-        astra_path.write_text(
-            json.dumps(astra_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
-        )
+    astra_doc = frozen_astra_bae_conformal_01_lock()
+    astra_path.write_text(
+        json.dumps(astra_doc, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n"
+    )
     return lock_doc
 
 
 if __name__ == "__main__":
     doc = write_wp1_lock_receipts()
-    print(f"Wrote WP1 checkpoint/LSA lock sha256={doc['lock_sha256'][:16]} (44 visits, 2 loops)")
+    print(f"Wrote WP1 Nanbeige4.2-3B lock sha256={doc['lock_sha256'][:16]} (44 visits, 2 loops)")

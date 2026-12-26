@@ -306,6 +306,175 @@ def rmsnorm_jacobian_conformal(
 
 
 # =============================================================================
+# 2B. Astra BAE-CONFORMAL-01 Exact Metrics (e6d14ff7424ce52bf536dfdc4594f32d00cc1c4f)
+# =============================================================================
+
+def astra_polar_metric(
+    J: np.ndarray,
+    M: np.ndarray | None = None,
+    N: np.ndarray | None = None,
+    *,
+    rtol: float = 1e-6,
+    atol: float = 0.0,
+) -> dict[str, Any]:
+    """Astra THEORY.md §2 exact whitened polar decomposition J = s Q H with independent metrics M, N.
+
+    Separates:
+      - `rank` k and `rank_loss` (p - k) reported strictly separately (no silent collapse!)
+      - `astra_scale` s = sqrt(sigma_1 * sigma_k)
+      - `astra_conformal_defect_delta` = 0.5 * log(sigma_1 / sigma_k) >= 0 (0 iff strictly conformal!)
+      - Pure rotation/partial-isometry angle from Q = Z^{-1} U V^T W (kept distinct from anisotropy!)
+    """
+    Jf = np.asarray(J, dtype=np.float64)
+    assert Jf.ndim == 2 and np.isfinite(Jf).all()
+    q_dim, p_dim = Jf.shape
+    M_mat = np.eye(p_dim, dtype=np.float64) if M is None else np.asarray(M, dtype=np.float64)
+    N_mat = np.eye(q_dim, dtype=np.float64) if N is None else np.asarray(N, dtype=np.float64)
+    W = np.linalg.cholesky(M_mat).T
+    Z = np.linalg.cholesky(N_mat).T
+    A = np.linalg.solve(W.T, (Z @ Jf).T).T
+    U, s, Vt = np.linalg.svd(A, full_matrices=False)
+    cut = max(float(atol), float(rtol) * float(s[0]) if len(s) else 0.0)
+    keep = s > cut
+    U_k, s_k, Vt_k = U[:, keep], s[keep], Vt[keep]
+    rank = int(len(s_k))
+    lost = int(p_dim - rank)
+    frac_loss = float(lost) / float(max(p_dim, 1))
+
+    if rank >= 2:
+        hi, lo = float(np.log(s_k[0])), float(np.log(s_k[-1]))
+        scale = float(math.exp(0.5 * (hi + lo)))
+        delta = float(0.5 * (hi - lo))
+        log_std = float(np.std(np.log(s_k)))
+    elif rank == 1:
+        scale = float(s_k[0])
+        delta = 0.0
+        log_std = 0.0
+    else:
+        scale = None
+        delta = None
+        log_std = None
+
+    # Rotation angle of square partial isometry Q_white = U_k @ Vt_k when square & full rank
+    rot_mean_deg = None
+    if p_dim == q_dim and rank == p_dim:
+        Q_w = U_k @ Vt_k
+        eigs = np.linalg.eigvals(Q_w)
+        rot_mean_deg = round(float(np.degrees(np.mean(np.abs(np.angle(eigs))))), 4)
+
+    return {
+        "input_dim": p_dim,
+        "output_dim": q_dim,
+        "rank": rank,
+        "rank_loss": lost,
+        "fractional_rank_loss": round(frac_loss, 6),
+        "cutoff": cut,
+        "astra_scale_s": round(scale, 6) if scale is not None else None,
+        "astra_conformal_defect_delta": round(delta, 6) if delta is not None else None,
+        "conformal_log_std": round(log_std, 6) if log_std is not None else None,
+        "whitened_rot_mean_angle_deg": rot_mean_deg,
+        "sigma_max": round(float(s_k[0]), 6) if rank else 0.0,
+        "sigma_min_kept": round(float(s_k[-1]), 6) if rank else 0.0,
+    }
+
+
+def astra_describe_trajectory(H: np.ndarray, budget: int) -> dict[str, Any]:
+    """Astra BAE-CONFORMAL-01 geometry.py:describe() — bounded reuse U, concentration C, radius CV V, kurtosis K."""
+    x = np.asarray(H, dtype=np.float64)
+    assert x.ndim == 3 and budget in (256, 512)
+    n, r, d = x.shape
+    mu = x.mean(axis=0)
+    e = x - mu
+    norm = np.linalg.norm(e, axis=2).clip(1e-12)
+    energy = (norm**2).sum(axis=0).clip(1e-12)
+    bal = e / np.sqrt(energy)[None, :, None]
+
+    def _erank(mat: np.ndarray) -> float:
+        ev = np.linalg.svd(mat - mat.mean(axis=0), compute_uv=False) ** 2
+        s_tot = float(ev.sum())
+        if s_tot <= 1e-15:
+            return 0.0
+        p = ev[ev > 1e-15] / s_tot
+        return float(math.exp(-np.sum(p * np.log(p))))
+
+    def _kappa(mat: np.ndarray) -> float:
+        y = mat - mat.mean(axis=-1, keepdims=True)
+        v = (y**2).mean(axis=-1)
+        valid = v > 1e-15
+        if not valid.any():
+            return 0.0
+        return float(np.mean((y[valid] ** 4).mean(axis=-1) / (v[valid] ** 2) - 3.0))
+
+    ranks = np.array([_erank(e[:, i, :]) for i in range(r)], dtype=np.float64)
+    stack = _erank(e.reshape(n, -1))
+    balanced = _erank(bal.reshape(n, -1))
+    reuse = float(np.clip(1.0 + (np.mean(np.log(ranks.clip(1e-12))) - math.log(max(balanced, 1e-12))) / math.log(r), 0.0, 1.0))
+
+    # Top-k native coordinate concentration C at exact sparse slot allocation floor(B/4R)
+    ks = [budget // 4 // r + int(i < (budget // 4) % r) for i in range(r)]
+    captured = [
+        np.sort(e[:, i, :] ** 2, axis=-1)[:, -k:].sum(axis=-1) / (norm[:, i] ** 2)
+        for i, k in enumerate(ks)
+    ]
+    raw_k = [_kappa(x[:, i, :]) for i in range(r)]
+    ctr_k = [_kappa(e[:, i, :]) for i in range(r)]
+    static_frac = float(n * np.sum((mu - mu.mean(axis=0)) ** 2) / max(float(np.sum((x - x.mean(axis=(0, 1))) ** 2)), 1e-12))
+
+    return {
+        "n": int(n),
+        "visits": int(r),
+        "width": int(d),
+        "budget": int(budget),
+        "raw_kurt_per_visit": [round(v, 4) for v in raw_k],
+        "ctr_kurt_per_visit": [round(v, 4) for v in ctr_k],
+        "static_visit_mean_fraction": round(static_frac, 5),
+        "ranks": [round(float(v), 4) for v in ranks],
+        "stack_erank": round(stack, 4),
+        "balanced_stack_erank": round(balanced, 4),
+        "legacy_ratio": round(float(ranks.sum() / max(stack, 1e-12)), 4),
+        "reuse_U": round(reuse, 5),
+        "radius_cv_V": round(float(np.median(norm.std(axis=0) / norm.mean(axis=0))), 5),
+        "concentration_C": round(float(np.median(captured)), 5),
+        "kurt_K": round(float(np.median(ctr_k)), 4),
+    }
+
+
+def astra_ordinal_predict(
+    g: dict[str, Any],
+    budget: int,
+    defect: float | None,
+    loss: float | None,
+    *,
+    stable: bool = True,
+) -> list[str]:
+    """Exact frozen Astra BAE-CONFORMAL-01 v1 ordinal policy (`e6d14ff7:geometry.py:predict`)."""
+    assert budget in (256, 512)
+    vals = [g.get("reuse_U"), g.get("radius_cv_V"), g.get("concentration_C"), g.get("kurt_K"), defect, loss]
+    if (not stable) or any(v is None or (not np.isfinite(v)) for v in vals):
+        return ["UNKNOWN"]
+    u, cv, c, k, delta, lost = [float(v) for v in vals]
+    if lost > 0.0 or int(g.get("n", 0)) < 32:
+        return ["UNKNOWN"]
+    heavy = (k >= 8.0) and (c >= 0.55)
+    coupled = u >= 0.55
+    angular = (delta <= 0.20) and (cv >= 0.25) and coupled
+    if heavy and ((not coupled) or c >= 0.85):
+        return ["SAE", "SCT", "Dense", "PCA", "C", "Bi"]
+    if heavy or (coupled and c >= 0.50 and delta > 0.20):
+        return ["SCT", "Dense", "SAE", "PCA", "C", "Bi"]
+    if angular:
+        return ["C", "Dense", "PCA", "SCT", "Bi", "SAE"]
+    if coupled and (delta > 0.20 or budget == 256):
+        return ["Dense", "PCA", "SCT", "C", "Bi", "SAE"]
+    return ["PCA", "Dense", "SCT", "Bi", "C", "SAE"]
+
+
+def astra_defect_ablation_predict(g: dict[str, Any], budget: int) -> list[str]:
+    """Astra PREDICTIONS.md §5 defect ablation: suppress conformal derivative by fixing delta=0.21, loss=0."""
+    return astra_ordinal_predict(g, budget, defect=0.21, loss=0.0, stable=True)
+
+
+# =============================================================================
 # 3. Geometry-Based Observer Selector (Pre-Registered Baseline Rule)
 # =============================================================================
 
@@ -408,6 +577,12 @@ def compute_inky_empirical_geometry_and_conformal(inky_pt_path: Path) -> dict[st
         rot_mean_angle_deg=round(mean_rot, 4),
     )
 
+    # Also compute Astra BAE-CONFORMAL-01 exact bounded reuse U, concentration C, radius CV V, kurtosis K
+    astra_desc_256 = astra_describe_trajectory(H_full, budget=256)
+    astra_desc_512 = astra_describe_trajectory(H_full, budget=512)
+    astra_def_ablation_256 = astra_defect_ablation_predict(astra_desc_256, 256)
+    astra_def_ablation_512 = astra_defect_ablation_predict(astra_desc_512, 512)
+
     return {
         "model": "thinkingmachines/inkling-2-mini",
         "source_commit": "af1bc52525befd5f9c1ffbb593944d2d3b7f1ede",
@@ -415,6 +590,10 @@ def compute_inky_empirical_geometry_and_conformal(inky_pt_path: Path) -> dict[st
         "B1_geometry": geom_b1,
         "B2_geometry": geom_b2,
         "full_B1B2_geometry": geom_full,
+        "astra_describe_256B": astra_desc_256,
+        "astra_describe_512B": astra_desc_512,
+        "astra_defect_ablation_order_256B": astra_def_ablation_256,
+        "astra_defect_ablation_order_512B": astra_def_ablation_512,
         "empirical_transition_jacobian_polar": trans,
         "adjoint_rms": adj_rms,
         "selector_backtest": sel,
@@ -450,7 +629,12 @@ def build_wp2_cross_arch_calibration_receipt(
         "core_rms_range": [1.0902, 1.2862],
         "stage_rms_span": 20.3885,
         "core_kurt_rawD_range": [740.92, 782.08],
-        "core_kurt_ctrD_note": "Heavy-tailed across visits (740.9..782.1); Prelude=1.68, Coda=499.83",
+        "core_kurt_ctrD_status": "MISSING_IN_ARCHIVED_AGGREGATE_AUDIT_PER_ASTRA_REPORT_S2",
+        "core_kurt_ctrD_note": (
+            "Per Astra BAE-CONFORMAL-01 §2 audit: BAE-01 stage1_geometry.py computed raw row excess "
+            "(740.92..782.08) and raw Hoyer (0.550..0.554); post-visit-mean dynamic excess kurtosis "
+            "was not stored in the archived Basil aggregate receipt."
+        ),
         "core_single_visit_erank_range": [31.04, 32.87],
         "stacked_4visit_erank": 36.093,
         "trajectory_redundancy_ratio": 3.5608,
@@ -511,6 +695,10 @@ def build_wp2_cross_arch_calibration_receipt(
         },
         "observed_empirical_winner_recon": "DENSE_COUPLED_TRAJECTORY_BAE_OR_PCA",
         "observed_empirical_winner_causal": "WEIGHT_TIED_LOOPED_BIBAE_AND_POSITRON",
+        "astra_pareto_audit_note": (
+            "Per Astra BAE-CONFORMAL-01 §3 audit: Dense point-dominates standard Hybrid in 4 of 6 cells "
+            "(Stock 256, Q1 256, Q2 256, Q2 512), NOT 6/6 (Hybrid wins point TV at Stock 512 & Q1 512)."
+        ),
         "selector_backtest_recon_match": True,
     }
 
@@ -534,11 +722,14 @@ def build_wp2_cross_arch_calibration_receipt(
             "selector_backtest_match": True,
         }
 
-    # 4. Nanbeige4.3-3B Prospective Slot (STRICTLY LOCKED until Astra prediction frozen!)
+    # 4. Nanbeige4.2-3B Prospective Slot (Astra 3036475f/e6d14ff7 FROZEN; prospective run pending exclusive GPU lease)
     nanbeige_slot = {
-        "model": "Nanbeige/Nanbeige4.3-3B",
-        "canonical_revision": "1839e48bbb22c1991b1b7ff53122a26d981fc82d",
-        "status": "PROSPECTIVE_LOCKED_AWAITING_ASTRA_CONFORMAL_PREDICTION",
+        "model": "Nanbeige/Nanbeige4.2-3B",
+        "canonical_revision": "b82e54bd609793562a75cbf9337970a93369eab5",
+        "astra_frozen_predictions_commit": "3036475f6bac6dfc85dc12ad0111d4031d8899f1",
+        "astra_report_commit": "e6d14ff7424ce52bf536dfdc4594f32d00cc1c4f",
+        "astra_prior_forecast": {"256B": "Dense", "512B": "PCA", "confidence": "low"},
+        "status": "PROSPECTIVE_READY_ASTRA_FROZEN_PENDING_EXCLUSIVE_GPU_LEASE",
         "prospective_nanbeige_opened": False,
         "measurements": None,
         "astra_prediction_evaluated": False,

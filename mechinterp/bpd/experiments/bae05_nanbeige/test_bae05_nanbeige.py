@@ -42,6 +42,10 @@ from codecs_and_observers import (
     unpack_sparse_u16_fp16,
 )
 from geometry_and_conformal import (
+    astra_defect_ablation_predict,
+    astra_describe_trajectory,
+    astra_ordinal_predict,
+    astra_polar_metric,
     empirical_transition_jacobian_conformal,
     jacobian_conformal_metrics,
     predict_observer_regime,
@@ -76,7 +80,7 @@ def test_astra_gate_fail_closed_and_c_bae_gating(tmp_path: Path) -> None:
 
     # C-BAE MUST refuse activation when astra_qualified=False
     with pytest.raises(RuntimeError):
-        ConformalBAEExperimental(d_pass=64, k_pass=8, astra_qualified=False)
+        ConformalBAEExperimental(n_visits=4, d_unit=64, budget_bytes=256, astra_qualified=False)
 
     # Once properly frozen with valid 64-char SHA-256 and predictions, gate passes
     frozen = default_astra_prediction_slot()
@@ -102,9 +106,22 @@ def test_astra_gate_fail_closed_and_c_bae_gating(tmp_path: Path) -> None:
     slot_p.write_text(json.dumps(frozen), encoding="utf-8")
     passed3, info3 = validate_astra_prediction_gate(slot_p)
     assert passed3 is True and info3["c_bae_enabled"] is True
-    cbae = ConformalBAEExperimental(d_pass=64, k_pass=8, astra_qualified=True)
-    Z, Hh, lh, _ = cbae(torch.randn(4, 2, 64), quantize_fp16=True)
-    assert Z.shape == (4, 2, 8) and Hh.shape == (4, 2, 64) and lh.shape == (4, 2, 64)
+
+    # Test Astra exact C-BAE and SCT-BAE bit-exact 256B / 512B codecs & Woodbury closed-form fit!
+    rng = np.random.default_rng(11)
+    H_syn = rng.normal(size=(40, 4, 64))
+    G_syn = rng.normal(size=(40, 4, 64))
+    for b_sz in (256, 512):
+        cbae = ConformalBAEExperimental(n_visits=4, d_unit=64, budget_bytes=b_sz, astra_qualified=True, sct_mode=False)
+        fit_info = cbae.fit_closed_form(H_syn, G_syn)
+        assert fit_info["wire_bytes_exact"] == b_sz
+        pkts, x_hat = cbae.encode_decode_packets(H_syn[:6])
+        assert all(len(p) == b_sz for p in pkts)
+        assert x_hat.shape == (6, 4, 64) and np.all(np.isfinite(x_hat))
+        sct = ConformalBAEExperimental(n_visits=4, d_unit=64, budget_bytes=b_sz, sct_mode=True)
+        sct.fit_closed_form(H_syn, G_syn)
+        pkts_s, x_hat_s = sct.encode_decode_packets(H_syn[:6])
+        assert all(len(p) == b_sz for p in pkts_s) and x_hat_s.shape == (6, 4, 64)
 
 
 def test_checkpoint_verifier_fail_closed(tmp_path: Path) -> None:
@@ -233,6 +250,23 @@ def test_rotation_strictly_distinct_from_anisotropy_conformal_distortion() -> No
     rn = rmsnorm_jacobian_conformal(h, w)
     assert abs(rn["rmsnorm_weight_max_over_min"] - 4.0) < 1e-3
     assert rn["conformal_cond_full"] > 1e5  # rank-1 radial nullspace!
+
+    # 6. Astra exact whitened polar metric + rank-loss separation + ordinal rule
+    ap_rot = astra_polar_metric(2.5 * Q_rot)
+    assert ap_rot["rank"] == r and ap_rot["rank_loss"] == 0
+    assert abs(ap_rot["astra_scale_s"] - 2.5) < 1e-5
+    assert ap_rot["astra_conformal_defect_delta"] < 1e-6
+    assert abs(ap_rot["whitened_rot_mean_angle_deg"] - 60.0) < 1e-3
+    # Rank-deficient matrix MUST report rank_loss > 0 and force UNKNOWN in Astra's ordinal policy
+    J_rank_loss = S_aniso.copy()
+    J_rank_loss[-1, -1] = 0.0
+    ap_loss = astra_polar_metric(J_rank_loss)
+    assert ap_loss["rank"] == r - 1 and ap_loss["rank_loss"] == 1
+    H_t = rng.normal(size=(48, 4, 32))
+    g_a = astra_describe_trajectory(H_t, 256)
+    assert 0.0 <= g_a["reuse_U"] <= 1.0
+    assert astra_ordinal_predict(g_a, 256, defect=0.1, loss=0.0625) == ["UNKNOWN"]
+    assert astra_defect_ablation_predict(g_a, 256)[0] in ("SAE", "SCT", "Dense", "PCA", "C", "Bi")
 
 
 def test_selector_backtest_and_cpu_dry_run_harness(tmp_path: Path) -> None:

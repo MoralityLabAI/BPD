@@ -1,66 +1,690 @@
 {
-  "blocks_per_pass": 2,
   "d_unit": 3072,
   "n_passes": 2,
-  "schema": "bae05-wp1-codecs-and-flop-accounting-v1",
-  "tier_a_equal_information_bytes": {
-    "budget_256B": {
+  "primary_native_2exit": {
+    "blocks_per_pass": 1,
+    "d_traj": 6144,
+    "tier_a_equal_information_bytes": {
+      "budget_256B": {
+        "arms": {
+          "bae_dense": {
+            "arm_kind": "bae_dense",
+            "dec_mflops": 1.5729,
+            "enc_mflops": 1.5729,
+            "param_mb_bf16": 3.012,
+            "params": 1579136,
+            "total_mflops": 3.1457,
+            "wire_bytes": 256
+          },
+          "bae_dense_nogramian": {
+            "arm_kind": "bae_dense_nogramian",
+            "dec_mflops": 1.5729,
+            "enc_mflops": 1.5729,
+            "param_mb_bf16": 3.012,
+            "params": 1579136,
+            "total_mflops": 3.1457,
+            "wire_bytes": 256
+          },
+          "bae_looped_fwd_only": {
+            "arm_kind": "bae_looped_fwd_only",
+            "dec_mflops": 0.7864,
+            "enc_mflops": 0.8192,
+            "param_mb_bf16": 0.787,
+            "params": 412864,
+            "total_mflops": 1.6056,
+            "wire_bytes": 256
+          },
+          "c_bae_experimental": {
+            "arm_kind": "c_bae_experimental",
+            "dec_mflops": 1.1551,
+            "enc_mflops": 2.3101,
+            "param_mb_bf16": 2.227,
+            "params": 1167360,
+            "total_mflops": 3.4652,
+            "wire_bytes": 256
+          },
+          "ctrl_random_haar": {
+            "arm_kind": "ctrl_random_haar",
+            "dec_mflops": 1.5729,
+            "enc_mflops": 1.5729,
+            "param_mb_bf16": 1.512,
+            "params": 792576,
+            "total_mflops": 3.1457,
+            "wire_bytes": 256
+          },
+          "ctrl_shuffled_visit": {
+            "arm_kind": "ctrl_shuffled_visit",
+            "dec_mflops": 1.5729,
+            "enc_mflops": 1.5729,
+            "param_mb_bf16": 3.012,
+            "params": 1579136,
+            "total_mflops": 3.1457,
+            "wire_bytes": 256
+          },
+          "looped_bibae": {
+            "arm_kind": "looped_bibae",
+            "dec_mflops": 1.5729,
+            "enc_mflops": 0.852,
+            "param_mb_bf16": 1.194,
+            "params": 625984,
+            "total_mflops": 2.4248,
+            "wire_bytes": 256
+          },
+          "pca_per_visit": {
+            "arm_kind": "pca_per_visit",
+            "dec_mflops": 0.7864,
+            "enc_mflops": 0.7864,
+            "param_mb_bf16": 0.762,
+            "params": 399360,
+            "total_mflops": 1.5729,
+            "wire_bytes": 256
+          },
+          "pca_traj": {
+            "arm_kind": "pca_traj",
+            "dec_mflops": 1.5729,
+            "enc_mflops": 1.5729,
+            "param_mb_bf16": 1.512,
+            "params": 792576,
+            "total_mflops": 3.1457,
+            "wire_bytes": 256
+          },
+          "positron_flat_lin": {
+            "arm_kind": "positron_flat_lin",
+            "dec_mflops": 3.1457,
+            "enc_mflops": 1.5729,
+            "param_mb_bf16": 4.512,
+            "params": 2365568,
+            "total_mflops": 4.7186,
+            "wire_bytes": 256
+          },
+          "sae_per_visit": {
+            "arm_kind": "sae_per_visit",
+            "dec_mflops": 0.3932,
+            "enc_mflops": 50.3316,
+            "param_mb_bf16": 96.027,
+            "params": 50345984,
+            "total_mflops": 50.7249,
+            "wire_bytes": 256
+          },
+          "sae_shared_visit": {
+            "arm_kind": "sae_shared_visit",
+            "dec_mflops": 0.3932,
+            "enc_mflops": 50.3316,
+            "param_mb_bf16": 48.014,
+            "params": 25172992,
+            "total_mflops": 50.7249,
+            "wire_bytes": 256
+          },
+          "sae_topk_vjp_head": {
+            "arm_kind": "sae_topk_vjp_head",
+            "dec_mflops": 0.7905,
+            "enc_mflops": 50.3316,
+            "param_mb_bf16": 48.451,
+            "params": 25402368,
+            "total_mflops": 51.1222,
+            "wire_bytes": 256
+          },
+          "sct_bae": {
+            "arm_kind": "sct_bae",
+            "dec_mflops": 1.1797,
+            "enc_mflops": 2.3593,
+            "param_mb_bf16": 2.273,
+            "params": 1191936,
+            "total_mflops": 3.539,
+            "wire_bytes": 256
+          }
+        },
+        "layout": {
+          "budget_bytes": 256,
+          "c_bae_layout": {
+            "R": 2,
+            "k_sparse": 16,
+            "m": 94
+          },
+          "exact_dense_bytes": 256,
+          "exact_sparse_bytes": 256,
+          "k_dense_per_pass": 64,
+          "k_dense_per_visit": 32,
+          "k_dense_traj": 128,
+          "k_sparse_per_exit": 32,
+          "k_sparse_per_visit": 16,
+          "k_sparse_total": 64,
+          "n_exits": 2,
+          "n_passes": 2,
+          "n_visits": 4
+        }
+      },
+      "budget_512B": {
+        "arms": {
+          "bae_dense": {
+            "arm_kind": "bae_dense",
+            "dec_mflops": 3.1457,
+            "enc_mflops": 3.1457,
+            "param_mb_bf16": 6.012,
+            "params": 3152128,
+            "total_mflops": 6.2915,
+            "wire_bytes": 512
+          },
+          "bae_dense_nogramian": {
+            "arm_kind": "bae_dense_nogramian",
+            "dec_mflops": 3.1457,
+            "enc_mflops": 3.1457,
+            "param_mb_bf16": 6.012,
+            "params": 3152128,
+            "total_mflops": 6.2915,
+            "wire_bytes": 512
+          },
+          "bae_looped_fwd_only": {
+            "arm_kind": "bae_looped_fwd_only",
+            "dec_mflops": 1.5729,
+            "enc_mflops": 1.7039,
+            "param_mb_bf16": 1.632,
+            "params": 855424,
+            "total_mflops": 3.2768,
+            "wire_bytes": 512
+          },
+          "c_bae_experimental": {
+            "arm_kind": "c_bae_experimental",
+            "dec_mflops": 2.3348,
+            "enc_mflops": 4.6694,
+            "param_mb_bf16": 4.477,
+            "params": 2347008,
+            "total_mflops": 7.0042,
+            "wire_bytes": 512
+          },
+          "ctrl_random_haar": {
+            "arm_kind": "ctrl_random_haar",
+            "dec_mflops": 3.1457,
+            "enc_mflops": 3.1457,
+            "param_mb_bf16": 3.012,
+            "params": 1579008,
+            "total_mflops": 6.2915,
+            "wire_bytes": 512
+          },
+          "ctrl_shuffled_visit": {
+            "arm_kind": "ctrl_shuffled_visit",
+            "dec_mflops": 3.1457,
+            "enc_mflops": 3.1457,
+            "param_mb_bf16": 6.012,
+            "params": 3152128,
+            "total_mflops": 6.2915,
+            "wire_bytes": 512
+          },
+          "looped_bibae": {
+            "arm_kind": "looped_bibae",
+            "dec_mflops": 3.1457,
+            "enc_mflops": 1.835,
+            "param_mb_bf16": 2.507,
+            "params": 1314432,
+            "total_mflops": 4.9807,
+            "wire_bytes": 512
+          },
+          "pca_per_visit": {
+            "arm_kind": "pca_per_visit",
+            "dec_mflops": 1.5729,
+            "enc_mflops": 1.5729,
+            "param_mb_bf16": 1.512,
+            "params": 792576,
+            "total_mflops": 3.1457,
+            "wire_bytes": 512
+          },
+          "pca_traj": {
+            "arm_kind": "pca_traj",
+            "dec_mflops": 3.1457,
+            "enc_mflops": 3.1457,
+            "param_mb_bf16": 3.012,
+            "params": 1579008,
+            "total_mflops": 6.2915,
+            "wire_bytes": 512
+          },
+          "positron_flat_lin": {
+            "arm_kind": "positron_flat_lin",
+            "dec_mflops": 6.2915,
+            "enc_mflops": 3.1457,
+            "param_mb_bf16": 9.012,
+            "params": 4724992,
+            "total_mflops": 9.4372,
+            "wire_bytes": 512
+          },
+          "sae_per_visit": {
+            "arm_kind": "sae_per_visit",
+            "dec_mflops": 0.7864,
+            "enc_mflops": 50.3316,
+            "param_mb_bf16": 96.027,
+            "params": 50345984,
+            "total_mflops": 51.1181,
+            "wire_bytes": 512
+          },
+          "sae_shared_visit": {
+            "arm_kind": "sae_shared_visit",
+            "dec_mflops": 0.7864,
+            "enc_mflops": 50.3316,
+            "param_mb_bf16": 48.014,
+            "params": 25172992,
+            "total_mflops": 51.1181,
+            "wire_bytes": 512
+          },
+          "sae_topk_vjp_head": {
+            "arm_kind": "sae_topk_vjp_head",
+            "dec_mflops": 1.1878,
+            "enc_mflops": 50.3316,
+            "param_mb_bf16": 48.451,
+            "params": 25402368,
+            "total_mflops": 51.5195,
+            "wire_bytes": 512
+          },
+          "sct_bae": {
+            "arm_kind": "sct_bae",
+            "dec_mflops": 2.3594,
+            "enc_mflops": 4.7186,
+            "param_mb_bf16": 4.523,
+            "params": 2371584,
+            "total_mflops": 7.078,
+            "wire_bytes": 512
+          }
+        },
+        "layout": {
+          "budget_bytes": 512,
+          "c_bae_layout": {
+            "R": 2,
+            "k_sparse": 32,
+            "m": 190
+          },
+          "exact_dense_bytes": 512,
+          "exact_sparse_bytes": 512,
+          "k_dense_per_pass": 128,
+          "k_dense_per_visit": 64,
+          "k_dense_traj": 256,
+          "k_sparse_per_exit": 64,
+          "k_sparse_per_visit": 32,
+          "k_sparse_total": 128,
+          "n_exits": 2,
+          "n_passes": 2,
+          "n_visits": 4
+        }
+      }
+    },
+    "tier_b_matched_param_and_flop": {
       "arms": {
-        "bae_dense": {
+        "bae_dense_iso_param": {
           "arm_kind": "bae_dense",
-          "dec_mflops": 3.1457,
-          "enc_mflops": 3.1457,
-          "param_mb_bf16": 6.024,
-          "params": 3158144,
-          "total_mflops": 6.2915,
-          "wire_bytes": 256
+          "dec_mflops": 0.6267,
+          "enc_mflops": 0.6267,
+          "param_mb_bf16": 1.207,
+          "params": 632883,
+          "total_mflops": 1.2534,
+          "wire_bytes": 102
         },
-        "bae_dense_nogramian": {
-          "arm_kind": "bae_dense_nogramian",
-          "dec_mflops": 3.1457,
-          "enc_mflops": 3.1457,
-          "param_mb_bf16": 6.024,
-          "params": 3158144,
-          "total_mflops": 6.2915,
-          "wire_bytes": 256
-        },
-        "bae_looped_fwd_only": {
+        "bae_looped_fwd_iso": {
           "arm_kind": "bae_looped_fwd_only",
+          "dec_mflops": 1.1796,
+          "enc_mflops": 1.2534,
+          "param_mb_bf16": 1.202,
+          "params": 630048,
+          "total_mflops": 2.433,
+          "wire_bytes": 384
+        },
+        "looped_bibae_256B": {
+          "arm_kind": "looped_bibae",
           "dec_mflops": 1.5729,
-          "enc_mflops": 1.6056,
-          "param_mb_bf16": 1.543,
-          "params": 809152,
-          "total_mflops": 3.1785,
+          "enc_mflops": 0.852,
+          "param_mb_bf16": 1.194,
+          "params": 625984,
+          "total_mflops": 2.4248,
           "wire_bytes": 256
         },
-        "c_bae_experimental": {
-          "arm_kind": "c_bae_experimental",
-          "dec_mflops": 3.1457,
-          "enc_mflops": 1.6384,
-          "param_mb_bf16": 2.325,
-          "params": 1218880,
-          "total_mflops": 4.7841,
+        "positron_flat_iso_param": {
+          "arm_kind": "positron_flat_lin",
+          "dec_mflops": 0.8356,
+          "enc_mflops": 0.4178,
+          "param_mb_bf16": 1.207,
+          "params": 632866,
+          "total_mflops": 1.2534,
+          "wire_bytes": 68
+        },
+        "sae_shared_iso_param": {
+          "arm_kind": "sae_shared_visit",
+          "dec_mflops": 0.3932,
+          "enc_mflops": 1.2534,
+          "param_mb_bf16": 1.201,
+          "params": 629862,
+          "total_mflops": 1.6466,
           "wire_bytes": 256
         },
-        "ctrl_random_haar": {
-          "arm_kind": "ctrl_random_haar",
-          "dec_mflops": 3.1457,
-          "enc_mflops": 3.1457,
-          "param_mb_bf16": 3.023,
-          "params": 1585152,
-          "total_mflops": 6.2915,
+        "sae_vjp_iso_param": {
+          "arm_kind": "sae_topk_vjp_head",
+          "dec_mflops": 0.5919,
+          "enc_mflops": 1.1305,
+          "param_mb_bf16": 1.181,
+          "params": 619036,
+          "total_mflops": 1.7224,
           "wire_bytes": 256
+        }
+      },
+      "target_param_budget": "~626K params (matched to LoopedBiBAE @ 256 B on R=2 native exits)"
+    }
+  },
+  "schema": "bae05-wp1-codecs-and-flop-accounting-v2-nanbeige42",
+  "secondary_macro_4visit": {
+    "blocks_per_pass": 2,
+    "d_traj": 12288,
+    "tier_a_equal_information_bytes": {
+      "budget_256B": {
+        "arms": {
+          "bae_dense": {
+            "arm_kind": "bae_dense",
+            "dec_mflops": 3.1457,
+            "enc_mflops": 3.1457,
+            "param_mb_bf16": 6.024,
+            "params": 3158144,
+            "total_mflops": 6.2915,
+            "wire_bytes": 256
+          },
+          "bae_dense_nogramian": {
+            "arm_kind": "bae_dense_nogramian",
+            "dec_mflops": 3.1457,
+            "enc_mflops": 3.1457,
+            "param_mb_bf16": 6.024,
+            "params": 3158144,
+            "total_mflops": 6.2915,
+            "wire_bytes": 256
+          },
+          "bae_looped_fwd_only": {
+            "arm_kind": "bae_looped_fwd_only",
+            "dec_mflops": 1.5729,
+            "enc_mflops": 1.6056,
+            "param_mb_bf16": 1.543,
+            "params": 809152,
+            "total_mflops": 3.1785,
+            "wire_bytes": 256
+          },
+          "c_bae_experimental": {
+            "arm_kind": "c_bae_experimental",
+            "dec_mflops": 2.261,
+            "enc_mflops": 4.522,
+            "param_mb_bf16": 4.359,
+            "params": 2285568,
+            "total_mflops": 6.783,
+            "wire_bytes": 256
+          },
+          "ctrl_random_haar": {
+            "arm_kind": "ctrl_random_haar",
+            "dec_mflops": 3.1457,
+            "enc_mflops": 3.1457,
+            "param_mb_bf16": 3.023,
+            "params": 1585152,
+            "total_mflops": 6.2915,
+            "wire_bytes": 256
+          },
+          "ctrl_shuffled_visit": {
+            "arm_kind": "ctrl_shuffled_visit",
+            "dec_mflops": 3.1457,
+            "enc_mflops": 3.1457,
+            "param_mb_bf16": 6.024,
+            "params": 3158144,
+            "total_mflops": 6.2915,
+            "wire_bytes": 256
+          },
+          "looped_bibae": {
+            "arm_kind": "looped_bibae",
+            "dec_mflops": 3.1457,
+            "enc_mflops": 1.6384,
+            "param_mb_bf16": 2.325,
+            "params": 1218880,
+            "total_mflops": 4.7841,
+            "wire_bytes": 256
+          },
+          "pca_per_visit": {
+            "arm_kind": "pca_per_visit",
+            "dec_mflops": 0.7864,
+            "enc_mflops": 0.7864,
+            "param_mb_bf16": 0.773,
+            "params": 405504,
+            "total_mflops": 1.5729,
+            "wire_bytes": 256
+          },
+          "pca_traj": {
+            "arm_kind": "pca_traj",
+            "dec_mflops": 3.1457,
+            "enc_mflops": 3.1457,
+            "param_mb_bf16": 3.023,
+            "params": 1585152,
+            "total_mflops": 6.2915,
+            "wire_bytes": 256
+          },
+          "positron_flat_lin": {
+            "arm_kind": "positron_flat_lin",
+            "dec_mflops": 6.2915,
+            "enc_mflops": 3.1457,
+            "param_mb_bf16": 9.024,
+            "params": 4731008,
+            "total_mflops": 9.4372,
+            "wire_bytes": 256
+          },
+          "sae_per_visit": {
+            "arm_kind": "sae_per_visit",
+            "dec_mflops": 0.3932,
+            "enc_mflops": 100.6633,
+            "param_mb_bf16": 192.055,
+            "params": 100691968,
+            "total_mflops": 101.0565,
+            "wire_bytes": 256
+          },
+          "sae_shared_visit": {
+            "arm_kind": "sae_shared_visit",
+            "dec_mflops": 0.3932,
+            "enc_mflops": 100.6633,
+            "param_mb_bf16": 48.014,
+            "params": 25172992,
+            "total_mflops": 101.0565,
+            "wire_bytes": 256
+          },
+          "sae_topk_vjp_head": {
+            "arm_kind": "sae_topk_vjp_head",
+            "dec_mflops": 1.1837,
+            "enc_mflops": 100.6633,
+            "param_mb_bf16": 48.451,
+            "params": 25402368,
+            "total_mflops": 101.847,
+            "wire_bytes": 256
+          },
+          "sct_bae": {
+            "arm_kind": "sct_bae",
+            "dec_mflops": 2.3593,
+            "enc_mflops": 4.7186,
+            "param_mb_bf16": 4.547,
+            "params": 2383872,
+            "total_mflops": 7.0779,
+            "wire_bytes": 256
+          }
         },
-        "ctrl_shuffled_visit": {
-          "arm_kind": "ctrl_shuffled_visit",
-          "dec_mflops": 3.1457,
-          "enc_mflops": 3.1457,
-          "param_mb_bf16": 6.024,
-          "params": 3158144,
-          "total_mflops": 6.2915,
-          "wire_bytes": 256
+        "layout": {
+          "budget_bytes": 256,
+          "c_bae_layout": {
+            "R": 4,
+            "k_sparse": 16,
+            "m": 92
+          },
+          "exact_dense_bytes": 256,
+          "exact_sparse_bytes": 256,
+          "k_dense_per_pass": 64,
+          "k_dense_per_visit": 32,
+          "k_dense_traj": 128,
+          "k_sparse_per_visit": 16,
+          "k_sparse_total": 64,
+          "n_passes": 2,
+          "n_visits": 4
+        }
+      },
+      "budget_512B": {
+        "arms": {
+          "bae_dense": {
+            "arm_kind": "bae_dense",
+            "dec_mflops": 6.2915,
+            "enc_mflops": 6.2915,
+            "param_mb_bf16": 12.024,
+            "params": 6304000,
+            "total_mflops": 12.5829,
+            "wire_bytes": 512
+          },
+          "bae_dense_nogramian": {
+            "arm_kind": "bae_dense_nogramian",
+            "dec_mflops": 6.2915,
+            "enc_mflops": 6.2915,
+            "param_mb_bf16": 12.024,
+            "params": 6304000,
+            "total_mflops": 12.5829,
+            "wire_bytes": 512
+          },
+          "bae_looped_fwd_only": {
+            "arm_kind": "bae_looped_fwd_only",
+            "dec_mflops": 3.1457,
+            "enc_mflops": 3.2768,
+            "param_mb_bf16": 3.137,
+            "params": 1644928,
+            "total_mflops": 6.4225,
+            "wire_bytes": 512
+          },
+          "c_bae_experimental": {
+            "arm_kind": "c_bae_experimental",
+            "dec_mflops": 4.6204,
+            "enc_mflops": 9.2406,
+            "param_mb_bf16": 8.859,
+            "params": 4644864,
+            "total_mflops": 13.8609,
+            "wire_bytes": 512
+          },
+          "ctrl_random_haar": {
+            "arm_kind": "ctrl_random_haar",
+            "dec_mflops": 6.2915,
+            "enc_mflops": 6.2915,
+            "param_mb_bf16": 6.023,
+            "params": 3158016,
+            "total_mflops": 12.5829,
+            "wire_bytes": 512
+          },
+          "ctrl_shuffled_visit": {
+            "arm_kind": "ctrl_shuffled_visit",
+            "dec_mflops": 6.2915,
+            "enc_mflops": 6.2915,
+            "param_mb_bf16": 12.024,
+            "params": 6304000,
+            "total_mflops": 12.5829,
+            "wire_bytes": 512
+          },
+          "looped_bibae": {
+            "arm_kind": "looped_bibae",
+            "dec_mflops": 6.2915,
+            "enc_mflops": 3.4079,
+            "param_mb_bf16": 4.763,
+            "params": 2497152,
+            "total_mflops": 9.6993,
+            "wire_bytes": 512
+          },
+          "pca_per_visit": {
+            "arm_kind": "pca_per_visit",
+            "dec_mflops": 1.5729,
+            "enc_mflops": 1.5729,
+            "param_mb_bf16": 1.523,
+            "params": 798720,
+            "total_mflops": 3.1457,
+            "wire_bytes": 512
+          },
+          "pca_traj": {
+            "arm_kind": "pca_traj",
+            "dec_mflops": 6.2915,
+            "enc_mflops": 6.2915,
+            "param_mb_bf16": 6.023,
+            "params": 3158016,
+            "total_mflops": 12.5829,
+            "wire_bytes": 512
+          },
+          "positron_flat_lin": {
+            "arm_kind": "positron_flat_lin",
+            "dec_mflops": 12.5829,
+            "enc_mflops": 6.2915,
+            "param_mb_bf16": 18.024,
+            "params": 9449728,
+            "total_mflops": 18.8744,
+            "wire_bytes": 512
+          },
+          "sae_per_visit": {
+            "arm_kind": "sae_per_visit",
+            "dec_mflops": 0.7864,
+            "enc_mflops": 100.6633,
+            "param_mb_bf16": 192.055,
+            "params": 100691968,
+            "total_mflops": 101.4497,
+            "wire_bytes": 512
+          },
+          "sae_shared_visit": {
+            "arm_kind": "sae_shared_visit",
+            "dec_mflops": 0.7864,
+            "enc_mflops": 100.6633,
+            "param_mb_bf16": 48.014,
+            "params": 25172992,
+            "total_mflops": 101.4497,
+            "wire_bytes": 512
+          },
+          "sae_topk_vjp_head": {
+            "arm_kind": "sae_topk_vjp_head",
+            "dec_mflops": 1.5811,
+            "enc_mflops": 100.6633,
+            "param_mb_bf16": 48.451,
+            "params": 25402368,
+            "total_mflops": 102.2444,
+            "wire_bytes": 512
+          },
+          "sct_bae": {
+            "arm_kind": "sct_bae",
+            "dec_mflops": 4.7187,
+            "enc_mflops": 9.4372,
+            "param_mb_bf16": 9.047,
+            "params": 4743168,
+            "total_mflops": 14.1558,
+            "wire_bytes": 512
+          }
         },
-        "looped_bibae": {
+        "layout": {
+          "budget_bytes": 512,
+          "c_bae_layout": {
+            "R": 4,
+            "k_sparse": 32,
+            "m": 188
+          },
+          "exact_dense_bytes": 512,
+          "exact_sparse_bytes": 512,
+          "k_dense_per_pass": 128,
+          "k_dense_per_visit": 64,
+          "k_dense_traj": 256,
+          "k_sparse_per_visit": 32,
+          "k_sparse_total": 128,
+          "n_passes": 2,
+          "n_visits": 4
+        }
+      }
+    },
+    "tier_b_matched_param_and_flop": {
+      "arms": {
+        "bae_dense_iso_param": {
+          "arm_kind": "bae_dense",
+          "dec_mflops": 1.2288,
+          "enc_mflops": 1.2288,
+          "param_mb_bf16": 2.367,
+          "params": 1241138,
+          "total_mflops": 2.4576,
+          "wire_bytes": 100
+        },
+        "bae_looped_fwd_iso": {
+          "arm_kind": "bae_looped_fwd_only",
+          "dec_mflops": 2.3593,
+          "enc_mflops": 2.433,
+          "param_mb_bf16": 2.333,
+          "params": 1222944,
+          "total_mflops": 4.7923,
+          "wire_bytes": 384
+        },
+        "looped_bibae_256B": {
           "arm_kind": "looped_bibae",
           "dec_mflops": 3.1457,
           "enc_mflops": 1.6384,
@@ -69,70 +693,183 @@
           "total_mflops": 4.7841,
           "wire_bytes": 256
         },
+        "positron_flat_iso_param": {
+          "arm_kind": "positron_flat_lin",
+          "dec_mflops": 1.622,
+          "enc_mflops": 0.811,
+          "param_mb_bf16": 2.344,
+          "params": 1228833,
+          "total_mflops": 2.433,
+          "wire_bytes": 66
+        },
+        "sae_shared_iso_param": {
+          "arm_kind": "sae_shared_visit",
+          "dec_mflops": 0.3932,
+          "enc_mflops": 4.866,
+          "param_mb_bf16": 2.327,
+          "params": 1219782,
+          "total_mflops": 5.2593,
+          "wire_bytes": 256
+        },
+        "sae_vjp_iso_param": {
+          "arm_kind": "sae_topk_vjp_head",
+          "dec_mflops": 1.1837,
+          "enc_mflops": 4.4728,
+          "param_mb_bf16": 2.338,
+          "params": 1225590,
+          "total_mflops": 5.6566,
+          "wire_bytes": 256
+        }
+      },
+      "target_param_budget": "~1.22M params (matched to LoopedBiBAE @ 256 B on R=4 macro-visits)"
+    }
+  },
+  "tier_a_equal_information_bytes": {
+    "budget_256B": {
+      "arms": {
+        "bae_dense": {
+          "arm_kind": "bae_dense",
+          "dec_mflops": 1.5729,
+          "enc_mflops": 1.5729,
+          "param_mb_bf16": 3.012,
+          "params": 1579136,
+          "total_mflops": 3.1457,
+          "wire_bytes": 256
+        },
+        "bae_dense_nogramian": {
+          "arm_kind": "bae_dense_nogramian",
+          "dec_mflops": 1.5729,
+          "enc_mflops": 1.5729,
+          "param_mb_bf16": 3.012,
+          "params": 1579136,
+          "total_mflops": 3.1457,
+          "wire_bytes": 256
+        },
+        "bae_looped_fwd_only": {
+          "arm_kind": "bae_looped_fwd_only",
+          "dec_mflops": 0.7864,
+          "enc_mflops": 0.8192,
+          "param_mb_bf16": 0.787,
+          "params": 412864,
+          "total_mflops": 1.6056,
+          "wire_bytes": 256
+        },
+        "c_bae_experimental": {
+          "arm_kind": "c_bae_experimental",
+          "dec_mflops": 1.1551,
+          "enc_mflops": 2.3101,
+          "param_mb_bf16": 2.227,
+          "params": 1167360,
+          "total_mflops": 3.4652,
+          "wire_bytes": 256
+        },
+        "ctrl_random_haar": {
+          "arm_kind": "ctrl_random_haar",
+          "dec_mflops": 1.5729,
+          "enc_mflops": 1.5729,
+          "param_mb_bf16": 1.512,
+          "params": 792576,
+          "total_mflops": 3.1457,
+          "wire_bytes": 256
+        },
+        "ctrl_shuffled_visit": {
+          "arm_kind": "ctrl_shuffled_visit",
+          "dec_mflops": 1.5729,
+          "enc_mflops": 1.5729,
+          "param_mb_bf16": 3.012,
+          "params": 1579136,
+          "total_mflops": 3.1457,
+          "wire_bytes": 256
+        },
+        "looped_bibae": {
+          "arm_kind": "looped_bibae",
+          "dec_mflops": 1.5729,
+          "enc_mflops": 0.852,
+          "param_mb_bf16": 1.194,
+          "params": 625984,
+          "total_mflops": 2.4248,
+          "wire_bytes": 256
+        },
         "pca_per_visit": {
           "arm_kind": "pca_per_visit",
           "dec_mflops": 0.7864,
           "enc_mflops": 0.7864,
-          "param_mb_bf16": 0.773,
-          "params": 405504,
+          "param_mb_bf16": 0.762,
+          "params": 399360,
           "total_mflops": 1.5729,
           "wire_bytes": 256
         },
         "pca_traj": {
           "arm_kind": "pca_traj",
-          "dec_mflops": 3.1457,
-          "enc_mflops": 3.1457,
-          "param_mb_bf16": 3.023,
-          "params": 1585152,
-          "total_mflops": 6.2915,
+          "dec_mflops": 1.5729,
+          "enc_mflops": 1.5729,
+          "param_mb_bf16": 1.512,
+          "params": 792576,
+          "total_mflops": 3.1457,
           "wire_bytes": 256
         },
         "positron_flat_lin": {
           "arm_kind": "positron_flat_lin",
-          "dec_mflops": 6.2915,
-          "enc_mflops": 3.1457,
-          "param_mb_bf16": 9.024,
-          "params": 4731008,
-          "total_mflops": 9.4372,
+          "dec_mflops": 3.1457,
+          "enc_mflops": 1.5729,
+          "param_mb_bf16": 4.512,
+          "params": 2365568,
+          "total_mflops": 4.7186,
           "wire_bytes": 256
         },
         "sae_per_visit": {
           "arm_kind": "sae_per_visit",
           "dec_mflops": 0.3932,
-          "enc_mflops": 201.3266,
-          "param_mb_bf16": 384.086,
-          "params": 201371648,
-          "total_mflops": 201.7198,
+          "enc_mflops": 50.3316,
+          "param_mb_bf16": 96.027,
+          "params": 50345984,
+          "total_mflops": 50.7249,
           "wire_bytes": 256
         },
         "sae_shared_visit": {
           "arm_kind": "sae_shared_visit",
           "dec_mflops": 0.3932,
-          "enc_mflops": 201.3266,
-          "param_mb_bf16": 96.021,
-          "params": 50342912,
-          "total_mflops": 201.7198,
+          "enc_mflops": 50.3316,
+          "param_mb_bf16": 48.014,
+          "params": 25172992,
+          "total_mflops": 50.7249,
           "wire_bytes": 256
         },
         "sae_topk_vjp_head": {
           "arm_kind": "sae_topk_vjp_head",
-          "dec_mflops": 1.1837,
-          "enc_mflops": 201.3266,
-          "param_mb_bf16": 96.709,
-          "params": 50703360,
-          "total_mflops": 202.5103,
+          "dec_mflops": 0.7905,
+          "enc_mflops": 50.3316,
+          "param_mb_bf16": 48.451,
+          "params": 25402368,
+          "total_mflops": 51.1222,
+          "wire_bytes": 256
+        },
+        "sct_bae": {
+          "arm_kind": "sct_bae",
+          "dec_mflops": 1.1797,
+          "enc_mflops": 2.3593,
+          "param_mb_bf16": 2.273,
+          "params": 1191936,
+          "total_mflops": 3.539,
           "wire_bytes": 256
         }
       },
       "layout": {
         "budget_bytes": 256,
+        "c_bae_layout": {
+          "R": 2,
+          "k_sparse": 16,
+          "m": 94
+        },
         "exact_dense_bytes": 256,
         "exact_sparse_bytes": 256,
         "k_dense_per_pass": 64,
         "k_dense_per_visit": 32,
         "k_dense_traj": 128,
+        "k_sparse_per_exit": 32,
         "k_sparse_per_visit": 16,
         "k_sparse_total": 64,
+        "n_exits": 2,
         "n_passes": 2,
         "n_visits": 4
       }
@@ -141,131 +878,147 @@
       "arms": {
         "bae_dense": {
           "arm_kind": "bae_dense",
-          "dec_mflops": 6.2915,
-          "enc_mflops": 6.2915,
-          "param_mb_bf16": 12.024,
-          "params": 6304000,
-          "total_mflops": 12.5829,
+          "dec_mflops": 3.1457,
+          "enc_mflops": 3.1457,
+          "param_mb_bf16": 6.012,
+          "params": 3152128,
+          "total_mflops": 6.2915,
           "wire_bytes": 512
         },
         "bae_dense_nogramian": {
           "arm_kind": "bae_dense_nogramian",
-          "dec_mflops": 6.2915,
-          "enc_mflops": 6.2915,
-          "param_mb_bf16": 12.024,
-          "params": 6304000,
-          "total_mflops": 12.5829,
+          "dec_mflops": 3.1457,
+          "enc_mflops": 3.1457,
+          "param_mb_bf16": 6.012,
+          "params": 3152128,
+          "total_mflops": 6.2915,
           "wire_bytes": 512
         },
         "bae_looped_fwd_only": {
           "arm_kind": "bae_looped_fwd_only",
-          "dec_mflops": 3.1457,
-          "enc_mflops": 3.2768,
-          "param_mb_bf16": 3.137,
-          "params": 1644928,
-          "total_mflops": 6.4225,
+          "dec_mflops": 1.5729,
+          "enc_mflops": 1.7039,
+          "param_mb_bf16": 1.632,
+          "params": 855424,
+          "total_mflops": 3.2768,
           "wire_bytes": 512
         },
         "c_bae_experimental": {
           "arm_kind": "c_bae_experimental",
-          "dec_mflops": 6.2915,
-          "enc_mflops": 3.4079,
-          "param_mb_bf16": 4.763,
-          "params": 2497152,
-          "total_mflops": 9.6993,
+          "dec_mflops": 2.3348,
+          "enc_mflops": 4.6694,
+          "param_mb_bf16": 4.477,
+          "params": 2347008,
+          "total_mflops": 7.0042,
           "wire_bytes": 512
         },
         "ctrl_random_haar": {
           "arm_kind": "ctrl_random_haar",
-          "dec_mflops": 6.2915,
-          "enc_mflops": 6.2915,
-          "param_mb_bf16": 6.023,
-          "params": 3158016,
-          "total_mflops": 12.5829,
+          "dec_mflops": 3.1457,
+          "enc_mflops": 3.1457,
+          "param_mb_bf16": 3.012,
+          "params": 1579008,
+          "total_mflops": 6.2915,
           "wire_bytes": 512
         },
         "ctrl_shuffled_visit": {
           "arm_kind": "ctrl_shuffled_visit",
-          "dec_mflops": 6.2915,
-          "enc_mflops": 6.2915,
-          "param_mb_bf16": 12.024,
-          "params": 6304000,
-          "total_mflops": 12.5829,
+          "dec_mflops": 3.1457,
+          "enc_mflops": 3.1457,
+          "param_mb_bf16": 6.012,
+          "params": 3152128,
+          "total_mflops": 6.2915,
           "wire_bytes": 512
         },
         "looped_bibae": {
           "arm_kind": "looped_bibae",
-          "dec_mflops": 6.2915,
-          "enc_mflops": 3.4079,
-          "param_mb_bf16": 4.763,
-          "params": 2497152,
-          "total_mflops": 9.6993,
+          "dec_mflops": 3.1457,
+          "enc_mflops": 1.835,
+          "param_mb_bf16": 2.507,
+          "params": 1314432,
+          "total_mflops": 4.9807,
           "wire_bytes": 512
         },
         "pca_per_visit": {
           "arm_kind": "pca_per_visit",
           "dec_mflops": 1.5729,
           "enc_mflops": 1.5729,
-          "param_mb_bf16": 1.523,
-          "params": 798720,
+          "param_mb_bf16": 1.512,
+          "params": 792576,
           "total_mflops": 3.1457,
           "wire_bytes": 512
         },
         "pca_traj": {
           "arm_kind": "pca_traj",
-          "dec_mflops": 6.2915,
-          "enc_mflops": 6.2915,
-          "param_mb_bf16": 6.023,
-          "params": 3158016,
-          "total_mflops": 12.5829,
+          "dec_mflops": 3.1457,
+          "enc_mflops": 3.1457,
+          "param_mb_bf16": 3.012,
+          "params": 1579008,
+          "total_mflops": 6.2915,
           "wire_bytes": 512
         },
         "positron_flat_lin": {
           "arm_kind": "positron_flat_lin",
-          "dec_mflops": 12.5829,
-          "enc_mflops": 6.2915,
-          "param_mb_bf16": 18.024,
-          "params": 9449728,
-          "total_mflops": 18.8744,
+          "dec_mflops": 6.2915,
+          "enc_mflops": 3.1457,
+          "param_mb_bf16": 9.012,
+          "params": 4724992,
+          "total_mflops": 9.4372,
           "wire_bytes": 512
         },
         "sae_per_visit": {
           "arm_kind": "sae_per_visit",
           "dec_mflops": 0.7864,
-          "enc_mflops": 201.3266,
-          "param_mb_bf16": 384.086,
-          "params": 201371648,
-          "total_mflops": 202.113,
+          "enc_mflops": 50.3316,
+          "param_mb_bf16": 96.027,
+          "params": 50345984,
+          "total_mflops": 51.1181,
           "wire_bytes": 512
         },
         "sae_shared_visit": {
           "arm_kind": "sae_shared_visit",
           "dec_mflops": 0.7864,
-          "enc_mflops": 201.3266,
-          "param_mb_bf16": 96.021,
-          "params": 50342912,
-          "total_mflops": 202.113,
+          "enc_mflops": 50.3316,
+          "param_mb_bf16": 48.014,
+          "params": 25172992,
+          "total_mflops": 51.1181,
           "wire_bytes": 512
         },
         "sae_topk_vjp_head": {
           "arm_kind": "sae_topk_vjp_head",
-          "dec_mflops": 1.5811,
-          "enc_mflops": 201.3266,
-          "param_mb_bf16": 96.709,
-          "params": 50703360,
-          "total_mflops": 202.9076,
+          "dec_mflops": 1.1878,
+          "enc_mflops": 50.3316,
+          "param_mb_bf16": 48.451,
+          "params": 25402368,
+          "total_mflops": 51.5195,
+          "wire_bytes": 512
+        },
+        "sct_bae": {
+          "arm_kind": "sct_bae",
+          "dec_mflops": 2.3594,
+          "enc_mflops": 4.7186,
+          "param_mb_bf16": 4.523,
+          "params": 2371584,
+          "total_mflops": 7.078,
           "wire_bytes": 512
         }
       },
       "layout": {
         "budget_bytes": 512,
+        "c_bae_layout": {
+          "R": 2,
+          "k_sparse": 32,
+          "m": 190
+        },
         "exact_dense_bytes": 512,
         "exact_sparse_bytes": 512,
         "k_dense_per_pass": 128,
         "k_dense_per_visit": 64,
         "k_dense_traj": 256,
+        "k_sparse_per_exit": 64,
         "k_sparse_per_visit": 32,
         "k_sparse_total": 128,
+        "n_exits": 2,
         "n_passes": 2,
         "n_visits": 4
       }
@@ -275,59 +1028,59 @@
     "arms": {
       "bae_dense_iso_param": {
         "arm_kind": "bae_dense",
-        "dec_mflops": 1.2288,
-        "enc_mflops": 1.2288,
-        "param_mb_bf16": 2.367,
-        "params": 1241138,
-        "total_mflops": 2.4576,
-        "wire_bytes": 100
+        "dec_mflops": 0.6267,
+        "enc_mflops": 0.6267,
+        "param_mb_bf16": 1.207,
+        "params": 632883,
+        "total_mflops": 1.2534,
+        "wire_bytes": 102
       },
       "bae_looped_fwd_iso": {
         "arm_kind": "bae_looped_fwd_only",
-        "dec_mflops": 2.3593,
-        "enc_mflops": 2.433,
-        "param_mb_bf16": 2.333,
-        "params": 1222944,
-        "total_mflops": 4.7923,
+        "dec_mflops": 1.1796,
+        "enc_mflops": 1.2534,
+        "param_mb_bf16": 1.202,
+        "params": 630048,
+        "total_mflops": 2.433,
         "wire_bytes": 384
       },
       "looped_bibae_256B": {
         "arm_kind": "looped_bibae",
-        "dec_mflops": 3.1457,
-        "enc_mflops": 1.6384,
-        "param_mb_bf16": 2.325,
-        "params": 1218880,
-        "total_mflops": 4.7841,
+        "dec_mflops": 1.5729,
+        "enc_mflops": 0.852,
+        "param_mb_bf16": 1.194,
+        "params": 625984,
+        "total_mflops": 2.4248,
         "wire_bytes": 256
       },
       "positron_flat_iso_param": {
         "arm_kind": "positron_flat_lin",
-        "dec_mflops": 1.622,
-        "enc_mflops": 0.811,
-        "param_mb_bf16": 2.344,
-        "params": 1228833,
-        "total_mflops": 2.433,
-        "wire_bytes": 66
+        "dec_mflops": 0.8356,
+        "enc_mflops": 0.4178,
+        "param_mb_bf16": 1.207,
+        "params": 632866,
+        "total_mflops": 1.2534,
+        "wire_bytes": 68
       },
       "sae_shared_iso_param": {
         "arm_kind": "sae_shared_visit",
         "dec_mflops": 0.3932,
-        "enc_mflops": 4.866,
-        "param_mb_bf16": 2.327,
-        "params": 1219782,
-        "total_mflops": 5.2593,
+        "enc_mflops": 1.2534,
+        "param_mb_bf16": 1.201,
+        "params": 629862,
+        "total_mflops": 1.6466,
         "wire_bytes": 256
       },
       "sae_vjp_iso_param": {
         "arm_kind": "sae_topk_vjp_head",
-        "dec_mflops": 1.1837,
-        "enc_mflops": 4.4728,
-        "param_mb_bf16": 2.338,
-        "params": 1225590,
-        "total_mflops": 5.6566,
+        "dec_mflops": 0.5919,
+        "enc_mflops": 1.1305,
+        "param_mb_bf16": 1.181,
+        "params": 619036,
+        "total_mflops": 1.7224,
         "wire_bytes": 256
       }
     },
-    "target_param_budget": "~1.22M params (matched to LoopedBiBAE @ 256 B)"
+    "target_param_budget": "~626K params (matched to LoopedBiBAE @ 256 B on R=2 native exits)"
   }
 }

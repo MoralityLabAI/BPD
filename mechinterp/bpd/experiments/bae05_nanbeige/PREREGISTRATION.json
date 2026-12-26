@@ -1,31 +1,32 @@
 {
+  "amendment_note": "Amended from Nanbeige4.3-3B to Nanbeige4.2-3B @ b82e54bd so this experiment is the exact prospective test of Astra BAE-CONFORMAL-01 frozen predictions (3036475f / e6d14ff7): Dense wins at 256 B, PCA at 512 B, with weak coupled advantage over SAE. Nanbeige4.3-3B is reserved as a separate replication.",
   "astra_conformal_prediction_gate": {
-    "c_bae_enabled": false,
-    "gate_passed": false,
-    "prediction_sha256": null,
-    "reason": "ASTRA_PREDICTION_NOT_YET_FROZEN_PREPARE_HARNESS_ONLY",
-    "source_commit_or_uri": null,
-    "status": "AWAITING_ASTRA_FROZEN_PREDICTION"
+    "c_bae_enabled": true,
+    "gate_passed": true,
+    "prediction_sha256": "609edb2b3b00789626c16b3cb2609bc88bcdc5194df96ef2b6c9373fb81c9257",
+    "reason": "OK",
+    "source_commit_or_uri": "https://github.com/MoralityLabAI/BPD/blob/3036475f6bac6dfc85dc12ad0111d4031d8899f1/research/bae-conformal-01/PREDICTIONS.md",
+    "status": "FROZEN_AND_VERIFIED"
   },
   "base_weight_updates": 0,
   "canonical_checkpoint": {
-    "lock_sha256": "d805b7ad1b6770de1c1d2968c2ce525cadc4ab9128f2afbee1c139af30009612",
-    "repo": "Nanbeige/Nanbeige4.3-3B",
-    "revision": "1839e48bbb22c1991b1b7ff53122a26d981fc82d"
+    "lock_sha256": "c41175e945bccaecf09685af91ec17719e13dc34fbf618dd302bbff1bd125f9a",
+    "repo": "Nanbeige/Nanbeige4.2-3B",
+    "revision": "b82e54bd609793562a75cbf9337970a93369eab5"
   },
   "confirmation_cohort_opened": false,
   "cpu_dry_run_passed": true,
   "experiment_id": "BAE-05-NANBEIGE",
   "locked_receipt_sha256s": {
-    "ASTRA_CONFORMAL_PREDICTION_SLOT.json": "3e0166234d39c2bd1eacf7f22826c783cfecd1f942316af6e67957d4c91d25ee",
+    "ASTRA_CONFORMAL_PREDICTION_SLOT.json": "3c5e7f33d0dea484c78ae8be7cba537b8d1610ad3cd2a1ff041c91ba0ea8fba1",
     "splits/calibration_readout_blind.json": "2a9b7f5648d016d22d7f2c63734b6d64c90d51adaf278c3a620816d9f4eaa411",
     "splits/confirmation_sealed_manifest.json": "89f11a0077c6356664319cf99330bf47a63378b602b7126397e0bede71821bfc",
     "splits/stagecraft_4way_manifest.json": "90e710e23043005605796e084c757e023d55be8c4e44d909294980844babf736",
-    "wp1_checkpoint_lsa_lock.json": "54164374bda56c3b73e4dfa5e1f7711722e2df35a4b13878d0aac019f16b615a",
-    "wp1_codecs_and_flops.json": "6890dd416e6784b837313fd980974f55dc39a2f13b5755bfea9df9d596c0954f",
-    "wp1_cpu_dry_run_qualification.json": "3dad16cf12fef18287c2619f35d26488b46269fd3818d4856fd537ce4b5f9d01",
-    "wp1_resource_and_gate_status.json": "4ffcfaaaeec2fe5104652ca6ec2dff7e08e3f6031e1eed6b996169f483d34a42",
-    "wp2_cross_arch_calibration_baseline.json": "7326e2eb67d1a91394e8ac9ab01d8f0c1bd70dd2ce32b2a45bc1798d6e9ce1ab"
+    "wp1_checkpoint_lsa_lock.json": "7cd238dc3cd7cadafa8231383cefac21ba18be493652b2fe702ce0883985af55",
+    "wp1_codecs_and_flops.json": "c64572aa869848d36e23d9acdcc7a4f55ae885e9343e0b5f8e510733d195f4ff",
+    "wp1_cpu_dry_run_qualification.json": "3c3e7a63c6d887b3d3a691a091f518704daedb1509aeb90dbf793db42b8cd938",
+    "wp1_resource_and_gate_status.json": "aa7c837c86c9924d92d8e093b1ec81fc22700cded50ccd3a32adc74fe38a65a2",
+    "wp2_cross_arch_calibration_baseline.json": "2d50339b41613446c1f888652dd6ada6b8ce44a709a2399cc1543850c05b9c8c"
   },
   "observer_tournament_arms": {
     "core_arms": [
@@ -34,33 +35,39 @@
       "pca_per_visit",
       "bae_dense",
       "bae_dense_nogramian",
+      "sct_bae",
       "bae_looped_fwd_only",
       "looped_bibae",
       "positron_flat_lin",
       "sae_topk_vjp_head",
       "ctrl_shuffled_visit",
-      "ctrl_random_haar"
+      "ctrl_random_haar",
+      "ctrl_random_k_sham"
     ],
     "equal_wire_byte_budgets_B": [
       256,
       512
     ],
     "matched_param_flop_tier_included": true,
+    "primary_target": "R=2 native full stack exits [p0_L21_norm, p1_L21_norm] (simultaneous + Pass-0 continuation)",
+    "secondary_target": "R=4 half-stack aligned trajectory [p0_L10, p0_L21_norm, p1_L10, p1_L21_norm] (Inkling transfer check)",
     "separately_preregistered_experimental_arm": {
       "activation_rule": "Enabled ONLY if Astra's conformal-distortion derivation is frozen and passes qualification.",
-      "enabled": false,
+      "enabled": true,
       "name": "c_bae_experimental"
     }
   },
-  "phase_status": "WP1_HARNESS_LOCKED_AWAITING_ASTRA_CONFORMAL_PREDICTION_FREEZE",
+  "phase_status": "WP1_LOCKED_AND_ASTRA_INTEGRATED_READY_FOR_EXCLUSIVE_GPU",
   "pins": {
+    "astra_conformal_01_freeze_commit": "3036475f6bac6dfc85dc12ad0111d4031d8899f1",
+    "astra_conformal_01_report_commit": "e6d14ff7424ce52bf536dfdc4594f32d00cc1c4f",
     "bae04_inky_commit": "af1bc52525befd5f9c1ffbb593944d2d3b7f1ede",
     "basil_bae01_commit": "da63520fbf4af789da38ca18f725269663fd3712",
     "gauge05_commit": "6352667aa22181283794f6631d0a584fad0ed58f",
     "lsa_calculus_commit": "MoralityLabAI/LoopedTransformers@47c7b70d253388e5331cae42bef77bf92ffc7e34",
     "qwen_bae03_commit": "a43a67314de04ad2c67d409cde6724f998d4907e"
   },
-  "preregistration_sha256": "72fd31f315de2360294106ff86ffca147fce24da77a205a3dcc5d097c03e064e",
+  "preregistration_sha256": "7f1ecf5adfb089ae92a38212263f7fb29ccd8ab6ff225182c234e795744b58b2",
   "prospective_nanbeige_opened": false,
   "protected_sealed_reserves_untouched": [
     "basil_bae01_sealed_confirm_144",
@@ -78,14 +85,14 @@
     "gimme_shared_reserves"
   ],
   "resource_and_feasibility_policy": {
-    "current_gate_decision": "BLOCKED_AWAITING_ASTRA_CONFORMAL_PREDICTION_FREEZE",
+    "current_gate_decision": "BLOCKED_AWAITING_EXCLUSIVE_VRAMORAMA_LEASE_AND_RESOURCE_CLEARANCE",
     "if_bf16_backward_exceeds_16gib": "Return measured receipts/bf16_feasibility_blocker.json and halt.",
     "max_commit_pct": 92,
     "no_silent_quantized_gradient_fallback": true,
     "scheduler": "vramorama (one exclusive measured holding lease)",
     "zero_vram_spill_required": true
   },
-  "schema": "bae05-nanbeige-preregistration-v1",
+  "schema": "bae05-nanbeige-preregistration-v2-nanbeige42-astra-locked",
   "stagecraft_4way_seed_band": [
     990001,
     990160

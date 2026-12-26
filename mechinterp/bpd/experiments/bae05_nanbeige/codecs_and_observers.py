@@ -323,36 +323,201 @@ class FlatPositron(nn.Module):
 
 
 class ConformalBAEExperimental(nn.Module):
-    """Separately preregistered experimental arm slot (`C-BAE`) — gated on Astra's derivation.
+    """Separately preregistered experimental arm (`C-BAE`) implementing Astra BAE-CONFORMAL-01 THEORY.md §5.
 
-    Architecture contract: applies a calibrated per-pass conformal whitening / polar-frame
-    alignment (`W_align_p`, fitted strictly on readout-blind `calibration` states!) prior to
-    the weight-tied bidirectional cell so pure orthogonal rotations `Q` do not waste latent
-    coordinates while anisotropic stretch modes `S` receive explicit conformal-distortion weighting.
-    Instantiated ONLY if Astra's derivation passes formal WP1 qualification!
+    Exact bit-exact wire budget: `2*R + 2*m + 4*k == B`:
+      - `R` fp16 per-visit residual radii `a_r = ||x_r - mu_r||_2` (`2*R` bytes)
+      - `m` fp16 coordinates on a train-only Gramian-weighted angular trajectory plane over stacked
+        unit directions `u_r = (x_r - mu_r) / a_r` (`2*m` bytes)
+      - `k` sparse `(uint16 index, fp16 value)` top-`k` innovations formed against the **fp16-quantized**
+        plane reconstruction, ranked by `|e_j| * sqrt(G_jj)` (`4*k` bytes), added and renormalized per visit!
+      - Allocations for `R=4` macro-visits:
+          - `256 B`: `(R=4, m=92, k=16)` -> `8 + 184 + 64 = 256 B` exact!
+          - `512 B`: `(R=4, m=188, k=32)` -> `8 + 376 + 128 = 512 B` exact!
+
+    Computes exact `G^{1/2}` & `G^{-1/2}` via low-rank SVD of training adjoints (`N << R*D`) without
+    ever materializing an `(R*D) x (R*D)` Cholesky matrix!
+    Also provides a matched `sct_mode=True` ablation (`SCT-BAE`: no radial coding, `(R=0, m=96/192, k=16/32)`).
     """
 
-    def __init__(self, d_pass: int, k_pass: int, n_passes: int = 2, *, astra_qualified: bool = False) -> None:
+    def __init__(
+        self,
+        n_visits: int,
+        d_unit: int,
+        budget_bytes: int = 256,
+        *,
+        astra_qualified: bool = False,
+        sct_mode: bool = False,
+    ) -> None:
         super().__init__()
-        if not astra_qualified:
+        if (not sct_mode) and (not astra_qualified):
             raise RuntimeError(
                 "C-BAE experimental arm cannot be activated until Astra's conformal-distortion "
                 "derivation is frozen and qualified in ASTRA_CONFORMAL_PREDICTION_SLOT.json."
             )
-        self.d_pass = int(d_pass)
-        self.k_pass = int(k_pass)
-        self.n_passes = int(n_passes)
-        self.register_buffer("pass_scale", torch.ones(n_passes, 1))
-        self.core = LoopedBiBAE(d_pass=d_pass, k_pass=k_pass)
+        assert budget_bytes in (256, 512)
+        self.n_visits = int(n_visits)
+        self.d_unit = int(d_unit)
+        self.d_traj = self.n_visits * self.d_unit
+        assert self.d_traj <= 65536, "uint16 flat index requires R*D <= 65536"
+        self.budget_bytes = int(budget_bytes)
+        self.sct_mode = bool(sct_mode)
 
-    def forward(
-        self, H: torch.Tensor, quantize_fp16: bool = False
-    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
-        H_scaled = H / self.pass_scale.unsqueeze(0).clamp_min(1e-6)
-        Z, H_hat_s, lam_hat_s, disagree = self.core(H_scaled, quantize_fp16=quantize_fp16)
-        H_hat = H_hat_s * self.pass_scale.unsqueeze(0)
-        lam_hat = lam_hat_s / self.pass_scale.unsqueeze(0).clamp_min(1e-6)
-        return Z, H_hat, lam_hat, disagree
+        n_words = budget_bytes // 2
+        self.n_scales = 0 if self.sct_mode else self.n_visits
+        self.k_sparse = n_words // 8  # 16 @ 256B, 32 @ 512B (exact Astra observers.py layout!)
+        self.m_plane = n_words - self.n_scales - 2 * self.k_sparse  # 92/188 (C-BAE) or 96/192 (SCT)
+        assert 2 * self.n_scales + 2 * self.m_plane + 4 * self.k_sparse == self.budget_bytes
+
+        self.register_buffer("mu", torch.zeros(self.n_visits, self.d_unit))
+        self.register_buffer("enc", torch.zeros(self.d_traj, self.m_plane))
+        self.register_buffer("dec", torch.zeros(self.m_plane, self.d_traj))
+        self.register_buffer("diag_weight", torch.ones(self.d_traj))
+
+    @staticmethod
+    def _unit_np(y: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        norms = np.linalg.norm(y, axis=-1, keepdims=True)
+        u = np.divide(y, norms, out=np.zeros_like(y), where=norms > 1e-12)
+        return norms.squeeze(-1), u
+
+    @torch.no_grad()
+    def fit_closed_form(self, H_train: np.ndarray, G_train: np.ndarray) -> dict[str, Any]:
+        """Exact low-rank Woodbury/SVD closed-form fit of Astra's Gramian-weighted plane (`O(N^2 * RD)`)."""
+        X = np.asarray(H_train, dtype=np.float64)
+        G = np.asarray(G_train, dtype=np.float64)
+        assert X.shape == G.shape and X.ndim == 3
+        n, r, d = X.shape
+        assert r == self.n_visits and d == self.d_unit
+        rd = r * d
+
+        mu = X.mean(axis=0)
+        Y = X - mu[None, :, :]
+        if not self.sct_mode:
+            _, U_ang = self._unit_np(Y)
+            A = U_ang.reshape(n, rd)
+        else:
+            A = Y.reshape(n, rd)
+
+        # Train-only trace-normalized Gramian: M = I + alpha * (G_flat^T G_flat), alpha = rd / sum(G^2)
+        # Exact symmetric square-root action via thin SVD of G_flat = U_g diag(s_g) V_g^T:
+        #   M^{1/2}  = I + V_g diag(sqrt(1 + alpha * s_g^2) - 1) V_g^T
+        #   M^{-1/2} = I + V_g diag(1/sqrt(1 + alpha * s_g^2) - 1) V_g^T
+        G_flat = G.reshape(n, rd)
+        g_norm2 = float(np.sum(G_flat * G_flat))
+        alpha = float(rd) / max(g_norm2, 1e-12)
+        _, sg, Vgt = np.linalg.svd(G_flat, full_matrices=False)
+        lam_g = alpha * (sg**2)
+        s_plus = np.sqrt(1.0 + lam_g) - 1.0
+        s_minus = (1.0 / np.sqrt(1.0 + lam_g)) - 1.0
+
+        # Exact diagonal of M: diag(I + alpha * sum_i G_i^2)
+        diag_M = 1.0 + alpha * np.sum(G_flat * G_flat, axis=0)
+        diag_w = np.sqrt(diag_M)
+
+        # Apply M^{1/2} to A: A_w = A @ M^{1/2} = A + (A @ V_g) * s_plus @ V_g^T
+        AVg = A @ Vgt.T  # [n, k_g]
+        A_w = A + (AVg * s_plus[None, :]) @ Vgt
+
+        # Leading m_plane right singular vectors V of A_w (capped at min(n, rd), zero-padded if n < m_plane)
+        _, _, Vt_aw = np.linalg.svd(A_w, full_matrices=False)
+        k_eff = min(self.m_plane, Vt_aw.shape[0])
+        V = np.zeros((rd, self.m_plane), dtype=np.float64)
+        V[:, :k_eff] = Vt_aw[:k_eff, :].T  # [rd, m_plane]
+
+        # Exact enc = M^{1/2} V, dec = (M^{-1/2} V)^T
+        VgtV = Vgt @ V  # [k_g, m_plane]
+        enc_mat = V + Vgt.T @ (s_plus[:, None] * VgtV)
+        dec_mat = (V + Vgt.T @ (s_minus[:, None] * VgtV)).T
+
+        self.mu.copy_(torch.from_numpy(mu.astype(np.float32)))
+        self.enc.copy_(torch.from_numpy(enc_mat.astype(np.float32)))
+        self.dec.copy_(torch.from_numpy(dec_mat.astype(np.float32)))
+        self.diag_weight.copy_(torch.from_numpy(diag_w.astype(np.float32)))
+        return {
+            "effective_plane_rank": int(k_eff),
+            "wire_bytes_exact": self.budget_bytes,
+            "n_scales": self.n_scales,
+            "m_plane": self.m_plane,
+            "k_sparse": self.k_sparse,
+        }
+
+    def encode_decode_packets(self, H: np.ndarray) -> tuple[list[bytes], np.ndarray]:
+        """Bit-exact packet encode -> exact wire bytes -> packet decode (zero hidden bits!)."""
+        X = np.asarray(H, dtype=np.float64)
+        n, r, d = X.shape
+        rd = r * d
+        mu = self.mu.detach().cpu().numpy().astype(np.float64)
+        enc = self.enc.detach().cpu().numpy().astype(np.float64)
+        dec = self.dec.detach().cpu().numpy().astype(np.float64)
+        w_diag = self.diag_weight.detach().cpu().numpy().astype(np.float64)
+
+        Y = X - mu[None, :, :]
+        if not self.sct_mode:
+            radii, U_ang = self._unit_np(Y)
+            radii_fp16 = np.clip(radii, -65000.0, 65000.0).astype("<f2")
+            A = U_ang.reshape(n, rd)
+        else:
+            radii_fp16 = None
+            A = Y.reshape(n, rd)
+
+        z_fp16 = np.clip(A @ enc, -65000.0, 65000.0).astype("<f2")
+        A_plane = z_fp16.astype(np.float64) @ dec
+        resid = A - A_plane
+
+        # Top-k sparse innovations ranked by |e_j| * sqrt(G_jj)
+        score = np.abs(resid) * w_diag[None, :]
+        top_idx = np.argpartition(-score, self.k_sparse - 1, axis=1)[:, : self.k_sparse]
+        # Deterministic ordering within each row
+        row_ar = np.arange(n)[:, None]
+        order = np.argsort(-score[row_ar, top_idx], axis=1, kind="stable")
+        top_idx = top_idx[row_ar, order].astype("<u2")
+        top_val = np.clip(resid[row_ar, top_idx], -65000.0, 65000.0).astype("<f2")
+
+        # Pack exact packets & immediately decode purely from packet bytes!
+        packets: list[bytes] = []
+        X_hat = np.empty((n, r, d), dtype=np.float64)
+        for i in range(n):
+            parts = []
+            if radii_fp16 is not None:
+                parts.append(radii_fp16[i].tobytes())
+            parts.append(z_fp16[i].tobytes())
+            sp_bytes = bytearray(self.k_sparse * 4)
+            ib = top_idx[i].tobytes()
+            vb = top_val[i].tobytes()
+            sp_bytes[0::4] = ib[0::2]
+            sp_bytes[1::4] = ib[1::2]
+            sp_bytes[2::4] = vb[0::2]
+            sp_bytes[3::4] = vb[1::2]
+            parts.append(bytes(sp_bytes))
+            pkt = b"".join(parts)
+            assert len(pkt) == self.budget_bytes, f"Packet length {len(pkt)} != {self.budget_bytes}"
+            packets.append(pkt)
+
+            # Decode strictly from pkt bytes
+            off = 0
+            if not self.sct_mode:
+                a_hat = np.frombuffer(pkt[off : off + 2 * r], dtype="<f2").astype(np.float64)
+                off += 2 * r
+            else:
+                a_hat = None
+            z_hat = np.frombuffer(pkt[off : off + 2 * self.m_plane], dtype="<f2").astype(np.float64)
+            off += 2 * self.m_plane
+            sp_raw = np.frombuffer(pkt[off:], dtype=np.uint8).reshape(self.k_sparse, 4)
+            idx_hat = np.frombuffer(sp_raw[:, :2].tobytes(), dtype="<u2").astype(np.int64)
+            val_hat = np.frombuffer(sp_raw[:, 2:].tobytes(), dtype="<f2").astype(np.float64)
+
+            y_hat = z_hat @ dec
+            y_hat[idx_hat] += val_hat
+            y_hat = y_hat.reshape(r, d)
+            if a_hat is not None:
+                _, u_hat = self._unit_np(y_hat[None, :, :])
+                y_hat = u_hat[0] * a_hat[:, None]
+            X_hat[i] = y_hat + mu
+        return packets, X_hat
+
+    def forward(self, H: torch.Tensor, quantize_fp16: bool = True) -> tuple[torch.Tensor, list[bytes]]:
+        pkts, x_hat = self.encode_decode_packets(H.detach().cpu().numpy())
+        return torch.from_numpy(x_hat.astype(np.float32)).to(H.device), pkts
 
 
 def count_params(mod: nn.Module) -> int:
@@ -420,7 +585,7 @@ def observer_flops_and_params(
         dec = n_passes * (2 * k_pass * d_pass)
         params = (d_pass * k_pass + k_pass) + 2 * (2 * k_pass * k_pass + k_pass) + (k_pass * d_pass + d_pass)
         wire_bytes = (n_passes * k_pass) * 2
-    elif arm_kind in ("looped_bibae", "c_bae_experimental"):
+    elif arm_kind == "looped_bibae":
         enc_proj = n_passes * (2 * d_pass * k_pass)
         gate_upd = 2 * (n_passes - 1) * 2 * (2 * (2 * k_pass) * k_pass)  # fwd + bwd cells
         enc = enc_proj + gate_upd
@@ -432,6 +597,17 @@ def observer_flops_and_params(
             + (k_pass * d_pass)
         )
         wire_bytes = (n_passes * k_pass) * 2
+    elif arm_kind in ("c_bae_experimental", "sct_bae"):
+        # Astra THEORY.md §5 exact layout: 2*R (if C-BAE) + 2*m + 4*k_sp == budget_bytes
+        # Honoring Astra REPORT.md §3: charge BOTH plane projection AND internal dense decode to form residuals!
+        budget_b = k_dense * 2
+        n_sc = n_visits if arm_kind == "c_bae_experimental" else 0
+        k_sp = (budget_b // 2) // 8
+        m_pl = (budget_b // 2) - n_sc - 2 * k_sp
+        enc = 2 * d_traj * m_pl + 2 * m_pl * d_traj  # plane encode + internal decode for residuals!
+        dec = 2 * m_pl * d_traj + 2 * k_sp
+        params = 2 * d_traj * m_pl + 2 * d_traj  # enc, dec, mu, diag_weight
+        wire_bytes = 2 * n_sc + 2 * m_pl + 4 * k_sp
     elif arm_kind == "positron_flat_lin":
         enc = 2 * d_traj * k_dense
         dec = 2 * (2 * k_dense * d_traj)  # dec_h + dec_lam
@@ -452,58 +628,93 @@ def observer_flops_and_params(
 
 
 def build_wp1_cost_and_codec_table(out_path: Path = RECEIPTS_DIR / "wp1_codecs_and_flops.json") -> dict[str, Any]:
-    """Generate exact Tier-A (equal information budget 256/512 B) and Tier-B (matched param/FLOP) tables."""
+    """Generate exact Tier-A (equal information budget 256/512 B) and Tier-B (matched param/FLOP) tables
+    for BOTH primary `R=2` native full stack exits (`D_traj=6144`, Astra prospective target) AND
+    secondary `R=4` half-stack macro-visits (`D_traj=12288`, Inkling `[B1, B2]` structural counterpart).
+    """
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    tier_a: dict[str, dict[str, Any]] = {}
+    arms = [
+        "sae_per_visit",
+        "sae_shared_visit",
+        "sae_topk_vjp_head",
+        "pca_traj",
+        "pca_per_visit",
+        "bae_dense",
+        "bae_dense_nogramian",
+        "bae_looped_fwd_only",
+        "looped_bibae",
+        "positron_flat_lin",
+        "ctrl_shuffled_visit",
+        "ctrl_random_haar",
+        "c_bae_experimental",
+        "sct_bae",
+    ]
+
+    tier_a_r2: dict[str, dict[str, Any]] = {}
+    tier_a_r4: dict[str, dict[str, Any]] = {}
     for b in (256, 512):
         lay = budget_layout_nanbeige(b)
         k_d = lay["k_dense_traj"]
         k_s = lay["k_sparse_total"]
-        arms = [
-            "sae_per_visit",
-            "sae_shared_visit",
-            "sae_topk_vjp_head",
-            "pca_traj",
-            "pca_per_visit",
-            "bae_dense",
-            "bae_dense_nogramian",
-            "bae_looped_fwd_only",
-            "looped_bibae",
-            "positron_flat_lin",
-            "ctrl_shuffled_visit",
-            "ctrl_random_haar",
-            "c_bae_experimental",
-        ]
-        tier_a[f"budget_{b}B"] = {
-            "layout": lay,
+        tier_a_r2[f"budget_{b}B"] = {
+            "layout": {**lay, "n_exits": 2, "k_sparse_per_exit": k_s // 2, "c_bae_layout": {"R": 2, "m": (b // 2) - 2 - 2 * ((b // 2) // 8), "k_sparse": (b // 2) // 8}},
             "arms": {
-                a: observer_flops_and_params(a, k_dense=k_d, m_atoms=8192, k_sparse=k_s)
+                a: observer_flops_and_params(a, d_unit=3072, n_passes=2, blocks_per_pass=1, k_dense=k_d, m_atoms=4096, k_sparse=k_s, r_vjp=32)
+                for a in arms
+            },
+        }
+        tier_a_r4[f"budget_{b}B"] = {
+            "layout": {**lay, "c_bae_layout": {"R": 4, "m": (b // 2) - 4 - 2 * ((b // 2) // 8), "k_sparse": (b // 2) // 8}},
+            "arms": {
+                a: observer_flops_and_params(a, d_unit=3072, n_passes=2, blocks_per_pass=2, k_dense=k_d, m_atoms=4096, k_sparse=k_s, r_vjp=32)
                 for a in arms
             },
         }
 
-    # Tier B: Matched-Parameter (~1.21M..1.60M) & Matched-FLOP iso-compute comparison at 256 B wire code!
-    # Notice: LoopedBiBAE at k_pass=64 (256 B) uses 1,218,880 params & ~3.20 MFLOP total.
-    # Sizing SAE m_atoms=196 (~1.21M params) vs overcomplete m_atoms=8192 (~50.3M params) cleanly separates
-    # architectural inductive bias from raw parameter/FLOP scale!
-    tier_b_iso_param = {
-        "target_param_budget": "~1.22M params (matched to LoopedBiBAE @ 256 B)",
+    # Tier B (Primary R=2): Matched-Parameter (~626K params matched to LoopedBiBAE @ 256 B on R=2!)
+    tier_b_r2 = {
+        "target_param_budget": "~626K params (matched to LoopedBiBAE @ 256 B on R=2 native exits)",
         "arms": {
-            "looped_bibae_256B": observer_flops_and_params("looped_bibae", k_dense=128),
-            "bae_looped_fwd_iso": observer_flops_and_params("bae_looped_fwd_only", k_dense=192),
-            "positron_flat_iso_param": observer_flops_and_params("positron_flat_lin", k_dense=33),
-            "bae_dense_iso_param": observer_flops_and_params("bae_dense", k_dense=50),
-            "sae_shared_iso_param": observer_flops_and_params("sae_shared_visit", m_atoms=198, k_sparse=64),
-            "sae_vjp_iso_param": observer_flops_and_params("sae_topk_vjp_head", m_atoms=182, k_sparse=64, r_vjp=32),
+            "looped_bibae_256B": observer_flops_and_params("looped_bibae", n_passes=2, blocks_per_pass=1, k_dense=128),
+            "bae_looped_fwd_iso": observer_flops_and_params("bae_looped_fwd_only", n_passes=2, blocks_per_pass=1, k_dense=192),
+            "positron_flat_iso_param": observer_flops_and_params("positron_flat_lin", n_passes=2, blocks_per_pass=1, k_dense=34),
+            "bae_dense_iso_param": observer_flops_and_params("bae_dense", n_passes=2, blocks_per_pass=1, k_dense=51),
+            "sae_shared_iso_param": observer_flops_and_params("sae_shared_visit", n_passes=2, blocks_per_pass=1, m_atoms=102, k_sparse=64),
+            "sae_vjp_iso_param": observer_flops_and_params("sae_topk_vjp_head", n_passes=2, blocks_per_pass=1, m_atoms=92, k_sparse=64, r_vjp=16),
+        },
+    }
+
+    # Tier B (Secondary R=4): Matched-Parameter (~1.22M params matched to LoopedBiBAE @ 256 B on R=4!)
+    tier_b_r4 = {
+        "target_param_budget": "~1.22M params (matched to LoopedBiBAE @ 256 B on R=4 macro-visits)",
+        "arms": {
+            "looped_bibae_256B": observer_flops_and_params("looped_bibae", n_passes=2, blocks_per_pass=2, k_dense=128),
+            "bae_looped_fwd_iso": observer_flops_and_params("bae_looped_fwd_only", n_passes=2, blocks_per_pass=2, k_dense=192),
+            "positron_flat_iso_param": observer_flops_and_params("positron_flat_lin", n_passes=2, blocks_per_pass=2, k_dense=33),
+            "bae_dense_iso_param": observer_flops_and_params("bae_dense", n_passes=2, blocks_per_pass=2, k_dense=50),
+            "sae_shared_iso_param": observer_flops_and_params("sae_shared_visit", n_passes=2, blocks_per_pass=2, m_atoms=198, k_sparse=64),
+            "sae_vjp_iso_param": observer_flops_and_params("sae_topk_vjp_head", n_passes=2, blocks_per_pass=2, m_atoms=182, k_sparse=64, r_vjp=32),
         },
     }
     doc = {
-        "schema": "bae05-wp1-codecs-and-flop-accounting-v1",
+        "schema": "bae05-wp1-codecs-and-flop-accounting-v2-nanbeige42",
         "d_unit": 3072,
         "n_passes": 2,
-        "blocks_per_pass": 2,
-        "tier_a_equal_information_bytes": tier_a,
-        "tier_b_matched_param_and_flop": tier_b_iso_param,
+        "primary_native_2exit": {
+            "blocks_per_pass": 1,
+            "d_traj": 6144,
+            "tier_a_equal_information_bytes": tier_a_r2,
+            "tier_b_matched_param_and_flop": tier_b_r2,
+        },
+        "secondary_macro_4visit": {
+            "blocks_per_pass": 2,
+            "d_traj": 12288,
+            "tier_a_equal_information_bytes": tier_a_r4,
+            "tier_b_matched_param_and_flop": tier_b_r4,
+        },
+        # Keep top-level aliases pointing at primary R=2 for backward compatibility
+        "tier_a_equal_information_bytes": tier_a_r2,
+        "tier_b_matched_param_and_flop": tier_b_r2,
     }
     out_path.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return doc

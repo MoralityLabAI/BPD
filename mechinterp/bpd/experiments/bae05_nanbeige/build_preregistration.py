@@ -13,6 +13,8 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 from checkpoint_and_lsa_lock import (
+    ASTRA_FREEZE_COMMIT_SHA,
+    ASTRA_REPORT_COMMIT_SHA,
     CANONICAL_HF_REPO,
     CANONICAL_HF_REVISION,
     RECEIPTS_DIR,
@@ -70,8 +72,14 @@ def build_all_wp1_artifacts() -> dict[str, Any]:
     }
 
     prereg: dict[str, Any] = {
-        "schema": "bae05-nanbeige-preregistration-v1",
+        "schema": "bae05-nanbeige-preregistration-v2-nanbeige42-astra-locked",
         "experiment_id": "BAE-05-NANBEIGE",
+        "amendment_note": (
+            "Amended from Nanbeige4.3-3B to Nanbeige4.2-3B @ b82e54bd so this experiment is the exact "
+            "prospective test of Astra BAE-CONFORMAL-01 frozen predictions (3036475f / e6d14ff7): "
+            "Dense wins at 256 B, PCA at 512 B, with weak coupled advantage over SAE. Nanbeige4.3-3B "
+            "is reserved as a separate replication."
+        ),
         "phase_status": (
             "WP1_HARNESS_LOCKED_AWAITING_ASTRA_CONFORMAL_PREDICTION_FREEZE"
             if not astra_ok
@@ -86,6 +94,8 @@ def build_all_wp1_artifacts() -> dict[str, Any]:
             "lock_sha256": lock_doc["lock_sha256"],
         },
         "pins": {
+            "astra_conformal_01_freeze_commit": ASTRA_FREEZE_COMMIT_SHA,
+            "astra_conformal_01_report_commit": ASTRA_REPORT_COMMIT_SHA,
             "bae04_inky_commit": "af1bc52525befd5f9c1ffbb593944d2d3b7f1ede",
             "basil_bae01_commit": "da63520fbf4af789da38ca18f725269663fd3712",
             "qwen_bae03_commit": "a43a67314de04ad2c67d409cde6724f998d4907e",
@@ -97,6 +107,8 @@ def build_all_wp1_artifacts() -> dict[str, Any]:
         "protected_sealed_reserves_untouched": list(PROTECTED_SEALED_RESERVES),
         "astra_conformal_prediction_gate": astra_info,
         "observer_tournament_arms": {
+            "primary_target": "R=2 native full stack exits [p0_L21_norm, p1_L21_norm] (simultaneous + Pass-0 continuation)",
+            "secondary_target": "R=4 half-stack aligned trajectory [p0_L10, p0_L21_norm, p1_L10, p1_L21_norm] (Inkling transfer check)",
             "equal_wire_byte_budgets_B": [256, 512],
             "matched_param_flop_tier_included": True,
             "core_arms": [
@@ -105,12 +117,14 @@ def build_all_wp1_artifacts() -> dict[str, Any]:
                 "pca_per_visit",
                 "bae_dense",
                 "bae_dense_nogramian",
+                "sct_bae",
                 "bae_looped_fwd_only",
                 "looped_bibae",
                 "positron_flat_lin",
                 "sae_topk_vjp_head",
                 "ctrl_shuffled_visit",
                 "ctrl_random_haar",
+                "ctrl_random_k_sham",
             ],
             "separately_preregistered_experimental_arm": {
                 "name": "c_bae_experimental",

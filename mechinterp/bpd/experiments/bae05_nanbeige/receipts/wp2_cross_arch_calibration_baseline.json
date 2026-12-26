@@ -6,7 +6,8 @@
         0.97973,
         0.98803
       ],
-      "core_kurt_ctrD_note": "Heavy-tailed across visits (740.9..782.1); Prelude=1.68, Coda=499.83",
+      "core_kurt_ctrD_note": "Per Astra BAE-CONFORMAL-01 \u00a72 audit: BAE-01 stage1_geometry.py computed raw row excess (740.92..782.08) and raw Hoyer (0.550..0.554); post-visit-mean dynamic excess kurtosis was not stored in the archived Basil aggregate receipt.",
+      "core_kurt_ctrD_status": "MISSING_IN_ARCHIVED_AGGREGATE_AUDIT_PER_ASTRA_REPORT_S2",
       "core_kurt_rawD_range": [
         740.92,
         782.08
@@ -156,6 +157,80 @@
           0.007483,
           0.010554
         ]
+      },
+      "astra_defect_ablation_order_256B": [
+        "Dense",
+        "PCA",
+        "SCT",
+        "C",
+        "Bi",
+        "SAE"
+      ],
+      "astra_defect_ablation_order_512B": [
+        "Dense",
+        "PCA",
+        "SCT",
+        "C",
+        "Bi",
+        "SAE"
+      ],
+      "astra_describe_256B": {
+        "balanced_stack_erank": 22.7446,
+        "budget": 256,
+        "concentration_C": 0.0887,
+        "ctr_kurt_per_visit": [
+          7.7172,
+          4.7096,
+          2.5346
+        ],
+        "kurt_K": 4.7096,
+        "legacy_ratio": 2.4613,
+        "n": 144,
+        "radius_cv_V": 0.16667,
+        "ranks": [
+          15.9089,
+          20.0115,
+          17.8002
+        ],
+        "raw_kurt_per_visit": [
+          312.0257,
+          329.743,
+          115.8792
+        ],
+        "reuse_U": 0.77833,
+        "stack_erank": 21.8264,
+        "static_visit_mean_fraction": 0.94673,
+        "visits": 3,
+        "width": 4608
+      },
+      "astra_describe_512B": {
+        "balanced_stack_erank": 22.7446,
+        "budget": 512,
+        "concentration_C": 0.12891,
+        "ctr_kurt_per_visit": [
+          7.7172,
+          4.7096,
+          2.5346
+        ],
+        "kurt_K": 4.7096,
+        "legacy_ratio": 2.4613,
+        "n": 144,
+        "radius_cv_V": 0.16667,
+        "ranks": [
+          15.9089,
+          20.0115,
+          17.8002
+        ],
+        "raw_kurt_per_visit": [
+          312.0257,
+          329.743,
+          115.8792
+        ],
+        "reuse_U": 0.77833,
+        "stack_erank": 21.8264,
+        "static_visit_mean_fraction": 0.94673,
+        "visits": 3,
+        "width": 4608
       },
       "empirical_transition_jacobian_polar": {
         "B1_pass0_to_pass1": {
@@ -333,13 +408,20 @@
       "source_commit": "af1bc52525befd5f9c1ffbb593944d2d3b7f1ede"
     },
     "nanbeige43_3b_prospective": {
+      "astra_frozen_predictions_commit": "3036475f6bac6dfc85dc12ad0111d4031d8899f1",
       "astra_prediction_evaluated": false,
-      "canonical_revision": "1839e48bbb22c1991b1b7ff53122a26d981fc82d",
+      "astra_prior_forecast": {
+        "256B": "Dense",
+        "512B": "PCA",
+        "confidence": "low"
+      },
+      "astra_report_commit": "e6d14ff7424ce52bf536dfdc4594f32d00cc1c4f",
+      "canonical_revision": "b82e54bd609793562a75cbf9337970a93369eab5",
       "measurements": null,
-      "model": "Nanbeige/Nanbeige4.3-3B",
+      "model": "Nanbeige/Nanbeige4.2-3B",
       "prospective_nanbeige_opened": false,
       "selector_prediction_evaluated": false,
-      "status": "PROSPECTIVE_LOCKED_AWAITING_ASTRA_CONFORMAL_PREDICTION"
+      "status": "PROSPECTIVE_READY_ASTRA_FROZEN_PENDING_EXCLUSIVE_GPU_LEASE"
     },
     "qwen35_08b_bae03": {
       "arms": {
@@ -426,6 +508,7 @@
           "trajectory_redundancy_ratio": 3.864
         }
       },
+      "astra_pareto_audit_note": "Per Astra BAE-CONFORMAL-01 \u00a73 audit: Dense point-dominates standard Hybrid in 4 of 6 cells (Stock 256, Q1 256, Q2 256, Q2 512), NOT 6/6 (Hybrid wins point TV at Stock 512 & Q1 512).",
       "model": "Qwen3.5-0.8B (stock / 30m_q1_ord / 30m_q2_ord)",
       "observed_empirical_winner_causal": "WEIGHT_TIED_LOOPED_BIBAE_AND_POSITRON",
       "observed_empirical_winner_recon": "DENSE_COUPLED_TRAJECTORY_BAE_OR_PCA",
@@ -439,7 +522,7 @@
     "prospective_nanbeige_opened": false,
     "qwen_recon_correct": true
   },
-  "receipt_sha256": "d00bc23bf9abd597812cd31f73fc2aae960daf3223537ac3f6a7b673fee92025",
+  "receipt_sha256": "be5bb53b4479234f2cde3393006e012d5c44fdf431127c92e18ff18ab4c9a8d4",
   "rotation_distinct_from_anisotropy_enforced": true,
   "schema": "bae05-wp2-cross-arch-calibration-baseline-v1"
 }

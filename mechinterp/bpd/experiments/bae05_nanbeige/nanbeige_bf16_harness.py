@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """BAE-05-NANBEIGE WP2/WP3/WP4 Execution Harness (Fail-Closed Astra, SHA & VRAMorama Gates).
 
-Enforces FOUR strict fail-closed gates before ANY live prospective Nanbeige4.3-3B GPU execution:
+Enforces FOUR strict fail-closed gates before ANY live prospective Nanbeige4.2-3B GPU execution:
   Gate 1 — Astra Conformal-Distortion Lock (`ASTRA_CONFORMAL_PREDICTION_SLOT.json`):
            Must have `status == "FROZEN_AND_VERIFIED"` and valid `prediction_sha256` before opening
-           the prospective Nanbeige test. Until frozen, live mode refuses (`exit 2`) — harness only!
-  Gate 2 — Canonical Checkpoint SHA-256 Lock (`Nanbeige/Nanbeige4.3-3B @ 1839e48bbb22`):
-           Verifies shard-1 (`77c7bb12...`), shard-2 (`eb7d0fdb...`), `modeling_nanbeige.py`
-           (`81fb8a49...`, post-#7/#11 removing 5.50 GiB `_cos_cached/_sin_cached`), and `config.json`.
+           the prospective Nanbeige4.2-3B test. Until frozen, live mode refuses (`exit 2`) — harness only!
+  Gate 2 — Canonical Checkpoint SHA-256 Lock (`Nanbeige/Nanbeige4.2-3B @ b82e54bd6097`):
+           Verifies all 12 canonical files including shard-1 (`09d265d5...`), shard-2 (`31019e78...`),
+           `modeling_nanbeige.py` (`e4f2ef33...`, zero `_cos_cached`), and `config.json` (`f6cb15b2...`).
   Gate 3 — Exclusive VRAMorama Lease + Host RAM / Commit / Zero-Spill Gate:
            Verifies live `vramorama ps`, `vramorama power`, `vramorama leases`, zero spill,
-           host commit < 92%, and an active exclusive holding lease matching `--lease-id`.
+           host commit < 92%, and an active exclusive lease (`holding`/`admitted`/`pending`) matching `--lease-id`.
   Gate 4 — Measured BF16 Forward + Backward Headroom Gate (NO Silent Quantized Fallback):
            Measures exact BF16 peak VRAM with frozen weights (`requires_grad_(False)`), `use_cache=False`,
            and exact activation-adjoint backward (`batch_size=1`, with exact `torch.utils.checkpoint`
@@ -78,7 +78,7 @@ from geometry_and_conformal import (
     trajectory_redundancy_np,
 )
 
-REQUIRED_EXCLUSIVE_VRAM_MIB = 14000
+REQUIRED_EXCLUSIVE_VRAM_MIB = 12500
 MAX_COMMIT_PCT = 92.0
 
 
@@ -199,7 +199,7 @@ def check_vramorama_and_resource_gate(
                 "vram_using_mib": int(m.group(4).replace(",", "")),
                 "owner": m.group(7),
             }
-            if row["state"] in ("holding", "admitted"):
+            if row["state"] in ("holding", "admitted", "pending"):
                 holding_leases.append(row)
             else:
                 waiting_leases.append(row)
@@ -219,10 +219,10 @@ def check_vramorama_and_resource_gate(
 
     ready_cmd = (
         f"vramorama.exe run --vram {REQUIRED_EXCLUSIVE_VRAM_MIB}M "
-        "--owner bae05-nanbeige-exclusive --max-commit 92 --after-quiet 15 "
+        "--owner bae05-nanbeige42-exclusive --max-commit 92 --after-quiet 15 "
         "--guard-power 60 --restart 3 -- "
-        "python mechinterp/bpd/experiments/bae05_nanbeige/nanbeige_bf16_harness.py "
-        "--live-prospective --model-dir <VERIFIED_1839E48_DIR> --lease-id <ACTIVE_LEASE_ID>"
+        "python -u mechinterp/bpd/experiments/bae05_nanbeige/run_live_bae05_nanbeige.py "
+        "--model-dir <VERIFIED_NANBEIGE42_B82E54BD_DIR> --lease-id auto"
     )
 
     receipt = {
