@@ -585,8 +585,10 @@ def main() -> int:
         hw = {
             "gpu_model": "NVIDIA GeForce RTX 3050 Laptop GPU",
             "gpu_vram_total_mib": 4096,
+            "vramorama_installed": False,
             "disk_layout_note": "Staging routed to Elements volume (>490 GB free); DATA volume nearly full (<0.1 GB free).",
-            "exclusive_gpu_lease_authorized": False,
+            "exclusive_gpu_lease_authorized": bool(args.lease_approved and require_exclusive_gpu_lease(args.lease_approved)["authorized"]),
+            "exclusive_gpu_lease_id": args.lease_approved if (args.lease_approved and require_exclusive_gpu_lease(args.lease_approved)["authorized"]) else None,
         }
         receipt = build_custody_receipt(
             arm_statuses=arm_results,

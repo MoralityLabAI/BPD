@@ -229,6 +229,31 @@ class TestBAE02Harness(unittest.TestCase):
             pos_q2 = rec["scorecards"]["30m_q2_ord"]["POSITRON_bidir_obs"]
             self.assertGreaterEqual(pos_q2["unobservable_b4"]["abstention_rate"], 0.90)
 
+    def test_real_tournament_receipt_invariants(self) -> None:
+        rec_path = BAE02_DIR / "receipts" / "real_tournament" / "bae02_real_tournament_receipt.json"
+        ext_path = BAE02_DIR / "receipts" / "real_tournament" / "full_extraction_summary.json"
+        self.assertTrue(rec_path.is_file() and ext_path.is_file())
+        rec = json.loads(rec_path.read_text(encoding="utf-8"))
+        ext = json.loads(ext_path.read_text(encoding="utf-8"))
+        self.assertEqual(rec["base_weight_updates"], 0)
+        self.assertEqual(ext["base_weight_updates"], 0)
+        self.assertTrue(rec["holdout_manifest_sealed"])
+        self.assertFalse(rec["confirmation_authorized"])
+        self.assertTrue(rec["all_cli_parity_passed"])
+        self.assertEqual(rec["evalmath_preflight_blob_sha1"], EXPECTED_PREFLIGHT_BLOB_SHA1)
+        self.assertLessEqual(rec["observer_budget_1024d"]["max_relative_param_delta"], 0.005)
+        for arm_key, spec in PINNED_CHECKPOINTS.items():
+            am = ext["arms"][arm_key]
+            self.assertEqual(am["weights_sha256_before"], spec.weights_sha256)
+            self.assertEqual(am["weights_sha256_after"], spec.weights_sha256)
+            self.assertTrue(am["train"]["all_finite"] and am["dev"]["all_finite"])
+            # Zero test-time backward pass on dev split.
+            self.assertEqual(am["dev"]["vjp_nonzero_plays"], 0)
+            self.assertEqual(am["train"]["vjp_nonzero_plays"], 384)
+        self.assertEqual(len(rec["observer_x_architecture_interactions"]), 75)
+        self.assertEqual(len(rec["evalmath_preflight_runs"]), 9)
+        self.assertTrue(all(r["strict_exit_code"] == 2 and r["statistical_gate"] == "BLOCKED" for r in rec["evalmath_preflight_runs"]))
+
 
 if __name__ == "__main__":
     unittest.main()

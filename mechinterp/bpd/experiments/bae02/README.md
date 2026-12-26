@@ -1,8 +1,8 @@
 # BAE-02 — 3050 Cross-Architecture Observer Tournament (CPU Qualification & Custody Package)
 
 **Branch:** `research/bae02-qwen-observer-tournament`  
-**Status:** **`CPU_QUALIFICATION_COMPLETE / AWAITING_Q1_Q2_CHECKPOINT_RECOVERY_AND_EXCLUSIVE_GPU_LEASE`**  
-**Full Tournament Executed:** `false` (`confirmation_authorized = false`, `base_weight_updates = 0`)  
+**Status:** **`REAL_3050_TOURNAMENT_COMPLETE / EXPLORATORY_DEV_ONLY / EVALMATH_PREFLIGHT_BLOCKED`**  
+**Full Tournament Executed:** `true` (`holdout_manifest_sealed = true`, `confirmation_authorized = false`, `base_weight_updates = 0`)  
 **Scope Disclaimer:** Benign, read-only interpretability evaluation only (`production_safety_claim = false`).
 
 ## Factorial Design (`3 Architectures × Matched-Budget Observers`)
@@ -29,7 +29,10 @@
 | [`fixture_extractor.py`](fixture_extractor.py) | Streamed tamper-evident `.npz` frozen activation extractor + tiny `--stock-pilot` + fail-closed `--live-full` |
 | [`run_bae02_cpu_qualification.py`](run_bae02_cpu_qualification.py) | Deterministic CPU qualification runner (`0 MiB` VRAM, ~2.6 s) |
 | [`run_bae02_tournament.py`](run_bae02_tournament.py) | Fail-closed full tournament runner (blocks with exit code `2` until all 3 hashes + lease pass) |
-| [`test_bae02.py`](test_bae02.py) | 11-test unit & contract suite |
+| [`recurrent_extract_3050.py`](recurrent_extract_3050.py) | Checkpointed-tail read-only `24v`/`44v` BF16 fixture extractor (`<= 1,554 MiB` VRAM, pre == post SHA-256 verified) |
+| [`run_bae02_real_tournament.py`](run_bae02_real_tournament.py) | RTX 3050 CUDA matched-budget observer trainer (`D=1024, r=16`, `0.22%` delta, `N_dev=64` quad-root stats, Holm-25 & Holm-75) |
+| [`receipts/real_tournament/`](receipts/real_tournament/) | `full_extraction_summary.json`, `bae02_real_tournament_receipt.json` (seed `1101`), and `bae02_3seed_stability_summary.json` (`1101/2202/3303`) |
+| [`test_bae02.py`](test_bae02.py) | 12-test unit, contract & real-receipt invariant suite |
 | [`generate_manifest.py`](generate_manifest.py) / [`SHA256SUMS.txt`](SHA256SUMS.txt) | LF, hygiene, exact `evalmath_preflight.py` blob SHA-1, and SHA-256 manifest verifier |
 
 ## Reproducibility (CPU Qualification)

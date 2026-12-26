@@ -23,6 +23,8 @@ REQUIRED_FILES = [
     "fixture_extractor.py",
     "run_bae02_cpu_qualification.py",
     "run_bae02_tournament.py",
+    "recurrent_extract_3050.py",
+    "run_bae02_real_tournament.py",
     "eval_stats.py",
     "evalmath_preflight.py",
     "mam02_frontier.py",
@@ -35,6 +37,9 @@ REQUIRED_FILES = [
     "receipts/splits/bae02_split_disjointness_witness.json",
     "receipts/cpu_qualification/bae02_cpu_qualification_receipt.json",
     "receipts/stock_pilot/stock_qwen_pilot_receipt.json",
+    "receipts/real_tournament/full_extraction_summary.json",
+    "receipts/real_tournament/bae02_real_tournament_receipt.json",
+    "receipts/real_tournament/bae02_3seed_stability_summary.json",
 ]
 
 FORBIDDEN_PATTERNS = [
