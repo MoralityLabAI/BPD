@@ -1,0 +1,731 @@
+{
+  "architecture": {
+    "alt_space_false_token_id": 10367,
+    "alt_space_true_token_id": 8078,
+    "answer_prompt_suffix": "Answer:\n",
+    "architectures": [
+      "NanbeigeForCausalLM"
+    ],
+    "bf16_weight_bytes": 8339601408,
+    "bf16_weight_gib": 7.7669,
+    "dtype": "bfloat16",
+    "false_token_id": 8457,
+    "false_token_str": "False",
+    "head_dim": 128,
+    "hidden_size": 3072,
+    "intermediate_size": 10752,
+    "model_type": "nanbeige",
+    "num_attention_heads": 48,
+    "num_hidden_layers_physical": 22,
+    "num_key_value_heads": 8,
+    "num_loops": 2,
+    "rms_norm_eps": 1e-05,
+    "rope_theta": 120000000.0,
+    "skip_loop_final_norm": false,
+    "tie_word_embeddings": false,
+    "total_logical_visits": 44,
+    "true_token_id": 5702,
+    "true_token_str": "True",
+    "use_cache_required_for_exact_eval": false,
+    "vocab_size": 166144
+  },
+  "canonical_files": {
+    "added_tokens.json": {
+      "bytes": 174,
+      "sha256": "9e3b127a27647df2c353cc1e5500826f7cdbe8bd15a458e368bba8422e9719cf"
+    },
+    "config.json": {
+      "bytes": 1063,
+      "sha256": "350d5eb349adc6b8c55d9cea729680357742bca0f272436e69d13fa6d7c5393d"
+    },
+    "configuration_nanbeige.py": {
+      "bytes": 10326,
+      "sha256": "525b87d8d24b971915c0e13d626178a719759b85c2919d3f30ec3f85273d5adb"
+    },
+    "generation_config.json": {
+      "bytes": 187,
+      "sha256": "68c690ce23efb6caae30c006ff3c1efd826297ff1df4338c04f7ac6f685d8746"
+    },
+    "model-00001-of-00002.safetensors": {
+      "bytes": 4998795368,
+      "sha256": "77c7bb12fccd97c6a8df862029a2433519b4d183222450f8f0627dcd7420fe5f"
+    },
+    "model-00002-of-00002.safetensors": {
+      "bytes": 3340829360,
+      "sha256": "eb7d0fdba95d4491c6da9473099b5143964d398a0c68510def3ac0c3027b2405"
+    },
+    "model.safetensors.index.json": {
+      "bytes": 16519,
+      "sha256": "736e328f9f487891967582308f0f3fa79e9115447dbead79e0d9342ee630486c"
+    },
+    "modeling_nanbeige.py": {
+      "bytes": 90129,
+      "sha256": "81fb8a49e9ba1f3d4f667b064338b819c20dba62cde80852be892ee938d455bd"
+    },
+    "special_tokens_map.json": {
+      "bytes": 623,
+      "sha256": "b718fce2b7a8940ffeddc1e67f3b092cc0d13ac885c63a021528786f8c4cf6c0"
+    },
+    "tokenizer.json": {
+      "bytes": 18450979,
+      "sha256": "1d858a0fc007f22af6ae18bfa1ae52d30e398aa9cd1ea06e7777176869346a3f"
+    },
+    "tokenizer.model": {
+      "bytes": 2782298,
+      "sha256": "fb41d04798b714520a9b075727b226538b7330254299062742c50ec8374bc36"
+    },
+    "tokenizer_config.json": {
+      "bytes": 11088,
+      "sha256": "e4aeed7be22ab77857e9ceb8e99b3ac5c5156660622269dd44363f8932eaa69d"
+    }
+  },
+  "canonical_hf_repo": "Nanbeige/Nanbeige4.3-3B",
+  "canonical_hf_revision": "1839e48bbb22c1991b1b7ff53122a26d981fc82d",
+  "local_checkpoint_preflight_audit_note": {
+    "finding_1_shard1_sha_mismatch": "Pre-existing local shard-1 SHA 5c247415... != canonical HF LFS SHA 77c7bb12... (shard-2 eb7d0fdb... and tokenizer.json 1d858a0f... matched).",
+    "finding_2_modeling_py_vram_savings": "Pre-existing local modeling_nanbeige.py (b680e549...) still registers unused _cos_cached/_sin_cached buffers (~5.50 GiB BF16 VRAM). Canonical HF 1839e48bbb22 modeling_nanbeige.py (81fb8a49...) removes those buffers (#7) and fixes transformers 5.x RoPE meta-init (#11).",
+    "pre_existing_local_copy_revision": "e46ac262e4e8baad8ac4c34ea96e49ab4d3a81de",
+    "remediation_policy": "Fail-closed SHA-256 verification refuses any unverified/corrupted shard or pre-#7 modeling_nanbeige.py; clean snapshot of 1839e48bbb22 is required before live GPU execution."
+  },
+  "lock_sha256": "d805b7ad1b6770de1c1d2968c2ce525cadc4ab9128f2afbee1c139af30009612",
+  "locked_intervention_sites": {
+    "functional_early_vs_late_single_sites": {
+      "description": "Because Nanbeige4.3 is P_0 R_22^2 C_0 (no dedicated prelude/coda weights), early Pass-0 (v=5) vs loop-0 exit (v=21_norm) vs late Pass-1 readout (v=43_norm) tests functional prelude/coda differentiation under shared weights.",
+      "early_pass0": {
+        "call_idx": 0,
+        "module": "model.layers[5]",
+        "visit_idx": 5
+      },
+      "late_pass1_readout": {
+        "call_idx": 1,
+        "module": "model.norm",
+        "visit_idx": 43
+      },
+      "mid_loop0_boundary": {
+        "call_idx": 0,
+        "module": "model.norm",
+        "visit_idx": 21
+      }
+    },
+    "inter_loop_rmsnorm_boundary_dissection": {
+      "description": "Explicitly separates pre-norm loop-0 exit (model.layers[21] call 0) from post-norm loop-0 exit (model.norm call 0) to isolate RMSNorm projective radial contraction + diagonal weight anisotropy from transformer-block Jacobian conformal distortion.",
+      "loop1_post_norm_site": {
+        "call_idx": 1,
+        "module": "model.norm",
+        "visit_idx": 43
+      },
+      "loop1_pre_norm_site": {
+        "call_idx": 1,
+        "module": "model.layers[21]",
+        "visit_idx": 43
+      },
+      "post_norm_site": {
+        "call_idx": 0,
+        "module": "model.norm",
+        "visit_idx": 21
+      },
+      "pre_norm_site": {
+        "call_idx": 0,
+        "module": "model.layers[21]",
+        "visit_idx": 21
+      }
+    },
+    "primary_2pass_aligned_trajectory": {
+      "blocks_per_pass": 2,
+      "d_pass": 6144,
+      "d_traj": 12288,
+      "d_unit": 3072,
+      "description": "Direct 2-pass structural counterpart to Inkling BAE-04 [B1, B2] x 3 passes: two half-stack checkpoints per loop (H1=layer 10 output, H2=layer 21 post-RMSNorm output) across both loops (loop 0 & loop 1) -> shape [N, P=2, 2*D=6144], or 4-visit view [N, 4, D=3072].",
+      "n_passes": 2,
+      "n_visits_total": 4,
+      "slots": [
+        {
+          "loop_idx": 0,
+          "name": "p0_H1_L10",
+          "phys_layer": 10,
+          "post_norm": false,
+          "slot_idx": 0,
+          "visit_idx": 10
+        },
+        {
+          "loop_idx": 0,
+          "name": "p0_H2_L21_norm",
+          "phys_layer": 21,
+          "post_norm": true,
+          "slot_idx": 1,
+          "visit_idx": 21
+        },
+        {
+          "loop_idx": 1,
+          "name": "p1_H1_L10",
+          "phys_layer": 10,
+          "post_norm": false,
+          "slot_idx": 2,
+          "visit_idx": 32
+        },
+        {
+          "loop_idx": 1,
+          "name": "p1_H2_L21_norm",
+          "phys_layer": 21,
+          "post_norm": true,
+          "slot_idx": 3,
+          "visit_idx": 43
+        }
+      ]
+    }
+  },
+  "lsa_cross_architecture_table": {
+    "basil_1b_bae01": {
+      "attention_residual_memory_blocks": 0,
+      "clocks": [
+        "diffusion_step_d (32 steps)",
+        "recurrent_visit_r (4 visits)"
+      ],
+      "coda_layers": 7,
+      "cross_pass_residual_type": "Prelude-anchored DiagonalWrite + noise init (L_F < 1)",
+      "executed_layers": 29,
+      "hidden_size": 2048,
+      "inter_loop_rmsnorm_reset": false,
+      "loop_passes": 4,
+      "lsa_schedule": "P2 R5^4 C7",
+      "physical_layers": 14,
+      "pinned_commit": "da63520fbf4af789da38ca18f725269663fd3712",
+      "prelude_layers": 2
+    },
+    "inkling_2_mini_bae04": {
+      "attention_residual_memory_blocks": 2,
+      "clocks": [
+        "recurrent_pass_p in {0,1,2} (no diffusion clock)"
+      ],
+      "coda_layers": 6,
+      "cross_pass_residual_type": "6-layer Attention-Residual cross-pass block routing ([B1, B2] history)",
+      "executed_layers": 48,
+      "hidden_size": 2304,
+      "inter_loop_rmsnorm_reset": false,
+      "loop_passes": 3,
+      "lsa_schedule": "P6 R12^3 C6 + AttnRes(6-layer blocks)",
+      "physical_layers": 24,
+      "pinned_commit": "af1bc52525befd5f9c1ffbb593944d2d3b7f1ede",
+      "prelude_layers": 6
+    },
+    "nanbeige43_3b_bae05": {
+      "attention_residual_memory_blocks": 0,
+      "clocks": [
+        "recurrent_loop_p in {0,1} x phys_layer l in {0..21} (no diffusion clock)"
+      ],
+      "coda_layers": 0,
+      "cross_pass_residual_type": "Markovian full-stack loop with mandatory InterLoopRMSNorm reset (skip_loop_final_norm=False)",
+      "executed_layers": 44,
+      "hidden_size": 3072,
+      "inter_loop_rmsnorm_reset": true,
+      "loop_passes": 2,
+      "lsa_schedule": "P0 R22^2 C0 + InterLoopRMSNorm",
+      "physical_layers": 22,
+      "pinned_commit": "HF:Nanbeige/Nanbeige4.3-3B@1839e48bbb22c1991b1b7ff53122a26d981fc82d",
+      "prelude_layers": 0
+    },
+    "qwen35_08b_bae03": {
+      "attention_residual_memory_blocks": 0,
+      "clocks": [
+        "recurrent_visit_r only (no diffusion clock)"
+      ],
+      "coda_layers": 8,
+      "cross_pass_residual_type": "Standard residual carry across nested/ordinal loop visits",
+      "executed_layers": 44,
+      "hidden_size": 1024,
+      "inter_loop_rmsnorm_reset": false,
+      "loop_passes": 4,
+      "lsa_schedule": "stock P24 vs looped Q1/Q2 (44 executed visits)",
+      "physical_layers": 24,
+      "pinned_commit": "a43a67314de04ad2c67d409cde6724f998d4907e",
+      "prelude_layers": 8
+    }
+  },
+  "schema": "bae05-wp1-checkpoint-lsa-visit-lock-v1",
+  "visit_mapping_44": [
+    {
+      "hook_invocation_index": 0,
+      "hook_module": "model.layers[0]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 0,
+      "phys_layer": 0,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 43,
+      "visit_idx": 0
+    },
+    {
+      "hook_invocation_index": 0,
+      "hook_module": "model.layers[1]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 0,
+      "phys_layer": 1,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 42,
+      "visit_idx": 1
+    },
+    {
+      "hook_invocation_index": 0,
+      "hook_module": "model.layers[2]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 0,
+      "phys_layer": 2,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 41,
+      "visit_idx": 2
+    },
+    {
+      "hook_invocation_index": 0,
+      "hook_module": "model.layers[3]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 0,
+      "phys_layer": 3,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 40,
+      "visit_idx": 3
+    },
+    {
+      "hook_invocation_index": 0,
+      "hook_module": "model.layers[4]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 0,
+      "phys_layer": 4,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 39,
+      "visit_idx": 4
+    },
+    {
+      "hook_invocation_index": 0,
+      "hook_module": "model.layers[5]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 0,
+      "phys_layer": 5,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 38,
+      "visit_idx": 5
+    },
+    {
+      "hook_invocation_index": 0,
+      "hook_module": "model.layers[6]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 0,
+      "phys_layer": 6,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 37,
+      "visit_idx": 6
+    },
+    {
+      "hook_invocation_index": 0,
+      "hook_module": "model.layers[7]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 0,
+      "phys_layer": 7,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 36,
+      "visit_idx": 7
+    },
+    {
+      "hook_invocation_index": 0,
+      "hook_module": "model.layers[8]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 0,
+      "phys_layer": 8,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 35,
+      "visit_idx": 8
+    },
+    {
+      "hook_invocation_index": 0,
+      "hook_module": "model.layers[9]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 0,
+      "phys_layer": 9,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 34,
+      "visit_idx": 9
+    },
+    {
+      "hook_invocation_index": 0,
+      "hook_module": "model.layers[10]",
+      "is_half_stack_mid": true,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 0,
+      "phys_layer": 10,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 33,
+      "visit_idx": 10
+    },
+    {
+      "hook_invocation_index": 0,
+      "hook_module": "model.layers[11]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 0,
+      "phys_layer": 11,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 32,
+      "visit_idx": 11
+    },
+    {
+      "hook_invocation_index": 0,
+      "hook_module": "model.layers[12]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 0,
+      "phys_layer": 12,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 31,
+      "visit_idx": 12
+    },
+    {
+      "hook_invocation_index": 0,
+      "hook_module": "model.layers[13]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 0,
+      "phys_layer": 13,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 30,
+      "visit_idx": 13
+    },
+    {
+      "hook_invocation_index": 0,
+      "hook_module": "model.layers[14]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 0,
+      "phys_layer": 14,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 29,
+      "visit_idx": 14
+    },
+    {
+      "hook_invocation_index": 0,
+      "hook_module": "model.layers[15]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 0,
+      "phys_layer": 15,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 28,
+      "visit_idx": 15
+    },
+    {
+      "hook_invocation_index": 0,
+      "hook_module": "model.layers[16]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 0,
+      "phys_layer": 16,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 27,
+      "visit_idx": 16
+    },
+    {
+      "hook_invocation_index": 0,
+      "hook_module": "model.layers[17]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 0,
+      "phys_layer": 17,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 26,
+      "visit_idx": 17
+    },
+    {
+      "hook_invocation_index": 0,
+      "hook_module": "model.layers[18]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 0,
+      "phys_layer": 18,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 25,
+      "visit_idx": 18
+    },
+    {
+      "hook_invocation_index": 0,
+      "hook_module": "model.layers[19]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 0,
+      "phys_layer": 19,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 24,
+      "visit_idx": 19
+    },
+    {
+      "hook_invocation_index": 0,
+      "hook_module": "model.layers[20]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 0,
+      "phys_layer": 20,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 23,
+      "visit_idx": 20
+    },
+    {
+      "hook_invocation_index": 0,
+      "hook_module": "model.layers[21]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": true,
+      "loop_idx": 0,
+      "phys_layer": 21,
+      "post_layer_inter_loop_rmsnorm": true,
+      "remaining_visits_after": 22,
+      "visit_idx": 21
+    },
+    {
+      "hook_invocation_index": 1,
+      "hook_module": "model.layers[0]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 1,
+      "phys_layer": 0,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 21,
+      "visit_idx": 22
+    },
+    {
+      "hook_invocation_index": 1,
+      "hook_module": "model.layers[1]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 1,
+      "phys_layer": 1,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 20,
+      "visit_idx": 23
+    },
+    {
+      "hook_invocation_index": 1,
+      "hook_module": "model.layers[2]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 1,
+      "phys_layer": 2,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 19,
+      "visit_idx": 24
+    },
+    {
+      "hook_invocation_index": 1,
+      "hook_module": "model.layers[3]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 1,
+      "phys_layer": 3,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 18,
+      "visit_idx": 25
+    },
+    {
+      "hook_invocation_index": 1,
+      "hook_module": "model.layers[4]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 1,
+      "phys_layer": 4,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 17,
+      "visit_idx": 26
+    },
+    {
+      "hook_invocation_index": 1,
+      "hook_module": "model.layers[5]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 1,
+      "phys_layer": 5,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 16,
+      "visit_idx": 27
+    },
+    {
+      "hook_invocation_index": 1,
+      "hook_module": "model.layers[6]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 1,
+      "phys_layer": 6,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 15,
+      "visit_idx": 28
+    },
+    {
+      "hook_invocation_index": 1,
+      "hook_module": "model.layers[7]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 1,
+      "phys_layer": 7,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 14,
+      "visit_idx": 29
+    },
+    {
+      "hook_invocation_index": 1,
+      "hook_module": "model.layers[8]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 1,
+      "phys_layer": 8,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 13,
+      "visit_idx": 30
+    },
+    {
+      "hook_invocation_index": 1,
+      "hook_module": "model.layers[9]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 1,
+      "phys_layer": 9,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 12,
+      "visit_idx": 31
+    },
+    {
+      "hook_invocation_index": 1,
+      "hook_module": "model.layers[10]",
+      "is_half_stack_mid": true,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 1,
+      "phys_layer": 10,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 11,
+      "visit_idx": 32
+    },
+    {
+      "hook_invocation_index": 1,
+      "hook_module": "model.layers[11]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 1,
+      "phys_layer": 11,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 10,
+      "visit_idx": 33
+    },
+    {
+      "hook_invocation_index": 1,
+      "hook_module": "model.layers[12]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 1,
+      "phys_layer": 12,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 9,
+      "visit_idx": 34
+    },
+    {
+      "hook_invocation_index": 1,
+      "hook_module": "model.layers[13]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 1,
+      "phys_layer": 13,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 8,
+      "visit_idx": 35
+    },
+    {
+      "hook_invocation_index": 1,
+      "hook_module": "model.layers[14]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 1,
+      "phys_layer": 14,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 7,
+      "visit_idx": 36
+    },
+    {
+      "hook_invocation_index": 1,
+      "hook_module": "model.layers[15]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 1,
+      "phys_layer": 15,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 6,
+      "visit_idx": 37
+    },
+    {
+      "hook_invocation_index": 1,
+      "hook_module": "model.layers[16]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 1,
+      "phys_layer": 16,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 5,
+      "visit_idx": 38
+    },
+    {
+      "hook_invocation_index": 1,
+      "hook_module": "model.layers[17]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 1,
+      "phys_layer": 17,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 4,
+      "visit_idx": 39
+    },
+    {
+      "hook_invocation_index": 1,
+      "hook_module": "model.layers[18]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 1,
+      "phys_layer": 18,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 3,
+      "visit_idx": 40
+    },
+    {
+      "hook_invocation_index": 1,
+      "hook_module": "model.layers[19]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 1,
+      "phys_layer": 19,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 2,
+      "visit_idx": 41
+    },
+    {
+      "hook_invocation_index": 1,
+      "hook_module": "model.layers[20]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": false,
+      "loop_idx": 1,
+      "phys_layer": 20,
+      "post_layer_inter_loop_rmsnorm": false,
+      "remaining_visits_after": 1,
+      "visit_idx": 42
+    },
+    {
+      "hook_invocation_index": 1,
+      "hook_module": "model.layers[21]",
+      "is_half_stack_mid": false,
+      "is_loop_exit_pre_norm": true,
+      "loop_idx": 1,
+      "phys_layer": 21,
+      "post_layer_inter_loop_rmsnorm": true,
+      "remaining_visits_after": 0,
+      "visit_idx": 43
+    }
+  ]
+}
