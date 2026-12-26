@@ -1,0 +1,358 @@
+{
+  "all_three_checkpoints_local": false,
+  "arm_local_statuses": {
+    "30m_q1_ord": {
+      "actual_bytes": null,
+      "actual_sha256": null,
+      "arm_key": "30m_q1_ord",
+      "checks": {
+        "file_exists": false
+      },
+      "expected_bytes": 1504827520,
+      "expected_sha256": "00f03ac87a0ed24af7caa79a7163013e87542a2302e49fd6c8e470361fbd7f3d",
+      "status": "MISSING_FILE",
+      "verified": false
+    },
+    "30m_q2_ord": {
+      "actual_bytes": null,
+      "actual_sha256": null,
+      "arm_key": "30m_q2_ord",
+      "checks": {
+        "file_exists": false
+      },
+      "expected_bytes": 1504827520,
+      "expected_sha256": "947c2e5bcf074ef5a0a90b1be88af3a2fb91375696f4535b665c6abd773c3180",
+      "status": "MISSING_FILE",
+      "verified": false
+    },
+    "stock_qwen08b": {
+      "actual_bytes": 1746942600,
+      "actual_sha256": "04b1c301231dd422b8860db31311ab2721511346a32cb1e079c4c4e5f1fe4696",
+      "arm_key": "stock_qwen08b",
+      "blocked_nearby_match": [],
+      "checks": {
+        "bytes_match": true,
+        "config_24l_hybrid_valid": true,
+        "file_exists": true,
+        "not_blocked_nearby": true,
+        "sha256_match": true
+      },
+      "expected_bytes": 1746942600,
+      "expected_sha256": "04b1c301231dd422b8860db31311ab2721511346a32cb1e079c4c4e5f1fe4696",
+      "status": "VERIFIED_EXACT_SHA256",
+      "verified": true
+    }
+  },
+  "blocked_nearby_checkpoints": [
+    {
+      "bytes": 1746942600,
+      "label": "Qwen3.5-0.8B-Base-HF",
+      "reason": "Base model hash differs from pinned Qwen/Qwen3.5-0.8B@2fc06364 (04b1c301...); never substitute.",
+      "sha256": "c2b1e5a17d9c1e27685d92ed9b382911ebb99955ecd89052d1721241adfbab6c"
+    },
+    {
+      "bytes": 1504827520,
+      "label": "100M_Q1_ord (60M cumulative positions)",
+      "reason": "Stage-2 60M checkpoint (+15% specialist lane); distinct from primary 30M Q1_ord baseline.",
+      "sha256": "8883a29dfbd05607702ab77e48a2b9adccc691cf83d7a37d0af0e6beae5073b8"
+    },
+    {
+      "bytes": 1504827520,
+      "label": "100M_Q2_ord (60M cumulative positions)",
+      "reason": "Stage-2 60M checkpoint (+15% specialist lane); distinct from primary 30M Q2_ord comparison arm.",
+      "sha256": "26cdcd9f34726353ad2c406374eb43be3f80da7b2df41cc9ed43a7eb9a078b73"
+    }
+  ],
+  "comparison_confound_matrix": {
+    "30m_q1_ord_vs_stock_qwen08b": "CONFOUNDED_ARCHITECTURE_PLUS_30M_GIMME_POST_TRAINING",
+    "30m_q2_ord_vs_30m_q1_ord": "UNCONFOUNDED_MATCHED_30M_POST_TRAINING",
+    "30m_q2_ord_vs_stock_qwen08b": "CONFOUNDED_ARCHITECTURE_PLUS_30M_GIMME_POST_TRAINING"
+  },
+  "exact_recovery_instructions": [
+    "Locate the banked Google Drive artifacts from Colab A100 Run 2 (`QWEN-GIMME-02`):",
+    "  - `MyDrive/qwen_gimme_02_artifacts/checkpoints/30M/Q1_ord_step610/{model.safetensors,checkpoint_manifest.json,config.json}`",
+    "  - `MyDrive/qwen_gimme_02_artifacts/checkpoints/30M/Q2_ord_step610/{model.safetensors,checkpoint_manifest.json,config.json}`",
+    "Copy into external staging volume (`<STAGING_E>/bae02_staging/checkpoints/{30m_q1_ord,30m_q2_ord}/`; avoid nearly-full secondary disk).",
+    "Verify exact SHA-256 via `checkpoint_gate.py --verify-staged <STAGING_DIR>` (`00f03ac8...` and `947c2e5b...`).",
+    "Wait for an authorized exclusive RTX 3050 GPU lease before running `fixture_extractor.py --live-full --lease-approved <LEASE_ID>`."
+  ],
+  "full_tournament_authorized": false,
+  "generated_at_utc": "2026-12-26T03:46:15Z",
+  "gimme_ancestry_ledger": {
+    "npu_conversion_runner": "patrickdugan/Dexys-NPU-Runners@4b1f81ff3fec003a4134c1062f938447d297428b",
+    "round1_10m_run": {
+      "checkpoints": {
+        "10M/Q0": {
+          "bytes": 1504827520,
+          "sha256": "ffdc4cc0ea845e14442947b8078b55d169e711b5882c7397c079f23981e4bd4b",
+          "steps": 305
+        },
+        "10M/Q1": {
+          "bytes": 1504827520,
+          "sha256": "d75bcd8df9bbefdbe4d50259d057a9dd2260a0ba78a83c3c884878b8b5d39a3f",
+          "steps": 305
+        },
+        "10M/Q2": {
+          "bytes": 1504827520,
+          "sha256": "0a784e2113176963c00cb026d5eae75af64f8c2449b5677df33eaa014d6a1e44",
+          "steps": 305
+        }
+      },
+      "default_drive_dir": "gdrive://MyDrive/qwen_gimme_01_tpu_artifacts",
+      "hardware": "NVIDIA A100-SXM4-80GB (cuda, adamw_bf16_kahan, xla_delta_rule=True)",
+      "naming_note": "Retained default TPU runbook folder name while executing on Colab A100.",
+      "program": "QWEN-GIMME-01",
+      "seed": 20261223,
+      "source_receipt": "MoralityLabAI/DataGoblin@af53fb3ff549e753a115a687f8c36dee51268d66:Gimme/qwen_gimme_01/receipts/colab_a100_10m/run_summary.json",
+      "wall_seconds": 21554.26
+    },
+    "round2_30m_100m_run": {
+      "checkpoints_100m": {
+        "100M/Q1_ord": {
+          "bytes": 1504827520,
+          "pos": 60004352,
+          "rel_dir": "checkpoints/100M/Q1_ord_step916",
+          "sha256": "8883a29dfbd05607702ab77e48a2b9adccc691cf83d7a37d0af0e6beae5073b8",
+          "steps": 916
+        },
+        "100M/Q2_ord": {
+          "bytes": 1504827520,
+          "pos": 60004352,
+          "rel_dir": "checkpoints/100M/Q2_ord_step916",
+          "sha256": "26cdcd9f34726353ad2c406374eb43be3f80da7b2df41cc9ed43a7eb9a078b73",
+          "steps": 916
+        }
+      },
+      "checkpoints_30m": {
+        "30M/Q1_bpd": {
+          "bytes": 1504827520,
+          "pos": 29988864,
+          "rel_dir": "checkpoints/30M/Q1_bpd_step610",
+          "sha256": "c66ecab37b85f2f067fb8c230e9d32123bb4100d673615a82fa80522759de62e",
+          "steps": 610
+        },
+        "30M/Q1_ord": {
+          "bytes": 1504827520,
+          "pos": 29988864,
+          "rel_dir": "checkpoints/30M/Q1_ord_step610",
+          "sha256": "00f03ac87a0ed24af7caa79a7163013e87542a2302e49fd6c8e470361fbd7f3d",
+          "steps": 610
+        },
+        "30M/Q1_shuf": {
+          "bytes": 1504827520,
+          "pos": 29988864,
+          "rel_dir": "checkpoints/30M/Q1_shuf_step610",
+          "sha256": "2744c6ce7e270f5aa60e182550cd59052172863aded20cb15a1d7f419f3c483f",
+          "steps": 610
+        },
+        "30M/Q2_bpd": {
+          "bytes": 1504827520,
+          "pos": 29988864,
+          "rel_dir": "checkpoints/30M/Q2_bpd_step610",
+          "sha256": "2a34617ad605fb40f8d650ffcfed67f71682a4d8fbf41d931fa05eaab42bb3ff",
+          "steps": 610
+        },
+        "30M/Q2_ord": {
+          "bytes": 1504827520,
+          "pos": 29988864,
+          "rel_dir": "checkpoints/30M/Q2_ord_step610",
+          "sha256": "947c2e5bcf074ef5a0a90b1be88af3a2fb91375696f4535b665c6abd773c3180",
+          "steps": 610
+        },
+        "30M/Q2_shuf": {
+          "bytes": 1504827520,
+          "pos": 29988864,
+          "rel_dir": "checkpoints/30M/Q2_shuf_step610",
+          "sha256": "9c0d74da21accc2c5cbbfe788678fc3cb335bcb29f422308c33ca020d457c539",
+          "steps": 610
+        }
+      },
+      "default_drive_dir": "gdrive://MyDrive/qwen_gimme_02_artifacts",
+      "hardware": "NVIDIA A100-SXM4-80GB (same held 24h Colab allocation)",
+      "program": "QWEN-GIMME-02",
+      "source_receipt": "MoralityLabAI/DataGoblin@af53fb3ff549e753a115a687f8c36dee51268d66:Gimme/qwen_gimme_02/receipts/colab_a100_r2/r2_master_summary.json",
+      "wall_hours": 2.388
+    }
+  },
+  "hardware_envelope": {
+    "disk_layout_note": "Staging routed to Elements volume (>490 GB free); DATA volume nearly full (<0.1 GB free).",
+    "exclusive_gpu_lease_authorized": false,
+    "gpu_model": "NVIDIA GeForce RTX 3050 Laptop GPU",
+    "gpu_vram_total_mib": 4096
+  },
+  "pinned_checkpoints": {
+    "30m_q1_ord": {
+      "alt_probe_visits": [
+        19,
+        27,
+        31,
+        35
+      ],
+      "arm_key": "30m_q1_ord",
+      "cumulative_positions": 29988864,
+      "d_in": 2,
+      "d_out": 2,
+      "display_name": "Gimme-0.8B 30M Q1 Flat (44v)",
+      "expected_num_tensors": 320,
+      "full_visits": 11,
+      "linear_visits": 33,
+      "lsa_word": "P4 A4^4 B4^2 M4^2 C8",
+      "num_physical_layers": 24,
+      "num_visits": 44,
+      "origin_artifact_uri": "gdrive://MyDrive/qwen_gimme_02_artifacts/checkpoints/30M/Q1_ord_step610/model.safetensors",
+      "parent_checkpoint": "Q1_step305",
+      "parent_sha256": "d75bcd8df9bbefdbe4d50259d057a9dd2260a0ba78a83c3c884878b8b5d39a3f",
+      "post_training_exposure_tag": "MATCHED_30M_GIMME_ORD_SFT",
+      "primary_probe_mode": "role_matched_a4_b4_m4_m4",
+      "primary_probe_physical_layers": [
+        7,
+        11,
+        15,
+        15
+      ],
+      "primary_probe_visits": [
+        19,
+        27,
+        31,
+        35
+      ],
+      "schedule_arm": "Q1",
+      "schedule_fingerprint": "3df0c8f88f54cd49ed9db99e0ab2e7851e95067082e245faba59152bcedf042b",
+      "source_receipt": "MoralityLabAI/DataGoblin@af53fb3ff549e753a115a687f8c36dee51268d66:Gimme/qwen_gimme_ebr_01/receipts/BANKED_COST_BASELINE.json",
+      "stage_forward_positions": 19988480,
+      "stage_supervised_tokens": 6267303,
+      "steps_completed": 610,
+      "weights_bytes": 1504827520,
+      "weights_format": "bf16_text_only_tied_safetensors",
+      "weights_sha256": "00f03ac87a0ed24af7caa79a7163013e87542a2302e49fd6c8e470361fbd7f3d"
+    },
+    "30m_q2_ord": {
+      "alt_probe_visits": [
+        19,
+        27,
+        31,
+        35
+      ],
+      "arm_key": "30m_q2_ord",
+      "cumulative_positions": 29988864,
+      "d_in": 2,
+      "d_out": 2,
+      "display_name": "Gimme-0.8B 30M Q2 Nested (44v)",
+      "expected_num_tensors": 320,
+      "full_visits": 11,
+      "linear_visits": 33,
+      "lsa_word": "P4 ((A4)^2 B4 M4)^2 C8",
+      "num_physical_layers": 24,
+      "num_visits": 44,
+      "origin_artifact_uri": "gdrive://MyDrive/qwen_gimme_02_artifacts/checkpoints/30M/Q2_ord_step610/model.safetensors",
+      "parent_checkpoint": "Q2_step305",
+      "parent_sha256": "0a784e2113176963c00cb026d5eae75af64f8c2449b5677df33eaa014d6a1e44",
+      "post_training_exposure_tag": "MATCHED_30M_GIMME_ORD_SFT",
+      "primary_probe_mode": "role_matched_a4_b4_m4_m4",
+      "primary_probe_physical_layers": [
+        7,
+        11,
+        15,
+        15
+      ],
+      "primary_probe_visits": [
+        11,
+        15,
+        19,
+        35
+      ],
+      "schedule_arm": "Q2",
+      "schedule_fingerprint": "2d5b9a5cc3b89a973f445eec510cb29691ed0302c905f06ae2bc3b960d2b3029",
+      "source_receipt": "MoralityLabAI/DataGoblin@af53fb3ff549e753a115a687f8c36dee51268d66:Gimme/qwen_gimme_ebr_01/receipts/PARENT_VERIFICATION_RECEIPT.json",
+      "stage_forward_positions": 19988480,
+      "stage_supervised_tokens": 6267303,
+      "steps_completed": 610,
+      "weights_bytes": 1504827520,
+      "weights_format": "bf16_text_only_tied_safetensors",
+      "weights_sha256": "947c2e5bcf074ef5a0a90b1be88af3a2fb91375696f4535b665c6abd773c3180"
+    },
+    "stock_qwen08b": {
+      "alt_probe_visits": [
+        20,
+        21,
+        22,
+        23
+      ],
+      "arm_key": "stock_qwen08b",
+      "cumulative_positions": 0,
+      "d_in": 1,
+      "d_out": 1,
+      "display_name": "Stock Qwen3.5-0.8B (24v)",
+      "expected_num_tensors": null,
+      "full_visits": 6,
+      "linear_visits": 18,
+      "lsa_word": "P4 A4 B4 M4 C8",
+      "num_physical_layers": 24,
+      "num_visits": 24,
+      "origin_artifact_uri": "https://huggingface.co/Qwen/Qwen3.5-0.8B/resolve/2fc06364715b967f1860aea9cf38778875588b17/model.safetensors-00001-of-00001.safetensors",
+      "parent_checkpoint": null,
+      "parent_sha256": null,
+      "post_training_exposure_tag": "STOCK_ZERO_GIMME_SFT",
+      "primary_probe_mode": "adjacent_layers_m4",
+      "primary_probe_physical_layers": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "primary_probe_visits": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "schedule_arm": "Q0",
+      "schedule_fingerprint": "ff1fe12cb698fb8321a6f36f15006826fd0788547dd2686c9cffc5e75f6f1a62",
+      "source_receipt": "hf:Qwen/Qwen3.5-0.8B@2fc06364715b967f1860aea9cf38778875588b17",
+      "stage_forward_positions": 0,
+      "stage_supervised_tokens": 0,
+      "steps_completed": 0,
+      "weights_bytes": 1746942600,
+      "weights_format": "bf16_multimodal_safetensors",
+      "weights_sha256": "04b1c301231dd422b8860db31311ab2721511346a32cb1e079c4c4e5f1fe4696"
+    }
+  },
+  "pinned_references": {
+    "blc23_commit": "3fea310d01490f039dc803e709331f0e533ef703",
+    "blc24_commit": "b7d6575c9ca51e274801e99a639528968342cb45",
+    "datagoblin_gimme_commit": "af53fb3ff549e753a115a687f8c36dee51268d66",
+    "evalmath_mam02_pr149_commit": "dc5a0d28b731c2d25cfff02d5b08ec0062767577",
+    "evalmath_preflight_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150",
+    "lsa_typed_calculus_commit": "47c7b70d253388e5331cae42bef77bf92ffc7e34",
+    "nietzsche_key_atlas_commit": "d48c5360d06aa4918cc0512cb1929973fbf70de4",
+    "positron01_commit": "889e4cb63f0bf2c4e7b4dcf7e986e7730e6a453b",
+    "positron02_pin_note": "Brief cited be90b2fb10050a9a1693ae4078c36dee51268d66 (GitHub 404); live PR #446 head verified via gh api is be90b2fb10050a9a1693ae4078c79274c176976d.",
+    "positron02_pr446_commit_verified": "be90b2fb10050a9a1693ae4078c79274c176976d",
+    "sae_objective_ref": "transformer-circuits.pub/2024/scaling-monosemanticity",
+    "stock_qwen35_08b": "Qwen/Qwen3.5-0.8B@2fc06364715b967f1860aea9cf38778875588b17"
+  },
+  "recovery_search_summary": {
+    "drivefs_installed": false,
+    "github_releases_on_datagoblin": 0,
+    "hf_token_present": false,
+    "local_drives_checked": [
+      "C:",
+      "D:",
+      "E:"
+    ],
+    "private_or_unauthorized_hf_endpoints": [
+      "AlephFunk/qwen-gimme-02-data-v1 (HTTP 401)",
+      "AlephFunk/qwen-gimme-01 (HTTP 401)",
+      "AlephFunk/qwen-gimme-02 (HTTP 401)"
+    ],
+    "public_hf_datasets_found": [
+      "AlephFunk/qwen-gimme-01-data-v1"
+    ],
+    "public_hf_models_found": false,
+    "q1_30m_found_locally": false,
+    "q2_30m_found_locally": false,
+    "rclone_or_gsutil_installed": false,
+    "stock_08b_found_locally": true
+  },
+  "schema_version": "bae02.checkpoint_custody_and_pins.v1"
+}
