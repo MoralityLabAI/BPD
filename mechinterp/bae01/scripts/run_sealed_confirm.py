@@ -137,7 +137,7 @@ def main() -> None:
     local_ckpt_dir = Path(
         os.environ.get(
             "BAE01_LOCAL_CACHE",
-            r"D:\bae01_pilot_models" if Path(r"D:\\").exists() else r"C:\Users\patri\.cache\bae01_pilot_models",
+            str(Path.home() / ".cache" / "bae01_pilot_models"),
         )
     )
 

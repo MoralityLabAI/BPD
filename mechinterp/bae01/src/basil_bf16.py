@@ -13,6 +13,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import os
 import sys
 import time
 import types
@@ -27,9 +28,22 @@ from safetensors.torch import load_file
 
 
 DEFAULT_BF16_DIR = Path(
-    r"D:\hf_cache\hub\models--Rhine-AI--basil-1b\snapshots\4a6f256d268118832c62fa6e27aa2df9c3d3bd75"
+    os.environ.get(
+        "BASIL_BF16_DIR",
+        str(
+            Path(os.environ.get("HF_HUB_CACHE", Path.home() / ".cache" / "huggingface" / "hub"))
+            / "models--Rhine-AI--basil-1b"
+            / "snapshots"
+            / "4a6f256d268118832c62fa6e27aa2df9c3d3bd75"
+        ),
+    )
 )
-DEFAULT_BASIL_UPSTREAM = Path(r"C:\Users\patri\.gemini\antigravity\scratch\basil-upstream\src")
+DEFAULT_BASIL_UPSTREAM = Path(
+    os.environ.get(
+        "BASIL_UPSTREAM_SRC",
+        str(Path.home() / ".gemini" / "antigravity" / "scratch" / "basil-upstream" / "src"),
+    )
+)
 EXPECTED_BF16_SAFETENSORS_SHA256 = "6de4d8a5f77c4c9dcd3ea210d21dc51c39626ec64b863f559763ff7ec31f0b92"
 
 
