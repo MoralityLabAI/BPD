@@ -183,7 +183,11 @@ class SphericalObserver(nn.Module):
         u0 = F.normalize(h0, dim=-1, eps=1e-8)
         u1 = F.normalize(h1, dim=-1, eps=1e-8)
         uc = F.normalize(u_ctx, dim=-1, eps=1e-8)
-        sph_rad = extract_spherical_and_radial_scalars(batch["H_visits"])
+        sph_rad = (
+            batch["sph_rad_precomputed"]
+            if "sph_rad_precomputed" in batch
+            else extract_spherical_and_radial_scalars(batch["H_visits"])
+        )
         x = torch.cat([u0, u1, u1 - u0, uc, sph_rad, batch["terminal_conf4"]], dim=-1)
         z = F.silu(self.ln1(self.fc1(x)))
         z = F.silu(self.fc2(z))

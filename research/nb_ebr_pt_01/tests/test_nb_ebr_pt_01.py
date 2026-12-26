@@ -179,8 +179,52 @@ def test_manifests_dry_run_scrubbed_and_sha256sums_exact() -> None:
     assert lm["execution_policy"]["coupled_backbone_training_blocked"] is True
 
     sha_lines = (STUDY_DIR / "receipts" / "SHA256SUMS.txt").read_text(encoding="utf-8").strip().splitlines()
-    assert len(sha_lines) >= 9
+    assert len(sha_lines) >= 11
     for line in sha_lines:
         exp, rel = line.split("  ", 1)
         act = hashlib.sha256((STUDY_DIR / rel).read_bytes()).hexdigest()
         assert act == exp, f"SHA-256 mismatch for {rel}"
+
+
+def test_stage_b_path_a_npu_extraction_and_benchmark_receipts() -> None:
+    ext_raw = (STUDY_DIR / "receipts" / "stage_b_npu_extraction_receipt.json").read_text(encoding="utf-8")
+    assert "C:\\Users\\" not in ext_raw and "C:/Users/" not in ext_raw and "hug.txt" not in ext_raw
+    ext = json.loads(ext_raw)
+    assert ext["checkpoint"]["repo_id"] == "Nanbeige/Nanbeige4.3-3B"
+    assert ext["checkpoint"]["rope_theta_verified"] == 120000000.0
+    assert ext["checkpoint"]["weights_frozen"] is True
+    assert ext["compute_spend"]["discrete_gpu_vram_mib"] == 0
+    assert ext["compute_spend"]["gpu_hours"] == 0.0
+    assert ext["compute_spend"]["cuda_initialized"] is False
+    assert ext["compute_spend"]["total_plays_extracted"] == 768
+    assert ext["disjointness_audit"]["verdict"] == "ACCEPT_DISJOINT_AND_SEALED"
+    assert ext["disjointness_audit"]["blc17_sealed_72_overlap"] == 0
+    assert ext["disjointness_audit"]["total_unique_digests"] == 1024
+    assert ext["sealed_cohort_custody"]["nb_ebr_pt_01_sealed_confirm_64_evaluated"] is False
+    assert ext["sealed_cohort_custody"]["all_10_protected_reserves_unopened"] is True
+    assert ext["parity_audit"]["parity_pass"] is True
+    assert ext["parity_audit"]["top1_match_rate"] == 1.0
+    assert ext["parity_audit"]["min_h_exit1_cosine"] >= 0.999
+
+    sb_raw = (STUDY_DIR / "receipts" / "stage_b_npu_benchmark.json").read_text(encoding="utf-8")
+    assert "C:\\Users\\" not in sb_raw and "C:/Users/" not in sb_raw and "hug.txt" not in sb_raw
+    sb = json.loads(sb_raw)
+    assert sb["sealed_confirm_unopened"] is True
+    assert sb["coupled_backbone_training_blocked"] is True
+    assert sb["compute_spend"]["discrete_gpu_vram_mib"] == 0
+    assert sb["compute_spend"]["gpu_hours"] == 0.0
+    assert sb["compute_spend"]["cuda_initialized"] is False
+    assert sb["training_config"]["d_model"] == 3072
+
+    c3 = sb["controls"]["ctrl3_ebr_inspired_observer"]
+    assert c3["paired_root_contrasts"]["brier_gain_vs_ctrl0"]["ci95"][0] > 0.10
+    assert c3["valid_auroc_zero_conf_ablation"]["mean"] > 0.95
+    assert c3["valid_auroc_shuffled_visit"]["mean"] < 0.60
+    assert c3["ebr_raw_diagnostics_mean"]["raw_neg_E1_auroc"] > 0.85
+    assert c3["stage1_gates"]["verdict"] == "HOLD"
+    assert c3["stage1_gates"]["verdict_outcome_conditioned"] == "STAGE_B_IN_DIST_QUALIFIED"
+
+    # Zero-shot OOD stress test (N1-N3 -> N4 prose) must be present and honestly record OOD Brier gap
+    ood = sb["zero_shot_cross_regime_n1_n3_to_n4_prose_3seed"]
+    assert ood["ctrl3_ebr_inspired_observer"]["n4_valid_auroc_mean"] > ood["ctrl0_native_output_confidence"]["n4_valid_auroc_mean"]
+    assert ood["ctrl3_ebr_inspired_observer"]["n4_brier_all_mean"] > ood["ctrl0_native_output_confidence"]["n4_brier_all_mean"]

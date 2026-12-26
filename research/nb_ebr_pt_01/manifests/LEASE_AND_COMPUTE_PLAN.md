@@ -1,6 +1,6 @@
 # `NB-EBR-PT-01` — VRAMorama Lease Estimate & Zero-Spill Compute Plan
 
-> **Authorization Status:** `PRE_COMPUTE_SPECIFICATION_ONLY` — `0` GPU hours, `0 MiB` VRAM, and `\$0.00` paid compute committed in this package. All Stage-B commands below require explicit human authorization before launch.
+> **Authorization Status:** `STAGE_B_PATH_A_EXECUTED_ZERO_GPU_SPENT` — Stage-B Path A (**Phase 1A XDNA2 NPU extraction + Phase 2 CPU observer training**) executed cleanly under human authorization at **`0` GPU hours, `0 MiB` discrete GPU VRAM (`cuda_initialized = false`), and `0.00 USD` paid compute** (`1,597.6 s` NPU extraction for `768` plays + `614.7 s` CPU 3-seed `d=3072` training & 3-seed zero-shot OOD stress audit; `211.74 MB` feature cache published to Hugging Face). **Phase 1B (BF16 GPU)**, **Phase 2 GPU**, and **Phase 3 (Coupled/Unfrozen)** remain **UNAUTHORIZED / BLOCKED**.
 
 ## 1. Live Host Contention Snapshot (`vramorama 0.16.1`, `2026-12-25 23:33 UTC+8`)
 

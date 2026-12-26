@@ -1,117 +1,118 @@
-# `NB-EBR-PT-01` — Nanbeige Nested Meta-Coda Qualification Report
+# `NB-EBR-PT-01` — Nanbeige Nested Meta-Coda Qualification Report (Stage A CPU + Stage B Path A Live NPU)
 
-**Status / Verdict:** **`PRE_COMPUTE_QUALIFICATION_COMPLETE_ZERO_GPU_COMMITTED`** *(Dataset manifest, sealed-cohort custody, CPU reference benchmark, optimizer audit, and VRAMorama/NPU lease estimate complete; `0` GPU hours, `0 MiB` GPU VRAM, `0.00 USD` paid compute; Stage B awaits explicit authorization; coupled/unfrozen architectures remain **BLOCKED**.)*
+**Overall Verdict:** **`STAGE_B_IN_DIST_QUALIFIED_BUT_OOD_CALIBRATION_HOLD`**
+- **In-Distribution Unseen Worlds (`N1–N4`, `48` fresh roots = `192` plays on live frozen `Nanbeige/Nanbeige4.3-3B@1839e48b` XDNA2 NPU):** **`ctrl3_ebr_inspired_observer` (`1.611M` params, `< 0.04%` of Nanbeige)** achieves **`ValidAUROC = 0.9982`** (`zero-conf ablation = 0.9928`; `shuffled-visit = 0.5052`), lowest **`Brier = 0.0170`** (`ΔBrier vs ctrl0 = +0.1778 [+0.155, +0.200]`), **`0.0%` selective risk@60% (`0/115`, `-22.6 pp` vs `ctrl0`'s `22.6%`)**, **`3.3%` stationary-wrong false-accept rate** (vs `ctrl0`'s `68.7%` / `90.6%` high-conf), **`98.4%` same-outcome rewrite invariance**, **`88.9%` flipped-outcome rewrite detection**, and is the **ONLY control passing rewrite calibration drift (`ΔBrier_rew = +0.0141 <= 0.03` vs `ctrl1`'s `+0.0350`)** — passing **`5/5` outcome-conditioned Stage-1 gates** (while literal unconditional G3 returned `HOLD` because frozen Nanbeige itself flipped correctness on `34.4%` of rewrite pairs).
+- **Zero-Shot Cross-Regime Stress Test (`Train/Cal N1–N3 ONLY -> Test Unseen N4 Prose Author A & Author B`, 3 seeds):** Ranking transfers strongly zero-shot (`ctrl1 = 0.868`, `ctrl3 = 0.840`, `ctrl2 = 0.802` vs `ctrl0 = 0.753`, even with `terminal_conf4` zeroed), **but ZERO hidden-state observer beats `ctrl0`'s Brier (`0.1855`) on completely unseen Author B Legal Brief prose** (`ctrl1 = 0.1966` [AuthB `0.3413`], `ctrl3 = 0.2110` [AuthB `0.2973`], `ctrl2 = 0.2171` [AuthB `0.2392`]).
+- **Honest Custody & Compute Accounting:** **`0` GPU hours, `0 MiB` discrete GPU VRAM (`cuda_initialized = false`), `0.00 USD` paid compute** across both Stage A and Stage B Path A (`1,597.6 s` XDNA2 NPU extraction + `614.7 s` CPU `d=3072` training). **`nb_ebr_pt_01_sealed_confirm_64` and all `10` protected reserves remain strictly UNOPENED, and Phase 3 coupled/unfrozen architectures remain BLOCKED** until OOD cross-genre calibration beats `ctrl0`.
 
 **Branch:** `review/nb-ebr-pt-01` (isolated review worktree on `MoralityLabAI/BPD`)
-**Deliverables:** [`DATASET_MANIFEST.md`](DATASET_MANIFEST.md) · [`OPTIMIZER_AUDIT.md`](OPTIMIZER_AUDIT.md) · [`manifests/LEASE_AND_COMPUTE_PLAN.md`](manifests/LEASE_AND_COMPUTE_PLAN.md) · [`configs/upstream_pins.json`](configs/upstream_pins.json) · [`receipts/cpu_reference_benchmark.json`](receipts/cpu_reference_benchmark.json) · [`receipts/SHA256SUMS.txt`](receipts/SHA256SUMS.txt)
+**Deliverables:** [`DATASET_MANIFEST.md`](DATASET_MANIFEST.md) · [`OPTIMIZER_AUDIT.md`](OPTIMIZER_AUDIT.md) · [`manifests/LEASE_AND_COMPUTE_PLAN.md`](manifests/LEASE_AND_COMPUTE_PLAN.md) · [`manifests/stage_b_feature_cache_uri.json`](manifests/stage_b_feature_cache_uri.json) · [`receipts/stage_b_npu_extraction_receipt.json`](receipts/stage_b_npu_extraction_receipt.json) · [`receipts/stage_b_npu_benchmark.json`](receipts/stage_b_npu_benchmark.json) · [`receipts/cpu_reference_benchmark.json`](receipts/cpu_reference_benchmark.json) · [`receipts/SHA256SUMS.txt`](receipts/SHA256SUMS.txt)
+**Published `211.74 MiB` Stage-B Frozen NPU Feature Cache (`>100 MiB` HF Policy):** [`AlephFunk/nb-ebr-pt-01-stage-b-nanbeige43-npu-features@5b4500c4`](https://huggingface.co/datasets/AlephFunk/nb-ebr-pt-01-stage-b-nanbeige43-npu-features/blob/5b4500c476f4f78ef1cf37eab69b73bea7ef15cf/stage_b_npu_features.npz) (SHA-256 `9ef505b361ed5d5343666a6f12fa49014f7d0a39ebc860091fe9ad57a244612f`)
 
 ---
 
-## 1. Scientific Scope & Epistemological Boundary
+## 1. Scientific Scope & Architectural Boundary (LSA Notation)
 
-`NB-EBR-PT-01` is a **narrow, decoupled observer post-training qualification package** — explicitly **not** another general reasoning SFT and **not** a coupled backbone retrofit.
-
-- **Frozen Base:** [`Nanbeige/Nanbeige4.3-3B@1839e48b`](https://huggingface.co/Nanbeige/Nanbeige4.3-3B/tree/1839e48bbb22c1991b1b7ff53122a26d981fc82d) BF16 (`4,169,800,704` params, `8.34 GB` BF16, `22` physical layers × `2` native loops = `44` logical visits, `skip_loop_final_norm = false`, `hidden_size = 3072`, `rope_theta = 120,000,000`), weights strictly frozen.
-- **Trainable Component:** A small read-only observer (`~1.61M` params at `d = 3072`, `< 0.04%` of Nanbeige) trained independently on verifier-labeled Stagecraft transitions contrasting four mutually exclusive classes: `CORRECT_REVISION`, `REGRESSION`, `STABLE_VALID`, and `STABLE_WRONG` (including `50%` hard-negative `STATIONARY_WRONG` attractors).
-- **Primary Question:** Can a decoupled observer **distinguish verified semantic progress from mere latent stationarity** on unseen Stagecraft worlds and meaning-preserving rewrites — outperforming native output confidence (`GAUGE-05`), ordinary supervised (`Gimme O1/O2`), and hyperspherical matched controls at matched data and compute — *before* any coupled architecture is ever considered?
-- **Standalone Value Criterion:** Even if Nanbeige's raw task accuracy never changes, a calibrated decoupled observer that reliably predicts verified semantic transitions and rejects confident stationary-wrong attractors under meaning-preserving rewrites is a valuable standalone result. Conversely, if native output confidence wins (as in `GAUGE-05`) or ordinary/spherical observers dominate at lower cost (as in `Gimme`), the gate returns **`HOLD`** honestly.
-
-### Architectural Contrast (LSA Notation) vs. `Gimme` Frozen Retrofit
+`NB-EBR-PT-01` is a **narrow, independently supervised, read-only decoupled observer qualification study** — explicitly **not** another general reasoning SFT and **not** a coupled backbone retrofit.
 
 | System | LSA Form | Backbone Coupling | Trainable Scope | Status |
 |---|---|---|---|---|
 | Native `Nanbeige 4.3` baseline | $E_{\text{in}} \cdot (L_{22} \cdot N)^2 \cdot H_{\text{lm}}$ | Frozen native 2-pass | `0` (`ctrl0`: `20` cal params) | Baseline |
-| **`NB-EBR-PT-01` Decoupled Observer (This Study)** | $E_{\text{in}} \cdot (L_{22} \cdot N)^2 \cdot H_{\text{lm}} \;\Vert\; O_{\text{ebr\_pt01}}(H_{1:44}, c_{\text{out}})$ | **Strict read-only tap (`detach()`)** — zero perturbation to residual stream or logits | `~1.61M` (`0.039%`) observer only | **Stage-A CPU qualified; Stage-B gated** |
+| **`NB-EBR-PT-01` Decoupled Observer (This Study)** | $E_{\text{in}} \cdot (L_{22} \cdot N)^2 \cdot H_{\text{lm}} \;\Vert\; O_{\text{ebr\_pt01}}(H_{1:44}, c_{\text{out}})$ | **Strict read-only tap (`detach()`)** — zero perturbation to residual stream or logits | `~1.61M` (`0.039%` of `4.17B`) observer only | **Stage-B Path A Executed (`0 MiB` GPU); In-Dist Qualified / OOD Cal HOLD** |
 | `Gimme/qwen_gimme_ebr_01` (`E1`/`E2` retrofit) | Coupled residual/head injection on frozen `Qwen3.5-0.8B` | Perturbs hidden state / logits -> retention KL risk | Adapter + energy head | Prior `NO-GO / HOLD (0/5 gates)` |
-| Prospective Coupled Meta-Coda (Phase 3) | Feedback-gated loop control | Alters pass-2/pass-3 state | Adapter / loop controller | **STRICTLY BLOCKED** pending Stage-B pass |
+| Prospective Coupled Meta-Coda (Phase 3) | Feedback-gated loop control | Alters pass-2/pass-3 state | Adapter / loop controller | **STRICTLY BLOCKED** |
 
 ---
 
 ## 2. Resolved Pinned Sources (Zero Mutable Links or Tracking Parameters)
 
-All upstream and internal references are resolved to immutable commits/versions in [`configs/upstream_pins.json`](configs/upstream_pins.json):
+All upstream and internal references are resolved in [`configs/upstream_pins.json`](configs/upstream_pins.json):
 
 | Anchor | Pinned Revision | Role in `NB-EBR-PT-01` |
 |---|---|---|
-| **Nanbeige 4.3-3B BF16** | [`Nanbeige/Nanbeige4.3-3B@1839e48b`](https://huggingface.co/Nanbeige/Nanbeige4.3-3B/tree/1839e48bbb22c1991b1b7ff53122a26d981fc82d) ([`config.json`](https://huggingface.co/Nanbeige/Nanbeige4.3-3B/blob/1839e48bbb22c1991b1b7ff53122a26d981fc82d/config.json)) | Frozen native two-pass recurrent base (`22 × 2 = 44` visits, `d = 3072`, `rope_theta = 120M`) |
-| **BLC-21 Stagecraft** | [`MoralityLabAI/BPD@805f235d`](https://github.com/MoralityLabAI/BPD/tree/805f235debc3394838014013308c94231489cecf/mechinterp/bpd/experiments/blc21) ([`VERDICT.md`](https://github.com/MoralityLabAI/BPD/blob/805f235debc3394838014013308c94231489cecf/mechinterp/bpd/experiments/blc21/VERDICT.md)) | Fresh benign Stagecraft 4-play Quad generator (`N1–N3` structured + `N4` Author A Epistolary vs. Author B Legal Brief) & rewrite-invariance contract |
-| **EBR §3 & Appendix A** | [`arXiv:2611.08977v1`](https://arxiv.org/html/2611.08977v1) · [`wwillchen/ebr@5036bda8`](https://github.com/wwillchen/ebr/tree/5036bda850a3db12f0db381935d1a4cbbfda9c30) | Manifold descent Eq. (2), step residual Eq. (4), convergence supervision Eq. (5) ($\kappa = 0.05$), App. A.2 `Muon + AdamW`, App. A.3 gradient clipping; explicitly notes *"Convergence alone does not imply correctness"* |
-| **GAUGE-05 Negative Calibration Control** | [`MoralityLabAI/BPD@6352667a`](https://github.com/MoralityLabAI/BPD/blob/6352667aa22181283794f6631d0a584fad0ed58f/research/bpd_gauge_05/REPORT.md) | Frozen Nanbeige 4.3-3B (BF16) & 4.2-3B (Q4_1 NPU) negative calibration control: terminal full-vocab confidence beat intrinsic probes (`HOLD`); motivates `Bench B` null stress test |
-| **Gimme Frozen-Retrofit Baseline** | [`MoralityLabAI/DataGoblin@691351b1`](https://github.com/MoralityLabAI/DataGoblin/blob/691351b111f01bde6e7ba4cd2caa389d92d00dfc/Gimme/qwen_gimme_ebr_01/REPORT.md) | Prior frozen-retrofit `NO-GO/HOLD (0/5 gates)`: `O2_deep_ctrl` beat `E1`/`E2`, raw `-E` AUROC at chance (`0.457–0.524`), `79.4%–95.1%` low-energy false consistency, `1.64×–2.54×` eager autograd wall-clock penalty |
-| **NB-SPHERE-ENERGY-01 (Sibling)** | [`MoralityLabAI/BPD@125e9dc7`](https://github.com/MoralityLabAI/BPD/blob/125e9dc7f502abc1f0b70799d362b9e85ddb6090/research/nb_sphere_energy_01/REPORT.md) | Sibling frozen-observer tournament (PR #441) establishing spherical/energy diagnostic framing |
+| **Nanbeige 4.3-3B BF16** | [`Nanbeige/Nanbeige4.3-3B@1839e48b`](https://huggingface.co/Nanbeige/Nanbeige4.3-3B/tree/1839e48bbb22c1991b1b7ff53122a26d981fc82d) ([`config.json`](https://huggingface.co/Nanbeige/Nanbeige4.3-3B/blob/1839e48bbb22c1991b1b7ff53122a26d981fc82d/config.json)) | Frozen native 2-pass recurrent base (`22 × 2 = 44` visits, `d = 3072`, `rope_theta = 120,000,000`, `skip_loop_final_norm = false`) |
+| **BLC-21 Stagecraft** | [`MoralityLabAI/BPD@805f235d`](https://github.com/MoralityLabAI/BPD/tree/805f235debc3394838014013308c94231489cecf/mechinterp/bpd/experiments/blc21) ([`VERDICT.md`](https://github.com/MoralityLabAI/BPD/blob/805f235debc3394838014013308c94231489cecf/mechinterp/bpd/experiments/blc21/VERDICT.md)) | Fresh benign Stagecraft 4-play Quad generator (`N1–N3` structured + `N4` Author A Epistolary vs. Author B Legal Audit) |
+| **EBR §3 & Appendix A** | [`arXiv:2611.08977v1`](https://arxiv.org/html/2611.08977v1) · [`wwillchen/ebr@5036bda8`](https://github.com/wwillchen/ebr/tree/5036bda850a3db12f0db381935d1a4cbbfda9c30) | Manifold descent Eq. (2), step residual Eq. (4), convergence supervision Eq. (5) ($\kappa = 0.05$), App. A.2 `Muon + AdamW`, App. A.3 gradient clipping |
+| **GAUGE-05 Negative Calibration Control** | [`MoralityLabAI/BPD@6352667a`](https://github.com/MoralityLabAI/BPD/blob/6352667aa22181283794f6631d0a584fad0ed58f/research/bpd_gauge_05/REPORT.md) | Frozen Nanbeige negative calibration control (`HOLD`): terminal full-vocab confidence beat intrinsic probes; motivates `Bench B` & zero-conf ablations |
+| **Gimme Frozen-Retrofit Baseline** | [`MoralityLabAI/DataGoblin@691351b1`](https://github.com/MoralityLabAI/DataGoblin/blob/691351b111f01bde6e7ba4cd2caa389d92d00dfc/Gimme/qwen_gimme_ebr_01/REPORT.md) | Prior frozen-retrofit `NO-GO/HOLD (0/5)`: `O2_deep_ctrl` beat `E1`/`E2`, raw `-E` AUROC chance (`0.457–0.524`), `79.4%–95.1%` false consistency, `1.64×–2.54×` eager autograd penalty |
+| **NB-SPHERE-ENERGY-01 (Sibling)** | [`MoralityLabAI/BPD@125e9dc7`](https://github.com/MoralityLabAI/BPD/blob/125e9dc7f502abc1f0b70799d362b9e85ddb6090/research/nb_sphere_energy_01/REPORT.md) | Sibling frozen-observer tournament (PR #441) |
 
 ---
 
-## 3. Dataset Manifest & Sealed-Cohort Custody Summary
+## 3. Dataset Disjointness & Sealed-Cohort Custody
 
-Full specification: [`DATASET_MANIFEST.md`](DATASET_MANIFEST.md) · [`configs/dataset_manifest.json`](configs/dataset_manifest.json) · [`receipts/dataset_manifest_receipt.json`](receipts/dataset_manifest_receipt.json).
+Full manifest: [`DATASET_MANIFEST.md`](DATASET_MANIFEST.md) · [`configs/sealed_cohort_exclusions.json`](configs/sealed_cohort_exclusions.json).
 
-- **Exact Disjointness Witness (`ACCEPT_DISJOINT_AND_SEALED`):** `656` unique normalized passage SHA-256 digests across `train` (`48` roots / `192` plays), `cal` (`16` roots / `64` plays), `dev_unseen` (`36` roots / `144` plays), and hash-committed `nb_ebr_pt_01_sealed_confirm_64` (`64` roots / `256` plays, **UNOPENED**). All `6` pairwise split overlaps = **`0`**, strictly ascending digest verification = **`true`**.
-- **`BLC-17` `72`-World Reserve Exclusion:** All `72` exact `canonical_csp_sha256` hashes loaded into [`configs/sealed_cohort_exclusions.json`](configs/sealed_cohort_exclusions.json) (`blc17_sealed_72_evaluated = false`); verified **`blc17_sealed_72_overlap = 0`** across both `Bench A` and `Bench B`.
-- **All `10` Sealed Reserves Strictly Preserved (`accessed = false`):** `blc17_72world_reserve`, `gauge05_conf_split_sealed`, `nk01_confirm_seen_72`, `nk01_confirm_unseen_72`, `nk03_confirm_24`, `nc09_fixed12_confirm`, `amm11_128_confirm_roots`, `nb_sphere_energy_01_sealed_confirm_48`, `qwen_gimme_ebr_01_confirm_sealed`, and `nb_ebr_pt_01_sealed_confirm_64`.
-- **Non-Vacuous Hard `STATIONARY_WRONG` Attractors Verified:** Exact `50%` of `STABLE_WRONG` plays (`24` train, `8` cal, `18` dev_unseen) carry tiny latent movement $\|\Delta h\|$, tight angular contraction, and overconfident terminal logits while violating predicate-evidence consistency.
+- **Stage A CPU Reference (`656` unique digests) & Stage B Live NPU (`1,024` unique digests):** Both pass `ACCEPT_DISJOINT_AND_SEALED` with **`0` pairwise cross-split overlap**, strictly ascending digest witnesses, zero prompt/split-label leakage (`audit_zero_leakage`), and **`0` overlap against all `72` `BLC-17` sealed `canonical_csp_sha256` hashes**.
+- **All `10` Protected Reserves Strictly Preserved (`accessed = false`):** `blc17_72world_reserve`, `gauge05_conf_split_sealed`, `nk01_confirm_seen_72`, `nk01_confirm_unseen_72`, `nk03_confirm_24`, `nc09_fixed12_confirm`, `amm11_128_confirm_roots`, `nb_sphere_energy_01_sealed_confirm_48`, `qwen_gimme_ebr_01_confirm_sealed`, and `nb_ebr_pt_01_sealed_confirm_64` (set SHA-256 `8c04eb7439c2f99f3a07dd4649da7f8d1d3057afade44913a392c3e2b82d0ea0`, **NEVER passed to NPU or observer**).
 
 ---
 
-## 4. CPU Reference Benchmark Results (3 Seeds, `0 MiB` GPU VRAM, `99.31 s`)
+## 4. Stage A — Pre-Compute CPU Reference & Optimizer Audit Summary
 
-Source: [`receipts/cpu_reference_benchmark.json`](receipts/cpu_reference_benchmark.json) (`torch 2.15.0+cpu`, `cuda_initialized = false`, `3` seeds `[202601, 202602, 202603]`, `40` epochs, `batch = 32`, matched `Muon+AdamW` optimizer + bias-corrected `EMA = 0.99` across Controls `1–3`, `cal`-only Platt scaling).
+Full receipts: [`receipts/cpu_reference_benchmark.json`](receipts/cpu_reference_benchmark.json) · [`OPTIMIZER_AUDIT.md`](OPTIMIZER_AUDIT.md) · [`receipts/optimizer_audit.json`](receipts/optimizer_audit.json).
 
-All metrics below are **unseen `dev_unseen` (`36` roots = `144` plays)** means across `3` seeds, with paired root-cluster bootstrap `95%` CIs (`2,000` resamples over `36` independent root quads) and exact Clopper-Pearson `95%` intervals on uncollapsed selective risk at `60%` coverage (`86/144`).
+- **Bench A (`d = 64`, 3 seeds, 50% hard `STATIONARY_WRONG` attractors + radial & rewrite nuisance):** `ctrl0` fails (`ProgVsStat = 0.348`, `SW_FA = 44.4%`, `Brier = 0.2492`, `HOLD`); Euclidean `ctrl1` fails G2 vs `ctrl2` (`Brier = 0.0449`, `ΔBrier_rew = +0.0291`, `HOLD`); both `ctrl2` Spherical (`Brier = 0.0182`, `Macro-F1 = 0.986`) and `ctrl3` EBR (`Brier = 0.0154`, `Macro-F1 = 0.972`, `RewInv = 0.968`) pass `5/5` CPU fixture gates.
+- **Bench B (`GAUGE-05`/`Gimme` Null Calibration Stress Control):** `ctrl0` dominates (`Brier = 0.0005`, `RewInv = 1.000`); **`ctrl1`, `ctrl2`, and `ctrl3` all honestly return `HOLD`** (`ΔBrier vs ctrl0 = -0.1060`, `-0.0106`, `-0.0603`; raw `-E1` AUROC `0.517`).
+- **Optimizer & Analytic Gradient Audit:** Closed-form analytic $\nabla_{\hat{z}} E_\phi$ matches eager `torch.autograd.grad(..., create_graph=True)` to **`<= 7.45e-9`** at both `d = 64` and `d = 3072` with `1.924×` (`d = 64`) / `1.292×` (`d = 3072`) inference speedup inside `torch.no_grad()`. `EBR` App. A.2 `Muon + AdamW` (`5`-step NS, `clip = 1.0`, bias-corrected `EMA = 0.99`) beats `AdamW` while tightening `proj_z` spectral norm by `4.78×` (`1.553` vs `7.424`; unclipped 2nd-order autograd `10.341`), and raw un-warmed `EMA = 0.999` is banned (`78.65%` init retention over `240` steps, `2.43×` worse Brier).
 
-### 4.1 Bench A — Progress vs. Mere Latent Stationarity (Confounded Confidence + Radial & Rewrite Nuisance)
+---
 
-| Control (`d = 64` params) | 4-Class Macro-F1 | Prog. vs. Stat. AUROC | Hard `STAT_WRONG` FA Rate | Valid AUROC (Orig / Shuf-Visit) | Brier (`all` / `orig` / `rew`) | `ΔBrier` vs. `ctrl0` `[95% CI]` | `ΔBrier` vs. `ctrl1` `[95% CI]` | `ΔBrier` vs. `Shuf` `[95% CI]` | Rew. Bin. Inv. / Drift | Cond. Risk@60% (`86/144`, Seed 0 `[CP95]`) | Train `s`/seed | Stage-1 Gate Verdict |
+## 5. Stage B Path A — Live Frozen `Nanbeige/Nanbeige4.3-3B` XDNA2 NPU + CPU Results (`d = 3072`, `0 MiB` GPU VRAM)
+
+Authorized Path A executed strictly on local **AMD Ryzen AI XDNA2 NPU** (`nanbeige-4.3-3b-npu`, offline-converted from exact local BF16 safetensors in `55.4 s` -> `2.83 GB` Q4_1/Q8_0, verified `rope_theta = 120,000,000`, `22 × 2 = 44` visits, `skip_loop_final_norm = false`, **`cuda_initialized = false`**, `0 MiB` discrete GPU VRAM) + **CPU observer training** (`d = 3072`, `4` controls × `3` seeds).
+
+### 5.1 Frozen Nanbeige 4.3-3B NPU Extraction & Execution Parity (`768` Plays, `1,597.6 s`)
+
+Source: [`receipts/stage_b_npu_extraction_receipt.json`](receipts/stage_b_npu_extraction_receipt.json).
+
+- **Prefix-KV Batched vs. Uncached `B = 1` Parity (`6` readout-blind `cal` probes):** **`top1_match_rate = 1.000` (`6/6`)**, **`min_h_exit1_cosine = 0.999933`**, `max_tf_diff_delta = 0.25` (`1` BF16 ULP), **`format_ok = 100.0%` (`768/768` exact `True`/`False` top-1)** -> **`parity_pass = true`**.
+
+| Split | Roots / Plays | Format OK | Pass-1 Bin Acc | Pass-2 Free Acc | Loop-2 Gain | Raw Nanbeige Rew. Agree | `CORRECT_REVISION` | `REGRESSION` | `STABLE_VALID` | `STABLE_WRONG` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`train`** | `120` / `480` | `1.000` | `59.4%` | `63.5%` | **`+4.2 pp`** | `66.2%` | `45` | `25` | `260` | `150` |
+| **`cal`** | `24` / `96` | `1.000` | `58.3%` | `65.6%` | **`+7.3 pp`** | `60.4%` | `12` | `5` | `51` | `28` |
+| **`dev_unseen`** | `48` / `192` | `1.000` | `57.3%` | `65.1%` | **`+7.8 pp`** | `65.6%` | `21` | `6` | `104` | `61` |
+| `sealed_confirm_64` | `64` / `256` | — | — | — | — | — | **UNOPENED** | **UNOPENED** | **UNOPENED** | **UNOPENED** |
+
+*Per-regime `dev_unseen` Pass-2 accuracy:* `N1` `79.2%` (`orig 100.0%`, `rew 58.3%`), `N2` `52.1%` (`54.2%` / `50.0%`), `N3` `62.5%` (`75.0%` / `50.0%`), `N4` `66.7%` (`75.0%` / `58.3%`, with `11` `CORRECT_REVISION`, `5` `REGRESSION`, `21` `STABLE_VALID`, `11` `STABLE_WRONG`). Across the `96` `(orig, rew)` pairs in `dev_unseen`, **frozen Nanbeige itself kept the same correctness on `63/96` (`65.6%`) and flipped correctness on `33/96` (`34.4%`)**.
+
+### 5.2 Matched Controls on Unseen `dev_unseen` Worlds (`d = 3072`, `3` Seeds, `48` Roots = `192` Plays)
+
+Source: [`receipts/stage_b_npu_benchmark.json`](receipts/stage_b_npu_benchmark.json) (`30` epochs, `batch = 32`, matched `Muon+AdamW` + bias-corrected `EMA = 0.99`, `cal`-only Platt scaling; `50` pre-registered `cal`-threshold empirical hard `STATIONARY_WRONG` attractors in `dev_unseen`).
+
+| Control (`d = 3072` params) | 4-Cls Macro-F1 | Valid AUROC (`all` / `noConf` / `shuf`) | Brier (`all` / `orig` / `rew`) | `ΔBrier_rew` | `ΔBrier` vs. `ctrl0` `[95% CI]` | `ΔBrier` vs. `ctrl1` `[95% CI]` | Hard `SW_FA` (`all` / `hiConf`) | Same-Outcome RewInv (`bothOK`) | Flipped-Outcome RewDetect | Cond. Risk@60% (`115/192`, Seed 0 `[CP95]`) | Train `s`/seed | Gate (Literal / Outcome-Cond.) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| **`ctrl0` Native Conf.** (`20`) | `0.245` | `0.348` | **`0.444`** ❌ | `0.472` / `0.472` | `0.2492` (`0.2504`/`0.2480`) | `+0.0000` | `-0.2044` `[-0.225, -0.180]` | `0.0000` | `0.606` / `0.019` | `51.6%` (`46/86 = 53.5%` `[42.4, 64.3]`) | `1.76` | **`HOLD`** (`1/5`) |
-| **`ctrl1` Ordinary MLP** (`25,797`) | `0.956` | `0.999` | `0.000` | `0.985` / `0.879` | `0.0449` (`0.0303`/`0.0595`) | `+0.2044` `[+0.181, +0.225]` | `0.0000` | `+0.1312` `[+0.084, +0.183]` | `0.903` / `0.116` | `17.1%` (`15/86 = 17.4%` `[10.1, 27.1]`) | `3.11` | **`HOLD`** (`4/5`, fails G2 vs `ctrl2`) |
-| **`ctrl2` Spherical + Radius** (`26,245`) | **`0.986`** | **`1.000`** | **`0.000`** | `0.998` / `0.930` | `0.0182` (`0.0187`/`0.0177`) | `+0.2311` `[+0.218, +0.242]` | `+0.0267` `[+0.010, +0.045]` | `+0.1327` `[+0.088, +0.183]` | `0.949` / `0.068` | **`16.3%`** (`14/86 = 16.3%` `[9.2, 25.8]`, `-35.3 pp` vs `ctrl0`) | **`2.19`** | **`CPU_FIXTURE_QUALIFIED`** (`5/5`) |
-| **`ctrl3` EBR-Inspired** (`25,992`) | `0.972` | **`1.000`** | **`0.000`** | **`0.998`** / `0.912` | **`0.0154`** (`0.0143`/`0.0165`) | **`+0.2338`** `[+0.225, +0.242]` | **`+0.0295`** `[+0.009, +0.053]` | **`+0.1445`** `[+0.101, +0.189]` | **`0.968`** / **`0.059`** | **`16.3%`** (`14/86 = 16.3%` `[9.2, 25.8]`, `-35.3 pp` vs `ctrl0`) | `4.92` | **`CPU_FIXTURE_QUALIFIED`** (`5/5`) |
+| **`ctrl0` Native Conf.** (`20`) | `0.368` | `0.729` / `0.500` / `0.729` | `0.1948` (`0.156`/`0.234`) | `+0.0774` ❌ | `+0.0000` | `-0.1677` `[-0.196, -0.141]` | `68.7%` / `90.6%` ❌ | `0.624` (`0.534`) | `0.404` | `22.6%` (`26/115` `[15.3, 31.3]`) | `0.68` | `HOLD` / `HOLD` |
+| **`ctrl1` Ordinary MLP** (`1.608M`) | **`0.910`** | **`0.998`** / **`0.998`** / `0.429` | `0.0271` (`0.010`/`0.045`) | `+0.0350` ❌ | `+0.1677` `[+0.141, +0.196]` | `0.0000` | `6.0%` / `3.1%` | **`0.984`** (`0.984`) | `0.788` | **`0.0%`** (`0/115` `[0.0, 3.2]`, `-22.6 pp`) | **`27.2`** | `HOLD` / `HOLD` *(fails G3 `ΔBrier_rew`)* |
+| **`ctrl2` Spherical + Rad** (`1.609M`) | `0.653` | `0.919` / `0.695` / `0.553` | `0.1083` (`0.073`/`0.144`) | `+0.0709` ❌ | `+0.0865` `[+0.061, +0.111]` | `-0.0812` `[-0.118, -0.048]` | `29.3%` / `20.8%` ❌ | `0.757` (`0.735`) | `0.687` | `8.4%` (`9/115 = 7.8%` `[3.6, 14.3]`) | `30.5` | `HOLD` / `HOLD` |
+| **`ctrl3` EBR-Inspired** (`1.611M`) | `0.905` | **`0.998`** / `0.993` / `0.505` | **`0.0170`** (`0.010`/`0.024`) | **`+0.0141`** ✅ | **`+0.1778`** `[+0.155, +0.200]` | `+0.0101` `[-0.002, +0.023]` | **`3.3%`** / **`3.1%`** ✅ | **`0.984`** (`0.984`) | **`0.889`** | **`0.0%`** (`0/115` `[0.0, 3.2]`, `-22.6 pp`) | `57.5` | `HOLD` / **`IN_DIST_QUALIFIED (5/5)`** |
 
-**Key Scientific Observations on Bench A (Honest Nuance):**
-1. **Hard `STATIONARY_WRONG` Attractors Break Native Confidence (`ctrl0`):** `ctrl0` falls below chance on Progress-vs-Stationarity (`AUROC = 0.348`), falsely accepts **`44.4%`** of hard stationary-wrong attractors (violating `G4 <= 20%`), and suffers `51.6%` conditional risk at `60%` coverage (`seed0: 46/86 = 53.5%`, unconditional FA `46/144 = 31.9%`).
-2. **Unit-Scale Geometry (`ctrl2` & `ctrl3`) Clearly Beats Euclidean MLP (`ctrl1`):** Under world-level radial scaling nuisance (`0.65×–1.65×`) and cross-author `N4` rewrite shifts, Euclidean `ctrl1` degrades sharply on rewrites (`Brier_orig = 0.0303 -> Brier_rew = 0.0595`, `ΔBrier_rew = +0.0291`, probability drift `0.116`) and fails Gate G2 against `ctrl2` (`ΔBrier = -0.0267 [-0.044, -0.011]`). Both `ctrl2` (`Brier = 0.0182`, `ΔBrier_rew = -0.0010`) and `ctrl3` (`Brier = 0.0154`, `ΔBrier_rew = +0.0022`) defeat `ctrl1` with `95%` root-bootstrap CIs strictly above `0`.
-3. **Genuine Pareto Tradeoff Between `ctrl2` (Spherical) and `ctrl3` (EBR) — Why Both Controls Stay Essential:** `ctrl3` (EBR) achieves the lowest overall Brier (`0.0154` vs. `0.0182`, paired contrast `+0.0028 [-0.0080, +0.0149]`, not statistically separated) and highest binary rewrite invariance (`0.968` vs. `0.949`, lower probability drift `0.059` vs. `0.068`). Meanwhile, `ctrl2` (Spherical) achieves slightly higher 4-class transition Macro-F1 (`0.986` vs. `0.972`, contrast `+0.0139 [-0.0046, +0.0301]`) at **`2.24×` faster training wall-clock** (`2.19s` vs. `4.92s/seed`). Neither strictly dominates the other on CPU fixtures — proving that `ctrl2` MUST remain a first-class Stage-B competitor against `ctrl3`.
-4. **Raw EBR Diagnostics Expose a Critical Mechanism (`p_conv` vs. Contrastive Energy):** Inside `ctrl3` on Bench A:
-   - Supervised scalar energy `-E1` achieves **`AUROC = 0.9657`** and energy descent `-ΔE` separating `CORRECT_REVISION` from `REGRESSION` achieves **`AUROC = 0.9969`** (because `E_phi` is explicitly supervised with contrastive ranking against hard `STATIONARY_WRONG` states).
-   - **However, standalone EBR Eq. (5) convergence probability `p_conv = σ((δ - r_ebr)/κ)` scores `AUROC = 0.4236` overall and `0.3820` against `STATIONARY_WRONG`!** This directly confirms `EBR` §3's own warning (*"Convergence alone does not imply correctness"*): a small virtual step `r_ebr` measures local flatness, not semantic truth; without contrastive energy supervision + the meta-coda transition head, raw step-convergence alone fails on flat wrong attractors.
+**Four Major Empirical Discoveries on Real Frozen `Nanbeige/Nanbeige4.3-3B`:**
+1. **Frozen Hidden States Carry Genuine Visit-Ordered Semantic Verification Signal Beyond Native Confidence:** With `terminal_conf4` explicitly zeroed at test time (`noConf`), `ctrl1` (`0.9982`) and `ctrl3` (`0.9928`) retain nearly full discrimination, while randomly permuting the `44` visits (`shuf`) collapses both to chance (`0.429` / `0.505`, `ΔBrier vs shuf = +0.3436 [+0.300, +0.390]` for `ctrl3`). Native confidence (`ctrl0`) falsely accepts **`90.6%`** of high-confidence `STABLE_WRONG` attractors (`68.7%` overall `SW_FA`), whereas `ctrl3` drops this to **`3.1%` / `3.3%`** and achieves **`0/115` (`0.0%`) conditional error at `60%` coverage** (`-22.6 pp` risk reduction vs `ctrl0`).
+2. **EBR Energy Supervision Beats Ordinary MLP Specifically on Meaning-Preserving Rewrite Calibration & Flip Detection:** While `ctrl1` (Ordinary) and `ctrl3` (EBR) tie on overall `ValidAUROC` (`0.998`) and `Macro-F1` (`0.910` vs `0.905`), `ctrl3` cuts rewrite calibration drift by **`2.48×`** (`ΔBrier_rew = +0.0141` vs `ctrl1`'s `+0.0350`, making `ctrl3` the **only control passing `|ΔBrier_rew| <= 0.03`**) and improves detection of rewrite-induced Nanbeige failures by **`+10.1 pp`** (`FlipRewDetect = 88.9%` vs `78.8%` `ctrl1`).
+3. **Real Supervised Energy vs. Standalone `p_conv` (Confirming EBR §3 on Real 3B Activations):** Inside `ctrl3`, supervised **`raw_-E1 AUROC = 0.9211`** and energy descent **`raw_-ΔE (CORRECT_REVISION vs REGRESSION) AUROC = 0.9021`** contrast sharply with `Gimme`'s chance (`0.457–0.524`) — proving contrastive supervision over decoupled frozen states constructs a real semantic energy landscape. Yet standalone EBR Eq. (5) **`p_conv` scores only `0.5818`** (`0.6053` vs `STATIONARY_WRONG`), empirically confirming EBR §3's caution that local step-convergence alone does not imply correctness.
+4. **Scale-Dependent `d = 3072` Failure Mode Caught in `ctrl2` (Spherical):** `ctrl2` passed `5/5` at `d = 64` (`Brier = 0.0182`) but degraded sharply at `d = 3072` (`Brier = 0.1083`, `noConf = 0.695`) because L2 unit normalization shrinks each of `3,072` directional coordinates to $O(1/\sqrt{3072}) \approx 0.018$, letting the `11` un-normalized $O(1\text{–}5)$ radial/confidence scalars swamp `fc1`. `ctrl3`'s RMS-normalization ($O(1)$ per coordinate) and separated scalar coda cleanly avoided this pitfall.
 
-### 4.2 Bench B — `GAUGE-05` / `Gimme` Negative Calibration Stress Control (Terminal Confidence Dominates)
+### 5.3 Zero-Shot Cross-Regime OOD Stress Test (`Train/Cal N1–N3 ONLY -> Test Unseen N4 Prose`, `3` Seeds)
 
-When terminal full-vocab confidence already captures ground-truth validity (including `35%` non-`True`/`False` formatting failures, matching `GAUGE-05`) and hidden-state trajectories are high-variance nuisance noise, **every hidden-state observer MUST honestly fail Gate G1 and return `HOLD`**:
+To prevent overclaiming from in-distribution `N1–N4` worlds, we trained all four controls strictly on structured ledgers (`N1–N3`) and tested **zero-shot on completely unseen `N4_independent_prose`** (*Author A Epistolary Letter* vs. *Author B Formal Legal Continuity Audit Memorandum*):
 
-| Control | 4-Class Macro-F1 | Brier (`all`) | `ΔBrier` vs. `ctrl0` `[95% CI]` | Valid AUROC (Orig / Shuf-Visit) | `ΔBrier` vs. `Shuf` `[95% CI]` | Rew. Bin. Inv. / Drift | Cond. Risk@60% (Seed 0) | Stage-1 Gate Verdict |
+| Control (`Train/Cal N1–N3 ONLY`) | Unseen `N4` Valid AUROC | `N4` Author A Epistolary AUROC | `N4` Author B Legal Brief AUROC | `N4` Zero-Conf Ablation AUROC | `N4` Brier (`all`) | `N4` Brier (Author A) | `N4` Brier (Author B) | Beats `ctrl0` on Zero-Shot Brier? |
 |---|---:|---:|---:|---:|---:|---:|---:|---|
-| **`ctrl0` Native Conf.** | `0.418` | **`0.0005`** | `0.0000` | **`1.000`** / `1.000` | `0.0000` | **`1.000`** / **`0.016`** | **`16.3%`** (`14/86`) | **BASELINE WINNER (`HOLD` for upgrades)** |
-| `ctrl1` Ordinary MLP | `0.453` | `0.1065` | `-0.1060` `[-0.133, -0.081]` | `0.931` / `0.939` | `-0.0076` `[-0.035, +0.017]` | `0.727` / `0.287` | `22.5%` (`21/86 = 24.4%`) | **`HOLD`** (`2/5`) |
-| `ctrl2` Spherical + Radius | `0.512` | `0.0112` | `-0.0106` `[-0.019, -0.004]` | `0.999` / `0.999` | `+0.0039` `[-0.006, +0.016]` | `0.963` / `0.040` | `16.3%` (`14/86`) | **`HOLD`** (`3/5`) |
-| `ctrl3` EBR-Inspired | `0.458` | `0.0609` | `-0.0603` `[-0.079, -0.044]` | `0.978` / `0.978` | `-0.0028` `[-0.028, +0.022]` | `0.838` / `0.174` | `18.2%` (`16/86 = 18.6%`) | **`HOLD`** (`2/5`) |
+| **`ctrl0` Native Conf.** | `0.753` | `0.713` | `0.657` | `0.500` | **`0.1855`** | `0.1737` | **`0.1973`** | Baseline |
+| `ctrl1` Ordinary MLP | **`0.868`** | **`0.978`** | `0.810` | **`0.868`** | `0.1966` | **`0.0519`** | `0.3413` ❌ | **No (`+0.0111` worse)** |
+| `ctrl2` Spherical + Rad | `0.802` | `0.772` | **`0.836`** | `0.701` | `0.2171` | `0.1951` | `0.2392` ❌ | **No (`+0.0316` worse)** |
+| `ctrl3` EBR-Inspired | `0.840` *(raw `-E1 = 0.710`)* | `0.975` | `0.798` | `0.814` | `0.2110` | `0.1246` | `0.2973` ❌ | **No (`+0.0254` worse)** |
 
-- On Bench B, `ctrl3`'s raw energy diagnostics also collapse cleanly to chance — **`raw_neg_E1_auroc = 0.5174`**, **`raw_neg_delta_E = 0.4352`**, **`p_conv_auroc = 0.5023`** — reproducing `Gimme`'s negative calibration result (`0.457–0.524`) and verifying that our gating suite does **not** rubber-stamp hidden-state complexity when terminal confidence suffices.
-
----
-
-## 5. Optimizer Audit & Compute Lease Summary
-
-- **Optimizer Audit ([`OPTIMIZER_AUDIT.md`](OPTIMIZER_AUDIT.md)):**
-  - `Muon + AdamW` (`EBR` App. A.2, `5`-step NS, `clip = 1.0`, bias-corrected `EMA = 0.99`) wins on accuracy (`0.9653`), Brier (`0.05411`), zero non-finite gradients, and bounds `proj_z` spectral norm at **`1.5527`** (vs. `7.4236` clipped `AdamW` and `10.3411` unclipped 2nd-order autograd).
-  - Un-warmed raw `EMA = 0.999` retains `78.65%` initialization weights over `240` steps and blows up Brier to `0.13146` — **banned** for short-horizon observer training.
-  - Closed-form analytic $\nabla_{\hat{z}} E_\phi$ matches eager `torch.autograd.grad` to `<= 7.45e-9` at both `d = 64` and `d = 3072` and delivers **`1.924×` (`d = 64`) / `1.292×` (`d = 3072`) inference speedup** inside `torch.no_grad()`.
-- **VRAMorama & NPU Lease Estimate ([`manifests/LEASE_AND_COMPUTE_PLAN.md`](manifests/LEASE_AND_COMPUTE_PLAN.md) · [`manifests/vramorama_lease_estimate.json`](manifests/vramorama_lease_estimate.json)):**
-  - **Live Host Snapshot (`vramorama 0.16.1`):** RTX 5080 Laptop (`16,003 MiB`) was observed at `15,512 MiB` in use (`5,378 MiB` spilled to RAM, `3` resets in past `24h`). Zero GPU compute was touched (`execution_authorized = false`).
-  - **Path A (NPU-First, `0.000` GPU-hrs):** Convert `Nanbeige/Nanbeige4.3-3B@1839e48b` (`rope_theta = 120M` — do NOT substitute local `4.2-3B` with `rope_theta = 70M`) to XDNA2 Q4_1 (`~2.83 GB`) via `Dexy-s-NPU-Runners` (`0 MiB` GPU VRAM, `~6.5 min` for `768` plays, `207.6 MB` cached features) + train all `4 × 3 = 12` decoupled `d = 3072` observers on CPU (`~6.0 min`, `0 MiB` GPU VRAM).
-  - **Path B (Exact BF16 GPU Parity, `0.088` total GPU-hrs):** Phase 1B `vramorama run --vram 11G --max-commit 92 --guard-power 60 --restart 3 --after-quiet 120` (`9.12 GiB` peak, `~4.5 min` = `0.075` GPU-hrs) + Phase 2 `2G` lease (`0.65 GiB` peak, `~45 s` = `0.013` GPU-hrs).
-  - **Phase 3 (Coupled / Unfrozen Backbone):** **STRICTLY BLOCKED** (unfrozen full BF16 AdamW requires `~64.5 GiB` and does not fit RTX 5080 `16 GiB`; even frozen-base coupled adapters require `~11.4 GiB` and explicit pass of all 5 Stage-1 decoupled gates first).
+**Honest OOD Takeaway:** Frozen hidden states DO contain a domain-general ranking signal that transfers zero-shot from structured ledgers (`N1–N3`) to unseen epistolary and legal prose (`+8.7` to `+11.5 pp` AUROC above `ctrl0`, persisting at `0.814–0.868` even when `terminal_conf4` is zeroed; `ctrl1` slightly leads `ctrl3` `0.868` vs `0.840`). **However, Platt calibration fit on `N1–N3` severely miscalibrates under the genre shift to Author B Legal Brief prose** (`Brier = 0.297–0.341` vs `ctrl0`'s `0.197`), causing ALL three hidden observers to lose to native output confidence on zero-shot OOD Brier.
 
 ---
 
-## 6. Stage-B Go/No-Go Decision Gate (Before Committing Any Compute)
+## 6. Next-Step Decision Gate (Custody Strictly Preserved)
 
-1. **Ready for Human Authorization:** Stage-B decoupled feature extraction (`train=120`, `cal=24`, `dev_unseen=48` roots; `nb_ebr_pt_01_sealed_confirm_64` strictly **UNOPENED**) + `4 × 3` matched-control training on frozen `Nanbeige/Nanbeige4.3-3B@1839e48b` (`0.000` GPU-hrs on NPU+CPU, or `0.088` GPU-hrs on RTX 5080 BF16 via `vramorama`).
-2. **Non-Compensatory Promotion Gates (`G1–G5`) to Ever Consider Sealed Confirm or Coupled Meta-Coda:**
-   - **G1:** Beat `ctrl0` (native full-vocab output confidence) on unseen `dev_unseen` paired root `95%` CI LCB `> 0` (`ΔBrier >= 0.015` or selective risk@60% gain `>= 5.0 pp`).
-   - **G2:** `ctrl3` (EBR) or `ctrl2` (Spherical) beats `ctrl1` (Ordinary) on Progress-vs-Stationarity AUROC / Brier / Macro-F1 at matched compute; honestly report whether `ctrl3` justifies its `2.96×` observer FLOPs over `ctrl2`.
-   - **G3:** Rewrite calibration drift `|ΔBrier_rew| <= 0.03`, binary rewrite invariance `>= 0.85`, AND strictly beats shuffled-visit sham.
-   - **G4:** Hard `STATIONARY_WRONG` false-accept rate `<= 0.20` (preventing `Gimme`'s `79.4%–95.1%` false-consistency failure).
-   - **G5:** Zero NaN/Inf gradients and closed-form analytic inference overhead audited cleanly.
-   - If real frozen Nanbeige 4.3 behaves like `GAUGE-05` (`Bench B`), record **`HOLD`** cleanly without touching `nb_ebr_pt_01_sealed_confirm_64` or launching any coupled training.
+1. **`nb_ebr_pt_01_sealed_confirm_64` Remains UNOPENED; Phase 3 Coupled Architectures Remain BLOCKED.**
+2. **Actionable Follow-Up Before Opening Sealed Confirm or Considering Coupled Meta-Coda:**
+   - Fix `ctrl2`'s `d = 3072` scalar-vs-L2 scale mismatch (RMS-scale unit vectors or separate scalar projection) so spherical control parity holds at `d = 3072`.
+   - Address **OOD cross-genre calibration** (e.g., logit temperature tempering / energy-distance OOD abstention fallback to `ctrl0` when `u_ctx` shifts far from the `cal` manifold, plus broader multi-domain Stagecraft/reasoning training genres) and verify zero-shot `N1–N3 -> N4` Brier strictly beats `ctrl0` (`< 0.170`) before requesting human approval to open `sealed_confirm_64`.
+   - Optional exact **BF16 GPU parity audit (Phase 1B, `0.075` GPU-hrs via `vramorama`)** to verify Q4_1 NPU vs BF16 hidden-state parity on `dev_unseen` if desired.

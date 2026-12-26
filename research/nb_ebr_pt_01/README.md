@@ -6,17 +6,24 @@ Rather than another general reasoning SFT or a premature coupled latent retrofit
 
 ## Deliverables Index
 
-- **Final Qualification Report:** [`REPORT.md`](REPORT.md)
+- **Final Qualification & Stage-B Report:** [`REPORT.md`](REPORT.md)
 - **Dataset Manifest & Seal Custody (`72` `BLC-17` hashes excluded):** [`DATASET_MANIFEST.md`](DATASET_MANIFEST.md) · [`configs/dataset_manifest.json`](configs/dataset_manifest.json) · [`configs/sealed_cohort_exclusions.json`](configs/sealed_cohort_exclusions.json)
 - **Optimizer Audit (`EBR` App. A.2 Muon+AdamW, Bias-Corrected EMA, Closed-Form $\nabla_z E$):** [`OPTIMIZER_AUDIT.md`](OPTIMIZER_AUDIT.md) · [`receipts/optimizer_audit.json`](receipts/optimizer_audit.json)
-- **VRAMorama Lease Estimate & NPU Plan (`0` GPU compute committed):** [`manifests/LEASE_AND_COMPUTE_PLAN.md`](manifests/LEASE_AND_COMPUTE_PLAN.md) · [`manifests/vramorama_lease_estimate.json`](manifests/vramorama_lease_estimate.json)
+- **VRAMorama Lease Estimate & NPU Plan (`0` GPU compute committed; Path A NPU+CPU executed at `0 MiB` GPU VRAM):** [`manifests/LEASE_AND_COMPUTE_PLAN.md`](manifests/LEASE_AND_COMPUTE_PLAN.md) · [`manifests/vramorama_lease_estimate.json`](manifests/vramorama_lease_estimate.json) · [`manifests/stage_b_feature_cache_uri.json`](manifests/stage_b_feature_cache_uri.json)
 - **Pinned Sources & Matched Controls Configs:** [`configs/upstream_pins.json`](configs/upstream_pins.json) · [`configs/matched_controls_spec.json`](configs/matched_controls_spec.json)
-- **CPU Reference Source & Tests:** [`src/`](src/) · [`tests/test_nb_ebr_pt_01.py`](tests/test_nb_ebr_pt_01.py)
-- **Replayable Receipts & Integrity Checksums:** [`receipts/cpu_reference_benchmark.json`](receipts/cpu_reference_benchmark.json) · [`receipts/SHA256SUMS.txt`](receipts/SHA256SUMS.txt)
+- **CPU Reference, Stage-B NPU/CPU Source & Tests:** [`src/`](src/) · [`tests/test_nb_ebr_pt_01.py`](tests/test_nb_ebr_pt_01.py)
+- **Replayable Receipts & Integrity Checksums:** [`receipts/cpu_reference_benchmark.json`](receipts/cpu_reference_benchmark.json) · [`receipts/stage_b_npu_extraction_receipt.json`](receipts/stage_b_npu_extraction_receipt.json) · [`receipts/stage_b_npu_benchmark.json`](receipts/stage_b_npu_benchmark.json) · [`receipts/SHA256SUMS.txt`](receipts/SHA256SUMS.txt)
 
-## Quick Replay (CPU Only, `0 MiB` GPU VRAM, `0` Paid Compute)
+## Quick Replay (`0 MiB` GPU VRAM, `0` Paid Compute)
 
 ```bash
+# Stage A: CPU reference qualification + optimizer audit
 python research/nb_ebr_pt_01/src/cpu_reference_trainer.py
+
+# Stage B Path A: Live frozen Nanbeige 4.3-3B XDNA2 NPU extraction + d=3072 CPU observer training
+python research/nb_ebr_pt_01/src/stage_b_extract_npu.py --batch-size 16
+python research/nb_ebr_pt_01/src/stage_b_train_observers.py --epochs 30 --batch-size 32 --threads 4
+
+# Verify all receipts, pins, seals, parity, and SHA-256 checksums
 pytest -v research/nb_ebr_pt_01/tests/test_nb_ebr_pt_01.py
 ```
