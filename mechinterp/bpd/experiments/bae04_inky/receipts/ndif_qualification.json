@@ -1,0 +1,217 @@
+{
+  "schema": "bae04-inky-ndif-qualification-v1",
+  "recorded_at_utc": "2026-12-26T14:25:55.927991+00:00",
+  "model_id": "thinkingmachines/inkling-2-mini",
+  "local_versions": {
+    "nnsight": "0.8.4",
+    "transformers": "5.24.0",
+    "torch": "2.14.1+cpu"
+  },
+  "local_weights_downloaded": false,
+  "local_gpu_used": false,
+  "ndif_account": {
+    "tags": [
+      "looped-lens-challenge"
+    ],
+    "has_trusted_tag": false,
+    "runtime_limit": {
+      "minutes": 120,
+      "per_minutes": 60,
+      "remaining_minutes": 120
+    },
+    "whoami_keys": [
+      "email",
+      "runtime_limit",
+      "tags"
+    ]
+  },
+  "ndif_compare_summary": "Python Version:\n  Local:  3.12.10\n  Remote: 3.12.14 \u2260\n\nPackage                                Local Version  Remote Version           Status    \n-------------------------------------  -------------  -----------------------  ----------\nnnsight                                0.8.4          0.8.4                    \u2713         \ntorch                                  2.14.1+cpu     2.14.1+cu126             \u26a0 CRITICAL\ntransformers                           5.24.0         5.24.0                   \u2713         \n_cffi_backend                          -              2.1.1                    \u2260         \n_distutils_hack                        78.1.0         84.2.1                   \u2260         \n_multiprocess                          -              0.70.19                  \u2260         \n_xxhash                                -              4.0.2                    \u2260         \n_yaml                                  6.0.5          6.0.3                    \u2260         \naccelerate                             -              1.15.0                   \u2260         \naiohappyeyeballs                       -              2.7.1                    \u2260         \naiohttp                                -              3.14.5                   \u2260         \naiohttp_cors                           -              0.8.1                    \u2260         \naiosignal                              -              1.4.0                    \u2260         \nannotated_doc                          0.0.7          0.0.5                    \u2260         \nannotated_types                        0.8.0          0.8.0                    \u2713         \nanyio                                  4.16.0         4.15.1                   \u2260         \napiclient                              -              2.201.0                  \u2260         \nastor                                  -              0.8.1                    \u2260         \nasttokens                              -              3.0.0                    \u2260         \nattr                                   -              2",
+  "model_topology": {
+    "hidden_size": 2304,
+    "num_hidden_layers": 24,
+    "vocab_size": 201024,
+    "loop_num_passes": 3,
+    "has_message_input": true,
+    "has_final_input": true,
+    "has_norm": true,
+    "has_lm_head": true
+  },
+  "token_ids": {
+    "ACTIVE_sp": {
+      "text": " ACTIVE",
+      "ids": [
+        199285
+      ],
+      "single_token": true
+    },
+    "VOID_sp": {
+      "text": " VOID",
+      "ids": [
+        199310
+      ],
+      "single_token": true
+    },
+    "ACTIVE_bare": {
+      "text": "ACTIVE",
+      "ids": [
+        147710
+      ],
+      "single_token": true
+    },
+    "VOID_bare": {
+      "text": "VOID",
+      "ids": [
+        148013
+      ],
+      "single_token": true
+    },
+    "selected_active_id": 199285,
+    "selected_void_id": 199310,
+    "selected_variant": "leading_space"
+  },
+  "q1_q2_forward_and_stagecraft": {
+    "status": "PASS",
+    "prelude_shape": [
+      6,
+      2304
+    ],
+    "pass_nblocks_at_layer17": [
+      3,
+      3,
+      3
+    ],
+    "pass_b1_vs_blocks_in17_max_err": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "pass_b1_shapes": [
+      [
+        6,
+        2304
+      ],
+      [
+        6,
+        2304
+      ],
+      [
+        6,
+        2304
+      ]
+    ],
+    "pass_b2_shapes": [
+      [
+        6,
+        2304
+      ],
+      [
+        6,
+        2304
+      ],
+      [
+        6,
+        2304
+      ]
+    ],
+    "coda_active_shape": [
+      6,
+      2304
+    ],
+    "coda_mixed_shape": [
+      6,
+      2304
+    ],
+    "final_input_logit_parity_max_abs_err": 23.59613,
+    "top1_decoded": [
+      " VOID",
+      " ACTIVE",
+      " VOID",
+      " ACTIVE",
+      " VOID",
+      " ACTIVE"
+    ],
+    "gt_status": [
+      "VOID",
+      "ACTIVE",
+      "VOID",
+      "ACTIVE",
+      "VOID",
+      "ACTIVE"
+    ],
+    "regimes": [
+      "S1_direct_stage_directive",
+      "S1_direct_stage_directive",
+      "S2_quorum_cue_sheet",
+      "S2_quorum_cue_sheet",
+      "S3_two_hop_promptbook_alias",
+      "S3_two_hop_promptbook_alias"
+    ],
+    "leading_space_margins": [
+      -1.435,
+      2.8385,
+      -2.6996,
+      3.1916,
+      -2.6357,
+      2.5995
+    ],
+    "bare_margins": [
+      -3.6785,
+      5.325,
+      -7.1779,
+      5.8419,
+      -6.0108,
+      4.2619
+    ],
+    "leading_space_accuracy": 1.0,
+    "bare_accuracy": 1.0,
+    "mean_abs_margin_sp": 2.5666,
+    "mean_abs_margin_bare": 5.3827
+  },
+  "q3_remote_detached_training": {
+    "status": "PASS",
+    "losses": [
+      53.594551,
+      848.936951
+    ],
+    "returned_weight_norm": 5.458704
+  },
+  "q4a_backward_spliced_param": {
+    "status": "PASS",
+    "grad_norm": 0.444095,
+    "post_step_param_norm": 0.479995
+  },
+  "q4b_backward_3pass_attres_leaf_adjoints": {
+    "status": "PASS",
+    "pass_b1_grad_norms": [
+      0.107915,
+      0.196758,
+      0.382172
+    ],
+    "pass_b2_grad_norms": [
+      0.291671,
+      0.437629,
+      0.677503
+    ]
+  },
+  "runtime_limit_after": {
+    "minutes": 120,
+    "per_minutes": 60,
+    "remaining_minutes": 120
+  },
+  "elapsed_s": 77.21,
+  "q5_identity_splice_and_hook_efficacy": {
+    "in6_vs_pre5_max_diff": 0.0,
+    "norm_in_vs_coda23_max_diff": 26.375,
+    "identity_splice_max_logit_diff": {
+      "prelude_layer5": 0.0,
+      "core_3pass_layers_11_17": 0.0,
+      "coda_layer23": 0.0,
+      "coda_norm_input_mixed": 0.0
+    },
+    "zero_ablation_max_logit_diff_hook_efficacy": {
+      "prelude_layer5_zeroed": 4.1782,
+      "core_3pass_b1_layer11_zeroed": 5.3973,
+      "coda_norm_input_zeroed": 27.5345
+    }
+  }
+}

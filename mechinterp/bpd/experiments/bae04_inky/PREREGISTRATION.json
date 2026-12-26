@@ -1,0 +1,103 @@
+{
+  "schema": "bae04-inky-preregistration-v1",
+  "campaign": "BAE-04-INKY — Remote NDIF Bounded Autoencoders & BiBAE/Positron on Frozen Inkling-2-Mini",
+  "contest_independent": true,
+  "model": {
+    "repo_id": "thinkingmachines/inkling-2-mini",
+    "execution_backend": "NDIF remote (nnsight model.session(remote=True))",
+    "frozen_weights": true,
+    "local_weights_downloaded": false,
+    "local_gpu_used": false,
+    "hidden_size": 2304,
+    "num_hidden_layers": 24,
+    "loop_num_passes": 3,
+    "total_layer_visits": 48,
+    "architecture_blocks": {
+      "prelude_block": "layers[0..5] exit = llm.layers[5].output",
+      "middle_block_1": "layers[6..11] exit = llm.layers[11].output (3 passes, feeds layers 12..17 + message_input + Coda)",
+      "middle_block_2": "layers[12..17] exit = llm.layers[17].output (3 passes, feeds message_input + Coda)",
+      "coda_active_block": "layers[18..23] exit = llm.layers[23].output",
+      "coda_mixed_readout": "llm.norm.input (output of llm.final_input mixing all completed blocks + coda active block)"
+    }
+  },
+  "ndif_qualification_verified": {
+    "receipt": "receipts/ndif_qualification.json",
+    "has_trusted_tag": false,
+    "q1_block_parity_max_err": 0.0,
+    "q2_clean_stagecraft_qual_acc": 1.0,
+    "q3_remote_detached_training": "PASS",
+    "q4a_backward_spliced_param": "PASS",
+    "q4b_backward_3pass_attres_leaf_adjoints": "PASS",
+    "q5_identity_splice_max_logit_diff": 0.0
+  },
+  "cohort": {
+    "manifest": "receipts/bae04_stagecraft_manifest.json",
+    "seed_band": [980001, 980102],
+    "regimes": [
+      "S1_direct_stage_directive",
+      "S2_quorum_cue_sheet",
+      "S3_two_hop_promptbook_alias"
+    ],
+    "train_split": {"n_roots": 72, "n_plays": 144, "sha256": "ef859d6839ab7f63b5958ba6111bd31605eb7e3823651236276cbeb144b4da19"},
+    "eval_split": {"n_roots": 30, "n_plays": 60, "sha256": "02841d125bcc33a3a8ad83fce935de4d3dc2d23cf39b4a692d35aa69f637133b"},
+    "sealed_cohorts_untouched": [
+      "BAE-01 Basil confirm",
+      "BAE-02 [910001..930064]",
+      "POSITRON-03/04 [940001..950096]",
+      "BAE-03 [960001..970060]",
+      "BLC-17..24 Stagecraft reserves",
+      "Looped Lens Challenge contest datasets"
+    ]
+  },
+  "matched_wire_byte_budgets": {
+    "tight_256B": {"bytes": 256, "dense_fp16_coords": 128, "sparse_u16_fp16_entries": 64},
+    "med_512B": {"bytes": 512, "dense_fp16_coords": 256, "sparse_u16_fp16_entries": 128}
+  },
+  "stages": {
+    "stage1_sae_prelude_vs_coda": {
+      "sites": ["prelude_layer5", "coda_mixed_norm_in", "coda_active_layer23"],
+      "arms": ["sae_topk", "pca", "ctrl_haar"],
+      "budgets": [256, 512],
+      "primary_metrics": ["full_vocab_tv", "full_vocab_kl", "abs_delta_margin", "verdict_flip_rate", "nmse", "kurt_rawD", "kurt_ctrD", "effective_rank"]
+    },
+    "stage2_dense_bae_3pass_attres": {
+      "state_definition": "Aligned 3-pass attention-residual middle block trajectory [B1^(p), B2^(p)]_{p=0..2} (dim 13824) vs active-only ablation [B2^(p)]_{p=0..2} (dim 6912)",
+      "arms": [
+        "bae_dense_attres",
+        "bae_dense_attres_nogramian",
+        "bae_dense_active_only_pred_b1",
+        "bae_dense_active_only_mean_b1",
+        "sae_per_pass_attres",
+        "pca_traj_attres",
+        "pca_per_pass_attres",
+        "ctrl_shuffled_pass",
+        "ctrl_random_haar"
+      ],
+      "ablation_check": "b1_mean_ablation_clean_b2 (measures causal necessity of attention-residual block B1)",
+      "budgets": [256, 512],
+      "primary_hypothesis": "Compare bae_dense_attres vs sae_per_pass_attres, pca_traj_attres, pca_per_pass_attres, bae_dense_active_only, ctrl_shuffled_pass, and ctrl_random_haar on live 3-pass spliced full-vocab TV (paired n=30 roots, Holm-Bonferroni alpha=0.05). Non-circular: whichever representation lowers live TV wins on its own merits."
+    },
+    "stage3_bibae_positron_adjoint_counterfactual": {
+      "adjoints": "Exact remote margin.backward() activation adjoints d(logit(ACTIVE)-logit(VOID))/d[B1^(p), B2^(p)] across passes p=0,1,2 on train split only (zero test-time backward pass)",
+      "arms": [
+        "LoopedBidirBAE",
+        "POSITRON_flat_lin",
+        "SAE_topk_vjp_head",
+        "BAE_looped_fwd_only",
+        "SAE_unsup"
+      ],
+      "eval_3A_tangent": ["r2_h", "r2_lam", "cos_lam", "causal_tangent_Fc"],
+      "eval_3B_live_counterfactual_swap": {
+        "k_grid": [1, 2, 4, 8],
+        "patch_scope": "Full 3-pass attention-residual middle blocks [B1^(p), B2^(p)] on all 30 eval pairs (60 directed swaps)",
+        "controls": ["full_state_swap_ceiling", "random_k_sham_swap"],
+        "metrics": ["margin_recovery_ratio", "verdict_flip_rate", "delta_margin_toward_target"]
+      }
+    }
+  },
+  "statistical_protocol": {
+    "independent_unit": "Stagecraft counterfactual root (n=30 eval roots)",
+    "ci_method": "Paired root-level bootstrap (5000 resamples, 95% CI)",
+    "hypothesis_test": "Two-sided Wilcoxon signed-rank with Holm-Bonferroni FWER correction (alpha=0.05)"
+  }
+}
