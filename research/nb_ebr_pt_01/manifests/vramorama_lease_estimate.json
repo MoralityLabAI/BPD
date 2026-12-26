@@ -1,0 +1,107 @@
+{
+  "schema_version": "nb_ebr_pt_01.vramorama_lease_estimate.v1",
+  "study_id": "NB-EBR-PT-01",
+  "execution_policy": {
+    "execution_authorized": false,
+    "dry_run_only": true,
+    "gpu_compute_committed": false,
+    "paid_compute_committed": false,
+    "coupled_backbone_training_blocked": true,
+    "note": "Pre-compute lease estimate and scheduling specification ONLY. Do not execute GPU phases until explicitly authorized after reviewing dataset manifest, CPU reference, and optimizer audit."
+  },
+  "host_snapshot_observed_utc": "2026-12-25T15:33:57Z",
+  "host_hardware_and_contention": {
+    "vramorama_version": "0.16.1",
+    "discrete_gpu": "NVIDIA GeForce RTX 5080 Laptop GPU (16,003 MiB VRAM; 80W default / 98-102W enforced limit)",
+    "npu_primary": "AMD Ryzen AI XDNA2 (aie2p, 32 cores, 0 MiB discrete GPU VRAM, <1 CPU core via Dexy-s-NPU-Runners)",
+    "host_ram_gib": 47.1,
+    "observed_gpu_contention_warning": "15,512 MiB / 16,003 MiB in use with 5,378 MiB spilled to system RAM and 3 GPU resets in past 24h; 0 MiB immediately free -> strictly queue with vramorama or run NPU/CPU first!"
+  },
+  "phases": [
+    {
+      "phase_id": "phase_1a_npu_visit_feature_cache_preferred",
+      "description": "Preferred 0-VRAM path: Convert Nanbeige 4.3-3B to XDNA2 Q4_1 (2.83 GB) and extract frozen 2-pass visit features for 192 Stage-B roots (768 plays: 480 train + 96 cal + 192 dev_unseen; sealed_confirm_64 untouched).",
+      "backend": "AMD Ryzen AI XDNA2 NPU (Dexy-s-NPU-Runners DeliHookBus 45/45 sites)",
+      "discrete_gpu_vram_mib": 0,
+      "vramorama_lease_required": false,
+      "cached_feature_disk_mb": 207.6,
+      "est_wall_time_min": 6.5,
+      "parity_caveat": "Must convert Nanbeige/Nanbeige4.3-3B@1839e48b (rope_theta=120M) via `python -m npu_deli.cli convert nanbeige4.3` — do NOT substitute local Nanbeige 4.2-3B (rope_theta=70M).",
+      "command_template": [
+        "python", "-m", "npu_deli.cli", "convert", "nanbeige4.3",
+        "&&",
+        "python", "-u", "<stage_b_extract_features_npu.py>",
+        "--model", "nanbeige4.3",
+        "--loops", "2",
+        "--splits", "train,cal,dev_unseen"
+      ]
+    },
+    {
+      "phase_id": "phase_1b_bf16_gpu_visit_feature_cache_exact_parity",
+      "description": "Exact BF16 parity path on RTX 5080: Frozen Nanbeige/Nanbeige4.3-3B@1839e48b forward pass caching [h_exit0, h_exit1, u_ctx, 44-visit summary, full-vocab terminal logits] for 768 plays (batch=4, seq<=1024, no_grad).",
+      "backend": "CUDA BF16 (RTX 5080 Laptop GPU via vramorama)",
+      "weights_gib": 7.77,
+      "kv_cache_and_activations_gib": 1.35,
+      "estimated_peak_vram_gib": 9.12,
+      "recommended_vram_lease": "11G",
+      "cached_feature_disk_mb": 207.6,
+      "est_wall_time_min": 4.5,
+      "est_gpu_hours": 0.075,
+      "vramorama_command_template": [
+        "vramorama", "run",
+        "--vram", "11G",
+        "--owner", "nb-ebr-pt01-cache-nb43-bf16",
+        "--max-commit", "92",
+        "--guard-power", "60",
+        "--restart", "3",
+        "--after-quiet", "120",
+        "--",
+        "python", "-u", "<stage_b_extract_features_bf16.py>",
+        "--checkpoint-dir", "$NANBEIGE43_BF16_DIR",
+        "--batch-size", "4",
+        "--splits", "train,cal,dev_unseen"
+      ],
+      "wsl2_note": "If executed inside WSL2 CUDA, add `--pending-secs 3600` before `--`."
+    },
+    {
+      "phase_id": "phase_2_decoupled_observer_training_4_controls_x_3_seeds",
+      "description": "Train all 4 matched controls (ctrl0 20p, ctrl1 1.608M, ctrl2 1.609M, ctrl3 1.611M params) x 3 seeds = 12 runs on cached d=3072 frozen features (30 epochs, batch=32, Muon+AdamW + bias-corrected EMA + closed-form analytic grad_z E).",
+      "backend_primary": "CPU (0 MiB GPU VRAM, ~6 min total) OR tiny RTX 5080 2G VRAMorama lease (~45 sec total)",
+      "trainable_params_per_observer": 1610784,
+      "observer_weights_grads_opt_ema_mib": 52,
+      "cached_batch_activations_mib": 180,
+      "cuda_context_overhead_mib": 380,
+      "estimated_peak_vram_gib": 0.65,
+      "recommended_vram_lease_if_gpu": "2G",
+      "est_wall_time_cpu_min": 6.0,
+      "est_wall_time_gpu_min": 0.8,
+      "est_gpu_hours": 0.013,
+      "vramorama_command_template_if_gpu": [
+        "vramorama", "run",
+        "--vram", "2G",
+        "--owner", "nb-ebr-pt01-train-observers",
+        "--max-commit", "92",
+        "--guard-power", "60",
+        "--restart", "3",
+        "--",
+        "python", "-u", "<stage_b_train_observers.py>",
+        "--feature-cache", "$NB_EBR_PT01_CACHE_DIR",
+        "--controls", "ctrl0,ctrl1,ctrl2,ctrl3",
+        "--seeds", "202601,202602,202603"
+      ]
+    },
+    {
+      "phase_id": "phase_3_coupled_backbone_or_unfrozen_coda_BLOCKED",
+      "description": "STRICTLY BLOCKED: Any coupled energy feedback or unfrozen Nanbeige weights. Requires passing ALL 5 decoupled Stage-1 gates on unseen Stagecraft worlds & rewrites plus separate human approval.",
+      "authorized": false,
+      "est_vram_frozen_base_adapter_gib": 11.4,
+      "est_vram_unfrozen_full_bf16_adamw_gib": 64.5,
+      "fits_rtx5080_16g_unfrozen": false
+    }
+  ],
+  "total_conditional_stage_b_gpu_estimate": {
+    "npu_cache_plus_cpu_observer_train_gpu_hours": 0.0,
+    "bf16_gpu_cache_plus_gpu_observer_train_gpu_hours": 0.088,
+    "paid_cloud_usd": 0.0
+  }
+}

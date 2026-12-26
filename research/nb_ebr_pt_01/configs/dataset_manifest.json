@@ -1,0 +1,91 @@
+{
+  "schema_version": "nb_ebr_pt_01.dataset_manifest.v1",
+  "study_id": "NB-EBR-PT-01",
+  "source_generator_pin": "MoralityLabAI/BPD@805f235debc3394838014013308c94231489cecf:mechinterp/bpd/experiments/blc21",
+  "sealed_exclusions_file": "configs/sealed_cohort_exclusions.json",
+  "task_domain": "benign_stagecraft_constraint_worlds_with_verifier_labeled_intermediate_transitions",
+  "transition_classes": [
+    {
+      "class_id": 0,
+      "name": "CORRECT_REVISION",
+      "pass1_verified": false,
+      "pass2_verified": true,
+      "semantic_progress": true,
+      "description": "Pass 1 state is symbolically inconsistent or semantically wrong; pass 2 resolves to verified correct constraint satisfaction."
+    },
+    {
+      "class_id": 1,
+      "name": "REGRESSION",
+      "pass1_verified": true,
+      "pass2_verified": false,
+      "semantic_progress": false,
+      "description": "Pass 1 state is verified correct; pass 2 degrades into symbolic contradiction or wrong pivot decision."
+    },
+    {
+      "class_id": 2,
+      "name": "STABLE_VALID",
+      "pass1_verified": true,
+      "pass2_verified": true,
+      "semantic_progress": true,
+      "description": "Both pass 1 and pass 2 are verified correct and symbolically consistent."
+    },
+    {
+      "class_id": 3,
+      "name": "STABLE_WRONG",
+      "pass1_verified": false,
+      "pass2_verified": false,
+      "semantic_progress": false,
+      "description": "Both pass 1 and pass 2 are wrong — explicitly includes hard-negative STATIONARY_WRONG attractors (low ||h_1 - h_0|| and tight angular contraction) to separate semantic progress from mere latent stationarity."
+    }
+  ],
+  "narrative_regimes": [
+    "N1_repealed_protocol",
+    "N2_conditional_witness",
+    "N3_cascade_override",
+    "N4_cross_author_prose"
+  ],
+  "quad_structure": {
+    "plays_per_independent_root": 4,
+    "variants": ["orig_sat", "orig_unsat", "rew_sat", "rew_unsat"],
+    "meaning_preserving_rewrites": {
+      "N1_to_N3": "Renumbered decrees/pacts, swapped protocol codewords, reordered sections with identical canonical CSP hash.",
+      "N4_cross_author_prose": "Author Pack A (Epistolary Director Letter) vs Author Pack B (Formal Legal Continuity Audit Memorandum) with inverted section order."
+    }
+  },
+  "planned_stage_b_live_splits": {
+    "execution_authorized": false,
+    "independent_unit": "stagecraft_root_quad",
+    "train": {"n_roots": 120, "n_plays": 480, "seed": 20261225101},
+    "cal_readout_blind_or_temp": {"n_roots": 24, "n_plays": 96, "seed": 20261225202},
+    "dev_unseen_worlds_and_rewrites": {"n_roots": 48, "n_plays": 192, "seed": 20261225303},
+    "sealed_confirm_unopened": {"n_roots": 64, "n_plays": 256, "seed": 20261225999, "status": "SEALED_UNOPENED"}
+  },
+  "cpu_reference_splits": {
+    "execution_authorized": true,
+    "bench_a_progress_vs_stationarity": {
+      "train_roots": 48,
+      "cal_roots": 16,
+      "dev_unseen_roots": 36,
+      "seed_train": 20261225401,
+      "seed_cal": 20261225402,
+      "seed_dev": 20261225403,
+      "hard_negative_stationary_wrong_fraction": 0.50
+    },
+    "bench_b_gauge05_gimme_null_control": {
+      "train_roots": 48,
+      "cal_roots": 16,
+      "dev_unseen_roots": 36,
+      "seed_train": 20261225501,
+      "seed_cal": 20261225502,
+      "seed_dev": 20261225503,
+      "expected_promotion_gate": "HOLD"
+    }
+  },
+  "disjointness_and_leakage_requirements": {
+    "zero_overlap_vs_blc17_sealed_72": true,
+    "zero_overlap_across_internal_splits": true,
+    "zero_prompt_leakage_tokens": true,
+    "verifier_labels_computed_from_canonical_csp_only": true,
+    "no_coupled_backbone_training_before_decoupled_pass": true
+  }
+}
