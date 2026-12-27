@@ -1,0 +1,217 @@
+{
+  "cohorts": {
+    "full_500_100_200": {
+      "cohort_name": "centipede_full_500_100_200",
+      "pairwise_disjointness_verified": true,
+      "regimes": [
+        "R1_authority_repeal",
+        "R2_dual_quorum",
+        "R3_two_hop_alias",
+        "R4_chained_override"
+      ],
+      "schema": "centipede-blc-stagecraft-4way-cohort-v1",
+      "seed_band": [
+        1201001,
+        1201800
+      ],
+      "splits": {
+        "confirm": {
+          "mean_rewrite_jaccard4": 0.0459,
+          "n_plays": 800,
+          "n_roots": 200,
+          "orig_true_frac": 0.5,
+          "sealed": true,
+          "seed_range": [
+            1201601,
+            1201800
+          ],
+          "sha256": "980e1e129ac40408c6bfac666d398bbd9491593cd4e45af477367c519e1f802f"
+        },
+        "dev": {
+          "mean_rewrite_jaccard4": 0.0456,
+          "n_plays": 400,
+          "n_roots": 100,
+          "orig_true_frac": 0.5,
+          "sealed": false,
+          "seed_range": [
+            1201501,
+            1201600
+          ],
+          "sha256": "483ef856ff89403147acc14a2d7ba5e054c94c1ee5a83a0674663606b23391ef"
+        },
+        "train": {
+          "mean_rewrite_jaccard4": 0.0462,
+          "n_plays": 2000,
+          "n_roots": 500,
+          "orig_true_frac": 0.5,
+          "sealed": false,
+          "seed_range": [
+            1201001,
+            1201500
+          ],
+          "sha256": "b517cf9ef1c44531cb1bd462bcb4bdf02aa34676d3cda13997c0ae2dd5ac8e13"
+        }
+      },
+      "total_roots": 800,
+      "variants_per_root": [
+        "orig",
+        "flip",
+        "rewrite",
+        "flip_rewrite"
+      ]
+    },
+    "pilot_32_16": {
+      "cohort_name": "centipede_pilot_32_16",
+      "pairwise_disjointness_verified": true,
+      "regimes": [
+        "R1_authority_repeal",
+        "R2_dual_quorum",
+        "R3_two_hop_alias",
+        "R4_chained_override"
+      ],
+      "schema": "centipede-blc-stagecraft-4way-cohort-v1",
+      "seed_band": [
+        1200001,
+        1200048
+      ],
+      "splits": {
+        "dev": {
+          "mean_rewrite_jaccard4": 0.0459,
+          "n_plays": 64,
+          "n_roots": 16,
+          "orig_true_frac": 0.5,
+          "sealed": false,
+          "seed_range": [
+            1200033,
+            1200048
+          ],
+          "sha256": "056fb592dfe73f70891bfacafa56ef40d0bc1de481e1e2b4c5d75da0e1bfc1b0"
+        },
+        "train": {
+          "mean_rewrite_jaccard4": 0.0463,
+          "n_plays": 128,
+          "n_roots": 32,
+          "orig_true_frac": 0.5,
+          "sealed": false,
+          "seed_range": [
+            1200001,
+            1200032
+          ],
+          "sha256": "f3bf4417faa6dc14fc6a18c361c8792f671f3cded2d299d43b877ab40f4e3f47"
+        }
+      },
+      "total_roots": 48,
+      "variants_per_root": [
+        "orig",
+        "flip",
+        "rewrite",
+        "flip_rewrite"
+      ]
+    },
+    "protected_sealed_reserves_untouched": [
+      "basil_bae01_sealed_confirm_144",
+      "bae02_eval_holdout_930001_930064",
+      "positron02_conf_fresh_sealed_64",
+      "positron03_04_940001_950096",
+      "bae03_fresh_confirm_970001_970060",
+      "bae04_inky_eval_980001_980102",
+      "bae05_nanbeige42_confirm_990129_990160",
+      "blc17_72world_reserve",
+      "blc23_24_stagecraft_reserves",
+      "gauge05_conf_split_sealed",
+      "nk01_confirm_seen_72",
+      "nk01_confirm_unseen_72",
+      "nk03_confirm_24",
+      "nmc_100m_confirm_sealed_64001_64128",
+      "gimme_shared_reserves"
+    ]
+  },
+  "compute_policy": {
+    "bounded_vramorama_gpu_extraction_only": true,
+    "cpu_first_observer_training": true,
+    "inky_ndif_already_authorized_quota_only": true,
+    "new_architecture_pretraining_or_finetuning": false,
+    "paid_compute_usd": 0.0
+  },
+  "dev_to_confirm_qualification_gate": {
+    "bank_negative_results_honestly": true,
+    "freeze_all_weights_and_tau_on_train_dev": true,
+    "no_confirmation_refit": true,
+    "require_evalmath_preflight_logged": true
+  },
+  "pilot_to_full_qualification_gate": {
+    "require_base_weight_hash_unchanged": true,
+    "require_centipede_beats_shuffled_label_on_pilot_dev": true,
+    "require_checkpoint_12_of_12_sha256": true,
+    "require_stock_vs_6coda_logit_parity_le": 0.0001,
+    "require_zero_vram_spill": true
+  },
+  "pins": {
+    "bae04_inky_pr450": "https://github.com/MoralityLabAI/BPD/pull/450",
+    "bae05_nanbeige42": "https://github.com/MoralityLabAI/BPD/blob/28701db7c2bce37c0327fed25c236ce22366d0be/mechinterp/bpd/experiments/bae05_nanbeige/VERDICT.md",
+    "mam02_evalmath": "https://github.com/MoralityLabAI/EvalMath/blob/dc5a0d28b731c2d25cfff02d5b08ec0062767577/docs/multivariate_assurance_maxima.md",
+    "nk_gdl_01": "https://github.com/MoralityLabAI/BPD/tree/f39f184cbb54cb77f74df74ab194dffe2a032f67/research/nk-gdl-01",
+    "theta_arxiv": "https://arxiv.org/abs/2612.25075"
+  },
+  "preregistration_sha256": "dba8328460543c19cf1e42489456dc91464330f9f63781ab65db9495d51c32f7",
+  "primary_hypotheses": {
+    "H1_chained_vs_independent_early": "At matched parameter/wire/runtime budget, causal chained Centipede (`centipede_chained_causal`) improves early Pass-0->Pass-1 transition prediction (`v=2..4`) over independent per-visit codas (`centipede_independent`) on paired independent roots.",
+    "H2_interloop_calibration_value": "Readout-blind per-visit calibration around Nanbeige's InterLoopRMSNorm (`centipede_chained_causal`) improves representation fidelity and/or early verified transition accuracy over uncalibrated `centipede_uncalibrated`.",
+    "H3_non_circular_vs_controls": "Centipede beats both `ctrl_shuffled_visit` and `ctrl_shuffled_label` on externally verified intermediate/transition readouts, and is reported strictly separately from unsupervised representation fidelity (`R^2(H)`, `NMSE`, `lm_head TV`).",
+    "H4_inky_transfer_frozen_head": "Model-specific Inkling `2304->128` input projections trained on Inkling NDIF `train` into the 100% frozen Nanbeige shared semantic head achieve above-shuffled verified transition prediction on Inkling `dev` and `confirm` with zero confirmation refit."
+  },
+  "schema": "centipede-blc-bae-01-preregistration-v1",
+  "study_id": "CENTIPEDE-BLC-BAE-01",
+  "target_model": {
+    "architecture": {
+      "answer_prompt_suffix": "Answer:\n",
+      "bf16_weight_bytes": 8339624728,
+      "bf16_weight_gib": 7.7669,
+      "coda_proj_dim": 128,
+      "dtype": "bfloat16",
+      "false_token_id": 8457,
+      "false_token_str": "False",
+      "has_cos_cached_vram_bug": false,
+      "head_dim": 128,
+      "hf_repo": "Nanbeige/Nanbeige4.3-3B",
+      "hf_revision": "1839e48bbb22c1991b1b7ff53122a26d981fc82d",
+      "hidden_size": 3072,
+      "intermediate_size": 10752,
+      "lsa_schedule": "P_0 R_22^2 C_0 + InterLoopRMSNorm",
+      "max_position_embeddings": 524288,
+      "model_name": "Nanbeige4.3-3B",
+      "num_attention_heads": 48,
+      "num_hidden_layers_physical": 22,
+      "num_key_value_heads": 8,
+      "num_loops": 2,
+      "rms_norm_eps": 1e-05,
+      "rope_theta": 120000000.0,
+      "skip_loop_final_norm": false,
+      "tie_word_embeddings": false,
+      "total_logical_visits": 44,
+      "true_token_id": 5702,
+      "true_token_str": "True",
+      "vocab_size": 166144
+    },
+    "base_weight_updates_allowed": 0,
+    "coda_proj_dim": 128,
+    "hf_repo": "Nanbeige/Nanbeige4.3-3B",
+    "hf_revision": "1839e48bbb22c1991b1b7ff53122a26d981fc82d",
+    "read_only_advisory_only": true,
+    "six_coda_visits": [
+      "p0_B07",
+      "p0_B14",
+      "p0_B22_norm",
+      "p1_B07",
+      "p1_B14",
+      "p1_B22_norm"
+    ]
+  },
+  "track": "BPD independent learned-observer track (advisory only; base weights frozen)",
+  "transition_classes": [
+    "RESOLUTION",
+    "PRESERVATION",
+    "REGRESSION",
+    "UNKNOWN"
+  ]
+}
