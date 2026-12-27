@@ -331,4 +331,4 @@ Per Astra `REPORT.md §3`, `c_bae_experimental` and `sct_bae` explicitly charge 
 - **WP4 Live Dev Receipt (`32` roots):** `receipts/wp4_live_dev_receipt.json`
 - **WP4 Live Sealed Confirmation Receipt (`32` roots):** `receipts/wp4_live_confirmation_receipt.json`
 - **Observer Weights Manifest:** `receipts/observer_weights_manifest.json` (`bae05_nanbeige42_observers_fp16.pt`, `35.518 MB`, SHA-256 `aea27df7261656266c87e48b3238387ad59ef674334edf7d0ec49e650a927147`)
-- **Published Observer Weights Bundle URI:** https://github.com/MoralityLabAI/BPD/raw/research/bae05-nanbeige/mechinterp/bpd/experiments/bae05_nanbeige/artifacts/bae05_nanbeige42_observers_fp16.pt
+- **Published Observer Weights Bundle URI:** https://github.com/MoralityLabAI/BPD/blob/fed0eda04f9434a2c9025f274bf75779b402995d/mechinterp/bpd/experiments/bae05_nanbeige/artifacts/bae05_nanbeige42_observers_fp16.pt (raw: https://github.com/MoralityLabAI/BPD/raw/fed0eda04f9434a2c9025f274bf75779b402995d/mechinterp/bpd/experiments/bae05_nanbeige/artifacts/bae05_nanbeige42_observers_fp16.pt)
