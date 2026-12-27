@@ -311,17 +311,24 @@ def run_phase0_feasibility_and_parity(
 
     # 2. Stock vs wrapper parity & identity splice parity & Pass-1 continuation parity
     with torch.no_grad():
-        stock_out = model(
+        stock_base = model.model(
             input_ids=input_ids,
             attention_mask=attn_mask,
             position_ids=pos_ids,
             use_cache=False,
         )
-        stock_logits = stock_out.logits[:, -1, :].float()
+        stock_h_last = stock_base.last_hidden_state[:, -1, :]
+        stock_logits_2d = model.lm_head(stock_h_last).float()
+        stock_logits_3d = model.lm_head(stock_base.last_hidden_state)[:, -1, :].float()
         wrap_out = nanbeige_exact_2pass_forward(
             model, input_ids, attn_mask, pos_ids, return_p0_seq=True
         )
-        wrapper_max_diff = float(torch.max(torch.abs(stock_logits - wrap_out["logits_last"])).item())
+        wrapper_hidden_max_diff = float(torch.max(torch.abs(stock_h_last.float() - wrap_out["caps"]["p1_L21_norm"].float())).item())
+        wrapper_max_diff = float(torch.max(torch.abs(stock_logits_2d - wrap_out["logits_last"])).item())
+        gemm3d_vs_gemv2d_max_diff = float(torch.max(torch.abs(stock_logits_3d - stock_logits_2d)).item())
+        p_3d = F.softmax(stock_logits_3d, dim=-1)
+        p_2d = F.softmax(stock_logits_2d, dim=-1)
+        gemm3d_vs_gemv2d_tv = float(0.5 * torch.abs(p_3d - p_2d).sum().item())
 
         # Identity splice at all 4 locked sites
         id_splices = {k: wrap_out["caps"][k].detach() for k in ("p0_L10", "p0_L21_norm", "p1_L10", "p1_L21_norm")}
@@ -353,7 +360,9 @@ def run_phase0_feasibility_and_parity(
         zero_ablation_max_shift = float(torch.max(torch.abs(wrap_out["logits_last"] - zero_out["logits_last"])).item())
         vram_fwd_peak_mib = round(torch.cuda.max_memory_allocated() / (1024**2), 2)
 
-    assert wrapper_max_diff <= 1e-4, f"Wrapper parity failed: {wrapper_max_diff}"
+    assert wrapper_hidden_max_diff <= 1e-4, f"Wrapper hidden parity failed: {wrapper_hidden_max_diff}"
+    assert wrapper_max_diff <= 1e-4, f"Wrapper 2D-lm_head parity failed: {wrapper_max_diff}"
+    assert gemm3d_vs_gemv2d_tv <= 1e-2, f"BF16 3D-vs-2D lm_head TV unexpectedly large: {gemm3d_vs_gemv2d_tv}"
     assert identity_splice_diff <= 1e-4, f"Identity splice parity failed: {identity_splice_diff}"
     assert pass1_cont_diff <= 1e-4, f"Pass-1 continuation parity failed: {pass1_cont_diff}"
     assert sim2exit_vs_lm_head_diff <= 1e-4, f"C_0 simultaneous-2exit causal invariance check failed: {sim2exit_vs_lm_head_diff}"
@@ -390,10 +399,11 @@ def run_phase0_feasibility_and_parity(
         _write_json(RECEIPTS_DIR / "bf16_feasibility_blocker.json", blocker)
         raise SystemExit(3)
 
-    # Check directional FD vs BF16 VJP cosine at p0_L21_norm
+    # Check directional FD vs BF16 VJP cosine at p0_L21_norm (scale step to BF16-safe 2% of state norm!)
     g_p0 = grads[1][0].detach().float()
     v_dir = g_p0 / g_p0.norm().clamp_min(1e-8)
-    eps_fd = 1e-2
+    p0_norm_val = float(wrap_out["caps"]["p0_L21_norm"].float().norm().item())
+    eps_fd = max(0.02 * p0_norm_val, 0.25)
     with torch.no_grad():
         _, lg_p = nanbeige_pass1_continuation_from_p0_seq(
             model, wrap_out["p0_norm_seq"], wrap_out["causal_mask"], pos_ids, wrap_out["cache_pos"],
@@ -420,7 +430,10 @@ def run_phase0_feasibility_and_parity(
         "use_exact_bf16_checkpointing": use_ckpt,
         "seq_len_probe": seq_len,
         "rope_inv_freq_max_abs_err": max_rope_err,
+        "wrapper_hidden_vs_stock_max_diff": wrapper_hidden_max_diff,
         "wrapper_vs_stock_max_logit_diff": wrapper_max_diff,
+        "bf16_3d_gemm_vs_2d_gemv_lm_head_max_diff": gemm3d_vs_gemv2d_max_diff,
+        "bf16_3d_gemm_vs_2d_gemv_lm_head_tv": round(gemm3d_vs_gemv2d_tv, 6),
         "identity_splice_max_logit_diff": identity_splice_diff,
         "pass1_continuation_max_logit_diff": pass1_cont_diff,
         "c0_sim2exit_vs_lm_head_max_logit_diff": sim2exit_vs_lm_head_diff,
@@ -448,7 +461,7 @@ def harvest_plays(
     device: torch.device,
     *,
     compute_adjoints: bool,
-    fwd_batch_size: int = 2,
+    fwd_batch_size: int = 1,
 ) -> dict[str, Any]:
     """Harvest 4 locked sites (`p0_L10, p0_L21_norm, p1_L10, p1_L21_norm`), `p0_L21_pre`,
     optional exact BF16 VJP adjoints (`batch_size=1`), and clean full-vocab confidence telemetry.
@@ -576,9 +589,9 @@ def run_wp2_nanbeige_geometry(
 
     # Measure exact central differences on cal_b (18 disjoint roots) at two step sizes
     rad_ref = float(np.mean(np.linalg.norm(H_p0_a, axis=1)))
-    # Use BF16-safe central difference steps (1e-2 & 5e-3 of block norm so perturbation >> BF16 ULP 7.8e-3!)
-    h_big = 0.01 * rad_ref
-    h_small = 0.005 * rad_ref
+    # Use BF16-safe central difference steps (4% & 2% of block norm so per-coord shift >> BF16 ULP 7.8e-3!)
+    h_big = 0.04 * rad_ref
+    h_small = 0.02 * rad_ref
 
     E_in_t = torch.from_numpy(E_in.astype(np.float32)).to(device)
     E_sh_t = torch.from_numpy(E_shared.astype(np.float32)).to(device)
@@ -933,9 +946,7 @@ def _eval_live_replay_2exit(
     flip_cont = np.empty(n, dtype=np.float64)
 
     with torch.no_grad():
-        # Batch exact lm_head for simultaneous 2-exit replacement (verified bit-identical in Phase 0!)
         h1_all = torch.from_numpy(H_hat_2exit[:, 1, :]).to(device=device, dtype=torch.bfloat16)
-        lg_sim_all = model.lm_head(h1_all).float()
 
         for i in range(n):
             lg_clean = clean_logits_cache[i].to(device)
@@ -944,8 +955,8 @@ def _eval_live_replay_2exit(
             gt_lbl = int(plays[i]["gt_label"])
             pred_clean = 1 if m_clean > 0.0 else 0
 
-            # 1. Simultaneous 2-exit splice (= exact lm_head(p1_L21_norm) under C_0 causality)
-            lg_s = lg_sim_all[i : i + 1]
+            # 1. Simultaneous 2-exit splice (= exact 2D lm_head(p1_L21_norm) matching clean_logits kernel!)
+            lg_s = model.lm_head(h1_all[i : i + 1]).float()
             p_s = F.softmax(lg_s, dim=-1)
             m_s = float((lg_s[0, TRUE_ID] - lg_s[0, FALSE_ID]).item())
             tv_sim[i] = float(0.5 * torch.abs(p_clean - p_s).sum().item())
