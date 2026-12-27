@@ -1,0 +1,77 @@
+{
+  "astra_audit_corrections_integrated": {
+    "bae03_dense_vs_hybrid_pareto_4_of_6_not_6_of_6": "BAE-03 point Pareto dominance of Dense over standard Hybrid holds in 4 of 6 cells (Stock 256, Q1 256, Q2 256, Q2 512), NOT 6/6 (Hybrid wins point TV at Stock 512 & Q1 512).",
+    "basil_kurtosis_was_raw_not_centered": "BAE-01 stage1_geometry.py reported raw across-channel excess (740.92..782.08) and raw Hoyer (0.550..0.554); post-visit-mean dynamic excess kurtosis was missing in the archived aggregate.",
+    "synthetic_conformal_selector_unqualified": "Astra's frozen heuristic hit 4/8 synthetic cells (mean excess TV 0.001598), while suppressing the conformal defect (fix delta=0.21) tied 4/8 and improved mean excess TV to 0.000857. The polar theorem survives; the predictive conformal hypothesis is unqualified and tested prospectively here with its defect ablation."
+  },
+  "astra_conformal_distortion_prediction": {
+    "astra_ordinal_rule_thresholds": {
+      "angular_conformal_defect_delta_max": 0.2,
+      "angular_radius_cv_V_min": 0.25,
+      "coupled_balanced_reuse_U_min": 0.55,
+      "defect_ablation_fixed_delta": 0.21,
+      "heavy_concentration_min": 0.55,
+      "heavy_kurt_ctr_min": 8.0
+    },
+    "predicted_counterfactual_swap_winner": "LoopedBiBAE (Inkling transfer test: tied Bi over unsup SAE for k=8 margin recovery at 256B; separate objective from replay TV)",
+    "predicted_fixed_byte_recon_winner": "Dense@256B / PCA@512B (weak coupled advantage over SAE at 256B, smaller gap or tie at 512B; low confidence)",
+    "predicted_fixed_byte_recon_winner_256B": "Dense",
+    "predicted_fixed_byte_recon_winner_512B": "PCA",
+    "predicted_jacobian_conformal_log_std_interval": [
+      0.0,
+      0.2
+    ],
+    "predicted_nanbeige_conformal_regime": "NATIVE_2PASS_NANBEIGE42_WEAK_COUPLED_OVER_SAE",
+    "predicted_rotation_vs_anisotropy_profile": "Whitened polar decomposition J = s Q H on excited/observable subspaces with independent metrics (M_phys = I, M_cal = inverse-RMS block metric); conformal defect delta = 0.5*log(sigma_1/sigma_k) and rank loss reported strictly separately from orthogonal rotation Q.",
+    "quantitative_falsification_criterion": "Held-out predicted TV winner worse by >0.002 TV on simultaneous lower confidence bound fails that cell; compare full rule vs defect-suppressed ablation (delta=0.21, loss=0) on Nanbeige4.2-3B."
+  },
+  "c_bae_experimental_arm_qualification": {
+    "allocations_R2_exits": {
+      "256B": {
+        "R": 2,
+        "k": 16,
+        "m": 94
+      },
+      "512B": {
+        "R": 2,
+        "k": 32,
+        "m": 190
+      }
+    },
+    "allocations_R4_macro": {
+      "256B": {
+        "R": 4,
+        "k": 16,
+        "m": 92
+      },
+      "512B": {
+        "R": 4,
+        "k": 32,
+        "m": 188
+      }
+    },
+    "c_bae_arm_enabled": true,
+    "derivation_provided": true,
+    "derivation_qualified": true,
+    "error_bound": "|a_r - a_hat_r| + 2 * a_r * ||e_ang_r|| (THEORY.md \u00a75)",
+    "qualification_notes": "Separately preregistered experimental arm per BAE-CONFORMAL-01 THEORY.md \u00a75 & observers.py (tested alongside SCT-BAE ablation so radial bit opportunity cost is measured explicitly).",
+    "wire_budget_equation": "2*R (fp16 radii) + 2*m (fp16 Gramian angular plane) + 4*k (u16+fp16 sparse residuals) == B"
+  },
+  "gate_policy": "FROZEN PRIOR TO PROSPECTIVE NANBEIGE4.2-3B TRACE: Astra 3036475f/e6d14ff7 integrated and locked.",
+  "locked_before_nanbeige_prospective_run": true,
+  "neon_protocol_uri": "https://github.com/MoralityLabAI/BPD/blob/e6d14ff7424ce52bf536dfdc4594f32d00cc1c4f/research/bae-conformal-01/NEON.md",
+  "original_freeze_commit": "3036475f6bac6dfc85dc12ad0111d4031d8899f1",
+  "prediction_sha256": "609edb2b3b00789626c16b3cb2609bc88bcdc5194df96ef2b6c9373fb81c9257",
+  "prospective_nanbeige_authorized": true,
+  "report_commit": "e6d14ff7424ce52bf536dfdc4594f32d00cc1c4f",
+  "report_sha256": "4d5af2be94bc7620464a1ed674f92a6c6945fda20c17fe8d857dd440cc42ea78",
+  "report_uri": "https://github.com/MoralityLabAI/BPD/blob/e6d14ff7424ce52bf536dfdc4594f32d00cc1c4f/research/bae-conformal-01/REPORT.md",
+  "schema": "bae05-astra-conformal-prediction-slot-v1",
+  "source_branch": "research/bae-conformal-01",
+  "source_commit_or_uri": "https://github.com/MoralityLabAI/BPD/blob/3036475f6bac6dfc85dc12ad0111d4031d8899f1/research/bae-conformal-01/PREDICTIONS.md",
+  "status": "FROZEN_AND_VERIFIED",
+  "target_model": "Nanbeige/Nanbeige4.2-3B",
+  "target_revision": "b82e54bd609793562a75cbf9337970a93369eab5",
+  "theory_sha256": "66393bcce52aa1af08562387b34aed022e1e9b7f7da4788dc65d64b8ea208e93",
+  "theory_uri": "https://github.com/MoralityLabAI/BPD/blob/e6d14ff7424ce52bf536dfdc4594f32d00cc1c4f/research/bae-conformal-01/THEORY.md"
+}
