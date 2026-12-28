@@ -1,0 +1,77 @@
+{
+  "study_id": "NB-EBR-GRAFT-01",
+  "title": "Coupled Inter-Pass EBR Re-Architecture on Frozen Nanbeige/Nanbeige4.3-3B",
+  "base_model": {
+    "repo_id": "Nanbeige/Nanbeige4.3-3B",
+    "revision": "1839e48bbb22c1991b1b7ff53122a26d981fc82d",
+    "num_hidden_layers": 22,
+    "num_loops": 2,
+    "hidden_size": 3072,
+    "intermediate_size": 10752,
+    "num_attention_heads": 48,
+    "num_key_value_heads": 8,
+    "head_dim": 128,
+    "vocab_size": 166144,
+    "tie_word_embeddings": false,
+    "skip_loop_final_norm": false,
+    "rope_theta": 120000000,
+    "total_params": 4170000000,
+    "bf16_weight_gib": 7.77
+  },
+  "upstream_anchors": {
+    "ebr_paper": "https://arxiv.org/html/2611.08977v1",
+    "ebr_repo": "https://github.com/wwillchen/ebr/tree/5036bda850a3db12f0db381935d1a4cbbfda9c30",
+    "blc21_stagecraft": "https://github.com/MoralityLabAI/BPD/tree/805f235debc3394838014013308c94231489cecf/mechinterp/bpd/experiments/blc21",
+    "nb_ebr_pt_01": "https://github.com/MoralityLabAI/BPD/blob/283dc48249f81f89cc7fa00e766c0aaf1d330a7d/research/nb_ebr_pt_01/REPORT.md",
+    "gauge_05": "https://github.com/MoralityLabAI/BPD/blob/6352667aa22181283794f6631d0a584fad0ed58f/research/bpd_gauge_05/REPORT.md",
+    "gimme_ebr_01": "https://github.com/MoralityLabAI/DataGoblin/blob/691351b111f01bde6e7ba4cd2caa389d92d00dfc/Gimme/qwen_gimme_ebr_01/REPORT.md"
+  },
+  "arms": [
+    {
+      "arm_id": "arm0_frozen_base",
+      "lsa": "E_in . (L_22 . N) . (L_22 . N) . H_lm",
+      "trainable_params": 0,
+      "loss": "none"
+    },
+    {
+      "arm_id": "arm1_ordinary_interpass_mlp",
+      "lsa": "E_in . (L_22 . N) . G_MLP(h_1, h_mid) . (L_22 . N) . H_lm",
+      "d_bottleneck": 264,
+      "trainable_params": 2509392,
+      "loss": "pass2_lm_ce_only"
+    },
+    {
+      "arm_id": "arm2b_ebr_lm_only",
+      "lsa": "E_in . (L_22 . N) . G_EBR^(3)(h_1, h_mid) . (L_22 . N) . H_lm",
+      "d_energy": 384,
+      "num_steps": 3,
+      "trainable_params": 2511508,
+      "loss": "pass2_lm_ce_only"
+    },
+    {
+      "arm_id": "arm2_interpass_ebr",
+      "lsa": "E_in . (L_22 . N) . G_EBR^(3)(h_1, h_mid) . (L_22 . N) . H_lm",
+      "d_energy": 384,
+      "num_steps": 3,
+      "trainable_params": 2511508,
+      "loss": "pass2_lm_ce + 0.25*ebr_conv_bce + 0.20*ebr_energy_margin + 0.25*verif_bce"
+    }
+  ],
+  "splits": {
+    "train_roots": 120,
+    "train_plays": 480,
+    "cal_roots": 24,
+    "cal_plays": 96,
+    "dev_unseen_roots": 48,
+    "dev_unseen_plays": 192,
+    "retention_canary_items": 40,
+    "sealed_confirm_64_accessed": false,
+    "sealed_confirm_64_sha256": "8c04eb7439c2f99f3a07dd4649da7f8d1d3057afade44913a392c3e2b82d0ea0",
+    "blc17_sealed_72_overlap": 0
+  },
+  "compute_policy": {
+    "paid_cloud_usd": 0.0,
+    "target_hardware": "Local NVIDIA RTX 5080 Laptop GPU (16 GiB VRAM), VRAMorama-scheduled",
+    "zero_host_ram_spill_required": true
+  }
+}
