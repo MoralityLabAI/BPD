@@ -1,0 +1,80 @@
+{
+  "schema": "NK-COHOMOLOGY-02-PREREGISTRATION/v1",
+  "experiment_id": "NK-COHOMOLOGY-02-EMPIRICAL-P1-P5-AND-COVERAGE-SPEC",
+  "title": "Empirical Audit of NK-COHOMOLOGY-01 Predictions P1-P5 Across Four Frozen Looped Architectures and Principled Coverage Specification for Interpretable Recurrent Computation",
+  "locked_before_dev_evaluation": true,
+  "compute_envelope": {
+    "discrete_gpu_vram_mib": 0.0,
+    "new_training_performed": false,
+    "paid_compute_used": false,
+    "runtime": "CPU-only read-only audit on authorized cached NPU/BF16 dev traces"
+  },
+  "confirmation_authorized": false,
+  "confirmation_splits_opened": false,
+  "production_safety_claim": false,
+  "synthetic_wholesale_transfer_claimed": false,
+  "pinned_anchors": {
+    "nk_cohomology_01_commit": "7bd48bdcb2b7ac72e173397463c00539a191b477",
+    "nk_gdl_02_commit": "0dc455be74a8a232a8225463a12544913caee9eb",
+    "nk_gdl_01_commit": "f39f184cbb54cb77f74df74ab194dffe2a032f67",
+    "evalmath_preflight_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150",
+    "nanbeige_stage_b_cache_sha256": "9ef505b361ed5d5343666a6f12fa49014f7d0a39ebc860091fe9ad57a244612f",
+    "dory_suite1_npz_sha256": "615a8b5a2e069ebd546368fcbe9a78a135ce4531dc4f5cb0a14d2e108c9c3ffb",
+    "huginn_suite1_npz_sha256": "77faa6ee822894ed13551edb987c679df80b44f016ef6a9a787f87f1bf657015"
+  },
+  "sealed_reserves_status": {
+    "confirm_seen_72": "SEALED_UNTOUCHED",
+    "confirm_unseen_72": "SEALED_UNTOUCHED",
+    "blc17_72_world_reserve": "SEALED_UNTOUCHED",
+    "gauge05_conf_split_sealed": "SEALED_UNTOUCHED",
+    "nk03_confirm_24": "SEALED_UNTOUCHED",
+    "nb_ebr_pt_01_sealed_confirm_64": "SEALED_UNTOUCHED"
+  },
+  "architectures_audited": [
+    {
+      "model_id": "nanbeige-4.3-3b",
+      "architecture": "P_0 R_22^2 C_0 + InterLoopRMSNorm (d=3072, 2 loops = 44 logical visits)",
+      "graphs": ["P_2 x C_4 (exits [h_exit0, h_exit1], beta1=5)", "P_4 x C_4 (macro-stages [10,21,32,43], beta1=13)"],
+      "fit_cal_splits": ["train (120 quads)", "cal (24 quads)"],
+      "eval_splits": ["dev_unseen (48 quads, 192 plays)"],
+      "predictions_tested": ["P1", "P2", "P3", "P4", "P5"]
+    },
+    {
+      "model_id": "dory-1.0-4b",
+      "architecture": "nGPT I-R-O looped transformer (d=2560, 4 visits v0..v3)",
+      "graphs": ["P_4 x C_4 (beta1=13)"],
+      "fit_cal_splits": ["cal_12_quads (12 N1-N3 quads)"],
+      "eval_splits": ["dev_seen_16_quads (16 N1-N3 quads)", "dev_unseen_16_quads (16 N4 quads)"],
+      "predictions_tested": ["P1", "P2", "P3", "P4", "P5"]
+    },
+    {
+      "model_id": "huginn-0125",
+      "architecture": "Raven P-R^4-C looped transformer (d=5280, 4 visits v0..v3)",
+      "graphs": ["P_4 x C_4 (beta1=13)"],
+      "fit_cal_splits": ["cal_12_quads (12 N1-N3 quads)"],
+      "eval_splits": ["dev_seen_16_quads (16 N1-N3 quads)", "dev_unseen_16_quads (16 N4 quads)"],
+      "predictions_tested": ["P1", "P2", "P3", "P4", "P5"]
+    },
+    {
+      "model_id": "basil-1b",
+      "architecture": "P_2 R_5^4 C_7 block-diffusion recurrent transformer (d=2048, 4 visits x 2 clocks)",
+      "graphs": ["P_4 x P_2 two-clock ladder (beta1=3)"],
+      "fit_cal_splits": ["cal_96 (96 roots)"],
+      "eval_splits": ["dev_seen_72 (72 roots)", "dev_unseen_72 (72 roots)"],
+      "predictions_tested": ["P1", "P2", "P4", "P5"]
+    }
+  ],
+  "predictions_and_falsifiers": {
+    "P1": "Single-chain ||omega_harm|| <= 1e-10 and omega_naive ||omega_harm|| <= 1e-10 (100% pass); on flat anchored cyclic prisms/ladders, ||omega_harm|| AUROC > 0.65 (CI lo > 0.55) and delta_AUROC > 0 vs single-chain residual.",
+    "P2": "Synthetic 9x Layer-3 shift changes ||omega_harm|| by <= 1e-10 while dropping eta_obs; on Nanbeige accuracy-preserving cross-loop jump slices, eta_obs < 0.30 and ||omega_harm|| beats raw ||omega|| at failure detection (delta_AUROC > 0).",
+    "P3": "On flat non-erasing RESOLVE slices, rho_bianchi >= 1 and wall curvature exceeds PERSIST/STABLE_OK; flat RESOLVE with near-zero wall curvature exhibits collapsed visit singular value / erasure.",
+    "P4": "Unanchored high-gamma_dark roots show elevated COMMON_ERROR_MIRAGE and <= 0.02 AUROC lift over output confidence; external anchoring + low gamma_dark reduces mirage rate and improves detection over output confidence (audited with frozen EvalMath preflight.py & MAM-02).",
+    "P5": "On partially abstaining cyclic items (excluding UNDECIDABLE_ACYCLIC), X_supp has 0.0 sentinel drift and avoids forced-total X_tot sentinel explosion (0 -> 10) while tagging beta1(X_supp)=0 explicitly as UNDECIDABLE_ACYCLIC."
+  },
+  "coverage_specification_gates": {
+    "G_cov1_cyclic_support": "beta_1(X_supp) >= 1 (else UNDECIDABLE_ACYCLIC or ABSTAIN_NO_SUPPORTED_EDGES)",
+    "G_cov2_flat_low_obstruction": "2-cell flatness residual & congruence-normalized ||omega_harm||_{W1} <= tau_harm (calibrated on cal, Loewner a_1 < 0.5)",
+    "G_cov3_external_anchoring": "External anchor subset V_anc non-empty with sigma_min(delta0_anc) > 0",
+    "G_cov4_dark_fiber_clearance": "Local dark-fiber target leakage gamma_dark <= tau_dark (calibrated on cal)"
+  }
+}
