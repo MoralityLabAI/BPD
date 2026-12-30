@@ -1,0 +1,67 @@
+{
+  "schema": "bae03-looped-bae-vs-sae-preregistration-v0.1",
+  "parent_bae02_commit": "13e2df2dcf7b33b08c1814d07de5fa915332f71e",
+  "evalmath_preflight_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150",
+  "observer_seeds": [1101, 2202, 3303],
+  "sealed_cohorts_untouched": [
+    "bae02_eval_holdout_manifest (930001..930064)",
+    "Gimme shared48/shared16/61001-61096/62001-62096/64001-64128",
+    "BLC-23/BLC-24",
+    "nk01_confirm_seen_72",
+    "nk01_confirm_unseen_72",
+    "blc17_72world_reserve",
+    "gauge05_conf_split_sealed",
+    "nk03_confirm_24"
+  ],
+  "fresh_implicit_conflict_seed_band": [960001, 960060],
+  "work_packages": {
+    "wp1_fair_budget_and_scaling": [
+      "SAE_sm_under193",
+      "SAE_topk_under193",
+      "SAE_pervisit_sm",
+      "SAE_sm_over_2048",
+      "SAE_topk_over_4096",
+      "SAE_topk_over_4096_vjp_head",
+      "BAE_flat_mlp",
+      "BAE_looped_cell",
+      "BAE_looped_bidir_cell",
+      "BAE_looped_bidir_2x",
+      "POSITRON_flat_lin",
+      "CTRL_static_only",
+      "CTRL_shuffled_visit_flat",
+      "CTRL_shuffled_visit_looped",
+      "CTRL_permuted_intrinsic_sham"
+    ],
+    "wp2_internal_geometry_drift_rewrite": [
+      "cross_visit_atom_drift_and_reuse",
+      "dead_atoms_effective_rank_l0_gini",
+      "matched_depth_alt_depth36_3fold_cv",
+      "rewrite_invariance_signal_to_nuisance_snr",
+      "cross_cohort_ood_b4_to_l4"
+    ],
+    "wp3_live_3050_interventions": [
+      "live_hidden_state_reconstruction_splice_v1_v2",
+      "live_counterfactual_topk_swap_patching_k_1_2_4_8",
+      "live_vjp_guided_topk_swap_patching_k_1_2_4_8"
+    ],
+    "wp4_zero_cue_implicit_conflict": [
+      "I1_bare_contradiction",
+      "I2_bare_agreement",
+      "I3_bare_later_date",
+      "I4_bare_missing_slot",
+      "I5_bare_unrelated_only"
+    ],
+    "wp5_stats_and_evalmath": [
+      "paired_root_bootstrap_95ci_sign_test_holm",
+      "3seed_sign_stability",
+      "evalmath_preflight_exact_blob_parity",
+      "mam02_3d_frontier"
+    ]
+  },
+  "confound_tags": {
+    "30m_q2_ord_minus_30m_q1_ord": "UNCONFOUNDED_MATCHED_30M_POST_TRAINING",
+    "stock_contrasts": "CONFOUNDED_ARCHITECTURE_PLUS_30M_GIMME_POST_TRAINING"
+  },
+  "hold_floor_policy": "Strict non-compensatory floors preserved (sem_val>=0.70, causal>=0.70, cost<=150ms); EvalMath floors unchanged; no sealed holdout reads.",
+  "lease_id": "BAE02-3050-USER-AUTH-20261226"
+}

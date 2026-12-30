@@ -1,0 +1,2653 @@
+{
+  "empirical_cpu_codec_benchmark": {
+    "benchmark_config": {
+      "benchmark_wall_seconds": 31.893,
+      "calibration_priors": [
+        "BAE-01/BAE-CORPUS-01 Basil-1B 27.2x cross-pass RMS span (0.193 -> 5.266) and heavy-tailed bursts",
+        "BAE-02/BAE-03 Qwen3.5-0.8B static visit mean dominance (~82-94% raw energy) and 0.08*||H|| perturbation amplitude",
+        "BAE-05 Nanbeige dark-fiber nuisance dominance (~15:1 dynamic variance ratio vs readout-coupled causal subspace)"
+      ],
+      "cpu_threads": 1,
+      "n_bench_throughput_patches": 8192,
+      "n_eval_roots_disjoint": 192,
+      "n_train_roots": 384,
+      "n_visits": 4,
+      "patch_dim": 256,
+      "vjp_analytic_vs_fd_max_rel_err": 5.643e-08,
+      "world_geometry_eval": {
+        "background_var_frac": 0.01408,
+        "causal_var_frac": 0.03704,
+        "cross_pass_rms_span": 27.2,
+        "nuisance_to_causal_var_ratio": 25.6156,
+        "nuisance_var_frac": 0.94888
+      }
+    },
+    "full_benchmark_matrix": [
+      {
+        "codec": "Raw_BF16",
+        "compression_ratio_vs_512B_bf16": 1.0,
+        "cpu_throughput_single_thread": {
+          "bench_patches": 8192,
+          "cpu_core_hours_to_encode_100M": 0.1052,
+          "cpu_core_hours_to_encode_20B": 21.05,
+          "decode_patches_per_sec": 976703.2,
+          "decode_raw_mb_per_sec": 500.07,
+          "encode_patches_per_sec": 263932.0,
+          "encode_raw_mb_per_sec": 135.13,
+          "encode_wire_mb_per_sec": 135.13,
+          "repeats": 5,
+          "roundtrip_patches_per_sec": 207783.2,
+          "roundtrip_raw_mb_per_sec": 106.39
+        },
+        "fidelity": {
+          "causal_perturbation_cos": 0.99995,
+          "causal_perturbation_fidelity_global": 0.9999,
+          "causal_perturbation_fidelity_visit_mean": 0.999869,
+          "causal_perturbation_sign_acc": 1.0,
+          "euclidean_fidelity_per_visit_std": 0.999986,
+          "euclidean_fidelity_raw_pooled": 0.999984,
+          "euclidean_nmse_per_visit_std": 1.4e-05,
+          "euclidean_nmse_raw_pooled": 1.6e-05,
+          "per_visit_f_causal": [
+            0.999758,
+            0.999891,
+            0.999895,
+            0.999932
+          ],
+          "per_visit_nmse": [
+            1.1e-05,
+            1.4e-05,
+            1.2e-05,
+            1.7e-05
+          ],
+          "recon_minus_causal_dissociation_gap": 8.4e-05
+        },
+        "wire_bytes_exact_verified": true,
+        "wire_bytes_per_patch": 512
+      },
+      {
+        "codec": "PCA",
+        "compression_ratio_vs_512B_bf16": 16.0,
+        "cpu_throughput_single_thread": {
+          "bench_patches": 8192,
+          "cpu_core_hours_to_encode_100M": 0.0223,
+          "cpu_core_hours_to_encode_20B": 4.45,
+          "decode_patches_per_sec": 942020.7,
+          "decode_raw_mb_per_sec": 482.31,
+          "encode_patches_per_sec": 1248399.9,
+          "encode_raw_mb_per_sec": 639.18,
+          "encode_wire_mb_per_sec": 39.95,
+          "repeats": 5,
+          "roundtrip_patches_per_sec": 536891.6,
+          "roundtrip_raw_mb_per_sec": 274.89
+        },
+        "fidelity": {
+          "causal_perturbation_cos": 0.332716,
+          "causal_perturbation_fidelity_global": 0.021691,
+          "causal_perturbation_fidelity_visit_mean": 0.020679,
+          "causal_perturbation_sign_acc": 0.605469,
+          "euclidean_fidelity_per_visit_std": 0.393127,
+          "euclidean_fidelity_raw_pooled": 0.646146,
+          "euclidean_nmse_per_visit_std": 0.606873,
+          "euclidean_nmse_raw_pooled": 0.353854,
+          "per_visit_f_causal": [
+            0.020368,
+            0.026066,
+            0.012251,
+            0.024031
+          ],
+          "per_visit_nmse": [
+            1.213241,
+            0.456346,
+            0.415348,
+            0.342558
+          ],
+          "recon_minus_causal_dissociation_gap": 0.624455
+        },
+        "wire_bytes_exact_verified": true,
+        "wire_bytes_per_patch": 32
+      },
+      {
+        "codec": "SAE_topk",
+        "compression_ratio_vs_512B_bf16": 16.0,
+        "cpu_throughput_single_thread": {
+          "bench_patches": 8192,
+          "cpu_core_hours_to_encode_100M": 0.3259,
+          "cpu_core_hours_to_encode_20B": 65.18,
+          "decode_patches_per_sec": 214766.2,
+          "decode_raw_mb_per_sec": 109.96,
+          "encode_patches_per_sec": 85235.0,
+          "encode_raw_mb_per_sec": 43.64,
+          "encode_wire_mb_per_sec": 2.73,
+          "repeats": 5,
+          "roundtrip_patches_per_sec": 61018.4,
+          "roundtrip_raw_mb_per_sec": 31.24
+        },
+        "fidelity": {
+          "causal_perturbation_cos": 0.144708,
+          "causal_perturbation_fidelity_global": -0.072304,
+          "causal_perturbation_fidelity_visit_mean": -0.072007,
+          "causal_perturbation_sign_acc": 0.566406,
+          "euclidean_fidelity_per_visit_std": 0.781048,
+          "euclidean_fidelity_raw_pooled": 0.770552,
+          "euclidean_nmse_per_visit_std": 0.218952,
+          "euclidean_nmse_raw_pooled": 0.229448,
+          "per_visit_f_causal": [
+            -0.086028,
+            -0.017423,
+            -0.108726,
+            -0.07585
+          ],
+          "per_visit_nmse": [
+            0.187916,
+            0.226148,
+            0.232462,
+            0.22928
+          ],
+          "recon_minus_causal_dissociation_gap": 0.842856
+        },
+        "wire_bytes_exact_verified": true,
+        "wire_bytes_per_patch": 32
+      },
+      {
+        "codec": "BAE_fwd",
+        "compression_ratio_vs_512B_bf16": 16.0,
+        "cpu_throughput_single_thread": {
+          "bench_patches": 8192,
+          "cpu_core_hours_to_encode_100M": 0.0274,
+          "cpu_core_hours_to_encode_20B": 5.47,
+          "decode_patches_per_sec": 863215.4,
+          "decode_raw_mb_per_sec": 441.97,
+          "encode_patches_per_sec": 1015281.3,
+          "encode_raw_mb_per_sec": 519.82,
+          "encode_wire_mb_per_sec": 32.49,
+          "repeats": 5,
+          "roundtrip_patches_per_sec": 466546.7,
+          "roundtrip_raw_mb_per_sec": 238.87
+        },
+        "fidelity": {
+          "causal_perturbation_cos": 0.107561,
+          "causal_perturbation_fidelity_global": 0.001872,
+          "causal_perturbation_fidelity_visit_mean": 0.001873,
+          "causal_perturbation_sign_acc": 0.53776,
+          "euclidean_fidelity_per_visit_std": 0.746157,
+          "euclidean_fidelity_raw_pooled": 0.714213,
+          "euclidean_nmse_per_visit_std": 0.253843,
+          "euclidean_nmse_raw_pooled": 0.285787,
+          "per_visit_f_causal": [
+            0.002369,
+            0.003739,
+            -0.000719,
+            0.002103
+          ],
+          "per_visit_nmse": [
+            0.201144,
+            0.255266,
+            0.270483,
+            0.288477
+          ],
+          "recon_minus_causal_dissociation_gap": 0.712341
+        },
+        "wire_bytes_exact_verified": true,
+        "wire_bytes_per_patch": 32
+      },
+      {
+        "codec": "BiBAE_Positron",
+        "compression_ratio_vs_512B_bf16": 16.0,
+        "cpu_throughput_single_thread": {
+          "bench_patches": 8192,
+          "cpu_core_hours_to_encode_100M": 0.0307,
+          "cpu_core_hours_to_encode_20B": 6.14,
+          "decode_patches_per_sec": 839223.9,
+          "decode_raw_mb_per_sec": 429.68,
+          "encode_patches_per_sec": 904903.4,
+          "encode_raw_mb_per_sec": 463.31,
+          "encode_wire_mb_per_sec": 28.96,
+          "repeats": 5,
+          "roundtrip_patches_per_sec": 435413.5,
+          "roundtrip_raw_mb_per_sec": 222.93
+        },
+        "fidelity": {
+          "causal_perturbation_cos": 0.999532,
+          "causal_perturbation_fidelity_global": 0.999064,
+          "causal_perturbation_fidelity_visit_mean": 0.999088,
+          "causal_perturbation_sign_acc": 0.990885,
+          "euclidean_fidelity_per_visit_std": 0.659332,
+          "euclidean_fidelity_raw_pooled": 0.621455,
+          "euclidean_nmse_per_visit_std": 0.340668,
+          "euclidean_nmse_raw_pooled": 0.378545,
+          "per_visit_f_causal": [
+            0.999122,
+            0.999214,
+            0.99899,
+            0.999027
+          ],
+          "per_visit_nmse": [
+            0.2829,
+            0.327275,
+            0.371626,
+            0.380871
+          ],
+          "recon_minus_causal_dissociation_gap": -0.377609
+        },
+        "wire_bytes_exact_verified": true,
+        "wire_bytes_per_patch": 32
+      },
+      {
+        "codec": "PCA",
+        "compression_ratio_vs_512B_bf16": 8.0,
+        "cpu_throughput_single_thread": {
+          "bench_patches": 8192,
+          "cpu_core_hours_to_encode_100M": 0.0255,
+          "cpu_core_hours_to_encode_20B": 5.09,
+          "decode_patches_per_sec": 1074981.0,
+          "decode_raw_mb_per_sec": 550.39,
+          "encode_patches_per_sec": 1090420.2,
+          "encode_raw_mb_per_sec": 558.3,
+          "encode_wire_mb_per_sec": 69.79,
+          "repeats": 5,
+          "roundtrip_patches_per_sec": 541322.8,
+          "roundtrip_raw_mb_per_sec": 277.16
+        },
+        "fidelity": {
+          "causal_perturbation_cos": 0.547591,
+          "causal_perturbation_fidelity_global": 0.298295,
+          "causal_perturbation_fidelity_visit_mean": 0.356236,
+          "causal_perturbation_sign_acc": 0.691406,
+          "euclidean_fidelity_per_visit_std": 0.960919,
+          "euclidean_fidelity_raw_pooled": 0.96427,
+          "euclidean_nmse_per_visit_std": 0.039081,
+          "euclidean_nmse_raw_pooled": 0.03573,
+          "per_visit_f_causal": [
+            0.488678,
+            0.25017,
+            0.475705,
+            0.210394
+          ],
+          "per_visit_nmse": [
+            0.04111,
+            0.039783,
+            0.040336,
+            0.035096
+          ],
+          "recon_minus_causal_dissociation_gap": 0.665975
+        },
+        "wire_bytes_exact_verified": true,
+        "wire_bytes_per_patch": 64
+      },
+      {
+        "codec": "SAE_topk",
+        "compression_ratio_vs_512B_bf16": 8.0,
+        "cpu_throughput_single_thread": {
+          "bench_patches": 8192,
+          "cpu_core_hours_to_encode_100M": 0.3627,
+          "cpu_core_hours_to_encode_20B": 72.55,
+          "decode_patches_per_sec": 92428.6,
+          "decode_raw_mb_per_sec": 47.32,
+          "encode_patches_per_sec": 76578.9,
+          "encode_raw_mb_per_sec": 39.21,
+          "encode_wire_mb_per_sec": 4.9,
+          "repeats": 5,
+          "roundtrip_patches_per_sec": 41880.3,
+          "roundtrip_raw_mb_per_sec": 21.44
+        },
+        "fidelity": {
+          "causal_perturbation_cos": 0.452173,
+          "causal_perturbation_fidelity_global": 0.018862,
+          "causal_perturbation_fidelity_visit_mean": -0.023761,
+          "causal_perturbation_sign_acc": 0.65625,
+          "euclidean_fidelity_per_visit_std": 0.931706,
+          "euclidean_fidelity_raw_pooled": 0.930412,
+          "euclidean_nmse_per_visit_std": 0.068294,
+          "euclidean_nmse_raw_pooled": 0.069588,
+          "per_visit_f_causal": [
+            0.012684,
+            0.084536,
+            -0.32246,
+            0.130195
+          ],
+          "per_visit_nmse": [
+            0.063335,
+            0.069902,
+            0.070441,
+            0.069497
+          ],
+          "recon_minus_causal_dissociation_gap": 0.91155
+        },
+        "wire_bytes_exact_verified": true,
+        "wire_bytes_per_patch": 64
+      },
+      {
+        "codec": "BAE_fwd",
+        "compression_ratio_vs_512B_bf16": 8.0,
+        "cpu_throughput_single_thread": {
+          "bench_patches": 8192,
+          "cpu_core_hours_to_encode_100M": 0.0445,
+          "cpu_core_hours_to_encode_20B": 8.9,
+          "decode_patches_per_sec": 492630.4,
+          "decode_raw_mb_per_sec": 252.23,
+          "encode_patches_per_sec": 624309.4,
+          "encode_raw_mb_per_sec": 319.65,
+          "encode_wire_mb_per_sec": 39.96,
+          "repeats": 5,
+          "roundtrip_patches_per_sec": 275353.9,
+          "roundtrip_raw_mb_per_sec": 140.98
+        },
+        "fidelity": {
+          "causal_perturbation_cos": 0.712519,
+          "causal_perturbation_fidelity_global": 0.506951,
+          "causal_perturbation_fidelity_visit_mean": 0.439096,
+          "causal_perturbation_sign_acc": 0.710938,
+          "euclidean_fidelity_per_visit_std": 0.969371,
+          "euclidean_fidelity_raw_pooled": 0.967463,
+          "euclidean_nmse_per_visit_std": 0.030629,
+          "euclidean_nmse_raw_pooled": 0.032537,
+          "per_visit_f_causal": [
+            0.32767,
+            0.303714,
+            0.509243,
+            0.615757
+          ],
+          "per_visit_nmse": [
+            0.027502,
+            0.030056,
+            0.032323,
+            0.032637
+          ],
+          "recon_minus_causal_dissociation_gap": 0.460513
+        },
+        "wire_bytes_exact_verified": true,
+        "wire_bytes_per_patch": 64
+      },
+      {
+        "codec": "BiBAE_Positron",
+        "compression_ratio_vs_512B_bf16": 8.0,
+        "cpu_throughput_single_thread": {
+          "bench_patches": 8192,
+          "cpu_core_hours_to_encode_100M": 0.0461,
+          "cpu_core_hours_to_encode_20B": 9.21,
+          "decode_patches_per_sec": 485483.5,
+          "decode_raw_mb_per_sec": 248.57,
+          "encode_patches_per_sec": 603177.9,
+          "encode_raw_mb_per_sec": 308.83,
+          "encode_wire_mb_per_sec": 38.6,
+          "repeats": 5,
+          "roundtrip_patches_per_sec": 268984.4,
+          "roundtrip_raw_mb_per_sec": 137.72
+        },
+        "fidelity": {
+          "causal_perturbation_cos": 0.999866,
+          "causal_perturbation_fidelity_global": 0.999732,
+          "causal_perturbation_fidelity_visit_mean": 0.999747,
+          "causal_perturbation_sign_acc": 0.992188,
+          "euclidean_fidelity_per_visit_std": 0.963603,
+          "euclidean_fidelity_raw_pooled": 0.966208,
+          "euclidean_nmse_per_visit_std": 0.036397,
+          "euclidean_nmse_raw_pooled": 0.033792,
+          "per_visit_f_causal": [
+            0.999821,
+            0.99974,
+            0.999701,
+            0.999724
+          ],
+          "per_visit_nmse": [
+            0.043015,
+            0.033565,
+            0.035408,
+            0.033599
+          ],
+          "recon_minus_causal_dissociation_gap": -0.033523
+        },
+        "wire_bytes_exact_verified": true,
+        "wire_bytes_per_patch": 64
+      },
+      {
+        "codec": "PCA",
+        "compression_ratio_vs_512B_bf16": 4.0,
+        "cpu_throughput_single_thread": {
+          "bench_patches": 8192,
+          "cpu_core_hours_to_encode_100M": 0.0528,
+          "cpu_core_hours_to_encode_20B": 10.56,
+          "decode_patches_per_sec": 454001.3,
+          "decode_raw_mb_per_sec": 232.45,
+          "encode_patches_per_sec": 526332.7,
+          "encode_raw_mb_per_sec": 269.48,
+          "encode_wire_mb_per_sec": 67.37,
+          "repeats": 5,
+          "roundtrip_patches_per_sec": 243749.3,
+          "roundtrip_raw_mb_per_sec": 124.8
+        },
+        "fidelity": {
+          "causal_perturbation_cos": 0.999392,
+          "causal_perturbation_fidelity_global": 0.998521,
+          "causal_perturbation_fidelity_visit_mean": 0.99848,
+          "causal_perturbation_sign_acc": 0.992188,
+          "euclidean_fidelity_per_visit_std": 0.985774,
+          "euclidean_fidelity_raw_pooled": 0.983876,
+          "euclidean_nmse_per_visit_std": 0.014226,
+          "euclidean_nmse_raw_pooled": 0.016124,
+          "per_visit_f_causal": [
+            0.998708,
+            0.99788,
+            0.998658,
+            0.998671
+          ],
+          "per_visit_nmse": [
+            0.011688,
+            0.013542,
+            0.015389,
+            0.016283
+          ],
+          "recon_minus_causal_dissociation_gap": -0.014645
+        },
+        "wire_bytes_exact_verified": true,
+        "wire_bytes_per_patch": 128
+      },
+      {
+        "codec": "SAE_topk",
+        "compression_ratio_vs_512B_bf16": 4.0,
+        "cpu_throughput_single_thread": {
+          "bench_patches": 8192,
+          "cpu_core_hours_to_encode_100M": 0.4054,
+          "cpu_core_hours_to_encode_20B": 81.08,
+          "decode_patches_per_sec": 40589.4,
+          "decode_raw_mb_per_sec": 20.78,
+          "encode_patches_per_sec": 68520.4,
+          "encode_raw_mb_per_sec": 35.08,
+          "encode_wire_mb_per_sec": 8.77,
+          "repeats": 5,
+          "roundtrip_patches_per_sec": 25489.9,
+          "roundtrip_raw_mb_per_sec": 13.05
+        },
+        "fidelity": {
+          "causal_perturbation_cos": 0.916028,
+          "causal_perturbation_fidelity_global": 0.814994,
+          "causal_perturbation_fidelity_visit_mean": 0.809005,
+          "causal_perturbation_sign_acc": 0.875,
+          "euclidean_fidelity_per_visit_std": 0.983337,
+          "euclidean_fidelity_raw_pooled": 0.981193,
+          "euclidean_nmse_per_visit_std": 0.016663,
+          "euclidean_nmse_raw_pooled": 0.018807,
+          "per_visit_f_causal": [
+            0.816392,
+            0.798825,
+            0.790277,
+            0.830526
+          ],
+          "per_visit_nmse": [
+            0.013773,
+            0.015879,
+            0.018019,
+            0.018983
+          ],
+          "recon_minus_causal_dissociation_gap": 0.166199
+        },
+        "wire_bytes_exact_verified": true,
+        "wire_bytes_per_patch": 128
+      },
+      {
+        "codec": "BAE_fwd",
+        "compression_ratio_vs_512B_bf16": 4.0,
+        "cpu_throughput_single_thread": {
+          "bench_patches": 8192,
+          "cpu_core_hours_to_encode_100M": 0.0596,
+          "cpu_core_hours_to_encode_20B": 11.92,
+          "decode_patches_per_sec": 356115.1,
+          "decode_raw_mb_per_sec": 182.33,
+          "encode_patches_per_sec": 466013.2,
+          "encode_raw_mb_per_sec": 238.6,
+          "encode_wire_mb_per_sec": 59.65,
+          "repeats": 5,
+          "roundtrip_patches_per_sec": 201859.4,
+          "roundtrip_raw_mb_per_sec": 103.35
+        },
+        "fidelity": {
+          "causal_perturbation_cos": 0.999514,
+          "causal_perturbation_fidelity_global": 0.998798,
+          "causal_perturbation_fidelity_visit_mean": 0.998787,
+          "causal_perturbation_sign_acc": 0.992188,
+          "euclidean_fidelity_per_visit_std": 0.986078,
+          "euclidean_fidelity_raw_pooled": 0.983842,
+          "euclidean_nmse_per_visit_std": 0.013922,
+          "euclidean_nmse_raw_pooled": 0.016158,
+          "per_visit_f_causal": [
+            0.999057,
+            0.998529,
+            0.998654,
+            0.998906
+          ],
+          "per_visit_nmse": [
+            0.011101,
+            0.01306,
+            0.015166,
+            0.016362
+          ],
+          "recon_minus_causal_dissociation_gap": -0.014956
+        },
+        "wire_bytes_exact_verified": true,
+        "wire_bytes_per_patch": 128
+      },
+      {
+        "codec": "BiBAE_Positron",
+        "compression_ratio_vs_512B_bf16": 4.0,
+        "cpu_throughput_single_thread": {
+          "bench_patches": 8192,
+          "cpu_core_hours_to_encode_100M": 0.0517,
+          "cpu_core_hours_to_encode_20B": 10.34,
+          "decode_patches_per_sec": 466053.0,
+          "decode_raw_mb_per_sec": 238.62,
+          "encode_patches_per_sec": 537462.3,
+          "encode_raw_mb_per_sec": 275.18,
+          "encode_wire_mb_per_sec": 68.8,
+          "repeats": 5,
+          "roundtrip_patches_per_sec": 249608.5,
+          "roundtrip_raw_mb_per_sec": 127.8
+        },
+        "fidelity": {
+          "causal_perturbation_cos": 1.0,
+          "causal_perturbation_fidelity_global": 1.0,
+          "causal_perturbation_fidelity_visit_mean": 1.0,
+          "causal_perturbation_sign_acc": 0.998698,
+          "euclidean_fidelity_per_visit_std": 0.985728,
+          "euclidean_fidelity_raw_pooled": 0.98344,
+          "euclidean_nmse_per_visit_std": 0.014272,
+          "euclidean_nmse_raw_pooled": 0.01656,
+          "per_visit_f_causal": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "per_visit_nmse": [
+            0.01135,
+            0.013446,
+            0.015525,
+            0.016769
+          ],
+          "recon_minus_causal_dissociation_gap": -0.016559
+        },
+        "wire_bytes_exact_verified": true,
+        "wire_bytes_per_patch": 128
+      },
+      {
+        "codec": "PCA",
+        "compression_ratio_vs_512B_bf16": 2.0,
+        "cpu_throughput_single_thread": {
+          "bench_patches": 8192,
+          "cpu_core_hours_to_encode_100M": 0.0746,
+          "cpu_core_hours_to_encode_20B": 14.93,
+          "decode_patches_per_sec": 395574.9,
+          "decode_raw_mb_per_sec": 202.53,
+          "encode_patches_per_sec": 372228.3,
+          "encode_raw_mb_per_sec": 190.58,
+          "encode_wire_mb_per_sec": 95.29,
+          "repeats": 5,
+          "roundtrip_patches_per_sec": 191773.3,
+          "roundtrip_raw_mb_per_sec": 98.19
+        },
+        "fidelity": {
+          "causal_perturbation_cos": 0.999641,
+          "causal_perturbation_fidelity_global": 0.999168,
+          "causal_perturbation_fidelity_visit_mean": 0.999169,
+          "causal_perturbation_sign_acc": 0.997396,
+          "euclidean_fidelity_per_visit_std": 0.990629,
+          "euclidean_fidelity_raw_pooled": 0.989308,
+          "euclidean_nmse_per_visit_std": 0.009371,
+          "euclidean_nmse_raw_pooled": 0.010692,
+          "per_visit_f_causal": [
+            0.999261,
+            0.998881,
+            0.999345,
+            0.999187
+          ],
+          "per_visit_nmse": [
+            0.007606,
+            0.008925,
+            0.010149,
+            0.010805
+          ],
+          "recon_minus_causal_dissociation_gap": -0.009859
+        },
+        "wire_bytes_exact_verified": true,
+        "wire_bytes_per_patch": 256
+      },
+      {
+        "codec": "SAE_topk",
+        "compression_ratio_vs_512B_bf16": 2.0,
+        "cpu_throughput_single_thread": {
+          "bench_patches": 8192,
+          "cpu_core_hours_to_encode_100M": 0.4673,
+          "cpu_core_hours_to_encode_20B": 93.47,
+          "decode_patches_per_sec": 29256.0,
+          "decode_raw_mb_per_sec": 14.98,
+          "encode_patches_per_sec": 59438.5,
+          "encode_raw_mb_per_sec": 30.43,
+          "encode_wire_mb_per_sec": 15.22,
+          "repeats": 5,
+          "roundtrip_patches_per_sec": 19605.8,
+          "roundtrip_raw_mb_per_sec": 10.04
+        },
+        "fidelity": {
+          "causal_perturbation_cos": 0.98557,
+          "causal_perturbation_fidelity_global": 0.970751,
+          "causal_perturbation_fidelity_visit_mean": 0.970633,
+          "causal_perturbation_sign_acc": 0.946615,
+          "euclidean_fidelity_per_visit_std": 0.991804,
+          "euclidean_fidelity_raw_pooled": 0.990622,
+          "euclidean_nmse_per_visit_std": 0.008196,
+          "euclidean_nmse_raw_pooled": 0.009378,
+          "per_visit_f_causal": [
+            0.976005,
+            0.965633,
+            0.968223,
+            0.972671
+          ],
+          "per_visit_nmse": [
+            0.006656,
+            0.007775,
+            0.008871,
+            0.009483
+          ],
+          "recon_minus_causal_dissociation_gap": 0.019871
+        },
+        "wire_bytes_exact_verified": true,
+        "wire_bytes_per_patch": 256
+      },
+      {
+        "codec": "BAE_fwd",
+        "compression_ratio_vs_512B_bf16": 2.0,
+        "cpu_throughput_single_thread": {
+          "bench_patches": 8192,
+          "cpu_core_hours_to_encode_100M": 0.0908,
+          "cpu_core_hours_to_encode_20B": 18.16,
+          "decode_patches_per_sec": 304162.2,
+          "decode_raw_mb_per_sec": 155.73,
+          "encode_patches_per_sec": 305975.3,
+          "encode_raw_mb_per_sec": 156.66,
+          "encode_wire_mb_per_sec": 78.33,
+          "repeats": 5,
+          "roundtrip_patches_per_sec": 152533.0,
+          "roundtrip_raw_mb_per_sec": 78.1
+        },
+        "fidelity": {
+          "causal_perturbation_cos": 0.999684,
+          "causal_perturbation_fidelity_global": 0.999266,
+          "causal_perturbation_fidelity_visit_mean": 0.999279,
+          "causal_perturbation_sign_acc": 0.99349,
+          "euclidean_fidelity_per_visit_std": 0.990769,
+          "euclidean_fidelity_raw_pooled": 0.989231,
+          "euclidean_nmse_per_visit_std": 0.009231,
+          "euclidean_nmse_raw_pooled": 0.010769,
+          "per_visit_f_causal": [
+            0.99952,
+            0.999096,
+            0.999187,
+            0.999313
+          ],
+          "per_visit_nmse": [
+            0.007297,
+            0.008671,
+            0.010042,
+            0.010913
+          ],
+          "recon_minus_causal_dissociation_gap": -0.010036
+        },
+        "wire_bytes_exact_verified": true,
+        "wire_bytes_per_patch": 256
+      },
+      {
+        "codec": "BiBAE_Positron",
+        "compression_ratio_vs_512B_bf16": 2.0,
+        "cpu_throughput_single_thread": {
+          "bench_patches": 8192,
+          "cpu_core_hours_to_encode_100M": 0.1068,
+          "cpu_core_hours_to_encode_20B": 21.35,
+          "decode_patches_per_sec": 257298.6,
+          "decode_raw_mb_per_sec": 131.74,
+          "encode_patches_per_sec": 260209.7,
+          "encode_raw_mb_per_sec": 133.23,
+          "encode_wire_mb_per_sec": 66.61,
+          "repeats": 5,
+          "roundtrip_patches_per_sec": 129373.0,
+          "roundtrip_raw_mb_per_sec": 66.24
+        },
+        "fidelity": {
+          "causal_perturbation_cos": 1.0,
+          "causal_perturbation_fidelity_global": 1.0,
+          "causal_perturbation_fidelity_visit_mean": 1.0,
+          "causal_perturbation_sign_acc": 1.0,
+          "euclidean_fidelity_per_visit_std": 0.990508,
+          "euclidean_fidelity_raw_pooled": 0.988977,
+          "euclidean_nmse_per_visit_std": 0.009492,
+          "euclidean_nmse_raw_pooled": 0.011023,
+          "per_visit_f_causal": [
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "per_visit_nmse": [
+            0.007492,
+            0.008959,
+            0.010357,
+            0.011159
+          ],
+          "recon_minus_causal_dissociation_gap": -0.011022
+        },
+        "wire_bytes_exact_verified": true,
+        "wire_bytes_per_patch": 256
+      }
+    ],
+    "headline_64B_proof": {
+      "BAE_fwd_64B": {
+        "causal_fidelity": 0.506951,
+        "dissociation_gap": 0.460513,
+        "euclidean_fidelity_per_visit_std": 0.969371,
+        "euclidean_fidelity_raw": 0.967463
+      },
+      "BiBAE_Positron_64B": {
+        "causal_fidelity": 0.999732,
+        "dissociation_gap": -0.033523,
+        "euclidean_fidelity_per_visit_std": 0.963603,
+        "euclidean_fidelity_raw": 0.966208
+      },
+      "PCA_64B": {
+        "causal_fidelity": 0.298295,
+        "dissociation_gap": 0.665975,
+        "euclidean_fidelity_per_visit_std": 0.960919,
+        "euclidean_fidelity_raw": 0.96427
+      },
+      "SAE_topk_64B": {
+        "causal_fidelity": 0.018862,
+        "dissociation_gap": 0.91155,
+        "euclidean_fidelity_per_visit_std": 0.931706,
+        "euclidean_fidelity_raw": 0.930412
+      },
+      "bi_bae_causal_gain_over_bae_fwd_at_64B": 0.492781,
+      "bi_bae_causal_gain_over_pca_at_64B": 0.701437,
+      "bi_bae_causal_gain_over_sae_at_64B": 0.98087,
+      "compression_ratio": 8.0,
+      "conclusion": "Euclidean MSE/R^2 alone is dangerously blind to dark-fiber compression collapse: at 64 B/patch (8x compression), PCA and SAE_topk retain high pooled Euclidean R^2 while losing a massive fraction of causal perturbation fidelity (dissociation gap > 0.30). BiBAE_Positron's train-only Gramian weighting preserves > 0.90 causal fidelity at 64 B/patch with zero test-time backward pass, justifying 64 B compressed shards + 5% raw BF16 audit reserve.",
+      "raw_512B_bf16_ref": {
+        "causal_fidelity": 0.9999,
+        "euclidean_fidelity_raw": 0.999984
+      },
+      "wire_bytes": 64
+    }
+  },
+  "execution_envelope": {
+    "cpu_platform": "AMD64",
+    "cuda_visible_devices": "",
+    "gpu_vram_mib": 0,
+    "mode": "CPU_ONLY_ZERO_VRAM",
+    "numpy_version": "2.5.4",
+    "paid_compute_usd": 0.0,
+    "protected_sealed_reserves_count": 13,
+    "protected_sealed_reserves_list": [
+      "nk01_confirm_seen_72",
+      "nk01_confirm_unseen_72",
+      "blc17_72world_reserve",
+      "gauge05_conf_split_sealed",
+      "nk03_confirm_24",
+      "gimme_confirm_sealed_64001_64128",
+      "bae02_eval_holdout_930001_930064",
+      "basil_bae01_sealed_confirm_144",
+      "positron02_conf_fresh_sealed_64",
+      "bae03_fresh_confirm_970001_970060",
+      "bae04_inky_eval_980001_980102",
+      "bae05_nanbeige_confirm_sealed",
+      "bae_corpus_01_confirm_sealed_256"
+    ],
+    "protected_sealed_reserves_reads": 0,
+    "python_version": "3.12.10",
+    "total_audit_wall_seconds": 32.023
+  },
+  "experiment_id": "BEHOLDER-01",
+  "generated_at_utc": "2026-12-28T06:17:14Z",
+  "observer_patch_vs_language_token_accounting": {
+    "headline_verifications": {
+      "code_64B_20B_to_50B_tb_si": [
+        1.28,
+        3.2
+      ],
+      "code_64B_20B_to_50B_tib_binary": [
+        1.164153,
+        2.910383
+      ],
+      "code_64B_plus_meta_plus_5pct_raw_20B_to_50B_tb_si": [
+        2.272039,
+        5.680097
+      ],
+      "milestone_1_100M_64B_code_only_gb_si": 6.4,
+      "milestone_1_100M_64B_plus_24B_meta_gb_si": 8.8,
+      "milestone_1_100M_64B_plus_24B_meta_plus_5pct_raw_gb_si": 11.360261,
+      "milestone_1_total_envelope_gb_si_range": [
+        6.4,
+        11.360261
+      ],
+      "raw_512B_20B_to_50B_tb_si": [
+        10.24,
+        25.6
+      ],
+      "raw_512B_20B_to_50B_tib_binary": [
+        9.313226,
+        23.283064
+      ]
+    },
+    "metadata_and_shard_contract": {
+      "content_addressing": "sha256_of_canonical_shard_payload_plus_header",
+      "per_patch_columnar_compressed_bytes": 24,
+      "per_patch_fields": [
+        {
+          "bytes": 8,
+          "dtype": "uint64_columnar",
+          "name": "root_idx"
+        },
+        {
+          "bytes": 2,
+          "dtype": "uint16_packed_pass_visit",
+          "name": "visit_and_clock_slot"
+        },
+        {
+          "bytes": 4,
+          "dtype": "uint16_start_plus_uint16_len",
+          "name": "token_span"
+        },
+        {
+          "bytes": 4,
+          "dtype": "uint16_subtask_plus_uint16_outcome_transition",
+          "name": "verifier_record"
+        },
+        {
+          "bytes": 6,
+          "dtype": "3x_float16_margin_entropy_mahal_ood",
+          "name": "uncertainty_triplet"
+        }
+      ],
+      "shard_header_interned_once_per_256mb_shard": {
+        "amortized_bytes_per_patch_at_88B_row": 0.001408,
+        "fields": [
+          {
+            "encoding": "sha256_32B",
+            "interned_scope": "shard_header",
+            "name": "checkpoint_hash"
+          },
+          {
+            "encoding": "utf8_canonical_lsa",
+            "interned_scope": "shard_header",
+            "name": "lsa_word"
+          },
+          {
+            "encoding": "enum_autoregressive_or_dual_diffusion",
+            "interned_scope": "shard_header",
+            "name": "clock_kind"
+          },
+          {
+            "encoding": "utf8_plus_sha256",
+            "interned_scope": "shard_header",
+            "name": "codec_id_and_sha256"
+          },
+          {
+            "encoding": "sha256_32B",
+            "interned_scope": "shard_header",
+            "name": "calibration_stats_sha256"
+          },
+          {
+            "encoding": "utf8_and_uint64_range",
+            "interned_scope": "shard_header",
+            "name": "split_and_seed_band"
+          }
+        ],
+        "header_bytes_per_shard": 4096
+      },
+      "stratified_raw_audit_reserve_policy": "Stratify 1%/2%/5% raw 512 B BF16 patches uniformly across (checkpoint, lsa, split, task_family, visit_role) to monitor raw-vs-compressed NMSE and causal perturbation drift (|delta F_causal| <= 0.02).",
+      "target_shard_bytes_binary": 268435456,
+      "target_shard_bytes_si": 256000000
+    },
+    "raw_patch_spec": {
+      "bytes_per_value": 2,
+      "dim": 256,
+      "dtype": "bfloat16",
+      "raw_bytes_per_patch": 512
+    },
+    "scaling_ladder": [
+      {
+        "canonical_64B_code_plus_24B_meta_plus_audit_reserve": {
+          "raw_reserve_0pct": {
+            "code_64B_only": {
+              "bytes": 6400000000,
+              "gb_si": 6.4,
+              "gib_binary": 5.960464,
+              "tb_si": 0.0064,
+              "tib_binary": 0.005821
+            },
+            "effective_bytes_per_patch_excl_headers": 88.0,
+            "metadata_24B": {
+              "bytes": 2400000000,
+              "gb_si": 2.4,
+              "gib_binary": 2.235174,
+              "tb_si": 0.0024,
+              "tib_binary": 0.002183
+            },
+            "raw_bf16_audit_reserve": {
+              "bytes": 0,
+              "gb_si": 0.0,
+              "gib_binary": 0.0,
+              "tb_si": 0.0,
+              "tib_binary": 0.0
+            },
+            "reserve_fraction": 0.0,
+            "shard_headers_and_manifests_bytes": 217856,
+            "shards_256MB_si": {
+              "compressed_plus_meta_shards": 35,
+              "raw_audit_reserve_shards": 0,
+              "total_content_addressed_shards": 35
+            },
+            "shards_256MiB_binary": {
+              "compressed_plus_meta_shards": 33,
+              "raw_audit_reserve_shards": 0,
+              "total_content_addressed_shards": 33
+            },
+            "total_with_headers_and_reserve": {
+              "bytes": 8800217856,
+              "gb_si": 8.800218,
+              "gib_binary": 8.195842,
+              "tb_si": 0.0088,
+              "tib_binary": 0.008004
+            }
+          },
+          "raw_reserve_1pct": {
+            "code_64B_only": {
+              "bytes": 6400000000,
+              "gb_si": 6.4,
+              "gib_binary": 5.960464,
+              "tb_si": 0.0064,
+              "tib_binary": 0.005821
+            },
+            "effective_bytes_per_patch_excl_headers": 93.12,
+            "metadata_24B": {
+              "bytes": 2400000000,
+              "gb_si": 2.4,
+              "gib_binary": 2.235174,
+              "tb_si": 0.0024,
+              "tib_binary": 0.002183
+            },
+            "raw_bf16_audit_reserve": {
+              "bytes": 512000000,
+              "gb_si": 0.512,
+              "gib_binary": 0.476837,
+              "tb_si": 0.000512,
+              "tib_binary": 0.000466
+            },
+            "reserve_fraction": 0.01,
+            "shard_headers_and_manifests_bytes": 226560,
+            "shards_256MB_si": {
+              "compressed_plus_meta_shards": 35,
+              "raw_audit_reserve_shards": 2,
+              "total_content_addressed_shards": 37
+            },
+            "shards_256MiB_binary": {
+              "compressed_plus_meta_shards": 33,
+              "raw_audit_reserve_shards": 2,
+              "total_content_addressed_shards": 35
+            },
+            "total_with_headers_and_reserve": {
+              "bytes": 9312226560,
+              "gb_si": 9.312227,
+              "gib_binary": 8.672687,
+              "tb_si": 0.009312,
+              "tib_binary": 0.008469
+            }
+          },
+          "raw_reserve_2pct": {
+            "code_64B_only": {
+              "bytes": 6400000000,
+              "gb_si": 6.4,
+              "gib_binary": 5.960464,
+              "tb_si": 0.0064,
+              "tib_binary": 0.005821
+            },
+            "effective_bytes_per_patch_excl_headers": 98.24,
+            "metadata_24B": {
+              "bytes": 2400000000,
+              "gb_si": 2.4,
+              "gib_binary": 2.235174,
+              "tb_si": 0.0024,
+              "tib_binary": 0.002183
+            },
+            "raw_bf16_audit_reserve": {
+              "bytes": 1024000000,
+              "gb_si": 1.024,
+              "gib_binary": 0.953674,
+              "tb_si": 0.001024,
+              "tib_binary": 0.000931
+            },
+            "reserve_fraction": 0.02,
+            "shard_headers_and_manifests_bytes": 235264,
+            "shards_256MB_si": {
+              "compressed_plus_meta_shards": 35,
+              "raw_audit_reserve_shards": 4,
+              "total_content_addressed_shards": 39
+            },
+            "shards_256MiB_binary": {
+              "compressed_plus_meta_shards": 33,
+              "raw_audit_reserve_shards": 4,
+              "total_content_addressed_shards": 37
+            },
+            "total_with_headers_and_reserve": {
+              "bytes": 9824235264,
+              "gb_si": 9.824235,
+              "gib_binary": 9.149532,
+              "tb_si": 0.009824,
+              "tib_binary": 0.008935
+            }
+          },
+          "raw_reserve_5pct": {
+            "code_64B_only": {
+              "bytes": 6400000000,
+              "gb_si": 6.4,
+              "gib_binary": 5.960464,
+              "tb_si": 0.0064,
+              "tib_binary": 0.005821
+            },
+            "effective_bytes_per_patch_excl_headers": 113.6,
+            "metadata_24B": {
+              "bytes": 2400000000,
+              "gb_si": 2.4,
+              "gib_binary": 2.235174,
+              "tb_si": 0.0024,
+              "tib_binary": 0.002183
+            },
+            "raw_bf16_audit_reserve": {
+              "bytes": 2560000000,
+              "gb_si": 2.56,
+              "gib_binary": 2.384186,
+              "tb_si": 0.00256,
+              "tib_binary": 0.002328
+            },
+            "reserve_fraction": 0.05,
+            "shard_headers_and_manifests_bytes": 261376,
+            "shards_256MB_si": {
+              "compressed_plus_meta_shards": 35,
+              "raw_audit_reserve_shards": 10,
+              "total_content_addressed_shards": 45
+            },
+            "shards_256MiB_binary": {
+              "compressed_plus_meta_shards": 33,
+              "raw_audit_reserve_shards": 10,
+              "total_content_addressed_shards": 43
+            },
+            "total_with_headers_and_reserve": {
+              "bytes": 11360261376,
+              "gb_si": 11.360261,
+              "gib_binary": 10.580068,
+              "tb_si": 0.01136,
+              "tib_binary": 0.010332
+            }
+          }
+        },
+        "label": "100M",
+        "metadata_only_24B_per_patch": {
+          "bytes": 2400000000,
+          "gb_si": 2.4,
+          "gib_binary": 2.235174,
+          "tb_si": 0.0024,
+          "tib_binary": 0.002183
+        },
+        "n_observer_patches": 100000000,
+        "payload_only_by_wire_budget": {
+          "128B": {
+            "bytes": 12800000000,
+            "compression_vs_raw_bf16": 4.0,
+            "gb_si": 12.8,
+            "gib_binary": 11.920929,
+            "shards_256MB_si": 50,
+            "shards_256MiB_binary": 48,
+            "tb_si": 0.0128,
+            "tib_binary": 0.011642,
+            "wire_bytes_per_patch": 128
+          },
+          "256B": {
+            "bytes": 25600000000,
+            "compression_vs_raw_bf16": 2.0,
+            "gb_si": 25.6,
+            "gib_binary": 23.841858,
+            "shards_256MB_si": 100,
+            "shards_256MiB_binary": 96,
+            "tb_si": 0.0256,
+            "tib_binary": 0.023283,
+            "wire_bytes_per_patch": 256
+          },
+          "32B": {
+            "bytes": 3200000000,
+            "compression_vs_raw_bf16": 16.0,
+            "gb_si": 3.2,
+            "gib_binary": 2.980232,
+            "shards_256MB_si": 13,
+            "shards_256MiB_binary": 12,
+            "tb_si": 0.0032,
+            "tib_binary": 0.00291,
+            "wire_bytes_per_patch": 32
+          },
+          "512B": {
+            "bytes": 51200000000,
+            "compression_vs_raw_bf16": 1.0,
+            "gb_si": 51.2,
+            "gib_binary": 47.683716,
+            "shards_256MB_si": 200,
+            "shards_256MiB_binary": 191,
+            "tb_si": 0.0512,
+            "tib_binary": 0.046566,
+            "wire_bytes_per_patch": 512
+          },
+          "64B": {
+            "bytes": 6400000000,
+            "compression_vs_raw_bf16": 8.0,
+            "gb_si": 6.4,
+            "gib_binary": 5.960464,
+            "shards_256MB_si": 25,
+            "shards_256MiB_binary": 24,
+            "tb_si": 0.0064,
+            "tib_binary": 0.005821,
+            "wire_bytes_per_patch": 64
+          }
+        },
+        "raw_512B_plus_24B_meta": {
+          "bytes": 53600000000,
+          "gb_si": 53.6,
+          "gib_binary": 49.91889,
+          "shards_256MB_si": 210,
+          "shards_256MiB_binary": 200,
+          "tb_si": 0.0536,
+          "tib_binary": 0.048749
+        },
+        "stage": "M1_milestone_1"
+      },
+      {
+        "canonical_64B_code_plus_24B_meta_plus_audit_reserve": {
+          "raw_reserve_0pct": {
+            "code_64B_only": {
+              "bytes": 64000000000,
+              "gb_si": 64.0,
+              "gib_binary": 59.604645,
+              "tb_si": 0.064,
+              "tib_binary": 0.058208
+            },
+            "effective_bytes_per_patch_excl_headers": 88.0,
+            "metadata_24B": {
+              "bytes": 24000000000,
+              "gb_si": 24.0,
+              "gib_binary": 22.351742,
+              "tb_si": 0.024,
+              "tib_binary": 0.021828
+            },
+            "raw_bf16_audit_reserve": {
+              "bytes": 0,
+              "gb_si": 0.0,
+              "gib_binary": 0.0,
+              "tb_si": 0.0,
+              "tib_binary": 0.0
+            },
+            "reserve_fraction": 0.0,
+            "shard_headers_and_manifests_bytes": 1562624,
+            "shards_256MB_si": {
+              "compressed_plus_meta_shards": 344,
+              "raw_audit_reserve_shards": 0,
+              "total_content_addressed_shards": 344
+            },
+            "shards_256MiB_binary": {
+              "compressed_plus_meta_shards": 328,
+              "raw_audit_reserve_shards": 0,
+              "total_content_addressed_shards": 328
+            },
+            "total_with_headers_and_reserve": {
+              "bytes": 88001562624,
+              "gb_si": 88.001563,
+              "gib_binary": 81.957842,
+              "tb_si": 0.088002,
+              "tib_binary": 0.080037
+            }
+          },
+          "raw_reserve_1pct": {
+            "code_64B_only": {
+              "bytes": 64000000000,
+              "gb_si": 64.0,
+              "gib_binary": 59.604645,
+              "tb_si": 0.064,
+              "tib_binary": 0.058208
+            },
+            "effective_bytes_per_patch_excl_headers": 93.12,
+            "metadata_24B": {
+              "bytes": 24000000000,
+              "gb_si": 24.0,
+              "gib_binary": 22.351742,
+              "tb_si": 0.024,
+              "tib_binary": 0.021828
+            },
+            "raw_bf16_audit_reserve": {
+              "bytes": 5120000000,
+              "gb_si": 5.12,
+              "gib_binary": 4.768372,
+              "tb_si": 0.00512,
+              "tib_binary": 0.004657
+            },
+            "reserve_fraction": 0.01,
+            "shard_headers_and_manifests_bytes": 1649664,
+            "shards_256MB_si": {
+              "compressed_plus_meta_shards": 344,
+              "raw_audit_reserve_shards": 20,
+              "total_content_addressed_shards": 364
+            },
+            "shards_256MiB_binary": {
+              "compressed_plus_meta_shards": 328,
+              "raw_audit_reserve_shards": 20,
+              "total_content_addressed_shards": 348
+            },
+            "total_with_headers_and_reserve": {
+              "bytes": 93121649664,
+              "gb_si": 93.12165,
+              "gib_binary": 86.726295,
+              "tb_si": 0.093122,
+              "tib_binary": 0.084694
+            }
+          },
+          "raw_reserve_2pct": {
+            "code_64B_only": {
+              "bytes": 64000000000,
+              "gb_si": 64.0,
+              "gib_binary": 59.604645,
+              "tb_si": 0.064,
+              "tib_binary": 0.058208
+            },
+            "effective_bytes_per_patch_excl_headers": 98.24,
+            "metadata_24B": {
+              "bytes": 24000000000,
+              "gb_si": 24.0,
+              "gib_binary": 22.351742,
+              "tb_si": 0.024,
+              "tib_binary": 0.021828
+            },
+            "raw_bf16_audit_reserve": {
+              "bytes": 10240000000,
+              "gb_si": 10.24,
+              "gib_binary": 9.536743,
+              "tb_si": 0.01024,
+              "tib_binary": 0.009313
+            },
+            "reserve_fraction": 0.02,
+            "shard_headers_and_manifests_bytes": 1736704,
+            "shards_256MB_si": {
+              "compressed_plus_meta_shards": 344,
+              "raw_audit_reserve_shards": 40,
+              "total_content_addressed_shards": 384
+            },
+            "shards_256MiB_binary": {
+              "compressed_plus_meta_shards": 328,
+              "raw_audit_reserve_shards": 39,
+              "total_content_addressed_shards": 367
+            },
+            "total_with_headers_and_reserve": {
+              "bytes": 98241736704,
+              "gb_si": 98.241737,
+              "gib_binary": 91.494747,
+              "tb_si": 0.098242,
+              "tib_binary": 0.08935
+            }
+          },
+          "raw_reserve_5pct": {
+            "code_64B_only": {
+              "bytes": 64000000000,
+              "gb_si": 64.0,
+              "gib_binary": 59.604645,
+              "tb_si": 0.064,
+              "tib_binary": 0.058208
+            },
+            "effective_bytes_per_patch_excl_headers": 113.6,
+            "metadata_24B": {
+              "bytes": 24000000000,
+              "gb_si": 24.0,
+              "gib_binary": 22.351742,
+              "tb_si": 0.024,
+              "tib_binary": 0.021828
+            },
+            "raw_bf16_audit_reserve": {
+              "bytes": 25600000000,
+              "gb_si": 25.6,
+              "gib_binary": 23.841858,
+              "tb_si": 0.0256,
+              "tib_binary": 0.023283
+            },
+            "reserve_fraction": 0.05,
+            "shard_headers_and_manifests_bytes": 1997824,
+            "shards_256MB_si": {
+              "compressed_plus_meta_shards": 344,
+              "raw_audit_reserve_shards": 100,
+              "total_content_addressed_shards": 444
+            },
+            "shards_256MiB_binary": {
+              "compressed_plus_meta_shards": 328,
+              "raw_audit_reserve_shards": 96,
+              "total_content_addressed_shards": 424
+            },
+            "total_with_headers_and_reserve": {
+              "bytes": 113601997824,
+              "gb_si": 113.601998,
+              "gib_binary": 105.800105,
+              "tb_si": 0.113602,
+              "tib_binary": 0.10332
+            }
+          }
+        },
+        "label": "1B",
+        "metadata_only_24B_per_patch": {
+          "bytes": 24000000000,
+          "gb_si": 24.0,
+          "gib_binary": 22.351742,
+          "tb_si": 0.024,
+          "tib_binary": 0.021828
+        },
+        "n_observer_patches": 1000000000,
+        "payload_only_by_wire_budget": {
+          "128B": {
+            "bytes": 128000000000,
+            "compression_vs_raw_bf16": 4.0,
+            "gb_si": 128.0,
+            "gib_binary": 119.20929,
+            "shards_256MB_si": 500,
+            "shards_256MiB_binary": 477,
+            "tb_si": 0.128,
+            "tib_binary": 0.116415,
+            "wire_bytes_per_patch": 128
+          },
+          "256B": {
+            "bytes": 256000000000,
+            "compression_vs_raw_bf16": 2.0,
+            "gb_si": 256.0,
+            "gib_binary": 238.418579,
+            "shards_256MB_si": 1000,
+            "shards_256MiB_binary": 954,
+            "tb_si": 0.256,
+            "tib_binary": 0.232831,
+            "wire_bytes_per_patch": 256
+          },
+          "32B": {
+            "bytes": 32000000000,
+            "compression_vs_raw_bf16": 16.0,
+            "gb_si": 32.0,
+            "gib_binary": 29.802322,
+            "shards_256MB_si": 125,
+            "shards_256MiB_binary": 120,
+            "tb_si": 0.032,
+            "tib_binary": 0.029104,
+            "wire_bytes_per_patch": 32
+          },
+          "512B": {
+            "bytes": 512000000000,
+            "compression_vs_raw_bf16": 1.0,
+            "gb_si": 512.0,
+            "gib_binary": 476.837158,
+            "shards_256MB_si": 2000,
+            "shards_256MiB_binary": 1908,
+            "tb_si": 0.512,
+            "tib_binary": 0.465661,
+            "wire_bytes_per_patch": 512
+          },
+          "64B": {
+            "bytes": 64000000000,
+            "compression_vs_raw_bf16": 8.0,
+            "gb_si": 64.0,
+            "gib_binary": 59.604645,
+            "shards_256MB_si": 250,
+            "shards_256MiB_binary": 239,
+            "tb_si": 0.064,
+            "tib_binary": 0.058208,
+            "wire_bytes_per_patch": 64
+          }
+        },
+        "raw_512B_plus_24B_meta": {
+          "bytes": 536000000000,
+          "gb_si": 536.0,
+          "gib_binary": 499.1889,
+          "shards_256MB_si": 2094,
+          "shards_256MiB_binary": 1997,
+          "tb_si": 0.536,
+          "tib_binary": 0.487489
+        },
+        "stage": "M2_stage_2"
+      },
+      {
+        "canonical_64B_code_plus_24B_meta_plus_audit_reserve": {
+          "raw_reserve_0pct": {
+            "code_64B_only": {
+              "bytes": 320000000000,
+              "gb_si": 320.0,
+              "gib_binary": 298.023224,
+              "tb_si": 0.32,
+              "tib_binary": 0.291038
+            },
+            "effective_bytes_per_patch_excl_headers": 88.0,
+            "metadata_24B": {
+              "bytes": 120000000000,
+              "gb_si": 120.0,
+              "gib_binary": 111.758709,
+              "tb_si": 0.12,
+              "tib_binary": 0.109139
+            },
+            "raw_bf16_audit_reserve": {
+              "bytes": 0,
+              "gb_si": 0.0,
+              "gib_binary": 0.0,
+              "tb_si": 0.0,
+              "tib_binary": 0.0
+            },
+            "reserve_fraction": 0.0,
+            "shard_headers_and_manifests_bytes": 7546624,
+            "shards_256MB_si": {
+              "compressed_plus_meta_shards": 1719,
+              "raw_audit_reserve_shards": 0,
+              "total_content_addressed_shards": 1719
+            },
+            "shards_256MiB_binary": {
+              "compressed_plus_meta_shards": 1640,
+              "raw_audit_reserve_shards": 0,
+              "total_content_addressed_shards": 1640
+            },
+            "total_with_headers_and_reserve": {
+              "bytes": 440007546624,
+              "gb_si": 440.007547,
+              "gib_binary": 409.788961,
+              "tb_si": 0.440008,
+              "tib_binary": 0.400185
+            }
+          },
+          "raw_reserve_1pct": {
+            "code_64B_only": {
+              "bytes": 320000000000,
+              "gb_si": 320.0,
+              "gib_binary": 298.023224,
+              "tb_si": 0.32,
+              "tib_binary": 0.291038
+            },
+            "effective_bytes_per_patch_excl_headers": 93.12,
+            "metadata_24B": {
+              "bytes": 120000000000,
+              "gb_si": 120.0,
+              "gib_binary": 111.758709,
+              "tb_si": 0.12,
+              "tib_binary": 0.109139
+            },
+            "raw_bf16_audit_reserve": {
+              "bytes": 25600000000,
+              "gb_si": 25.6,
+              "gib_binary": 23.841858,
+              "tb_si": 0.0256,
+              "tib_binary": 0.023283
+            },
+            "reserve_fraction": 0.01,
+            "shard_headers_and_manifests_bytes": 7981824,
+            "shards_256MB_si": {
+              "compressed_plus_meta_shards": 1719,
+              "raw_audit_reserve_shards": 100,
+              "total_content_addressed_shards": 1819
+            },
+            "shards_256MiB_binary": {
+              "compressed_plus_meta_shards": 1640,
+              "raw_audit_reserve_shards": 96,
+              "total_content_addressed_shards": 1736
+            },
+            "total_with_headers_and_reserve": {
+              "bytes": 465607981824,
+              "gb_si": 465.607982,
+              "gib_binary": 433.631224,
+              "tb_si": 0.465608,
+              "tib_binary": 0.423468
+            }
+          },
+          "raw_reserve_2pct": {
+            "code_64B_only": {
+              "bytes": 320000000000,
+              "gb_si": 320.0,
+              "gib_binary": 298.023224,
+              "tb_si": 0.32,
+              "tib_binary": 0.291038
+            },
+            "effective_bytes_per_patch_excl_headers": 98.24,
+            "metadata_24B": {
+              "bytes": 120000000000,
+              "gb_si": 120.0,
+              "gib_binary": 111.758709,
+              "tb_si": 0.12,
+              "tib_binary": 0.109139
+            },
+            "raw_bf16_audit_reserve": {
+              "bytes": 51200000000,
+              "gb_si": 51.2,
+              "gib_binary": 47.683716,
+              "tb_si": 0.0512,
+              "tib_binary": 0.046566
+            },
+            "reserve_fraction": 0.02,
+            "shard_headers_and_manifests_bytes": 8417024,
+            "shards_256MB_si": {
+              "compressed_plus_meta_shards": 1719,
+              "raw_audit_reserve_shards": 200,
+              "total_content_addressed_shards": 1919
+            },
+            "shards_256MiB_binary": {
+              "compressed_plus_meta_shards": 1640,
+              "raw_audit_reserve_shards": 191,
+              "total_content_addressed_shards": 1831
+            },
+            "total_with_headers_and_reserve": {
+              "bytes": 491208417024,
+              "gb_si": 491.208417,
+              "gib_binary": 457.473488,
+              "tb_si": 0.491208,
+              "tib_binary": 0.446751
+            }
+          },
+          "raw_reserve_5pct": {
+            "code_64B_only": {
+              "bytes": 320000000000,
+              "gb_si": 320.0,
+              "gib_binary": 298.023224,
+              "tb_si": 0.32,
+              "tib_binary": 0.291038
+            },
+            "effective_bytes_per_patch_excl_headers": 113.6,
+            "metadata_24B": {
+              "bytes": 120000000000,
+              "gb_si": 120.0,
+              "gib_binary": 111.758709,
+              "tb_si": 0.12,
+              "tib_binary": 0.109139
+            },
+            "raw_bf16_audit_reserve": {
+              "bytes": 128000000000,
+              "gb_si": 128.0,
+              "gib_binary": 119.20929,
+              "tb_si": 0.128,
+              "tib_binary": 0.116415
+            },
+            "reserve_fraction": 0.05,
+            "shard_headers_and_manifests_bytes": 9722624,
+            "shards_256MB_si": {
+              "compressed_plus_meta_shards": 1719,
+              "raw_audit_reserve_shards": 500,
+              "total_content_addressed_shards": 2219
+            },
+            "shards_256MiB_binary": {
+              "compressed_plus_meta_shards": 1640,
+              "raw_audit_reserve_shards": 477,
+              "total_content_addressed_shards": 2117
+            },
+            "total_with_headers_and_reserve": {
+              "bytes": 568009722624,
+              "gb_si": 568.009723,
+              "gib_binary": 529.000277,
+              "tb_si": 0.56801,
+              "tib_binary": 0.516602
+            }
+          }
+        },
+        "label": "5B",
+        "metadata_only_24B_per_patch": {
+          "bytes": 120000000000,
+          "gb_si": 120.0,
+          "gib_binary": 111.758709,
+          "tb_si": 0.12,
+          "tib_binary": 0.109139
+        },
+        "n_observer_patches": 5000000000,
+        "payload_only_by_wire_budget": {
+          "128B": {
+            "bytes": 640000000000,
+            "compression_vs_raw_bf16": 4.0,
+            "gb_si": 640.0,
+            "gib_binary": 596.046448,
+            "shards_256MB_si": 2500,
+            "shards_256MiB_binary": 2385,
+            "tb_si": 0.64,
+            "tib_binary": 0.582077,
+            "wire_bytes_per_patch": 128
+          },
+          "256B": {
+            "bytes": 1280000000000,
+            "compression_vs_raw_bf16": 2.0,
+            "gb_si": 1280.0,
+            "gib_binary": 1192.092896,
+            "shards_256MB_si": 5000,
+            "shards_256MiB_binary": 4769,
+            "tb_si": 1.28,
+            "tib_binary": 1.164153,
+            "wire_bytes_per_patch": 256
+          },
+          "32B": {
+            "bytes": 160000000000,
+            "compression_vs_raw_bf16": 16.0,
+            "gb_si": 160.0,
+            "gib_binary": 149.011612,
+            "shards_256MB_si": 625,
+            "shards_256MiB_binary": 597,
+            "tb_si": 0.16,
+            "tib_binary": 0.145519,
+            "wire_bytes_per_patch": 32
+          },
+          "512B": {
+            "bytes": 2560000000000,
+            "compression_vs_raw_bf16": 1.0,
+            "gb_si": 2560.0,
+            "gib_binary": 2384.185791,
+            "shards_256MB_si": 10000,
+            "shards_256MiB_binary": 9537,
+            "tb_si": 2.56,
+            "tib_binary": 2.328306,
+            "wire_bytes_per_patch": 512
+          },
+          "64B": {
+            "bytes": 320000000000,
+            "compression_vs_raw_bf16": 8.0,
+            "gb_si": 320.0,
+            "gib_binary": 298.023224,
+            "shards_256MB_si": 1250,
+            "shards_256MiB_binary": 1193,
+            "tb_si": 0.32,
+            "tib_binary": 0.291038,
+            "wire_bytes_per_patch": 64
+          }
+        },
+        "raw_512B_plus_24B_meta": {
+          "bytes": 2680000000000,
+          "gb_si": 2680.0,
+          "gib_binary": 2495.9445,
+          "shards_256MB_si": 10469,
+          "shards_256MiB_binary": 9984,
+          "tb_si": 2.68,
+          "tib_binary": 2.437446
+        },
+        "stage": "M3_stage_3"
+      },
+      {
+        "canonical_64B_code_plus_24B_meta_plus_audit_reserve": {
+          "raw_reserve_0pct": {
+            "code_64B_only": {
+              "bytes": 1280000000000,
+              "gb_si": 1280.0,
+              "gib_binary": 1192.092896,
+              "tb_si": 1.28,
+              "tib_binary": 1.164153
+            },
+            "effective_bytes_per_patch_excl_headers": 88.0,
+            "metadata_24B": {
+              "bytes": 480000000000,
+              "gb_si": 480.0,
+              "gib_binary": 447.034836,
+              "tb_si": 0.48,
+              "tib_binary": 0.436557
+            },
+            "raw_bf16_audit_reserve": {
+              "bytes": 0,
+              "gb_si": 0.0,
+              "gib_binary": 0.0,
+              "tb_si": 0.0,
+              "tib_binary": 0.0
+            },
+            "reserve_fraction": 0.0,
+            "shard_headers_and_manifests_bytes": 29985536,
+            "shards_256MB_si": {
+              "compressed_plus_meta_shards": 6875,
+              "raw_audit_reserve_shards": 0,
+              "total_content_addressed_shards": 6875
+            },
+            "shards_256MiB_binary": {
+              "compressed_plus_meta_shards": 6557,
+              "raw_audit_reserve_shards": 0,
+              "total_content_addressed_shards": 6557
+            },
+            "total_with_headers_and_reserve": {
+              "bytes": 1760029985536,
+              "gb_si": 1760.029986,
+              "gib_binary": 1639.155658,
+              "tb_si": 1.76003,
+              "tib_binary": 1.600738
+            }
+          },
+          "raw_reserve_1pct": {
+            "code_64B_only": {
+              "bytes": 1280000000000,
+              "gb_si": 1280.0,
+              "gib_binary": 1192.092896,
+              "tb_si": 1.28,
+              "tib_binary": 1.164153
+            },
+            "effective_bytes_per_patch_excl_headers": 93.12,
+            "metadata_24B": {
+              "bytes": 480000000000,
+              "gb_si": 480.0,
+              "gib_binary": 447.034836,
+              "tb_si": 0.48,
+              "tib_binary": 0.436557
+            },
+            "raw_bf16_audit_reserve": {
+              "bytes": 102400000000,
+              "gb_si": 102.4,
+              "gib_binary": 95.367432,
+              "tb_si": 0.1024,
+              "tib_binary": 0.093132
+            },
+            "reserve_fraction": 0.01,
+            "shard_headers_and_manifests_bytes": 31726336,
+            "shards_256MB_si": {
+              "compressed_plus_meta_shards": 6875,
+              "raw_audit_reserve_shards": 400,
+              "total_content_addressed_shards": 7275
+            },
+            "shards_256MiB_binary": {
+              "compressed_plus_meta_shards": 6557,
+              "raw_audit_reserve_shards": 382,
+              "total_content_addressed_shards": 6939
+            },
+            "total_with_headers_and_reserve": {
+              "bytes": 1862431726336,
+              "gb_si": 1862.431726,
+              "gib_binary": 1734.52471,
+              "tb_si": 1.862432,
+              "tib_binary": 1.693872
+            }
+          },
+          "raw_reserve_2pct": {
+            "code_64B_only": {
+              "bytes": 1280000000000,
+              "gb_si": 1280.0,
+              "gib_binary": 1192.092896,
+              "tb_si": 1.28,
+              "tib_binary": 1.164153
+            },
+            "effective_bytes_per_patch_excl_headers": 98.24,
+            "metadata_24B": {
+              "bytes": 480000000000,
+              "gb_si": 480.0,
+              "gib_binary": 447.034836,
+              "tb_si": 0.48,
+              "tib_binary": 0.436557
+            },
+            "raw_bf16_audit_reserve": {
+              "bytes": 204800000000,
+              "gb_si": 204.8,
+              "gib_binary": 190.734863,
+              "tb_si": 0.2048,
+              "tib_binary": 0.186265
+            },
+            "reserve_fraction": 0.02,
+            "shard_headers_and_manifests_bytes": 33467136,
+            "shards_256MB_si": {
+              "compressed_plus_meta_shards": 6875,
+              "raw_audit_reserve_shards": 800,
+              "total_content_addressed_shards": 7675
+            },
+            "shards_256MiB_binary": {
+              "compressed_plus_meta_shards": 6557,
+              "raw_audit_reserve_shards": 763,
+              "total_content_addressed_shards": 7320
+            },
+            "total_with_headers_and_reserve": {
+              "bytes": 1964833467136,
+              "gb_si": 1964.833467,
+              "gib_binary": 1829.893763,
+              "tb_si": 1.964833,
+              "tib_binary": 1.787006
+            }
+          },
+          "raw_reserve_5pct": {
+            "code_64B_only": {
+              "bytes": 1280000000000,
+              "gb_si": 1280.0,
+              "gib_binary": 1192.092896,
+              "tb_si": 1.28,
+              "tib_binary": 1.164153
+            },
+            "effective_bytes_per_patch_excl_headers": 113.6,
+            "metadata_24B": {
+              "bytes": 480000000000,
+              "gb_si": 480.0,
+              "gib_binary": 447.034836,
+              "tb_si": 0.48,
+              "tib_binary": 0.436557
+            },
+            "raw_bf16_audit_reserve": {
+              "bytes": 512000000000,
+              "gb_si": 512.0,
+              "gib_binary": 476.837158,
+              "tb_si": 0.512,
+              "tib_binary": 0.465661
+            },
+            "reserve_fraction": 0.05,
+            "shard_headers_and_manifests_bytes": 38689536,
+            "shards_256MB_si": {
+              "compressed_plus_meta_shards": 6875,
+              "raw_audit_reserve_shards": 2000,
+              "total_content_addressed_shards": 8875
+            },
+            "shards_256MiB_binary": {
+              "compressed_plus_meta_shards": 6557,
+              "raw_audit_reserve_shards": 1908,
+              "total_content_addressed_shards": 8465
+            },
+            "total_with_headers_and_reserve": {
+              "bytes": 2272038689536,
+              "gb_si": 2272.03869,
+              "gib_binary": 2116.000922,
+              "tb_si": 2.272039,
+              "tib_binary": 2.066407
+            }
+          }
+        },
+        "label": "20B",
+        "metadata_only_24B_per_patch": {
+          "bytes": 480000000000,
+          "gb_si": 480.0,
+          "gib_binary": 447.034836,
+          "tb_si": 0.48,
+          "tib_binary": 0.436557
+        },
+        "n_observer_patches": 20000000000,
+        "payload_only_by_wire_budget": {
+          "128B": {
+            "bytes": 2560000000000,
+            "compression_vs_raw_bf16": 4.0,
+            "gb_si": 2560.0,
+            "gib_binary": 2384.185791,
+            "shards_256MB_si": 10000,
+            "shards_256MiB_binary": 9537,
+            "tb_si": 2.56,
+            "tib_binary": 2.328306,
+            "wire_bytes_per_patch": 128
+          },
+          "256B": {
+            "bytes": 5120000000000,
+            "compression_vs_raw_bf16": 2.0,
+            "gb_si": 5120.0,
+            "gib_binary": 4768.371582,
+            "shards_256MB_si": 20000,
+            "shards_256MiB_binary": 19074,
+            "tb_si": 5.12,
+            "tib_binary": 4.656613,
+            "wire_bytes_per_patch": 256
+          },
+          "32B": {
+            "bytes": 640000000000,
+            "compression_vs_raw_bf16": 16.0,
+            "gb_si": 640.0,
+            "gib_binary": 596.046448,
+            "shards_256MB_si": 2500,
+            "shards_256MiB_binary": 2385,
+            "tb_si": 0.64,
+            "tib_binary": 0.582077,
+            "wire_bytes_per_patch": 32
+          },
+          "512B": {
+            "bytes": 10240000000000,
+            "compression_vs_raw_bf16": 1.0,
+            "gb_si": 10240.0,
+            "gib_binary": 9536.743164,
+            "shards_256MB_si": 40000,
+            "shards_256MiB_binary": 38147,
+            "tb_si": 10.24,
+            "tib_binary": 9.313226,
+            "wire_bytes_per_patch": 512
+          },
+          "64B": {
+            "bytes": 1280000000000,
+            "compression_vs_raw_bf16": 8.0,
+            "gb_si": 1280.0,
+            "gib_binary": 1192.092896,
+            "shards_256MB_si": 5000,
+            "shards_256MiB_binary": 4769,
+            "tb_si": 1.28,
+            "tib_binary": 1.164153,
+            "wire_bytes_per_patch": 64
+          }
+        },
+        "raw_512B_plus_24B_meta": {
+          "bytes": 10720000000000,
+          "gb_si": 10720.0,
+          "gib_binary": 9983.778,
+          "shards_256MB_si": 41875,
+          "shards_256MiB_binary": 39936,
+          "tb_si": 10.72,
+          "tib_binary": 9.749783
+        },
+        "stage": "M4_stage_4_low"
+      },
+      {
+        "canonical_64B_code_plus_24B_meta_plus_audit_reserve": {
+          "raw_reserve_0pct": {
+            "code_64B_only": {
+              "bytes": 3200000000000,
+              "gb_si": 3200.0,
+              "gib_binary": 2980.232239,
+              "tb_si": 3.2,
+              "tib_binary": 2.910383
+            },
+            "effective_bytes_per_patch_excl_headers": 88.0,
+            "metadata_24B": {
+              "bytes": 1200000000000,
+              "gb_si": 1200.0,
+              "gib_binary": 1117.58709,
+              "tb_si": 1.2,
+              "tib_binary": 1.091394
+            },
+            "raw_bf16_audit_reserve": {
+              "bytes": 0,
+              "gb_si": 0.0,
+              "gib_binary": 0.0,
+              "tb_si": 0.0,
+              "tib_binary": 0.0
+            },
+            "reserve_fraction": 0.0,
+            "shard_headers_and_manifests_bytes": 74867712,
+            "shards_256MB_si": {
+              "compressed_plus_meta_shards": 17188,
+              "raw_audit_reserve_shards": 0,
+              "total_content_addressed_shards": 17188
+            },
+            "shards_256MiB_binary": {
+              "compressed_plus_meta_shards": 16392,
+              "raw_audit_reserve_shards": 0,
+              "total_content_addressed_shards": 16392
+            },
+            "total_with_headers_and_reserve": {
+              "bytes": 4400074867712,
+              "gb_si": 4400.074868,
+              "gib_binary": 4097.889054,
+              "tb_si": 4.400075,
+              "tib_binary": 4.001845
+            }
+          },
+          "raw_reserve_1pct": {
+            "code_64B_only": {
+              "bytes": 3200000000000,
+              "gb_si": 3200.0,
+              "gib_binary": 2980.232239,
+              "tb_si": 3.2,
+              "tib_binary": 2.910383
+            },
+            "effective_bytes_per_patch_excl_headers": 93.12,
+            "metadata_24B": {
+              "bytes": 1200000000000,
+              "gb_si": 1200.0,
+              "gib_binary": 1117.58709,
+              "tb_si": 1.2,
+              "tib_binary": 1.091394
+            },
+            "raw_bf16_audit_reserve": {
+              "bytes": 256000000000,
+              "gb_si": 256.0,
+              "gib_binary": 238.418579,
+              "tb_si": 0.256,
+              "tib_binary": 0.232831
+            },
+            "reserve_fraction": 0.01,
+            "shard_headers_and_manifests_bytes": 79219712,
+            "shards_256MB_si": {
+              "compressed_plus_meta_shards": 17188,
+              "raw_audit_reserve_shards": 1000,
+              "total_content_addressed_shards": 18188
+            },
+            "shards_256MiB_binary": {
+              "compressed_plus_meta_shards": 16392,
+              "raw_audit_reserve_shards": 954,
+              "total_content_addressed_shards": 17346
+            },
+            "total_with_headers_and_reserve": {
+              "bytes": 4656079219712,
+              "gb_si": 4656.07922,
+              "gib_binary": 4336.311687,
+              "tb_si": 4.656079,
+              "tib_binary": 4.234679
+            }
+          },
+          "raw_reserve_2pct": {
+            "code_64B_only": {
+              "bytes": 3200000000000,
+              "gb_si": 3200.0,
+              "gib_binary": 2980.232239,
+              "tb_si": 3.2,
+              "tib_binary": 2.910383
+            },
+            "effective_bytes_per_patch_excl_headers": 98.24,
+            "metadata_24B": {
+              "bytes": 1200000000000,
+              "gb_si": 1200.0,
+              "gib_binary": 1117.58709,
+              "tb_si": 1.2,
+              "tib_binary": 1.091394
+            },
+            "raw_bf16_audit_reserve": {
+              "bytes": 512000000000,
+              "gb_si": 512.0,
+              "gib_binary": 476.837158,
+              "tb_si": 0.512,
+              "tib_binary": 0.465661
+            },
+            "reserve_fraction": 0.02,
+            "shard_headers_and_manifests_bytes": 83571712,
+            "shards_256MB_si": {
+              "compressed_plus_meta_shards": 17188,
+              "raw_audit_reserve_shards": 2000,
+              "total_content_addressed_shards": 19188
+            },
+            "shards_256MiB_binary": {
+              "compressed_plus_meta_shards": 16392,
+              "raw_audit_reserve_shards": 1908,
+              "total_content_addressed_shards": 18300
+            },
+            "total_with_headers_and_reserve": {
+              "bytes": 4912083571712,
+              "gb_si": 4912.083572,
+              "gib_binary": 4574.734319,
+              "tb_si": 4.912084,
+              "tib_binary": 4.467514
+            }
+          },
+          "raw_reserve_5pct": {
+            "code_64B_only": {
+              "bytes": 3200000000000,
+              "gb_si": 3200.0,
+              "gib_binary": 2980.232239,
+              "tb_si": 3.2,
+              "tib_binary": 2.910383
+            },
+            "effective_bytes_per_patch_excl_headers": 113.6,
+            "metadata_24B": {
+              "bytes": 1200000000000,
+              "gb_si": 1200.0,
+              "gib_binary": 1117.58709,
+              "tb_si": 1.2,
+              "tib_binary": 1.091394
+            },
+            "raw_bf16_audit_reserve": {
+              "bytes": 1280000000000,
+              "gb_si": 1280.0,
+              "gib_binary": 1192.092896,
+              "tb_si": 1.28,
+              "tib_binary": 1.164153
+            },
+            "reserve_fraction": 0.05,
+            "shard_headers_and_manifests_bytes": 96627712,
+            "shards_256MB_si": {
+              "compressed_plus_meta_shards": 17188,
+              "raw_audit_reserve_shards": 5000,
+              "total_content_addressed_shards": 22188
+            },
+            "shards_256MiB_binary": {
+              "compressed_plus_meta_shards": 16392,
+              "raw_audit_reserve_shards": 4769,
+              "total_content_addressed_shards": 21161
+            },
+            "total_with_headers_and_reserve": {
+              "bytes": 5680096627712,
+              "gb_si": 5680.096628,
+              "gib_binary": 5290.002215,
+              "tb_si": 5.680097,
+              "tib_binary": 5.166018
+            }
+          }
+        },
+        "label": "50B",
+        "metadata_only_24B_per_patch": {
+          "bytes": 1200000000000,
+          "gb_si": 1200.0,
+          "gib_binary": 1117.58709,
+          "tb_si": 1.2,
+          "tib_binary": 1.091394
+        },
+        "n_observer_patches": 50000000000,
+        "payload_only_by_wire_budget": {
+          "128B": {
+            "bytes": 6400000000000,
+            "compression_vs_raw_bf16": 4.0,
+            "gb_si": 6400.0,
+            "gib_binary": 5960.464478,
+            "shards_256MB_si": 25000,
+            "shards_256MiB_binary": 23842,
+            "tb_si": 6.4,
+            "tib_binary": 5.820766,
+            "wire_bytes_per_patch": 128
+          },
+          "256B": {
+            "bytes": 12800000000000,
+            "compression_vs_raw_bf16": 2.0,
+            "gb_si": 12800.0,
+            "gib_binary": 11920.928955,
+            "shards_256MB_si": 50000,
+            "shards_256MiB_binary": 47684,
+            "tb_si": 12.8,
+            "tib_binary": 11.641532,
+            "wire_bytes_per_patch": 256
+          },
+          "32B": {
+            "bytes": 1600000000000,
+            "compression_vs_raw_bf16": 16.0,
+            "gb_si": 1600.0,
+            "gib_binary": 1490.116119,
+            "shards_256MB_si": 6250,
+            "shards_256MiB_binary": 5961,
+            "tb_si": 1.6,
+            "tib_binary": 1.455192,
+            "wire_bytes_per_patch": 32
+          },
+          "512B": {
+            "bytes": 25600000000000,
+            "compression_vs_raw_bf16": 1.0,
+            "gb_si": 25600.0,
+            "gib_binary": 23841.85791,
+            "shards_256MB_si": 100000,
+            "shards_256MiB_binary": 95368,
+            "tb_si": 25.6,
+            "tib_binary": 23.283064,
+            "wire_bytes_per_patch": 512
+          },
+          "64B": {
+            "bytes": 3200000000000,
+            "compression_vs_raw_bf16": 8.0,
+            "gb_si": 3200.0,
+            "gib_binary": 2980.232239,
+            "shards_256MB_si": 12500,
+            "shards_256MiB_binary": 11921,
+            "tb_si": 3.2,
+            "tib_binary": 2.910383,
+            "wire_bytes_per_patch": 64
+          }
+        },
+        "raw_512B_plus_24B_meta": {
+          "bytes": 26800000000000,
+          "gb_si": 26800.0,
+          "gib_binary": 24959.445,
+          "shards_256MB_si": 104688,
+          "shards_256MiB_binary": 99838,
+          "tb_si": 26.8,
+          "tib_binary": 24.374458
+        },
+        "stage": "M4_stage_4_high"
+      }
+    ],
+    "unit_separation_contract": {
+      "effective_n_rule": "independent_roots_only_never_pool_patches_visits_tokens_or_seeds",
+      "observer_patch_definition": "Continuous 256-dim BF16 activation vector (512 B raw) anchored at exact (checkpoint_hash, lsa_word, root_idx, visit_idx, token_span) [plus diff_step_t for dual-clock diffusion backbones].",
+      "ordinary_language_token_definition": "Discrete vocabulary ID (2-4 B raw uint16/uint32) indexed by (doc_id, token_pos). NEVER equated with observer patches.",
+      "why_strictly_separate": [
+        "Storage density differs by 128x-256x raw (512 B/patch vs 2-4 B/token) and 16x-32x even at 64 B compressed.",
+        "Multi-visit extraction yields multiple patches per sampled token position (e.g., 8 visits x W=16 = 128 patches/play in BAE-CORPUS-01 Q1/Q2; 3 diff_steps x 6 sites x W=16 = 288 patches/play in Basil-1B).",
+        "Statistical independence rule: effective_n = independent_roots ONLY; neither patches nor language tokens multiply statistical N."
+      ]
+    }
+  },
+  "pillar": "pillar3_data_economics_and_codec_fidelity",
+  "resource_and_grant_cost_model": {
+    "corpus_mixture_ladder": [
+      {
+        "fractions": {
+          "cross_architecture_calibration": 0.1,
+          "evidence_bound_coda_reports": 0.1,
+          "sae_bae_contrast_pairs": 0.25,
+          "trajectory_reconstruction": 0.4,
+          "verified_blc_transitions": 0.15
+        },
+        "label": "100M",
+        "patch_counts": {
+          "cross_architecture_calibration": 10000000,
+          "evidence_bound_coda_reports": 10000000,
+          "sae_bae_contrast_pairs": 25000000,
+          "trajectory_reconstruction": 40000000,
+          "verified_blc_transitions": 15000000
+        },
+        "stage": "M1_milestone_1",
+        "total_patches": 100000000
+      },
+      {
+        "fractions": {
+          "cross_architecture_calibration": 0.11,
+          "evidence_bound_coda_reports": 0.1,
+          "sae_bae_contrast_pairs": 0.24,
+          "trajectory_reconstruction": 0.4,
+          "verified_blc_transitions": 0.15
+        },
+        "label": "1B",
+        "patch_counts": {
+          "cross_architecture_calibration": 110000000,
+          "evidence_bound_coda_reports": 100000000,
+          "sae_bae_contrast_pairs": 240000000,
+          "trajectory_reconstruction": 400000000,
+          "verified_blc_transitions": 150000000
+        },
+        "stage": "M2_stage_2",
+        "total_patches": 1000000000
+      },
+      {
+        "fractions": {
+          "cross_architecture_calibration": 0.11,
+          "evidence_bound_coda_reports": 0.1,
+          "sae_bae_contrast_pairs": 0.23,
+          "trajectory_reconstruction": 0.41,
+          "verified_blc_transitions": 0.15
+        },
+        "label": "5B",
+        "patch_counts": {
+          "cross_architecture_calibration": 550000000,
+          "evidence_bound_coda_reports": 500000000,
+          "sae_bae_contrast_pairs": 1150000000,
+          "trajectory_reconstruction": 2050000000,
+          "verified_blc_transitions": 750000000
+        },
+        "stage": "M3_stage_3",
+        "total_patches": 5000000000
+      },
+      {
+        "fractions": {
+          "cross_architecture_calibration": 0.11,
+          "evidence_bound_coda_reports": 0.1,
+          "sae_bae_contrast_pairs": 0.22,
+          "trajectory_reconstruction": 0.42,
+          "verified_blc_transitions": 0.15
+        },
+        "label": "20B",
+        "patch_counts": {
+          "cross_architecture_calibration": 2200000000,
+          "evidence_bound_coda_reports": 2000000000,
+          "sae_bae_contrast_pairs": 4400000000,
+          "trajectory_reconstruction": 8400000000,
+          "verified_blc_transitions": 3000000000
+        },
+        "stage": "M4_stage_4_low",
+        "total_patches": 20000000000
+      },
+      {
+        "fractions": {
+          "cross_architecture_calibration": 0.11,
+          "evidence_bound_coda_reports": 0.1,
+          "sae_bae_contrast_pairs": 0.22,
+          "trajectory_reconstruction": 0.42,
+          "verified_blc_transitions": 0.15
+        },
+        "label": "50B",
+        "patch_counts": {
+          "cross_architecture_calibration": 5500000000,
+          "evidence_bound_coda_reports": 5000000000,
+          "sae_bae_contrast_pairs": 11000000000,
+          "trajectory_reconstruction": 21000000000,
+          "verified_blc_transitions": 7500000000
+        },
+        "stage": "M4_stage_4_high",
+        "total_patches": 50000000000
+      }
+    ],
+    "grant_proposal_profiles": {
+      "Goodfire": {
+        "focus": "Mechanistic interpretability codec science, dark-fiber dissociation proofs, and causal observer qualification (Milestone 1: 100M patches + 100M P2(R6)^2 C2).",
+        "itemized_milestone_1_budget": {
+          "additional_engineering_and_verification_buffer_h100_hours": 100.0,
+          "full_program_m1_h100_hours_with_buffer": 142.1,
+          "full_program_m1_usd_estimate": [
+            450,
+            1200
+          ],
+          "go_no_go_gate_before_stage_2": "Pass M1 Anti-Theta Gate + MAM-02 non-compensatory floors + 5% raw reserve drift <= 0.02 + sealed EvalMath signoff.",
+          "gpu_compute_h100_hours": 42.1,
+          "gpu_compute_usd_estimate": [
+            200,
+            600
+          ],
+          "local_npu_layer1_cost_usd": 0.0,
+          "storage_12mo_usd": 15.0
+        },
+        "milestone_1_deliverables": [
+          "Open content-addressed 100M-patch corpus (~6.40 GB 64B codes / ~11.36 GB with 24B meta + 5% raw BF16 audit reserve, 45 x 256 MB shards).",
+          "Cross-architecture BiBAE_Positron vs SAE_topk vs PCA causal perturbation fidelity audit across Qwen3.5-0.8B (Stock/Q1/Q2), Basil-1B (dual-clock), and Nanbeige-3B.",
+          "Trained 100M P2(R6)^2 C2 observer + 5 matched controls (incl. Anti-Theta cheap PCA/spectral baselines & non-looped iso-param) evaluated under unmodified EvalMath + MAM-02 gates."
+        ]
+      },
+      "NDIF": {
+        "focus": "Remote activation & adjoint harvesting on large open-weight / MoE looped backbones (Inkling-2-Mini 26B/3.4B active + frontier looped checkpoints) with zero local multi-GPU CapEx.",
+        "itemized_milestone_1_budget": {
+          "estimated_ndif_compute_credits_usd_equivalent": [
+            300,
+            900
+          ],
+          "go_no_go_gate_before_stage_2": "Verify zero-local-VRAM remote adjoint hash parity and cross-architecture CKA/F_causal transfer before scaling to 110M NDIF patches in Stage 2 (1B total).",
+          "local_gpu_vram_required_mib": 0,
+          "remote_egress_64B_plus_meta_plus_5pct_raw_gb_si": 1.14,
+          "remote_egress_if_uncompressed_512B_gb_si": 5.12,
+          "remote_ndif_allocation_patches": 10000000
+        },
+        "milestone_1_deliverables": [
+          "10M cross-architecture calibration patches (10% of M1) harvested remotely via NDIF/nnsight without local 80GB GPU ownership (extending BAE-04-INKY zero-VRAM blueprint).",
+          "Bandwidth-efficient 64 B BiBAE_Positron wire encoding (8x egress savings: 0.64 GB vs 5.12 GB raw for 10M patches) + 5% raw BF16 audit reserve (0.256 GB).",
+          "Public NDIF-compatible content-addressed shard schema with interned (checkpoint_hash, lsa_word, clock_kind) headers."
+        ]
+      },
+      "Thinky": {
+        "focus": "Verifiable reasoning-state transitions (RESOLVE vs REINFORCE_WRONG), BLC-23/24 [Sk] evidence-bound coda reports, and conditional M3 200M vs 1B head-to-head scaling.",
+        "itemized_milestone_1_budget": {
+          "go_no_go_gate_before_stage_4": "M4 (20-50B) strictly BLOCKED unless M3 1B observer beats 200M beyond EvalMath floor on certified MAM-02 3D frontier.",
+          "m1_compute_h100_hours_with_verification": 122.1,
+          "m1_usd_estimate": [
+            400,
+            1100
+          ],
+          "m2_conditional_1B_usd_estimate": [
+            396.0,
+            615.0
+          ],
+          "m3_conditional_5B_200M_vs_1B_h2h_usd_estimate": [
+            1916.0,
+            2971.0
+          ],
+          "m4_conditional_20B_to_50B_avoided_upfront_risk_usd": [
+            8318.0,
+            33511.0
+          ]
+        },
+        "milestone_1_deliverables": [
+          "25M M1 patches dedicated to verified BLC-23/24 transitions (15M) + [Sk] evidence-bound coda reports & OOD abstention decoys (10M), with Layer-1 generated at 0 MiB GPU VRAM on XDNA2 NPU.",
+          "Head-to-head proof that looped P2(R6)^2 C2 beats iso-param non-looped observer AND cheap linear/spectral baselines on stable-wrong separation (resolve_vs_wrong_score) & causal intervention fidelity.",
+          "Preregistered 4-stage ladder enforcing mandatory M3 (5B patches) 200M vs 1B head-to-head before any 20-50B capital commitment."
+        ]
+      }
+    },
+    "measured_hardware_anchors": {
+      "BAE-04-INKY": {
+        "hardware": "Remote NDIF execution (0 MiB local GPU VRAM)",
+        "local_gpu_vram_mib": 0,
+        "model": "thinkingmachines/inkling-2-mini (P6 R12^3 C6, MoE 26B / 3.4B active)",
+        "note": "Proves large MoE looped backbones contribute cross-architecture calibration shards without local multi-GPU CapEx.",
+        "provenance": [
+          "mechinterp/bpd/experiments/bae_corpus_01/ASTRA_MANIFEST.json",
+          "https://github.com/MoralityLabAI/BPD/pull/450"
+        ],
+        "remote_adjoint_cache_sha256": "37850ab909feafb9448fb811fa0264b78362b991a78bf6be25c3fa8dfeebce01"
+      },
+      "BAE-05-NANBEIGE": {
+        "full_campaign_wall_s": 1659.77,
+        "hardware": "NVIDIA GeForce RTX 5080 (16 GiB VRAM)",
+        "model": "Nanbeige/Nanbeige4.2-3B (P0 R22^2 C0 + InterLoopRMSNorm)",
+        "note": "Demonstrates 3B looped-architecture activation & adjoint harvesting inside 10.57 GiB consumer GPU envelope in 27.7 minutes.",
+        "oom_count": 0,
+        "peak_vram_gib": 10.57,
+        "provenance": [
+          "mechinterp/bpd/experiments/bae_corpus_01/ASTRA_MANIFEST.json",
+          "https://github.com/MoralityLabAI/BPD/pull/451"
+        ]
+      },
+      "BAE-CORPUS-01": {
+        "corpus_disk_footprint": {
+          "files": 896,
+          "gb_si": 2.33,
+          "gib_binary": 2.17
+        },
+        "hardware": "Single NVIDIA GeForce RTX 3050 Laptop GPU (4,096 MiB VRAM, unquantized BF16)",
+        "measured_arms": {
+          "30m_q1_ord": {
+            "lsa_word": "P4 A4^4 B4^2 M4^2 C8",
+            "measured_patches_per_sec_batch1": {
+              "fwd_dev": 75.25,
+              "train_vjp": 34.11
+            },
+            "peak_vram_alloc_mib": 1552.15,
+            "plays_extracted": 1952,
+            "sec_per_play_fwd_cal": 1.851,
+            "sec_per_play_fwd_dev": 1.701,
+            "sec_per_play_train_vjp": 3.753,
+            "slots_per_play": 128,
+            "wall_s_total": 4761.17
+          },
+          "30m_q2_ord": {
+            "lsa_word": "P4 ((A4)^2 B4 M4)^2 C8",
+            "measured_patches_per_sec_batch1": {
+              "fwd_dev": 86.78,
+              "train_vjp": 32.32
+            },
+            "peak_vram_alloc_mib": 1554.25,
+            "plays_extracted": 1952,
+            "sec_per_play_fwd_dev": 1.475,
+            "sec_per_play_train_vjp": 3.961,
+            "slots_per_play": 128,
+            "wall_s_total": 5175.74
+          },
+          "basil_1b_dual_clock": {
+            "lsa_word": "P2 R5^4 C7",
+            "peak_vram_alloc_mib": 1978.36,
+            "plays_extracted": 384,
+            "sec_per_play_range": [
+              5.583,
+              6.171
+            ],
+            "slots_per_play": 288,
+            "wall_s_total": 2191.1
+          },
+          "stock_qwen08b": {
+            "lsa_word": "P4 A4 B4 M4 C8",
+            "peak_vram_alloc_mib": 1548.84,
+            "plays_extracted": 1952,
+            "sec_per_play_fwd_dev": 0.907,
+            "sec_per_play_train_vjp": 1.704,
+            "slots_per_play": 112,
+            "wall_s_total": 2587.69
+          }
+        },
+        "paid_compute_usd": 0.0,
+        "provenance": [
+          "mechinterp/bpd/experiments/bae_corpus_01/REPORT.md",
+          "mechinterp/bpd/experiments/bae_corpus_01/ASTRA_MANIFEST.json"
+        ]
+      },
+      "BLC-23_24": {
+        "hardware": "AMD Ryzen AI XDNA2 NPU (0 MiB discrete GPU VRAM, < 1 host CPU core)",
+        "local_gpu_vram_mib": 0,
+        "provenance": [
+          "mechinterp/bpd/experiments/bae02/PROTOCOL.md",
+          "mechinterp/bpd/experiments/bae02/VERDICT.md"
+        ],
+        "role": "Layer-1 deterministic verifiable task/teacher/coda rollout generation & [Sk] semantic-binding validation with zero discrete GPU contention."
+      }
+    },
+    "observer_architecture_sizing": {
+      "observer_100M_M1": {
+        "d_ff_swiglu": 2240,
+        "d_model": 896,
+        "effective_blocks": 16,
+        "flops_per_patch_train_3x_fwd": 906844614,
+        "forward_flops_per_64patch_window": 19346018432,
+        "lsa_word": "P2(R6)^2 C2",
+        "n_heads": 14,
+        "non_looped_flop_matched_params": 154074218,
+        "non_looped_param_matched_params": 98669078,
+        "param_savings_vs_flop_matched": 0.359571,
+        "pillar1_model_name": "Beholder-100M",
+        "sizing_source": "receipts/beholder_arch_sizing.json",
+        "unique_blocks": 10,
+        "unique_params_millions": 98.6736,
+        "unique_trainable_params": 98673558
+      },
+      "observer_1B_M3_h2h": {
+        "d_ff_swiglu": 7296,
+        "d_model": 2816,
+        "effective_blocks": 16,
+        "flops_per_patch_train_3x_fwd": 9055389660,
+        "forward_flops_per_64patch_window": 193181646080,
+        "lsa_word": "P2(R6)^2 C2",
+        "n_heads": 22,
+        "non_looped_flop_matched_params": 1550408810,
+        "non_looped_param_matched_params": 990238694,
+        "param_savings_vs_flop_matched": 0.361296,
+        "pillar1_model_name": "Beholder-1B",
+        "sizing_source": "receipts/beholder_arch_sizing.json",
+        "unique_blocks": 10,
+        "unique_params_millions": 990.2528,
+        "unique_trainable_params": 990252774
+      },
+      "observer_200M_M2_M3": {
+        "d_ff_swiglu": 3072,
+        "d_model": 1280,
+        "effective_blocks": 16,
+        "flops_per_patch_train_3x_fwd": 1797107556,
+        "forward_flops_per_64patch_window": 38338294528,
+        "lsa_word": "P2(R6)^2 C2",
+        "n_heads": 20,
+        "non_looped_flop_matched_params": 306615370,
+        "non_looped_param_matched_params": 196499410,
+        "param_savings_vs_flop_matched": 0.359113,
+        "pillar1_model_name": "Beholder-200M",
+        "sizing_source": "receipts/beholder_arch_sizing.json",
+        "unique_blocks": 10,
+        "unique_params_millions": 196.5058,
+        "unique_trainable_params": 196505810
+      }
+    },
+    "projection_assumptions": {
+      "codec_cpu_encode_rate_measured_patches_per_sec_1core": 603177.9,
+      "extraction_patches_per_h100_hr_base": 16000000,
+      "extraction_rate_derivation": "Grounded in BAE-CORPUS-01 RTX 3050 batch=1 measured 34-87 patches/s (12x prompt-prefix to W=16 suffix ratio, 25% VJP 3x overhead) and BAE-05 RTX 5080 3B campaign (1659.77 s, 10.57 GiB), conservatively scaled to batched H100 (~4,444 patches/s).",
+      "h100_bf16_peak_tflops": 989.0,
+      "h100_usd_per_hr_range": [
+        2.25,
+        3.5
+      ],
+      "observer_training_mfu": 0.35,
+      "storage_usd_per_tb_month": 25.0,
+      "sustained_train_tflops_per_h100": 346.15
+    },
+    "stage_cost_and_compute_ladder": [
+      {
+        "compute_h100_hours": {
+          "extraction_and_vjp": 6.25,
+          "live_causal_replay_and_audit": 12.0,
+          "observer_training_suite": 9.82,
+          "total_h100_hours": 28.07
+        },
+        "cpu_codec_encode_core_hours_at_measured_rate": 0.05,
+        "estimated_12mo_storage_usd": 3.41,
+        "estimated_total_usd_range": [
+          67.0,
+          103.0
+        ],
+        "label": "100M",
+        "n_patches": 100000000,
+        "observer_config": "observer_100M_M1",
+        "observer_unique_params_m": 98.6736,
+        "stage": "M1_milestone_1",
+        "storage_64B_plus_meta_plus_5pct_raw_gb_si": 11.360261,
+        "storage_64B_plus_meta_plus_5pct_raw_tb_si": 0.01136,
+        "storage_raw_512B_only_tb_si": 0.0512,
+        "training_protocol_note": "3 seeds x (Beholder + 5 controls/ablations), 6 epochs"
+      },
+      {
+        "compute_h100_hours": {
+          "extraction_and_vjp": 62.5,
+          "live_causal_replay_and_audit": 12.0,
+          "observer_training_suite": 86.53,
+          "total_h100_hours": 161.03
+        },
+        "cpu_codec_encode_core_hours_at_measured_rate": 0.46,
+        "estimated_12mo_storage_usd": 34.08,
+        "estimated_total_usd_range": [
+          396.0,
+          615.0
+        ],
+        "label": "1B",
+        "n_patches": 1000000000,
+        "observer_config": "observer_200M_M2_M3",
+        "observer_unique_params_m": 196.5058,
+        "stage": "M2_stage_2",
+        "storage_64B_plus_meta_plus_5pct_raw_gb_si": 113.601998,
+        "storage_64B_plus_meta_plus_5pct_raw_tb_si": 0.113602,
+        "storage_raw_512B_only_tb_si": 0.512,
+        "training_protocol_note": "3 seeds x (Beholder + 3 controls), 4 epochs"
+      },
+      {
+        "compute_h100_hours": {
+          "extraction_and_vjp": 390.62,
+          "live_causal_replay_and_audit": 58.59,
+          "observer_training_suite": 326.58,
+          "total_h100_hours": 775.8
+        },
+        "cpu_codec_encode_core_hours_at_measured_rate": 2.3,
+        "estimated_12mo_storage_usd": 170.4,
+        "estimated_total_usd_range": [
+          1916.0,
+          2971.0
+        ],
+        "label": "5B",
+        "n_patches": 5000000000,
+        "observer_config": "observer_1B_M3_h2h",
+        "observer_unique_params_m": 990.2528,
+        "stage": "M3_stage_3",
+        "storage_64B_plus_meta_plus_5pct_raw_gb_si": 568.009723,
+        "storage_64B_plus_meta_plus_5pct_raw_tb_si": 0.56801,
+        "storage_raw_512B_only_tb_si": 2.56,
+        "training_protocol_note": "Mandatory 200M vs 1B head-to-head (3 seeds each), 2 epochs"
+      },
+      {
+        "compute_h100_hours": {
+          "extraction_and_vjp": 1687.5,
+          "live_causal_replay_and_audit": 253.12,
+          "observer_training_suite": 1453.35,
+          "total_h100_hours": 3393.98
+        },
+        "cpu_codec_encode_core_hours_at_measured_rate": 9.21,
+        "estimated_12mo_storage_usd": 681.61,
+        "estimated_total_usd_range": [
+          8318.0,
+          12901.0
+        ],
+        "label": "20B",
+        "n_patches": 20000000000,
+        "observer_config": "observer_1B_M3_h2h",
+        "observer_unique_params_m": 990.2528,
+        "stage": "M4_stage_4_low",
+        "storage_64B_plus_meta_plus_5pct_raw_gb_si": 2272.03869,
+        "storage_64B_plus_meta_plus_5pct_raw_tb_si": 2.272039,
+        "storage_raw_512B_only_tb_si": 10.24,
+        "training_protocol_note": "Conditional 1B observer scale-up (post-M3 gate), 2 epochs"
+      },
+      {
+        "compute_h100_hours": {
+          "extraction_and_vjp": 4531.25,
+          "live_causal_replay_and_audit": 679.69,
+          "observer_training_suite": 3633.38,
+          "total_h100_hours": 8844.31
+        },
+        "cpu_codec_encode_core_hours_at_measured_rate": 23.03,
+        "estimated_12mo_storage_usd": 1704.03,
+        "estimated_total_usd_range": [
+          21604.0,
+          33511.0
+        ],
+        "label": "50B",
+        "n_patches": 50000000000,
+        "observer_config": "observer_1B_M3_h2h",
+        "observer_unique_params_m": 990.2528,
+        "stage": "M4_stage_4_high",
+        "storage_64B_plus_meta_plus_5pct_raw_gb_si": 5680.096628,
+        "storage_64B_plus_meta_plus_5pct_raw_tb_si": 5.680097,
+        "storage_raw_512B_only_tb_si": 25.6,
+        "training_protocol_note": "Conditional upper scale-up (post-M3 gate), 2 epochs"
+      }
+    ],
+    "why_milestone_1_beats_blind_20B_50B_jump": {
+      "capital_risk_reduction_factor_vs_50B": 325.3,
+      "m1_h100_hours": 28.07,
+      "m1_storage_gb_si": 11.360261,
+      "m4_h100_hours_range": [
+        3393.98,
+        8844.31
+      ],
+      "m4_storage_tb_si_range": [
+        2.272039,
+        5.680097
+      ],
+      "summary": "Milestone 1 (100M patches = 6.40 GB codes / 11.36 GB with 24 B meta + 5% raw BF16 reserve, plus 100M P2(R6)^2 C2 observer) is falsifiable on a single-node/academic grant budget while testing every failure mode (dark-fiber codec collapse, Anti-Theta linear/spectral baselines, looped vs non-looped iso-param contrast, and 5% raw-reserve drift) at >100x lower cost than jumping blindly to 20B-50B."
+    }
+  },
+  "schema_version": "beholder01.data_economics_and_codec_audit.v1"
+}

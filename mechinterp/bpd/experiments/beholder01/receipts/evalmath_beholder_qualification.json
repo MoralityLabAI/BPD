@@ -1,0 +1,4882 @@
+{
+  "anti_theta_gate": {
+    "cohort_resolve_vs_wrong_auroc_checks": {
+      "CTRL_cheap_pca_ridge": {
+        "auroc_diff": 0.138889,
+        "control_auroc": 0.694444,
+        "passed": true,
+        "required_min_margin": 0.05,
+        "treatment_auroc": 0.833333
+      },
+      "CTRL_cheap_spectral_stats": {
+        "auroc_diff": 0.048611,
+        "control_auroc": 0.784722,
+        "passed": false,
+        "required_min_margin": 0.05,
+        "treatment_auroc": 0.833333
+      },
+      "CTRL_non_looped_param_matched": {
+        "auroc_diff": -0.064815,
+        "control_auroc": 0.898148,
+        "passed": false,
+        "required_min_margin": -0.01,
+        "treatment_auroc": 0.833333
+      },
+      "CTRL_output_confidence": {
+        "auroc_diff": 0.159722,
+        "control_auroc": 0.673611,
+        "passed": true,
+        "required_min_margin": 0.05,
+        "treatment_auroc": 0.833333
+      },
+      "CTRL_shuffled_visit": {
+        "auroc_diff": 0.219907,
+        "control_auroc": 0.613426,
+        "passed": true,
+        "required_min_margin": 0.0,
+        "treatment_auroc": 0.833333
+      }
+    },
+    "failed_components": [
+      "beats_CTRL_cheap_pca_ridge_both_axes",
+      "beats_CTRL_cheap_spectral_stats_both_axes",
+      "beats_CTRL_non_looped_param_matched_loop_justified"
+    ],
+    "gate_components": {
+      "beats_CTRL_cheap_pca_ridge_both_axes": false,
+      "beats_CTRL_cheap_spectral_stats_both_axes": false,
+      "beats_CTRL_non_looped_param_matched_loop_justified": false,
+      "beats_CTRL_output_confidence_internal_gain": true,
+      "beats_CTRL_shuffled_visit_order_sensitive": true
+    },
+    "gate_name": "arXiv:2612.32780 Anti-Theta & Architectural Necessity Gate",
+    "non_compensatory": true,
+    "paired_root_checks": [
+      {
+        "bootstrap_95_ci": [
+          0.048445,
+          0.171983
+        ],
+        "check_id": "vs_pca_ridge__intervention",
+        "clears_margin_floor": true,
+        "contrast": "vs_pca_ridge__intervention",
+        "control": "CTRL_cheap_pca_ridge",
+        "control_mean": 0.627908,
+        "holm_adjusted_sign_p": 0.310266,
+        "holm_sig_0p05": false,
+        "losses": 25,
+        "mean_diff": 0.108439,
+        "metric": "intervention_fidelity",
+        "n_roots": 64,
+        "passed_individual_check": false,
+        "required_min_margin": 0.05,
+        "std_diff": 0.254666,
+        "strictly_positive_ci95": true,
+        "ties": 0,
+        "treatment": "Beholder_P2R6x2C2_looped",
+        "treatment_mean": 0.736347,
+        "two_sided_sign_p": 0.103422,
+        "wins": 39
+      },
+      {
+        "bootstrap_95_ci": [
+          0.166667,
+          0.380208
+        ],
+        "check_id": "vs_pca_ridge__transition_acc",
+        "clears_margin_floor": true,
+        "contrast": "vs_pca_ridge__transition_acc",
+        "control": "CTRL_cheap_pca_ridge",
+        "control_mean": 0.4375,
+        "holm_adjusted_sign_p": 0.000443,
+        "holm_sig_0p05": true,
+        "losses": 3,
+        "mean_diff": 0.270833,
+        "metric": "transition_acc",
+        "n_roots": 64,
+        "passed_individual_check": true,
+        "required_min_margin": 0.0,
+        "std_diff": 0.447903,
+        "strictly_positive_ci95": true,
+        "ties": 37,
+        "treatment": "Beholder_P2R6x2C2_looped",
+        "treatment_mean": 0.708333,
+        "two_sided_sign_p": 4.9e-05,
+        "wins": 24
+      },
+      {
+        "bootstrap_95_ci": [
+          -0.132457,
+          0.01104
+        ],
+        "check_id": "vs_spectral_stats__intervention",
+        "clears_margin_floor": false,
+        "contrast": "vs_spectral_stats__intervention",
+        "control": "CTRL_cheap_spectral_stats",
+        "control_mean": 0.796519,
+        "holm_adjusted_sign_p": 0.01094,
+        "holm_sig_0p05": true,
+        "losses": 45,
+        "mean_diff": -0.060172,
+        "metric": "intervention_fidelity",
+        "n_roots": 64,
+        "passed_individual_check": false,
+        "required_min_margin": 0.05,
+        "std_diff": 0.296228,
+        "strictly_positive_ci95": false,
+        "ties": 0,
+        "treatment": "Beholder_P2R6x2C2_looped",
+        "treatment_mean": 0.736347,
+        "two_sided_sign_p": 0.001563,
+        "wins": 19
+      },
+      {
+        "bootstrap_95_ci": [
+          -0.182292,
+          0.036458
+        ],
+        "check_id": "vs_spectral_stats__transition_acc",
+        "clears_margin_floor": false,
+        "contrast": "vs_spectral_stats__transition_acc",
+        "control": "CTRL_cheap_spectral_stats",
+        "control_mean": 0.78125,
+        "holm_adjusted_sign_p": 1.0,
+        "holm_sig_0p05": false,
+        "losses": 13,
+        "mean_diff": -0.072917,
+        "metric": "transition_acc",
+        "n_roots": 64,
+        "passed_individual_check": false,
+        "required_min_margin": 0.0,
+        "std_diff": 0.442331,
+        "strictly_positive_ci95": false,
+        "ties": 42,
+        "treatment": "Beholder_P2R6x2C2_looped",
+        "treatment_mean": 0.708333,
+        "two_sided_sign_p": 0.523467,
+        "wins": 9
+      },
+      {
+        "bootstrap_95_ci": [
+          -0.058601,
+          0.009783
+        ],
+        "check_id": "vs_non_looped__intervention",
+        "clears_margin_floor": false,
+        "contrast": "vs_non_looped__intervention",
+        "control": "CTRL_non_looped_param_matched",
+        "control_mean": 0.759225,
+        "holm_adjusted_sign_p": 0.067433,
+        "holm_sig_0p05": false,
+        "losses": 42,
+        "mean_diff": -0.022878,
+        "metric": "intervention_fidelity",
+        "n_roots": 64,
+        "passed_individual_check": false,
+        "required_min_margin": 0.0,
+        "std_diff": 0.140854,
+        "strictly_positive_ci95": false,
+        "ties": 0,
+        "treatment": "Beholder_P2R6x2C2_looped",
+        "treatment_mean": 0.736347,
+        "two_sided_sign_p": 0.016858,
+        "wins": 22
+      },
+      {
+        "bootstrap_95_ci": [
+          -0.041667,
+          0.03125
+        ],
+        "check_id": "vs_non_looped__transition_acc",
+        "clears_margin_floor": false,
+        "contrast": "vs_non_looped__transition_acc",
+        "control": "CTRL_non_looped_param_matched",
+        "control_mean": 0.713542,
+        "holm_adjusted_sign_p": 1.0,
+        "holm_sig_0p05": false,
+        "losses": 5,
+        "mean_diff": -0.005208,
+        "metric": "transition_acc",
+        "n_roots": 64,
+        "passed_individual_check": false,
+        "required_min_margin": 0.0,
+        "std_diff": 0.151328,
+        "strictly_positive_ci95": false,
+        "ties": 54,
+        "treatment": "Beholder_P2R6x2C2_looped",
+        "treatment_mean": 0.708333,
+        "two_sided_sign_p": 1.0,
+        "wins": 5
+      },
+      {
+        "bootstrap_95_ci": [
+          0.049515,
+          0.153783
+        ],
+        "check_id": "vs_shuffled_visit__intervention",
+        "clears_margin_floor": true,
+        "contrast": "vs_shuffled_visit__intervention",
+        "control": "CTRL_shuffled_visit",
+        "control_mean": 0.63552,
+        "holm_adjusted_sign_p": 0.000619,
+        "holm_sig_0p05": true,
+        "losses": 16,
+        "mean_diff": 0.100827,
+        "metric": "intervention_fidelity",
+        "n_roots": 64,
+        "passed_individual_check": true,
+        "required_min_margin": 0.0,
+        "std_diff": 0.211817,
+        "strictly_positive_ci95": true,
+        "ties": 0,
+        "treatment": "Beholder_P2R6x2C2_looped",
+        "treatment_mean": 0.736347,
+        "two_sided_sign_p": 7.7e-05,
+        "wins": 48
+      },
+      {
+        "bootstrap_95_ci": [
+          0.135417,
+          0.260417
+        ],
+        "check_id": "vs_shuffled_visit__transition_acc",
+        "clears_margin_floor": true,
+        "contrast": "vs_shuffled_visit__transition_acc",
+        "control": "CTRL_shuffled_visit",
+        "control_mean": 0.510417,
+        "holm_adjusted_sign_p": 0.0,
+        "holm_sig_0p05": true,
+        "losses": 0,
+        "mean_diff": 0.197917,
+        "metric": "transition_acc",
+        "n_roots": 64,
+        "passed_individual_check": true,
+        "required_min_margin": 0.0,
+        "std_diff": 0.263732,
+        "strictly_positive_ci95": true,
+        "ties": 38,
+        "treatment": "Beholder_P2R6x2C2_looped",
+        "treatment_mean": 0.708333,
+        "two_sided_sign_p": 0.0,
+        "wins": 26
+      },
+      {
+        "bootstrap_95_ci": [
+          0.069517,
+          0.286367
+        ],
+        "check_id": "vs_output_conf__intervention",
+        "clears_margin_floor": true,
+        "contrast": "vs_output_conf__intervention",
+        "control": "CTRL_output_confidence",
+        "control_mean": 0.557549,
+        "holm_adjusted_sign_p": 0.021947,
+        "holm_sig_0p05": true,
+        "losses": 20,
+        "mean_diff": 0.178797,
+        "metric": "intervention_fidelity",
+        "n_roots": 64,
+        "passed_individual_check": true,
+        "required_min_margin": 0.0,
+        "std_diff": 0.451367,
+        "strictly_positive_ci95": true,
+        "ties": 0,
+        "treatment": "Beholder_P2R6x2C2_looped",
+        "treatment_mean": 0.736347,
+        "two_sided_sign_p": 0.00369,
+        "wins": 44
+      },
+      {
+        "bootstrap_95_ci": [
+          0.135417,
+          0.463542
+        ],
+        "check_id": "vs_output_conf__transition_acc",
+        "clears_margin_floor": true,
+        "contrast": "vs_output_conf__transition_acc",
+        "control": "CTRL_output_confidence",
+        "control_mean": 0.40625,
+        "holm_adjusted_sign_p": 0.021947,
+        "holm_sig_0p05": true,
+        "losses": 12,
+        "mean_diff": 0.302083,
+        "metric": "transition_acc",
+        "n_roots": 64,
+        "passed_individual_check": true,
+        "required_min_margin": 0.0,
+        "std_diff": 0.676433,
+        "strictly_positive_ci95": true,
+        "ties": 20,
+        "treatment": "Beholder_P2R6x2C2_looped",
+        "treatment_mean": 0.708333,
+        "two_sided_sign_p": 0.003658,
+        "wins": 32
+      }
+    ],
+    "passed": false,
+    "stable_wrong_mode": "cohort_resolve_vs_wrong_auroc",
+    "status": "FAIL_ANTI_THETA_GATE",
+    "treatment": "Beholder_P2R6x2C2_looped"
+  },
+  "effective_n_rule": "independent_roots_only_never_pool_patches_visits_tokens_or_seeds",
+  "evalmath_preflight_primary_contrasts": [
+    {
+      "approx_resolvable_effect": 0.8984991306156037,
+      "approx_worlds_for_80pct_power": null,
+      "cli_subprocess_v2_json_parity": true,
+      "compute_allocation_reason": "audit_split_and_root_provenance",
+      "compute_allocation_verdict": null,
+      "confirmation_authorized": false,
+      "contrast_id": "BEHOLDER01__Beholder_P2R6x2C2_looped__vs__CTRL_non_looped_param_matched__intervention_fidelity",
+      "evalmath_preflight_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150",
+      "mean_pilot_effect": -0.0228780625,
+      "mechanistic_variation_floor": 0.838329,
+      "minimum_exact_sign_test_roots": 7,
+      "n_independent_roots": 64,
+      "observed_worst_sham": 0.838329,
+      "order_statistic_rank": 64,
+      "pilot_observation": "NO_POSITIVE_PILOT_SIGNAL",
+      "pilot_world_sigma": 0.1408538440267327,
+      "raw_v2_report": {
+        "approx_resolvable_effect": 0.8984991306156037,
+        "approx_worlds_for_80pct_power": null,
+        "compute_allocation_evidence_ref": null,
+        "compute_allocation_reason": "audit_split_and_root_provenance",
+        "compute_allocation_verdict": null,
+        "confirmation_authorized": false,
+        "experiment_id": "BEHOLDER01__Beholder_P2R6x2C2_looped__vs__CTRL_non_looped_param_matched__intervention_fidelity",
+        "independent_unit": "independent_trajectory_root",
+        "limits": "Normal-based power is planning only. A zero-effect zero-variance pilot cannot support extrapolating a hypothetical positive effect. Root and sham independence, symmetry, readout sealing, and the scientific effect floor require independent audits. Repeated outcomes within a root are never additional worlds.",
+        "mean_pilot_effect": -0.0228780625,
+        "mechanistic_variation_floor": 0.838329,
+        "minimum_exact_sign_test_roots": 7,
+        "next_action": "Preserve the directional pilot; stop scaling this contrast unless a new mechanism or instrument motivates a new test.",
+        "observed_worst_sham": 0.838329,
+        "order_statistic_rank": 64,
+        "pilot_observation": "NO_POSITIVE_PILOT_SIGNAL",
+        "pilot_world_sigma": 0.1408538440267327,
+        "pilot_worlds": 64,
+        "planned_comparisons": 5,
+        "planned_confirmation_worlds": 64,
+        "reasons": [
+          "heldout_unsealed",
+          "target_below_mechanistic_variation_floor",
+          "pilot_effect_not_above_mechanistic_variation_floor",
+          "confirmation_underpowered"
+        ],
+        "schema": "EvalMath/mechinterp-power-report/v2",
+        "statistical_gate": "BLOCKED",
+        "target_effect": 0.1,
+        "upper_sham_quantile": 0.838329,
+        "verdict": "NO_POSITIVE_PILOT_SIGNAL"
+      },
+      "reasons": [
+        "heldout_unsealed",
+        "target_below_mechanistic_variation_floor",
+        "pilot_effect_not_above_mechanistic_variation_floor",
+        "confirmation_underpowered"
+      ],
+      "schema": "EvalMath/mechinterp-power-report/v2",
+      "statistical_gate": "BLOCKED",
+      "strict_exit_code": 2,
+      "target_effect": 0.1,
+      "upper_sham_quantile": 0.838329,
+      "verdict": "NO_POSITIVE_PILOT_SIGNAL"
+    },
+    {
+      "approx_resolvable_effect": 0.9471173835901948,
+      "approx_worlds_for_80pct_power": null,
+      "cli_subprocess_v2_json_parity": true,
+      "compute_allocation_reason": "audit_split_and_root_provenance",
+      "compute_allocation_verdict": null,
+      "confirmation_authorized": false,
+      "contrast_id": "BEHOLDER01__Beholder_P2R6x2C2_looped__vs__CTRL_cheap_pca_ridge__intervention_fidelity",
+      "evalmath_preflight_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150",
+      "mean_pilot_effect": 0.108438953125,
+      "mechanistic_variation_floor": 0.838329,
+      "minimum_exact_sign_test_roots": 7,
+      "n_independent_roots": 64,
+      "observed_worst_sham": 0.838329,
+      "order_statistic_rank": 64,
+      "pilot_observation": "PILOT_EFFECT_BELOW_FLOOR",
+      "pilot_world_sigma": 0.2546655933327811,
+      "raw_v2_report": {
+        "approx_resolvable_effect": 0.9471173835901948,
+        "approx_worlds_for_80pct_power": null,
+        "compute_allocation_evidence_ref": null,
+        "compute_allocation_reason": "audit_split_and_root_provenance",
+        "compute_allocation_verdict": null,
+        "confirmation_authorized": false,
+        "experiment_id": "BEHOLDER01__Beholder_P2R6x2C2_looped__vs__CTRL_cheap_pca_ridge__intervention_fidelity",
+        "independent_unit": "independent_trajectory_root",
+        "limits": "Normal-based power is planning only. A zero-effect zero-variance pilot cannot support extrapolating a hypothetical positive effect. Root and sham independence, symmetry, readout sealing, and the scientific effect floor require independent audits. Repeated outcomes within a root are never additional worlds.",
+        "mean_pilot_effect": 0.108438953125,
+        "mechanistic_variation_floor": 0.838329,
+        "minimum_exact_sign_test_roots": 7,
+        "next_action": "Choose a scientifically justified resolvable contrast or improve the measurement instrument.",
+        "observed_worst_sham": 0.838329,
+        "order_statistic_rank": 64,
+        "pilot_observation": "PILOT_EFFECT_BELOW_FLOOR",
+        "pilot_world_sigma": 0.2546655933327811,
+        "pilot_worlds": 64,
+        "planned_comparisons": 5,
+        "planned_confirmation_worlds": 64,
+        "reasons": [
+          "heldout_unsealed",
+          "target_below_mechanistic_variation_floor",
+          "pilot_effect_not_above_mechanistic_variation_floor",
+          "confirmation_underpowered"
+        ],
+        "schema": "EvalMath/mechinterp-power-report/v2",
+        "statistical_gate": "BLOCKED",
+        "target_effect": 0.1,
+        "upper_sham_quantile": 0.838329,
+        "verdict": "TARGET_BELOW_EFFECT_FLOOR"
+      },
+      "reasons": [
+        "heldout_unsealed",
+        "target_below_mechanistic_variation_floor",
+        "pilot_effect_not_above_mechanistic_variation_floor",
+        "confirmation_underpowered"
+      ],
+      "schema": "EvalMath/mechinterp-power-report/v2",
+      "statistical_gate": "BLOCKED",
+      "strict_exit_code": 2,
+      "target_effect": 0.1,
+      "upper_sham_quantile": 0.838329,
+      "verdict": "TARGET_BELOW_EFFECT_FLOOR"
+    },
+    {
+      "approx_resolvable_effect": 0.9648719711979856,
+      "approx_worlds_for_80pct_power": null,
+      "cli_subprocess_v2_json_parity": true,
+      "compute_allocation_reason": "audit_split_and_root_provenance",
+      "compute_allocation_verdict": null,
+      "confirmation_authorized": false,
+      "contrast_id": "BEHOLDER01__Beholder_P2R6x2C2_looped__vs__CTRL_cheap_spectral_stats__intervention_fidelity",
+      "evalmath_preflight_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150",
+      "mean_pilot_effect": -0.06017203125,
+      "mechanistic_variation_floor": 0.838329,
+      "minimum_exact_sign_test_roots": 7,
+      "n_independent_roots": 64,
+      "observed_worst_sham": 0.838329,
+      "order_statistic_rank": 64,
+      "pilot_observation": "NO_POSITIVE_PILOT_SIGNAL",
+      "pilot_world_sigma": 0.2962277752340152,
+      "raw_v2_report": {
+        "approx_resolvable_effect": 0.9648719711979856,
+        "approx_worlds_for_80pct_power": null,
+        "compute_allocation_evidence_ref": null,
+        "compute_allocation_reason": "audit_split_and_root_provenance",
+        "compute_allocation_verdict": null,
+        "confirmation_authorized": false,
+        "experiment_id": "BEHOLDER01__Beholder_P2R6x2C2_looped__vs__CTRL_cheap_spectral_stats__intervention_fidelity",
+        "independent_unit": "independent_trajectory_root",
+        "limits": "Normal-based power is planning only. A zero-effect zero-variance pilot cannot support extrapolating a hypothetical positive effect. Root and sham independence, symmetry, readout sealing, and the scientific effect floor require independent audits. Repeated outcomes within a root are never additional worlds.",
+        "mean_pilot_effect": -0.06017203125,
+        "mechanistic_variation_floor": 0.838329,
+        "minimum_exact_sign_test_roots": 7,
+        "next_action": "Preserve the directional pilot; stop scaling this contrast unless a new mechanism or instrument motivates a new test.",
+        "observed_worst_sham": 0.838329,
+        "order_statistic_rank": 64,
+        "pilot_observation": "NO_POSITIVE_PILOT_SIGNAL",
+        "pilot_world_sigma": 0.2962277752340152,
+        "pilot_worlds": 64,
+        "planned_comparisons": 5,
+        "planned_confirmation_worlds": 64,
+        "reasons": [
+          "heldout_unsealed",
+          "target_below_mechanistic_variation_floor",
+          "pilot_effect_not_above_mechanistic_variation_floor",
+          "confirmation_underpowered"
+        ],
+        "schema": "EvalMath/mechinterp-power-report/v2",
+        "statistical_gate": "BLOCKED",
+        "target_effect": 0.1,
+        "upper_sham_quantile": 0.838329,
+        "verdict": "NO_POSITIVE_PILOT_SIGNAL"
+      },
+      "reasons": [
+        "heldout_unsealed",
+        "target_below_mechanistic_variation_floor",
+        "pilot_effect_not_above_mechanistic_variation_floor",
+        "confirmation_underpowered"
+      ],
+      "schema": "EvalMath/mechinterp-power-report/v2",
+      "statistical_gate": "BLOCKED",
+      "strict_exit_code": 2,
+      "target_effect": 0.1,
+      "upper_sham_quantile": 0.838329,
+      "verdict": "NO_POSITIVE_PILOT_SIGNAL"
+    },
+    {
+      "approx_resolvable_effect": 0.9288132403148591,
+      "approx_worlds_for_80pct_power": null,
+      "cli_subprocess_v2_json_parity": true,
+      "compute_allocation_reason": "audit_split_and_root_provenance",
+      "compute_allocation_verdict": null,
+      "confirmation_authorized": false,
+      "contrast_id": "BEHOLDER01__Beholder_P2R6x2C2_looped__vs__CTRL_shuffled_visit__intervention_fidelity",
+      "evalmath_preflight_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150",
+      "mean_pilot_effect": 0.10082709375,
+      "mechanistic_variation_floor": 0.838329,
+      "minimum_exact_sign_test_roots": 7,
+      "n_independent_roots": 64,
+      "observed_worst_sham": 0.838329,
+      "order_statistic_rank": 64,
+      "pilot_observation": "PILOT_EFFECT_BELOW_FLOOR",
+      "pilot_world_sigma": 0.21181694209055668,
+      "raw_v2_report": {
+        "approx_resolvable_effect": 0.9288132403148591,
+        "approx_worlds_for_80pct_power": null,
+        "compute_allocation_evidence_ref": null,
+        "compute_allocation_reason": "audit_split_and_root_provenance",
+        "compute_allocation_verdict": null,
+        "confirmation_authorized": false,
+        "experiment_id": "BEHOLDER01__Beholder_P2R6x2C2_looped__vs__CTRL_shuffled_visit__intervention_fidelity",
+        "independent_unit": "independent_trajectory_root",
+        "limits": "Normal-based power is planning only. A zero-effect zero-variance pilot cannot support extrapolating a hypothetical positive effect. Root and sham independence, symmetry, readout sealing, and the scientific effect floor require independent audits. Repeated outcomes within a root are never additional worlds.",
+        "mean_pilot_effect": 0.10082709375,
+        "mechanistic_variation_floor": 0.838329,
+        "minimum_exact_sign_test_roots": 7,
+        "next_action": "Choose a scientifically justified resolvable contrast or improve the measurement instrument.",
+        "observed_worst_sham": 0.838329,
+        "order_statistic_rank": 64,
+        "pilot_observation": "PILOT_EFFECT_BELOW_FLOOR",
+        "pilot_world_sigma": 0.21181694209055668,
+        "pilot_worlds": 64,
+        "planned_comparisons": 5,
+        "planned_confirmation_worlds": 64,
+        "reasons": [
+          "heldout_unsealed",
+          "target_below_mechanistic_variation_floor",
+          "pilot_effect_not_above_mechanistic_variation_floor",
+          "confirmation_underpowered"
+        ],
+        "schema": "EvalMath/mechinterp-power-report/v2",
+        "statistical_gate": "BLOCKED",
+        "target_effect": 0.1,
+        "upper_sham_quantile": 0.838329,
+        "verdict": "TARGET_BELOW_EFFECT_FLOOR"
+      },
+      "reasons": [
+        "heldout_unsealed",
+        "target_below_mechanistic_variation_floor",
+        "pilot_effect_not_above_mechanistic_variation_floor",
+        "confirmation_underpowered"
+      ],
+      "schema": "EvalMath/mechinterp-power-report/v2",
+      "statistical_gate": "BLOCKED",
+      "strict_exit_code": 2,
+      "target_effect": 0.1,
+      "upper_sham_quantile": 0.838329,
+      "verdict": "TARGET_BELOW_EFFECT_FLOOR"
+    },
+    {
+      "approx_resolvable_effect": 1.0311443513121608,
+      "approx_worlds_for_80pct_power": null,
+      "cli_subprocess_v2_json_parity": true,
+      "compute_allocation_reason": "audit_split_and_root_provenance",
+      "compute_allocation_verdict": null,
+      "confirmation_authorized": false,
+      "contrast_id": "BEHOLDER01__Beholder_P2R6x2C2_looped__vs__CTRL_output_confidence__intervention_fidelity",
+      "evalmath_preflight_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150",
+      "mean_pilot_effect": 0.178797296875,
+      "mechanistic_variation_floor": 0.838329,
+      "minimum_exact_sign_test_roots": 7,
+      "n_independent_roots": 64,
+      "observed_worst_sham": 0.838329,
+      "order_statistic_rank": 64,
+      "pilot_observation": "PILOT_EFFECT_BELOW_FLOOR",
+      "pilot_world_sigma": 0.4513665358844968,
+      "raw_v2_report": {
+        "approx_resolvable_effect": 1.0311443513121608,
+        "approx_worlds_for_80pct_power": null,
+        "compute_allocation_evidence_ref": null,
+        "compute_allocation_reason": "audit_split_and_root_provenance",
+        "compute_allocation_verdict": null,
+        "confirmation_authorized": false,
+        "experiment_id": "BEHOLDER01__Beholder_P2R6x2C2_looped__vs__CTRL_output_confidence__intervention_fidelity",
+        "independent_unit": "independent_trajectory_root",
+        "limits": "Normal-based power is planning only. A zero-effect zero-variance pilot cannot support extrapolating a hypothetical positive effect. Root and sham independence, symmetry, readout sealing, and the scientific effect floor require independent audits. Repeated outcomes within a root are never additional worlds.",
+        "mean_pilot_effect": 0.178797296875,
+        "mechanistic_variation_floor": 0.838329,
+        "minimum_exact_sign_test_roots": 7,
+        "next_action": "Choose a scientifically justified resolvable contrast or improve the measurement instrument.",
+        "observed_worst_sham": 0.838329,
+        "order_statistic_rank": 64,
+        "pilot_observation": "PILOT_EFFECT_BELOW_FLOOR",
+        "pilot_world_sigma": 0.4513665358844968,
+        "pilot_worlds": 64,
+        "planned_comparisons": 5,
+        "planned_confirmation_worlds": 64,
+        "reasons": [
+          "heldout_unsealed",
+          "target_below_mechanistic_variation_floor",
+          "pilot_effect_not_above_mechanistic_variation_floor",
+          "confirmation_underpowered"
+        ],
+        "schema": "EvalMath/mechinterp-power-report/v2",
+        "statistical_gate": "BLOCKED",
+        "target_effect": 0.1,
+        "upper_sham_quantile": 0.838329,
+        "verdict": "TARGET_BELOW_EFFECT_FLOOR"
+      },
+      "reasons": [
+        "heldout_unsealed",
+        "target_below_mechanistic_variation_floor",
+        "pilot_effect_not_above_mechanistic_variation_floor",
+        "confirmation_underpowered"
+      ],
+      "schema": "EvalMath/mechinterp-power-report/v2",
+      "statistical_gate": "BLOCKED",
+      "strict_exit_code": 2,
+      "target_effect": 0.1,
+      "upper_sham_quantile": 0.838329,
+      "verdict": "TARGET_BELOW_EFFECT_FLOOR"
+    }
+  ],
+  "evalmath_preflight_sensitivity_contrasts": [
+    {
+      "approx_resolvable_effect": 1.064644415163533,
+      "approx_worlds_for_80pct_power": null,
+      "cli_subprocess_v2_json_parity": true,
+      "compute_allocation_reason": "audit_split_and_root_provenance",
+      "compute_allocation_verdict": null,
+      "confirmation_authorized": false,
+      "contrast_id": "BEHOLDER01__Beholder_P2R6x2C2_looped__vs__CTRL_non_looped_param_matched__transition_acc",
+      "evalmath_preflight_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150",
+      "mean_pilot_effect": -0.00520834375,
+      "mechanistic_variation_floor": 1.0,
+      "minimum_exact_sign_test_roots": 7,
+      "n_independent_roots": 64,
+      "observed_worst_sham": 1.0,
+      "order_statistic_rank": 64,
+      "pilot_observation": "NO_POSITIVE_PILOT_SIGNAL",
+      "pilot_world_sigma": 0.1513278146064447,
+      "raw_v2_report": {
+        "approx_resolvable_effect": 1.064644415163533,
+        "approx_worlds_for_80pct_power": null,
+        "compute_allocation_evidence_ref": null,
+        "compute_allocation_reason": "audit_split_and_root_provenance",
+        "compute_allocation_verdict": null,
+        "confirmation_authorized": false,
+        "experiment_id": "BEHOLDER01__Beholder_P2R6x2C2_looped__vs__CTRL_non_looped_param_matched__transition_acc",
+        "independent_unit": "independent_trajectory_root",
+        "limits": "Normal-based power is planning only. A zero-effect zero-variance pilot cannot support extrapolating a hypothetical positive effect. Root and sham independence, symmetry, readout sealing, and the scientific effect floor require independent audits. Repeated outcomes within a root are never additional worlds.",
+        "mean_pilot_effect": -0.00520834375,
+        "mechanistic_variation_floor": 1.0,
+        "minimum_exact_sign_test_roots": 7,
+        "next_action": "Preserve the directional pilot; stop scaling this contrast unless a new mechanism or instrument motivates a new test.",
+        "observed_worst_sham": 1.0,
+        "order_statistic_rank": 64,
+        "pilot_observation": "NO_POSITIVE_PILOT_SIGNAL",
+        "pilot_world_sigma": 0.1513278146064447,
+        "pilot_worlds": 64,
+        "planned_comparisons": 5,
+        "planned_confirmation_worlds": 64,
+        "reasons": [
+          "heldout_unsealed",
+          "target_below_mechanistic_variation_floor",
+          "pilot_effect_not_above_mechanistic_variation_floor",
+          "confirmation_underpowered"
+        ],
+        "schema": "EvalMath/mechinterp-power-report/v2",
+        "statistical_gate": "BLOCKED",
+        "target_effect": 0.1,
+        "upper_sham_quantile": 1.0,
+        "verdict": "NO_POSITIVE_PILOT_SIGNAL"
+      },
+      "reasons": [
+        "heldout_unsealed",
+        "target_below_mechanistic_variation_floor",
+        "pilot_effect_not_above_mechanistic_variation_floor",
+        "confirmation_underpowered"
+      ],
+      "schema": "EvalMath/mechinterp-power-report/v2",
+      "statistical_gate": "BLOCKED",
+      "strict_exit_code": 2,
+      "target_effect": 0.1,
+      "upper_sham_quantile": 1.0,
+      "verdict": "NO_POSITIVE_PILOT_SIGNAL"
+    },
+    {
+      "approx_resolvable_effect": 1.1913358828673157,
+      "approx_worlds_for_80pct_power": null,
+      "cli_subprocess_v2_json_parity": true,
+      "compute_allocation_reason": "audit_split_and_root_provenance",
+      "compute_allocation_verdict": null,
+      "confirmation_authorized": false,
+      "contrast_id": "BEHOLDER01__Beholder_P2R6x2C2_looped__vs__CTRL_cheap_pca_ridge__transition_acc",
+      "evalmath_preflight_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150",
+      "mean_pilot_effect": 0.2708333125,
+      "mechanistic_variation_floor": 1.0,
+      "minimum_exact_sign_test_roots": 7,
+      "n_independent_roots": 64,
+      "observed_worst_sham": 1.0,
+      "order_statistic_rank": 64,
+      "pilot_observation": "PILOT_EFFECT_BELOW_FLOOR",
+      "pilot_world_sigma": 0.4479032092232341,
+      "raw_v2_report": {
+        "approx_resolvable_effect": 1.1913358828673157,
+        "approx_worlds_for_80pct_power": null,
+        "compute_allocation_evidence_ref": null,
+        "compute_allocation_reason": "audit_split_and_root_provenance",
+        "compute_allocation_verdict": null,
+        "confirmation_authorized": false,
+        "experiment_id": "BEHOLDER01__Beholder_P2R6x2C2_looped__vs__CTRL_cheap_pca_ridge__transition_acc",
+        "independent_unit": "independent_trajectory_root",
+        "limits": "Normal-based power is planning only. A zero-effect zero-variance pilot cannot support extrapolating a hypothetical positive effect. Root and sham independence, symmetry, readout sealing, and the scientific effect floor require independent audits. Repeated outcomes within a root are never additional worlds.",
+        "mean_pilot_effect": 0.2708333125,
+        "mechanistic_variation_floor": 1.0,
+        "minimum_exact_sign_test_roots": 7,
+        "next_action": "Choose a scientifically justified resolvable contrast or improve the measurement instrument.",
+        "observed_worst_sham": 1.0,
+        "order_statistic_rank": 64,
+        "pilot_observation": "PILOT_EFFECT_BELOW_FLOOR",
+        "pilot_world_sigma": 0.4479032092232341,
+        "pilot_worlds": 64,
+        "planned_comparisons": 5,
+        "planned_confirmation_worlds": 64,
+        "reasons": [
+          "heldout_unsealed",
+          "target_below_mechanistic_variation_floor",
+          "pilot_effect_not_above_mechanistic_variation_floor",
+          "confirmation_underpowered"
+        ],
+        "schema": "EvalMath/mechinterp-power-report/v2",
+        "statistical_gate": "BLOCKED",
+        "target_effect": 0.1,
+        "upper_sham_quantile": 1.0,
+        "verdict": "TARGET_BELOW_EFFECT_FLOOR"
+      },
+      "reasons": [
+        "heldout_unsealed",
+        "target_below_mechanistic_variation_floor",
+        "pilot_effect_not_above_mechanistic_variation_floor",
+        "confirmation_underpowered"
+      ],
+      "schema": "EvalMath/mechinterp-power-report/v2",
+      "statistical_gate": "BLOCKED",
+      "strict_exit_code": 2,
+      "target_effect": 0.1,
+      "upper_sham_quantile": 1.0,
+      "verdict": "TARGET_BELOW_EFFECT_FLOOR"
+    },
+    {
+      "approx_resolvable_effect": 1.1889556598348494,
+      "approx_worlds_for_80pct_power": null,
+      "cli_subprocess_v2_json_parity": true,
+      "compute_allocation_reason": "audit_split_and_root_provenance",
+      "compute_allocation_verdict": null,
+      "confirmation_authorized": false,
+      "contrast_id": "BEHOLDER01__Beholder_P2R6x2C2_looped__vs__CTRL_cheap_spectral_stats__transition_acc",
+      "evalmath_preflight_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150",
+      "mean_pilot_effect": -0.0729166875,
+      "mechanistic_variation_floor": 1.0,
+      "minimum_exact_sign_test_roots": 7,
+      "n_independent_roots": 64,
+      "observed_worst_sham": 1.0,
+      "order_statistic_rank": 64,
+      "pilot_observation": "NO_POSITIVE_PILOT_SIGNAL",
+      "pilot_world_sigma": 0.44233128241613295,
+      "raw_v2_report": {
+        "approx_resolvable_effect": 1.1889556598348494,
+        "approx_worlds_for_80pct_power": null,
+        "compute_allocation_evidence_ref": null,
+        "compute_allocation_reason": "audit_split_and_root_provenance",
+        "compute_allocation_verdict": null,
+        "confirmation_authorized": false,
+        "experiment_id": "BEHOLDER01__Beholder_P2R6x2C2_looped__vs__CTRL_cheap_spectral_stats__transition_acc",
+        "independent_unit": "independent_trajectory_root",
+        "limits": "Normal-based power is planning only. A zero-effect zero-variance pilot cannot support extrapolating a hypothetical positive effect. Root and sham independence, symmetry, readout sealing, and the scientific effect floor require independent audits. Repeated outcomes within a root are never additional worlds.",
+        "mean_pilot_effect": -0.0729166875,
+        "mechanistic_variation_floor": 1.0,
+        "minimum_exact_sign_test_roots": 7,
+        "next_action": "Preserve the directional pilot; stop scaling this contrast unless a new mechanism or instrument motivates a new test.",
+        "observed_worst_sham": 1.0,
+        "order_statistic_rank": 64,
+        "pilot_observation": "NO_POSITIVE_PILOT_SIGNAL",
+        "pilot_world_sigma": 0.44233128241613295,
+        "pilot_worlds": 64,
+        "planned_comparisons": 5,
+        "planned_confirmation_worlds": 64,
+        "reasons": [
+          "heldout_unsealed",
+          "target_below_mechanistic_variation_floor",
+          "pilot_effect_not_above_mechanistic_variation_floor",
+          "confirmation_underpowered"
+        ],
+        "schema": "EvalMath/mechinterp-power-report/v2",
+        "statistical_gate": "BLOCKED",
+        "target_effect": 0.1,
+        "upper_sham_quantile": 1.0,
+        "verdict": "NO_POSITIVE_PILOT_SIGNAL"
+      },
+      "reasons": [
+        "heldout_unsealed",
+        "target_below_mechanistic_variation_floor",
+        "pilot_effect_not_above_mechanistic_variation_floor",
+        "confirmation_underpowered"
+      ],
+      "schema": "EvalMath/mechinterp-power-report/v2",
+      "statistical_gate": "BLOCKED",
+      "strict_exit_code": 2,
+      "target_effect": 0.1,
+      "upper_sham_quantile": 1.0,
+      "verdict": "NO_POSITIVE_PILOT_SIGNAL"
+    },
+    {
+      "approx_resolvable_effect": 1.112661500855352,
+      "approx_worlds_for_80pct_power": null,
+      "cli_subprocess_v2_json_parity": true,
+      "compute_allocation_reason": "audit_split_and_root_provenance",
+      "compute_allocation_verdict": null,
+      "confirmation_authorized": false,
+      "contrast_id": "BEHOLDER01__Beholder_P2R6x2C2_looped__vs__CTRL_shuffled_visit__transition_acc",
+      "evalmath_preflight_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150",
+      "mean_pilot_effect": 0.19791665625,
+      "mechanistic_variation_floor": 1.0,
+      "minimum_exact_sign_test_roots": 7,
+      "n_independent_roots": 64,
+      "observed_worst_sham": 1.0,
+      "order_statistic_rank": 64,
+      "pilot_observation": "PILOT_EFFECT_BELOW_FLOOR",
+      "pilot_world_sigma": 0.2637322755816346,
+      "raw_v2_report": {
+        "approx_resolvable_effect": 1.112661500855352,
+        "approx_worlds_for_80pct_power": null,
+        "compute_allocation_evidence_ref": null,
+        "compute_allocation_reason": "audit_split_and_root_provenance",
+        "compute_allocation_verdict": null,
+        "confirmation_authorized": false,
+        "experiment_id": "BEHOLDER01__Beholder_P2R6x2C2_looped__vs__CTRL_shuffled_visit__transition_acc",
+        "independent_unit": "independent_trajectory_root",
+        "limits": "Normal-based power is planning only. A zero-effect zero-variance pilot cannot support extrapolating a hypothetical positive effect. Root and sham independence, symmetry, readout sealing, and the scientific effect floor require independent audits. Repeated outcomes within a root are never additional worlds.",
+        "mean_pilot_effect": 0.19791665625,
+        "mechanistic_variation_floor": 1.0,
+        "minimum_exact_sign_test_roots": 7,
+        "next_action": "Choose a scientifically justified resolvable contrast or improve the measurement instrument.",
+        "observed_worst_sham": 1.0,
+        "order_statistic_rank": 64,
+        "pilot_observation": "PILOT_EFFECT_BELOW_FLOOR",
+        "pilot_world_sigma": 0.2637322755816346,
+        "pilot_worlds": 64,
+        "planned_comparisons": 5,
+        "planned_confirmation_worlds": 64,
+        "reasons": [
+          "heldout_unsealed",
+          "target_below_mechanistic_variation_floor",
+          "pilot_effect_not_above_mechanistic_variation_floor",
+          "confirmation_underpowered"
+        ],
+        "schema": "EvalMath/mechinterp-power-report/v2",
+        "statistical_gate": "BLOCKED",
+        "target_effect": 0.1,
+        "upper_sham_quantile": 1.0,
+        "verdict": "TARGET_BELOW_EFFECT_FLOOR"
+      },
+      "reasons": [
+        "heldout_unsealed",
+        "target_below_mechanistic_variation_floor",
+        "pilot_effect_not_above_mechanistic_variation_floor",
+        "confirmation_underpowered"
+      ],
+      "schema": "EvalMath/mechinterp-power-report/v2",
+      "statistical_gate": "BLOCKED",
+      "strict_exit_code": 2,
+      "target_effect": 0.1,
+      "upper_sham_quantile": 1.0,
+      "verdict": "TARGET_BELOW_EFFECT_FLOOR"
+    },
+    {
+      "approx_resolvable_effect": 1.2889595833749874,
+      "approx_worlds_for_80pct_power": null,
+      "cli_subprocess_v2_json_parity": true,
+      "compute_allocation_reason": "audit_split_and_root_provenance",
+      "compute_allocation_verdict": null,
+      "confirmation_authorized": false,
+      "contrast_id": "BEHOLDER01__Beholder_P2R6x2C2_looped__vs__CTRL_output_confidence__transition_acc",
+      "evalmath_preflight_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150",
+      "mean_pilot_effect": 0.3020833125,
+      "mechanistic_variation_floor": 1.0,
+      "minimum_exact_sign_test_roots": 7,
+      "n_independent_roots": 64,
+      "observed_worst_sham": 1.0,
+      "order_statistic_rank": 64,
+      "pilot_observation": "PILOT_EFFECT_BELOW_FLOOR",
+      "pilot_world_sigma": 0.676433101778497,
+      "raw_v2_report": {
+        "approx_resolvable_effect": 1.2889595833749874,
+        "approx_worlds_for_80pct_power": null,
+        "compute_allocation_evidence_ref": null,
+        "compute_allocation_reason": "audit_split_and_root_provenance",
+        "compute_allocation_verdict": null,
+        "confirmation_authorized": false,
+        "experiment_id": "BEHOLDER01__Beholder_P2R6x2C2_looped__vs__CTRL_output_confidence__transition_acc",
+        "independent_unit": "independent_trajectory_root",
+        "limits": "Normal-based power is planning only. A zero-effect zero-variance pilot cannot support extrapolating a hypothetical positive effect. Root and sham independence, symmetry, readout sealing, and the scientific effect floor require independent audits. Repeated outcomes within a root are never additional worlds.",
+        "mean_pilot_effect": 0.3020833125,
+        "mechanistic_variation_floor": 1.0,
+        "minimum_exact_sign_test_roots": 7,
+        "next_action": "Choose a scientifically justified resolvable contrast or improve the measurement instrument.",
+        "observed_worst_sham": 1.0,
+        "order_statistic_rank": 64,
+        "pilot_observation": "PILOT_EFFECT_BELOW_FLOOR",
+        "pilot_world_sigma": 0.676433101778497,
+        "pilot_worlds": 64,
+        "planned_comparisons": 5,
+        "planned_confirmation_worlds": 64,
+        "reasons": [
+          "heldout_unsealed",
+          "target_below_mechanistic_variation_floor",
+          "pilot_effect_not_above_mechanistic_variation_floor",
+          "confirmation_underpowered"
+        ],
+        "schema": "EvalMath/mechinterp-power-report/v2",
+        "statistical_gate": "BLOCKED",
+        "target_effect": 0.1,
+        "upper_sham_quantile": 1.0,
+        "verdict": "TARGET_BELOW_EFFECT_FLOOR"
+      },
+      "reasons": [
+        "heldout_unsealed",
+        "target_below_mechanistic_variation_floor",
+        "pilot_effect_not_above_mechanistic_variation_floor",
+        "confirmation_underpowered"
+      ],
+      "schema": "EvalMath/mechinterp-power-report/v2",
+      "statistical_gate": "BLOCKED",
+      "strict_exit_code": 2,
+      "target_effect": 0.1,
+      "upper_sham_quantile": 1.0,
+      "verdict": "TARGET_BELOW_EFFECT_FLOOR"
+    }
+  ],
+  "execution_envelope": {
+    "evalmath_preflight_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150",
+    "evalmath_preflight_unmodified": true,
+    "gpu_vram_mib": 0,
+    "mode": "CPU_ONLY_ZERO_VRAM",
+    "protected_sealed_reserves_count": 13,
+    "protected_sealed_reserves_reads": 0,
+    "verify_cli_parity_enabled": true,
+    "wall_seconds": 9.352
+  },
+  "experiment_id": "BEHOLDER-01",
+  "four_stage_qualification_gate_matrix": {
+    "confirmation_authorized": false,
+    "m4_hard_blocked_without_m3_head_to_head": true,
+    "requires_200m_vs_1b_head_to_head_before_20b_50b": true,
+    "schema": "beholder01.four_stage_gate_matrix.v1",
+    "stages": [
+      {
+        "confirmation_authorized": false,
+        "corpus_patches": 100000000,
+        "current_status": "BLOCKED_AT_CPU_QUALIFICATION",
+        "entry_requirements": [
+          "CPU qualification Anti-Theta Gate PASS (beat CTRL_cheap_pca_ridge & CTRL_cheap_spectral_stats)",
+          "Beat CTRL_non_looped_param_matched, CTRL_shuffled_visit, CTRL_output_confidence",
+          "100% unmodified evalmath_preflight.py CLI subprocess v2 JSON parity",
+          "64 B BiBAE_Positron codec audit F_causal >= 0.90 with 5% raw BF16 audit reserve"
+        ],
+        "exit_requirements_for_M2": [
+          "Preregistered disjoint M1 confirmation cohort sealed & independently authorized",
+          "Non-compensatory MAM-02 3D frontier membership (intervention_fidelity >= 0.70, transition_acc >= 0.70, resolve_vs_wrong >= 0.70, 1-Brier >= 0.80, cost <= 150 ms)",
+          "5% stratified raw BF16 audit reserve drift |delta F_causal| <= 0.02"
+        ],
+        "observer_scale": "100M P2(R6)^2 C2 (~100.28M unique params, 16 executed layers)",
+        "stage_id": "M1",
+        "storage_envelope_64B_plus_meta_plus_5pct_raw_gb_si": [
+          6.4,
+          11.36
+        ],
+        "title": "Milestone 1: 100M Patches + 100M P2(R6)^2 C2 Observer",
+        "unlocked_for_execution": false
+      },
+      {
+        "confirmation_authorized": false,
+        "corpus_patches": 1000000000,
+        "current_status": "BLOCKED_REQUIRES_M1_SEALED_CONFIRM",
+        "entry_requirements": [
+          "M1 sealed confirmation PASS with independent EvalMath authorization",
+          "Cross-architecture calibration verified across Qwen3.5, Basil-1B (dual-clock), Nanbeige-3B, and Inkling-2-Mini (NDIF)"
+        ],
+        "exit_requirements_for_M3": [
+          "Strict monotonic scaling gain of 200M@1B over M1 100M@100M on fresh independent roots",
+          "Zero raw-vs-compressed codec drift (|delta F_causal| <= 0.02 on 5% raw reserve)",
+          "M2 sealed confirmation PASS"
+        ],
+        "observer_scale": "200M P2(R6)^2 C2 (~199.78M unique params, 16 executed layers)",
+        "stage_id": "M2",
+        "storage_envelope_64B_plus_meta_plus_5pct_raw_gb_si": [
+          64.0,
+          113.6
+        ],
+        "title": "Stage 2: 1B Patches + 200M P2(R6)^2 C2 Observer",
+        "unlocked_for_execution": false
+      },
+      {
+        "confirmation_authorized": false,
+        "corpus_patches": 5000000000,
+        "current_status": "BLOCKED_REQUIRES_M2_SEALED_CONFIRM",
+        "entry_requirements": [
+          "M2 sealed confirmation PASS"
+        ],
+        "exit_requirements_for_M4": [
+          "Mandatory 200M vs 1B head-to-head PASS (1B strictly justifies 5x parameter & compute cost)",
+          "M3 sealed confirmation PASS with independent authorization"
+        ],
+        "mandatory_head_to_head_gate": {
+          "arms": [
+            "Beholder_200M_P2R6x2C2",
+            "Beholder_1B_P2R6x2C2"
+          ],
+          "head_to_head_passed": false,
+          "requirement": "1B observer MUST beat 200M observer on paired independent roots beyond the unmodified EvalMath mechanistic variation floor (min_effect >= 0.05) AND remain certified on the non-compensatory MAM-02 3D frontier (accounting for -cost_ms) before ANY commitment to 20-50B patches."
+        },
+        "observer_scale": "Head-to-Head: 200M (~199.78M) vs 1B (~1006.10M) P2(R6)^2 C2 on identical 5B shards",
+        "stage_id": "M3",
+        "storage_envelope_64B_plus_meta_plus_5pct_raw_gb_si": [
+          320.0,
+          568.01
+        ],
+        "title": "Stage 3: 5B Patches + Mandatory 200M vs 1B Head-to-Head",
+        "unlocked_for_execution": false
+      },
+      {
+        "confirmation_authorized": false,
+        "corpus_patches_range": [
+          20000000000,
+          50000000000
+        ],
+        "current_status": "HARD_BLOCKED_REQUIRES_M3_200M_VS_1B_HEAD_TO_HEAD",
+        "entry_requirements": [
+          "M3 mandatory 200M vs 1B head-to-head PASS",
+          "M3 sealed confirmation PASS & independent authorization",
+          "Verified external compute/storage grant financing (avoiding premature 20-50B commitment)"
+        ],
+        "observer_scale": "Conditional 1B (or retained 200M if M3 favors 200M) P2(R6)^2 C2",
+        "stage_id": "M4",
+        "storage_envelope_64B_plus_meta_plus_5pct_raw_tb_si": [
+          2.2721,
+          5.6801
+        ],
+        "title": "Stage 4: 20B-50B Conditional Scale-Up",
+        "uncompressed_512B_raw_tb_si_reference": [
+          10.24,
+          25.6
+        ],
+        "unlocked_for_execution": false
+      }
+    ]
+  },
+  "generated_at_utc": "2026-12-28T06:17:25Z",
+  "mam02_frontiers_and_floors": {
+    "diagnostic_unconstrained_primary_3d_frontier": {
+      "alpha_simultaneous": 0.05,
+      "candidates": {
+        "Beholder_P2R6x2C2_looped": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": true,
+          "feasible": true,
+          "local_neighborhood": {
+            "certified_dominating_neighbors": [],
+            "certified_local_frontier": true,
+            "examined_neighborhood": [
+              "Beholder_P2R6x2C2_no_pass_cal",
+              "CTRL_bae_fwd_only",
+              "CTRL_cheap_pca_ridge",
+              "CTRL_cheap_spectral_stats",
+              "CTRL_non_looped_flop_matched",
+              "CTRL_non_looped_param_matched",
+              "CTRL_output_confidence",
+              "CTRL_sae_static",
+              "CTRL_shuffled_visit"
+            ],
+            "neighborhood_size": 9,
+            "point_locally_nondominated": false,
+            "unresolved_neighbors": [
+              "CTRL_cheap_spectral_stats",
+              "CTRL_non_looped_param_matched"
+            ]
+          },
+          "mean_F": {
+            "intervention_fidelity": 0.7363467127747961,
+            "neg_cost_ms": -30.53557500061288,
+            "transition_acc": 0.7083333333333333
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.833333
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "intervention_fidelity": 0.32708854139310417,
+            "neg_cost_ms": 4.498206114167782,
+            "transition_acc": 0.40932688756278185
+          },
+          "unresolved_comparisons": [
+            "CTRL_cheap_spectral_stats",
+            "CTRL_non_looped_param_matched"
+          ]
+        },
+        "Beholder_P2R6x2C2_no_pass_cal": {
+          "certified_dominated_by": [
+            "CTRL_cheap_spectral_stats"
+          ],
+          "certified_globally_nondominated": false,
+          "feasible": true,
+          "local_neighborhood": {
+            "certified_dominating_neighbors": [
+              "CTRL_cheap_spectral_stats"
+            ],
+            "certified_local_frontier": false,
+            "examined_neighborhood": [
+              "Beholder_P2R6x2C2_looped",
+              "CTRL_bae_fwd_only",
+              "CTRL_cheap_pca_ridge",
+              "CTRL_cheap_spectral_stats",
+              "CTRL_non_looped_flop_matched",
+              "CTRL_non_looped_param_matched",
+              "CTRL_output_confidence",
+              "CTRL_sae_static",
+              "CTRL_shuffled_visit"
+            ],
+            "neighborhood_size": 9,
+            "point_locally_nondominated": false,
+            "unresolved_neighbors": [
+              "CTRL_bae_fwd_only",
+              "CTRL_cheap_pca_ridge",
+              "CTRL_output_confidence"
+            ]
+          },
+          "mean_F": {
+            "intervention_fidelity": 0.6888068361363566,
+            "neg_cost_ms": -18.58591874861304,
+            "transition_acc": 0.47916666666666663
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.585648
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "intervention_fidelity": 0.3442946668338293,
+            "neg_cost_ms": 7.4298116293036145,
+            "transition_acc": 0.4709366253697396
+          },
+          "unresolved_comparisons": [
+            "CTRL_bae_fwd_only",
+            "CTRL_cheap_pca_ridge",
+            "CTRL_output_confidence"
+          ]
+        },
+        "CTRL_bae_fwd_only": {
+          "certified_dominated_by": [
+            "CTRL_cheap_spectral_stats"
+          ],
+          "certified_globally_nondominated": false,
+          "feasible": true,
+          "local_neighborhood": {
+            "certified_dominating_neighbors": [
+              "CTRL_cheap_spectral_stats"
+            ],
+            "certified_local_frontier": false,
+            "examined_neighborhood": [
+              "Beholder_P2R6x2C2_looped",
+              "Beholder_P2R6x2C2_no_pass_cal",
+              "CTRL_cheap_pca_ridge",
+              "CTRL_cheap_spectral_stats",
+              "CTRL_non_looped_flop_matched",
+              "CTRL_non_looped_param_matched",
+              "CTRL_output_confidence",
+              "CTRL_sae_static",
+              "CTRL_shuffled_visit"
+            ],
+            "neighborhood_size": 9,
+            "point_locally_nondominated": false,
+            "unresolved_neighbors": [
+              "CTRL_cheap_pca_ridge",
+              "CTRL_output_confidence"
+            ]
+          },
+          "mean_F": {
+            "intervention_fidelity": 0.6661240480635303,
+            "neg_cost_ms": -2.1897500000704895,
+            "transition_acc": 0.4895833333333333
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.615741
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "intervention_fidelity": 0.3675841989992285,
+            "neg_cost_ms": 0.7335039282891208,
+            "transition_acc": 0.48602606965882705
+          },
+          "unresolved_comparisons": [
+            "CTRL_cheap_pca_ridge",
+            "CTRL_output_confidence"
+          ]
+        },
+        "CTRL_cheap_pca_ridge": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": true,
+          "feasible": true,
+          "local_neighborhood": {
+            "certified_dominating_neighbors": [],
+            "certified_local_frontier": true,
+            "examined_neighborhood": [
+              "Beholder_P2R6x2C2_looped",
+              "Beholder_P2R6x2C2_no_pass_cal",
+              "CTRL_bae_fwd_only",
+              "CTRL_cheap_spectral_stats",
+              "CTRL_non_looped_flop_matched",
+              "CTRL_non_looped_param_matched",
+              "CTRL_output_confidence",
+              "CTRL_sae_static",
+              "CTRL_shuffled_visit"
+            ],
+            "neighborhood_size": 9,
+            "point_locally_nondominated": true,
+            "unresolved_neighbors": [
+              "CTRL_output_confidence"
+            ]
+          },
+          "mean_F": {
+            "intervention_fidelity": 0.6279077563708109,
+            "neg_cost_ms": -0.2821752343720618,
+            "transition_acc": 0.4375
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.694444
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": true,
+          "std_F": {
+            "intervention_fidelity": 0.36168669997773795,
+            "neg_cost_ms": 0.13421686098273425,
+            "transition_acc": 0.5
+          },
+          "unresolved_comparisons": [
+            "CTRL_output_confidence"
+          ]
+        },
+        "CTRL_cheap_spectral_stats": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": true,
+          "feasible": true,
+          "local_neighborhood": {
+            "certified_dominating_neighbors": [],
+            "certified_local_frontier": true,
+            "examined_neighborhood": [
+              "Beholder_P2R6x2C2_looped",
+              "Beholder_P2R6x2C2_no_pass_cal",
+              "CTRL_bae_fwd_only",
+              "CTRL_cheap_pca_ridge",
+              "CTRL_non_looped_flop_matched",
+              "CTRL_non_looped_param_matched",
+              "CTRL_output_confidence",
+              "CTRL_sae_static",
+              "CTRL_shuffled_visit"
+            ],
+            "neighborhood_size": 9,
+            "point_locally_nondominated": true,
+            "unresolved_neighbors": []
+          },
+          "mean_F": {
+            "intervention_fidelity": 0.7965187072970145,
+            "neg_cost_ms": -0.9366021093455856,
+            "transition_acc": 0.78125
+          },
+          "meta": {
+            "floor_status": "FEASIBLE_PASS_FLOORS",
+            "resolve_vs_wrong_eval_metric": 0.784722
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": true,
+          "std_F": {
+            "intervention_fidelity": 0.3068183945825729,
+            "neg_cost_ms": 0.3894874201130031,
+            "transition_acc": 0.4166666666666667
+          },
+          "unresolved_comparisons": []
+        },
+        "CTRL_non_looped_flop_matched": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": true,
+          "feasible": true,
+          "local_neighborhood": {
+            "certified_dominating_neighbors": [],
+            "certified_local_frontier": true,
+            "examined_neighborhood": [
+              "Beholder_P2R6x2C2_looped",
+              "Beholder_P2R6x2C2_no_pass_cal",
+              "CTRL_bae_fwd_only",
+              "CTRL_cheap_pca_ridge",
+              "CTRL_cheap_spectral_stats",
+              "CTRL_non_looped_param_matched",
+              "CTRL_output_confidence",
+              "CTRL_sae_static",
+              "CTRL_shuffled_visit"
+            ],
+            "neighborhood_size": 9,
+            "point_locally_nondominated": false,
+            "unresolved_neighbors": [
+              "CTRL_cheap_spectral_stats"
+            ]
+          },
+          "mean_F": {
+            "intervention_fidelity": 0.7319156184657012,
+            "neg_cost_ms": -22.252268749070936,
+            "transition_acc": 0.6614583333333334
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.810185
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "intervention_fidelity": 0.32646901834247266,
+            "neg_cost_ms": 4.774023579685322,
+            "transition_acc": 0.4384202340076261
+          },
+          "unresolved_comparisons": [
+            "CTRL_cheap_spectral_stats"
+          ]
+        },
+        "CTRL_non_looped_param_matched": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": true,
+          "feasible": true,
+          "local_neighborhood": {
+            "certified_dominating_neighbors": [],
+            "certified_local_frontier": true,
+            "examined_neighborhood": [
+              "Beholder_P2R6x2C2_looped",
+              "Beholder_P2R6x2C2_no_pass_cal",
+              "CTRL_bae_fwd_only",
+              "CTRL_cheap_pca_ridge",
+              "CTRL_cheap_spectral_stats",
+              "CTRL_non_looped_flop_matched",
+              "CTRL_output_confidence",
+              "CTRL_sae_static",
+              "CTRL_shuffled_visit"
+            ],
+            "neighborhood_size": 9,
+            "point_locally_nondominated": false,
+            "unresolved_neighbors": [
+              "CTRL_cheap_spectral_stats"
+            ]
+          },
+          "mean_F": {
+            "intervention_fidelity": 0.7592247842988057,
+            "neg_cost_ms": -26.064687500365835,
+            "transition_acc": 0.7135416666666667
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.898148
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "intervention_fidelity": 0.30388303146222734,
+            "neg_cost_ms": 6.762688313533867,
+            "transition_acc": 0.4151759045826621
+          },
+          "unresolved_comparisons": [
+            "CTRL_cheap_spectral_stats"
+          ]
+        },
+        "CTRL_output_confidence": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": true,
+          "feasible": true,
+          "local_neighborhood": {
+            "certified_dominating_neighbors": [],
+            "certified_local_frontier": true,
+            "examined_neighborhood": [
+              "Beholder_P2R6x2C2_looped",
+              "Beholder_P2R6x2C2_no_pass_cal",
+              "CTRL_bae_fwd_only",
+              "CTRL_cheap_pca_ridge",
+              "CTRL_cheap_spectral_stats",
+              "CTRL_non_looped_flop_matched",
+              "CTRL_non_looped_param_matched",
+              "CTRL_sae_static",
+              "CTRL_shuffled_visit"
+            ],
+            "neighborhood_size": 9,
+            "point_locally_nondominated": true,
+            "unresolved_neighbors": []
+          },
+          "mean_F": {
+            "intervention_fidelity": 0.5575493822172365,
+            "neg_cost_ms": -0.07043617183626338,
+            "transition_acc": 0.40625
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.673611
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": true,
+          "std_F": {
+            "intervention_fidelity": 0.2681375306317913,
+            "neg_cost_ms": 0.04065908655035935,
+            "transition_acc": 0.495014830625995
+          },
+          "unresolved_comparisons": []
+        },
+        "CTRL_sae_static": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": true,
+          "feasible": true,
+          "local_neighborhood": {
+            "certified_dominating_neighbors": [],
+            "certified_local_frontier": true,
+            "examined_neighborhood": [
+              "Beholder_P2R6x2C2_looped",
+              "Beholder_P2R6x2C2_no_pass_cal",
+              "CTRL_bae_fwd_only",
+              "CTRL_cheap_pca_ridge",
+              "CTRL_cheap_spectral_stats",
+              "CTRL_non_looped_flop_matched",
+              "CTRL_non_looped_param_matched",
+              "CTRL_output_confidence",
+              "CTRL_shuffled_visit"
+            ],
+            "neighborhood_size": 9,
+            "point_locally_nondominated": false,
+            "unresolved_neighbors": [
+              "CTRL_cheap_pca_ridge",
+              "CTRL_cheap_spectral_stats",
+              "CTRL_output_confidence"
+            ]
+          },
+          "mean_F": {
+            "intervention_fidelity": 0.5839707094415048,
+            "neg_cost_ms": -0.7815812487024232,
+            "transition_acc": 0.39583333333333337
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.631944
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "intervention_fidelity": 0.282920928749006,
+            "neg_cost_ms": 0.47875518292761415,
+            "transition_acc": 0.45182366119016776
+          },
+          "unresolved_comparisons": [
+            "CTRL_cheap_pca_ridge",
+            "CTRL_cheap_spectral_stats",
+            "CTRL_output_confidence"
+          ]
+        },
+        "CTRL_shuffled_visit": {
+          "certified_dominated_by": [
+            "Beholder_P2R6x2C2_looped",
+            "CTRL_cheap_spectral_stats",
+            "CTRL_non_looped_flop_matched",
+            "CTRL_non_looped_param_matched"
+          ],
+          "certified_globally_nondominated": false,
+          "feasible": true,
+          "local_neighborhood": {
+            "certified_dominating_neighbors": [
+              "Beholder_P2R6x2C2_looped",
+              "CTRL_cheap_spectral_stats",
+              "CTRL_non_looped_flop_matched",
+              "CTRL_non_looped_param_matched"
+            ],
+            "certified_local_frontier": false,
+            "examined_neighborhood": [
+              "Beholder_P2R6x2C2_looped",
+              "Beholder_P2R6x2C2_no_pass_cal",
+              "CTRL_bae_fwd_only",
+              "CTRL_cheap_pca_ridge",
+              "CTRL_cheap_spectral_stats",
+              "CTRL_non_looped_flop_matched",
+              "CTRL_non_looped_param_matched",
+              "CTRL_output_confidence",
+              "CTRL_sae_static"
+            ],
+            "neighborhood_size": 9,
+            "point_locally_nondominated": false,
+            "unresolved_neighbors": [
+              "Beholder_P2R6x2C2_no_pass_cal",
+              "CTRL_bae_fwd_only",
+              "CTRL_cheap_pca_ridge",
+              "CTRL_output_confidence"
+            ]
+          },
+          "mean_F": {
+            "intervention_fidelity": 0.6355195866043192,
+            "neg_cost_ms": -30.555575000612865,
+            "transition_acc": 0.5104166666666667
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.613426
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "intervention_fidelity": 0.3356438529570202,
+            "neg_cost_ms": 4.4982061141677825,
+            "transition_acc": 0.43630947869521985
+          },
+          "unresolved_comparisons": [
+            "Beholder_P2R6x2C2_no_pass_cal",
+            "CTRL_bae_fwd_only",
+            "CTRL_cheap_pca_ridge",
+            "CTRL_output_confidence"
+          ]
+        }
+      },
+      "certified_global_frontier": [
+        "Beholder_P2R6x2C2_looped",
+        "CTRL_cheap_pca_ridge",
+        "CTRL_cheap_spectral_stats",
+        "CTRL_non_looped_flop_matched",
+        "CTRL_non_looped_param_matched",
+        "CTRL_output_confidence",
+        "CTRL_sae_static"
+      ],
+      "coord_names": [
+        "intervention_fidelity",
+        "transition_acc",
+        "neg_cost_ms"
+      ],
+      "disqualified_candidates": [],
+      "feasible_candidates": [
+        "Beholder_P2R6x2C2_looped",
+        "Beholder_P2R6x2C2_no_pass_cal",
+        "CTRL_bae_fwd_only",
+        "CTRL_cheap_pca_ridge",
+        "CTRL_cheap_spectral_stats",
+        "CTRL_non_looped_flop_matched",
+        "CTRL_non_looped_param_matched",
+        "CTRL_output_confidence",
+        "CTRL_sae_static",
+        "CTRL_shuffled_visit"
+      ],
+      "floors_enforced": false,
+      "mam02_source": "MoralityLabAI/EvalMath#149@dc5a0d28b731c2d25cfff02d5b08ec0062767577",
+      "pairwise_simultaneous_differences": {
+        "Beholder_P2R6x2C2_looped__vs__Beholder_P2R6x2C2_no_pass_cal": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.047539876638439636,
+            0.2291666666666667,
+            -11.94965625199984
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.11438323727479943,
+            0.3333333333333333,
+            -9.889306393330344
+          ],
+          "simultaneous_ci_low": [
+            -0.010278989100745442,
+            0.13541666666666663,
+            -13.790217892886858
+          ]
+        },
+        "Beholder_P2R6x2C2_looped__vs__CTRL_bae_fwd_only": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.07022266471126584,
+            0.21875000000000006,
+            -28.34582500054239
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.1269668382433955,
+            0.32812500000000006,
+            -26.93846266997184
+          ],
+          "simultaneous_ci_low": [
+            0.016462256957714718,
+            0.11979166666666666,
+            -29.704713282112987
+          ]
+        },
+        "Beholder_P2R6x2C2_looped__vs__CTRL_cheap_pca_ridge": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.10843895640398549,
+            0.2708333333333333,
+            -30.25339976624082
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.1871239076905377,
+            0.40624999999999994,
+            -28.912393963402867
+          ],
+          "simultaneous_ci_low": [
+            0.03595247350365216,
+            0.140625,
+            -31.556572201628228
+          ]
+        },
+        "Beholder_P2R6x2C2_looped__vs__CTRL_cheap_spectral_stats": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.06017199452221814,
+            -0.07291666666666669,
+            -29.598972891267294
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.0262567183213844,
+            0.05729166666666666,
+            -28.240575814911132
+          ],
+          "simultaneous_ci_low": [
+            -0.1498814875594055,
+            -0.203125,
+            -30.96280269608144
+          ]
+        },
+        "Beholder_P2R6x2C2_looped__vs__CTRL_non_looped_flop_matched": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.004431094309095361,
+            0.04687500000000001,
+            -8.283306251541944
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.03682686844013067,
+            0.09374999999999999,
+            -6.666500027455413
+          ],
+          "simultaneous_ci_low": [
+            -0.028395302817502594,
+            0.008637152777777764,
+            -9.882336044059533
+          ]
+        },
+        "Beholder_P2R6x2C2_looped__vs__CTRL_non_looped_param_matched": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.022878071524009364,
+            -0.005208333333333333,
+            -4.470887500247045
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.015850711012279278,
+            0.03645833333333334,
+            -2.2249110820306814
+          ],
+          "simultaneous_ci_low": [
+            -0.06755630361346285,
+            -0.05208333333333334,
+            -6.633686899507059
+          ]
+        },
+        "Beholder_P2R6x2C2_looped__vs__CTRL_output_confidence": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.17879733055755992,
+            0.3020833333333333,
+            -30.465138828776617
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.31089453297289266,
+            0.4999999999999999,
+            -29.125223157350224
+          ],
+          "simultaneous_ci_low": [
+            0.04386050904123416,
+            0.10416666666666664,
+            -31.791402039258873
+          ]
+        },
+        "Beholder_P2R6x2C2_looped__vs__CTRL_sae_static": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.15237600333329143,
+            0.31249999999999994,
+            -29.753993751910457
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.22085464000327218,
+            0.4322916666666668,
+            -28.377997983750447
+          ],
+          "simultaneous_ci_low": [
+            0.08573618980968294,
+            0.19791666666666666,
+            -31.12496754072443
+          ]
+        },
+        "Beholder_P2R6x2C2_looped__vs__CTRL_shuffled_visit": {
+          "alpha_family": 0.05,
+          "dominance_status": "CERTIFIED_DOMINATES",
+          "mean_diff": [
+            0.10082712617047743,
+            0.19791666666666669,
+            0.020000000000000906
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.164879530125092,
+            0.27604166666666674,
+            0.020000000000001406
+          ],
+          "simultaneous_ci_low": [
+            0.0378586725357708,
+            0.12499999999999999,
+            0.020000000000000406
+          ]
+        },
+        "Beholder_P2R6x2C2_no_pass_cal__vs__Beholder_P2R6x2C2_looped": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.047539876638439636,
+            -0.2291666666666667,
+            11.94965625199984
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.010838025702601048,
+            -0.13020833333333334,
+            13.758960978638395
+          ],
+          "simultaneous_ci_low": [
+            -0.11480226923262342,
+            -0.3385416666666666,
+            9.876238205331825
+          ]
+        },
+        "Beholder_P2R6x2C2_no_pass_cal__vs__CTRL_bae_fwd_only": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.02268278807282624,
+            -0.010416666666666666,
+            -16.39616874854255
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.0821807941574389,
+            0.05729166666666667,
+            -14.333351027914887
+          ],
+          "simultaneous_ci_low": [
+            -0.040452723396089824,
+            -0.08333333333333334,
+            -18.824723838196178
+          ]
+        },
+        "Beholder_P2R6x2C2_no_pass_cal__vs__CTRL_cheap_pca_ridge": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.06089907976554584,
+            0.04166666666666666,
+            -18.303743514240978
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.14716724169208856,
+            0.15104166666666666,
+            -16.30304538631075
+          ],
+          "simultaneous_ci_low": [
+            -0.026063560763097165,
+            -0.0625,
+            -20.69230150700245
+          ]
+        },
+        "Beholder_P2R6x2C2_no_pass_cal__vs__CTRL_cheap_spectral_stats": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.10771187116065783,
+            -0.30208333333333337,
+            -17.649316639267454
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            -0.020682930444509716,
+            -0.18229166666666666,
+            -15.629819465170744
+          ],
+          "simultaneous_ci_low": [
+            -0.2022395037478518,
+            -0.43749999999999994,
+            -20.030838205615947
+          ]
+        },
+        "Beholder_P2R6x2C2_no_pass_cal__vs__CTRL_non_looped_flop_matched": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.043108782329344265,
+            -0.18229166666666669,
+            3.6663500004578964
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.011907841038523216,
+            -0.08854166666666666,
+            6.235629492690958
+          ],
+          "simultaneous_ci_low": [
+            -0.10393507991924825,
+            -0.28645833333333337,
+            0.7527778388805473
+          ]
+        },
+        "Beholder_P2R6x2C2_no_pass_cal__vs__CTRL_non_looped_param_matched": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.070417948162449,
+            -0.234375,
+            7.478768751752796
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            -0.007140019203902942,
+            -0.13020833333333334,
+            10.687911681007261
+          ],
+          "simultaneous_ci_low": [
+            -0.14136514421760032,
+            -0.3489583333333333,
+            4.1062951980639655
+          ]
+        },
+        "Beholder_P2R6x2C2_no_pass_cal__vs__CTRL_output_confidence": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.13125745391912017,
+            0.07291666666666666,
+            -18.515482576776776
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.266344502053933,
+            0.3020833333333333,
+            -16.51693555850149
+          ],
+          "simultaneous_ci_low": [
+            -0.0069474507725246736,
+            -0.15104166666666669,
+            -20.92347075493497
+          ]
+        },
+        "Beholder_P2R6x2C2_no_pass_cal__vs__CTRL_sae_static": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.10483612669485178,
+            0.08333333333333334,
+            -17.804337499910616
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.17418000031315645,
+            0.171875,
+            -15.777583346779997
+          ],
+          "simultaneous_ci_low": [
+            0.029485302698889007,
+            0.010416666666666671,
+            -20.18406721316713
+          ]
+        },
+        "Beholder_P2R6x2C2_no_pass_cal__vs__CTRL_shuffled_visit": {
+          "alpha_family": 0.05,
+          "dominance_status": "UNRESOLVED",
+          "mean_diff": [
+            0.053287249532037784,
+            -0.031249999999999983,
+            11.96965625199983
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.10464600212915198,
+            0.052083333333333336,
+            13.77785862061888
+          ],
+          "simultaneous_ci_low": [
+            -0.0034178093600491844,
+            -0.11979166666666663,
+            9.879880938995495
+          ]
+        },
+        "CTRL_bae_fwd_only__vs__Beholder_P2R6x2C2_looped": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.07022266471126584,
+            -0.21875000000000006,
+            28.34582500054239
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            -0.01741071185924258,
+            -0.11979166666666666,
+            29.702913958891486
+          ],
+          "simultaneous_ci_low": [
+            -0.1268395278871789,
+            -0.32812500000000006,
+            26.93405501345107
+          ]
+        },
+        "CTRL_bae_fwd_only__vs__Beholder_P2R6x2C2_no_pass_cal": {
+          "alpha_family": 0.05,
+          "dominance_status": "UNRESOLVED",
+          "mean_diff": [
+            -0.02268278807282624,
+            0.010416666666666666,
+            16.39616874854255
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.04035475113969338,
+            0.08333333333333336,
+            18.79745917659269
+          ],
+          "simultaneous_ci_low": [
+            -0.08235824833710993,
+            -0.05729166666666667,
+            14.3414370161319
+          ]
+        },
+        "CTRL_bae_fwd_only__vs__CTRL_cheap_pca_ridge": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.0382162916927196,
+            0.05208333333333333,
+            -1.9075747656984277
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.11686808759787819,
+            0.171875,
+            -1.7070524473999171
+          ],
+          "simultaneous_ci_low": [
+            -0.03896125801591553,
+            -0.06250000000000001,
+            -2.1230201461357487
+          ]
+        },
+        "CTRL_bae_fwd_only__vs__CTRL_cheap_spectral_stats": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.130394659233484,
+            -0.2916666666666667,
+            -1.2531478907249038
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            -0.03085508839947282,
+            -0.16666666666666669,
+            -1.0057692303393158
+          ],
+          "simultaneous_ci_low": [
+            -0.23567334312846355,
+            -0.4270833333333333,
+            -1.5043784383005725
+          ]
+        },
+        "CTRL_bae_fwd_only__vs__CTRL_non_looped_flop_matched": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.0657915704021705,
+            -0.17187500000000003,
+            20.062518749000446
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            -0.004030549595920043,
+            -0.08333333333333333,
+            21.519341510268458
+          ],
+          "simultaneous_ci_low": [
+            -0.12784876175433724,
+            -0.2760416666666667,
+            18.744259086620712
+          ]
+        },
+        "CTRL_bae_fwd_only__vs__CTRL_non_looped_param_matched": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.09310073623527522,
+            -0.22395833333333331,
+            23.874937500295346
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            -0.025661920447520133,
+            -0.11979166666666669,
+            26.02623627499649
+          ],
+          "simultaneous_ci_low": [
+            -0.16593158717638506,
+            -0.33333333333333337,
+            21.925326536847933
+          ]
+        },
+        "CTRL_bae_fwd_only__vs__CTRL_output_confidence": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.108574665846294,
+            0.08333333333333331,
+            -2.119313828234226
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.2468386070417431,
+            0.3020833333333333,
+            -1.907599294442548
+          ],
+          "simultaneous_ci_low": [
+            -0.0407397504421449,
+            -0.140625,
+            -2.3471577067268377
+          ]
+        },
+        "CTRL_bae_fwd_only__vs__CTRL_sae_static": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.08215333862202556,
+            0.09375000000000001,
+            -1.4081687513680663
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.15237887863342128,
+            0.18749999999999997,
+            -1.1522180476958963
+          ],
+          "simultaneous_ci_low": [
+            0.014258009725267059,
+            0.01041666666666667,
+            -1.6569011603811152
+          ]
+        },
+        "CTRL_bae_fwd_only__vs__CTRL_shuffled_visit": {
+          "alpha_family": 0.05,
+          "dominance_status": "UNRESOLVED",
+          "mean_diff": [
+            0.03060446145921153,
+            -0.02083333333333332,
+            28.365825000542376
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.09395708665865238,
+            0.07291666666666667,
+            29.71588428523668
+          ],
+          "simultaneous_ci_low": [
+            -0.03279081527076126,
+            -0.11458333333333331,
+            26.97040881691472
+          ]
+        },
+        "CTRL_cheap_pca_ridge__vs__Beholder_P2R6x2C2_looped": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.10843895640398549,
+            -0.2708333333333333,
+            30.25339976624082
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            -0.03603238445362373,
+            -0.140625,
+            31.578115220102823
+          ],
+          "simultaneous_ci_low": [
+            -0.18610856813906484,
+            -0.40625,
+            28.902073050496238
+          ]
+        },
+        "CTRL_cheap_pca_ridge__vs__Beholder_P2R6x2C2_no_pass_cal": {
+          "alpha_family": 0.05,
+          "dominance_status": "UNRESOLVED",
+          "mean_diff": [
+            -0.06089907976554584,
+            -0.04166666666666666,
+            18.303743514240978
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.024253009870043758,
+            0.0625,
+            20.66385000460391
+          ],
+          "simultaneous_ci_low": [
+            -0.14745908512667374,
+            -0.14583333333333334,
+            16.29558149215285
+          ]
+        },
+        "CTRL_cheap_pca_ridge__vs__CTRL_bae_fwd_only": {
+          "alpha_family": 0.05,
+          "dominance_status": "UNRESOLVED",
+          "mean_diff": [
+            -0.0382162916927196,
+            -0.05208333333333333,
+            1.9075747656984277
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.03838194969145295,
+            0.06770833333333334,
+            2.1265602839365747
+          ],
+          "simultaneous_ci_low": [
+            -0.115503025934288,
+            -0.171875,
+            1.7037658247740712
+          ]
+        },
+        "CTRL_cheap_pca_ridge__vs__CTRL_cheap_spectral_stats": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.16861095092620365,
+            -0.34375,
+            0.6544268749735238
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            -0.07225837055754881,
+            -0.203125,
+            0.7821995766970721
+          ],
+          "simultaneous_ci_low": [
+            -0.2689152384684797,
+            -0.484375,
+            0.539000361957657
+          ]
+        },
+        "CTRL_cheap_pca_ridge__vs__CTRL_non_looped_flop_matched": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.10400786209489007,
+            -0.22395833333333337,
+            21.970093514698874
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            -0.022923826356256047,
+            -0.08854166666666666,
+            23.445145972096004
+          ],
+          "simultaneous_ci_low": [
+            -0.18732758801781157,
+            -0.3645833333333333,
+            20.62576565915312
+          ]
+        },
+        "CTRL_cheap_pca_ridge__vs__CTRL_non_looped_param_matched": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.13131702792799485,
+            -0.27604166666666663,
+            25.782512265993773
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            -0.0497892217602014,
+            -0.13541666666666669,
+            27.89653002599806
+          ],
+          "simultaneous_ci_low": [
+            -0.21714017834070495,
+            -0.421875,
+            23.861299246620433
+          ]
+        },
+        "CTRL_cheap_pca_ridge__vs__CTRL_output_confidence": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.0703583741535744,
+            0.03125,
+            -0.21173906253579844
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.21492074580866377,
+            0.265625,
+            -0.17156587701132742
+          ],
+          "simultaneous_ci_low": [
+            -0.08153439469956689,
+            -0.203125,
+            -0.2579753352119951
+          ]
+        },
+        "CTRL_cheap_pca_ridge__vs__CTRL_sae_static": {
+          "alpha_family": 0.05,
+          "dominance_status": "UNRESOLVED",
+          "mean_diff": [
+            0.04393704692930596,
+            0.04166666666666666,
+            0.49940601433036136
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.12619271403865356,
+            0.15104166666666669,
+            0.6609354248037865
+          ],
+          "simultaneous_ci_low": [
+            -0.040390846778262005,
+            -0.06249999999999999,
+            0.35353698400380534
+          ]
+        },
+        "CTRL_cheap_pca_ridge__vs__CTRL_shuffled_visit": {
+          "alpha_family": 0.05,
+          "dominance_status": "UNRESOLVED",
+          "mean_diff": [
+            -0.007611830233508062,
+            -0.07291666666666666,
+            30.273399766240804
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.07963860262542527,
+            0.057291666666666685,
+            31.623034147798407
+          ],
+          "simultaneous_ci_low": [
+            -0.09582392117642871,
+            -0.20833333333333334,
+            28.915334862723782
+          ]
+        },
+        "CTRL_cheap_spectral_stats__vs__Beholder_P2R6x2C2_looped": {
+          "alpha_family": 0.05,
+          "dominance_status": "UNRESOLVED",
+          "mean_diff": [
+            0.06017199452221814,
+            0.07291666666666669,
+            29.598972891267294
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.15141431967722802,
+            0.203125,
+            30.95058194858704
+          ],
+          "simultaneous_ci_low": [
+            -0.02655688634763299,
+            -0.05729166666666666,
+            28.24531184514238
+          ]
+        },
+        "CTRL_cheap_spectral_stats__vs__Beholder_P2R6x2C2_no_pass_cal": {
+          "alpha_family": 0.05,
+          "dominance_status": "CERTIFIED_DOMINATES",
+          "mean_diff": [
+            0.10771187116065783,
+            0.30208333333333337,
+            17.649316639267454
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.20410351682977818,
+            0.43229166666666663,
+            20.02415681415054
+          ],
+          "simultaneous_ci_low": [
+            0.0206266470006458,
+            0.17708333333333337,
+            15.617890503916575
+          ]
+        },
+        "CTRL_cheap_spectral_stats__vs__CTRL_bae_fwd_only": {
+          "alpha_family": 0.05,
+          "dominance_status": "CERTIFIED_DOMINATES",
+          "mean_diff": [
+            0.130394659233484,
+            0.2916666666666667,
+            1.2531478907249038
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.23410636303980256,
+            0.4270833333333333,
+            1.5084571362543406
+          ],
+          "simultaneous_ci_low": [
+            0.029688346123186743,
+            0.16666666666666669,
+            1.0106817085301145
+          ]
+        },
+        "CTRL_cheap_spectral_stats__vs__CTRL_cheap_pca_ridge": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.16861095092620365,
+            0.34375,
+            -0.6544268749735238
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.2657867831694358,
+            0.484375,
+            -0.5377140833848177
+          ],
+          "simultaneous_ci_low": [
+            0.07139191316399872,
+            0.203125,
+            -0.7822117134953525
+          ]
+        },
+        "CTRL_cheap_spectral_stats__vs__CTRL_non_looped_flop_matched": {
+          "alpha_family": 0.05,
+          "dominance_status": "UNRESOLVED",
+          "mean_diff": [
+            0.06460308883131348,
+            0.11979166666666667,
+            21.31566663972535
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.157587705366104,
+            0.2604166666666667,
+            22.83161057878222
+          ],
+          "simultaneous_ci_low": [
+            -0.023063310815090072,
+            -0.015624999999999995,
+            19.945563379514795
+          ]
+        },
+        "CTRL_cheap_spectral_stats__vs__CTRL_non_looped_param_matched": {
+          "alpha_family": 0.05,
+          "dominance_status": "UNRESOLVED",
+          "mean_diff": [
+            0.03729392299820878,
+            0.06770833333333333,
+            25.12808539102025
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.13289791849740148,
+            0.19791666666666669,
+            27.2095726218771
+          ],
+          "simultaneous_ci_low": [
+            -0.057886688470961636,
+            -0.06249999999999999,
+            23.20716480375457
+          ]
+        },
+        "CTRL_cheap_spectral_stats__vs__CTRL_output_confidence": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.2389693250797779,
+            0.375,
+            -0.8661659375093222
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.36023983000312854,
+            0.578125,
+            -0.7586166602068071
+          ],
+          "simultaneous_ci_low": [
+            0.10857097844683666,
+            0.15625,
+            -0.9879256119992874
+          ]
+        },
+        "CTRL_cheap_spectral_stats__vs__CTRL_sae_static": {
+          "alpha_family": 0.05,
+          "dominance_status": "UNRESOLVED",
+          "mean_diff": [
+            0.2125479978555095,
+            0.3854166666666667,
+            -0.15502086064316245
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.3037043716678736,
+            0.5260416666666666,
+            0.04354270200025213
+          ],
+          "simultaneous_ci_low": [
+            0.1113351628506687,
+            0.25000000000000006,
+            -0.34857721532991565
+          ]
+        },
+        "CTRL_cheap_spectral_stats__vs__CTRL_shuffled_visit": {
+          "alpha_family": 0.05,
+          "dominance_status": "CERTIFIED_DOMINATES",
+          "mean_diff": [
+            0.16099912069269548,
+            0.27083333333333337,
+            29.61897289126728
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.24825984982823263,
+            0.41145833333333337,
+            30.98840029850747
+          ],
+          "simultaneous_ci_low": [
+            0.08029005206249866,
+            0.13020833333333334,
+            28.248847823096604
+          ]
+        },
+        "CTRL_non_looped_flop_matched__vs__Beholder_P2R6x2C2_looped": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.004431094309095361,
+            -0.04687500000000001,
+            8.283306251541944
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.028726194194044166,
+            -0.005208333333333334,
+            9.853486604180263
+          ],
+          "simultaneous_ci_low": [
+            -0.0371111832571362,
+            -0.09374999999999999,
+            6.638883150806881
+          ]
+        },
+        "CTRL_non_looped_flop_matched__vs__Beholder_P2R6x2C2_no_pass_cal": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.043108782329344265,
+            0.18229166666666669,
+            -3.6663500004578964
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.10468567165075594,
+            0.29166666666666663,
+            -0.7328464070042172
+          ],
+          "simultaneous_ci_low": [
+            -0.011957056078367433,
+            0.08854166666666666,
+            -6.150821393769472
+          ]
+        },
+        "CTRL_non_looped_flop_matched__vs__CTRL_bae_fwd_only": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.0657915704021705,
+            0.17187500000000003,
+            -20.062518749000446
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.12809563873462224,
+            0.2760416666666667,
+            -18.712168695674336
+          ],
+          "simultaneous_ci_low": [
+            0.004772061869468354,
+            0.08333333333333331,
+            -21.52748658952343
+          ]
+        },
+        "CTRL_non_looped_flop_matched__vs__CTRL_cheap_pca_ridge": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.10400786209489007,
+            0.22395833333333337,
+            -21.970093514698874
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.18791277493896047,
+            0.3645833333333333,
+            -20.631138629146808
+          ],
+          "simultaneous_ci_low": [
+            0.024076808994103836,
+            0.09374999999999999,
+            -23.44552113425806
+          ]
+        },
+        "CTRL_non_looped_flop_matched__vs__CTRL_cheap_spectral_stats": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.06460308883131348,
+            -0.11979166666666667,
+            -21.31566663972535
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.024317516483020326,
+            0.020833333333333322,
+            -19.944652276097372
+          ],
+          "simultaneous_ci_low": [
+            -0.15739309924885128,
+            -0.26041666666666663,
+            -22.81687804792284
+          ]
+        },
+        "CTRL_non_looped_flop_matched__vs__CTRL_non_looped_param_matched": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.027309165833104717,
+            -0.05208333333333333,
+            3.8124187512948993
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            -0.0011806544573864123,
+            -0.0052083333333333304,
+            6.262011264605388
+          ],
+          "simultaneous_ci_low": [
+            -0.05746361230356136,
+            -0.109375,
+            1.4153678645319208
+          ]
+        },
+        "CTRL_non_looped_flop_matched__vs__CTRL_output_confidence": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.17436623624846456,
+            0.2552083333333333,
+            -22.181832577234672
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.3032481956490649,
+            0.453125,
+            -20.830335551136915
+          ],
+          "simultaneous_ci_low": [
+            0.039792208099322816,
+            0.052083333333333315,
+            -23.65395375468343
+          ]
+        },
+        "CTRL_non_looped_flop_matched__vs__CTRL_sae_static": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.14794490902419605,
+            0.265625,
+            -21.470687500368513
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.2205040955773346,
+            0.38541666666666674,
+            -20.178058853063398
+          ],
+          "simultaneous_ci_low": [
+            0.07547210170094779,
+            0.15104166666666666,
+            -22.92681920746607
+          ]
+        },
+        "CTRL_non_looped_flop_matched__vs__CTRL_shuffled_visit": {
+          "alpha_family": 0.05,
+          "dominance_status": "CERTIFIED_DOMINATES",
+          "mean_diff": [
+            0.0963960318613821,
+            0.15104166666666669,
+            8.303306251541935
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.16067377122684237,
+            0.23958333333333331,
+            9.892860120966219
+          ],
+          "simultaneous_ci_low": [
+            0.03126757350299613,
+            0.06770833333333336,
+            6.682871276421353
+          ]
+        },
+        "CTRL_non_looped_param_matched__vs__Beholder_P2R6x2C2_looped": {
+          "alpha_family": 0.05,
+          "dominance_status": "UNRESOLVED",
+          "mean_diff": [
+            0.022878071524009364,
+            0.005208333333333333,
+            4.470887500247045
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.06722007862120309,
+            0.05208333333333334,
+            6.6307599993611674
+          ],
+          "simultaneous_ci_low": [
+            -0.017092889944737632,
+            -0.03645833333333334,
+            2.2021069016602723
+          ]
+        },
+        "CTRL_non_looped_param_matched__vs__Beholder_P2R6x2C2_no_pass_cal": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.070417948162449,
+            0.234375,
+            -7.478768751752796
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.1406283333376219,
+            0.34552951388889147,
+            -4.136580913514835
+          ],
+          "simultaneous_ci_low": [
+            0.007285069119543941,
+            0.13541666666666666,
+            -10.65809122679866
+          ]
+        },
+        "CTRL_non_looped_param_matched__vs__CTRL_bae_fwd_only": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.09310073623527522,
+            0.22395833333333331,
+            -23.874937500295346
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.16471783417915464,
+            0.33854166666666663,
+            -21.871619245043423
+          ],
+          "simultaneous_ci_low": [
+            0.025305685727015078,
+            0.11979166666666667,
+            -26.042391015696847
+          ]
+        },
+        "CTRL_non_looped_param_matched__vs__CTRL_cheap_pca_ridge": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.13131702792799485,
+            0.27604166666666663,
+            -25.782512265993773
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.21561037013862866,
+            0.4166666666666667,
+            -23.89589112445009
+          ],
+          "simultaneous_ci_low": [
+            0.05206069403639329,
+            0.13541666666666669,
+            -27.880846421294148
+          ]
+        },
+        "CTRL_non_looped_param_matched__vs__CTRL_cheap_spectral_stats": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.03729392299820878,
+            -0.06770833333333333,
+            -25.12808539102025
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.05524511908089145,
+            0.06249999999999998,
+            -23.194233199934143
+          ],
+          "simultaneous_ci_low": [
+            -0.13558314480446684,
+            -0.203125,
+            -27.214532301016163
+          ]
+        },
+        "CTRL_non_looped_param_matched__vs__CTRL_non_looped_flop_matched": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.027309165833104717,
+            0.05208333333333333,
+            -3.8124187512948993
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.05809500094370712,
+            0.10937500000000001,
+            -1.3762040764466592
+          ],
+          "simultaneous_ci_low": [
+            0.0010727264811416378,
+            0.0052083333333333304,
+            -6.239575300583056
+          ]
+        },
+        "CTRL_non_looped_param_matched__vs__CTRL_output_confidence": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.20167540208156923,
+            0.3072916666666667,
+            -25.99425132852957
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.31999398062190626,
+            0.5,
+            -24.11854468465255
+          ],
+          "simultaneous_ci_low": [
+            0.07647356064280478,
+            0.109375,
+            -28.078019155339575
+          ]
+        },
+        "CTRL_non_looped_param_matched__vs__CTRL_sae_static": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.1752540748573008,
+            0.31770833333333337,
+            -25.283106251663412
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.2511983116454718,
+            0.44791666666666663,
+            -23.347047918377935
+          ],
+          "simultaneous_ci_low": [
+            0.10226222593427205,
+            0.20134548611111108,
+            -27.431159898660933
+          ]
+        },
+        "CTRL_non_looped_param_matched__vs__CTRL_shuffled_visit": {
+          "alpha_family": 0.05,
+          "dominance_status": "CERTIFIED_DOMINATES",
+          "mean_diff": [
+            0.12370519769448675,
+            0.20312499999999997,
+            4.490887500247048
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.1996587449096374,
+            0.296875,
+            6.598178879645214
+          ],
+          "simultaneous_ci_low": [
+            0.05001075528837561,
+            0.11458333333333333,
+            2.225783190307405
+          ]
+        },
+        "CTRL_output_confidence__vs__Beholder_P2R6x2C2_looped": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.17879733055755992,
+            -0.3020833333333333,
+            30.465138828776617
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            -0.038853439803894184,
+            -0.09895833333333331,
+            31.77309856576083
+          ],
+          "simultaneous_ci_low": [
+            -0.30874584496000873,
+            -0.5052083333333333,
+            29.114598958283676
+          ]
+        },
+        "CTRL_output_confidence__vs__Beholder_P2R6x2C2_no_pass_cal": {
+          "alpha_family": 0.05,
+          "dominance_status": "UNRESOLVED",
+          "mean_diff": [
+            -0.13125745391912017,
+            -0.07291666666666666,
+            18.515482576776776
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.006822786000687754,
+            0.15104166666666669,
+            20.90904542323197
+          ],
+          "simultaneous_ci_low": [
+            -0.26503954686127085,
+            -0.296875,
+            16.505233458044113
+          ]
+        },
+        "CTRL_output_confidence__vs__CTRL_bae_fwd_only": {
+          "alpha_family": 0.05,
+          "dominance_status": "UNRESOLVED",
+          "mean_diff": [
+            -0.108574665846294,
+            -0.08333333333333331,
+            2.119313828234226
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.03845892477665626,
+            0.14062500000000003,
+            2.344090155129853
+          ],
+          "simultaneous_ci_low": [
+            -0.24978942424051961,
+            -0.30729166666666663,
+            1.9076054878310817
+          ]
+        },
+        "CTRL_output_confidence__vs__CTRL_cheap_pca_ridge": {
+          "alpha_family": 0.05,
+          "dominance_status": "UNRESOLVED",
+          "mean_diff": [
+            -0.0703583741535744,
+            -0.03125,
+            0.21173906253579844
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.08181742584278542,
+            0.203125,
+            0.2561970677267785
+          ],
+          "simultaneous_ci_low": [
+            -0.2158500769460284,
+            -0.265625,
+            0.17104249487734555
+          ]
+        },
+        "CTRL_output_confidence__vs__CTRL_cheap_spectral_stats": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.2389693250797779,
+            -0.375,
+            0.8661659375093222
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            -0.11037602670392631,
+            -0.171875,
+            0.9888760663915265
+          ],
+          "simultaneous_ci_low": [
+            -0.35668220005670365,
+            -0.578125,
+            0.7567158385863119
+          ]
+        },
+        "CTRL_output_confidence__vs__CTRL_non_looped_flop_matched": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.17436623624846456,
+            -0.2552083333333333,
+            22.181832577234672
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            -0.03473959992451158,
+            -0.04687499999999999,
+            23.63813146256386
+          ],
+          "simultaneous_ci_low": [
+            -0.29912989248016303,
+            -0.45312499999999994,
+            20.838375920019512
+          ]
+        },
+        "CTRL_output_confidence__vs__CTRL_non_looped_param_matched": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.20167540208156923,
+            -0.3072916666666667,
+            25.99425132852957
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            -0.07465782719014005,
+            -0.10937499999999999,
+            28.116985236359067
+          ],
+          "simultaneous_ci_low": [
+            -0.3212197396500963,
+            -0.5052083333333333,
+            24.078959501813983
+          ]
+        },
+        "CTRL_output_confidence__vs__CTRL_sae_static": {
+          "alpha_family": 0.05,
+          "dominance_status": "UNRESOLVED",
+          "mean_diff": [
+            -0.02642132722426844,
+            0.010416666666666657,
+            0.7111450768661598
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.10235405577476546,
+            0.23437500000000006,
+            0.8596306920442961
+          ],
+          "simultaneous_ci_low": [
+            -0.15269496729679816,
+            -0.21875,
+            0.5784898329400789
+          ]
+        },
+        "CTRL_output_confidence__vs__CTRL_shuffled_visit": {
+          "alpha_family": 0.05,
+          "dominance_status": "UNRESOLVED",
+          "mean_diff": [
+            -0.07797020438708246,
+            -0.10416666666666663,
+            30.485138828776602
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.054845728933447246,
+            0.11458333333333334,
+            31.786181749892616
+          ],
+          "simultaneous_ci_low": [
+            -0.20562949665017394,
+            -0.31770833333333337,
+            29.14054011971509
+          ]
+        },
+        "CTRL_sae_static__vs__Beholder_P2R6x2C2_looped": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.15237600333329143,
+            -0.31249999999999994,
+            29.753993751910457
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            -0.08579133983704801,
+            -0.19791666666666666,
+            31.128264651691023
+          ],
+          "simultaneous_ci_low": [
+            -0.21928328818215903,
+            -0.43229166666666674,
+            28.386606903135696
+          ]
+        },
+        "CTRL_sae_static__vs__Beholder_P2R6x2C2_no_pass_cal": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.10483612669485178,
+            -0.08333333333333334,
+            17.804337499910616
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            -0.029173687553236773,
+            -0.010416666666666668,
+            20.189904140153203
+          ],
+          "simultaneous_ci_low": [
+            -0.1751869231703909,
+            -0.16666666666666669,
+            15.74273199257353
+          ]
+        },
+        "CTRL_sae_static__vs__CTRL_bae_fwd_only": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.08215333862202556,
+            -0.09375000000000001,
+            1.4081687513680663
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            -0.012897879735444005,
+            -0.010416666666666668,
+            1.656514741728188
+          ],
+          "simultaneous_ci_low": [
+            -0.15098780106074802,
+            -0.1875,
+            1.148047748948026
+          ]
+        },
+        "CTRL_sae_static__vs__CTRL_cheap_pca_ridge": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.04393704692930596,
+            -0.04166666666666666,
+            -0.49940601433036136
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.04292160169125109,
+            0.06249999999999999,
+            -0.35734165338709534
+          ],
+          "simultaneous_ci_low": [
+            -0.12588006850592406,
+            -0.15104166666666666,
+            -0.657178641700303
+          ]
+        },
+        "CTRL_sae_static__vs__CTRL_cheap_spectral_stats": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.2125479978555095,
+            -0.3854166666666667,
+            0.15502086064316245
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            -0.11192732351429957,
+            -0.25,
+            0.35255397863854426
+          ],
+          "simultaneous_ci_low": [
+            -0.30708940791129985,
+            -0.5208333333333334,
+            -0.04603337234613036
+          ]
+        },
+        "CTRL_sae_static__vs__CTRL_non_looped_flop_matched": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.14794490902419605,
+            -0.265625,
+            21.470687500368513
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            -0.0751116344317624,
+            -0.15104166666666669,
+            22.892807319271924
+          ],
+          "simultaneous_ci_low": [
+            -0.21901648202494142,
+            -0.3854166666666667,
+            20.138305689448543
+          ]
+        },
+        "CTRL_sae_static__vs__CTRL_non_looped_param_matched": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.1752540748573008,
+            -0.31770833333333337,
+            25.283106251663412
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            -0.1008074672297034,
+            -0.19791666666666663,
+            27.47686570577912
+          ],
+          "simultaneous_ci_low": [
+            -0.2494822005511819,
+            -0.4427083333333334,
+            23.343501304460307
+          ]
+        },
+        "CTRL_sae_static__vs__CTRL_output_confidence": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.02642132722426844,
+            -0.010416666666666657,
+            -0.7111450768661598
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.15034048148625379,
+            0.2239583333333333,
+            -0.5772288322229239
+          ],
+          "simultaneous_ci_low": [
+            -0.10395859755320831,
+            -0.23958333333333331,
+            -0.8640918863826149
+          ]
+        },
+        "CTRL_sae_static__vs__CTRL_shuffled_visit": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.05154887716281404,
+            -0.11458333333333334,
+            29.773993751910442
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.03207690737003119,
+            -0.02083333333333333,
+            31.147280185031228
+          ],
+          "simultaneous_ci_low": [
+            -0.13222623779012435,
+            -0.21875,
+            28.371757449382816
+          ]
+        },
+        "CTRL_shuffled_visit__vs__Beholder_P2R6x2C2_looped": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.10082712617047743,
+            -0.19791666666666669,
+            -0.020000000000000906
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            -0.03869017036398414,
+            -0.11979166666666667,
+            -0.020000000000000406
+          ],
+          "simultaneous_ci_low": [
+            -0.16587313117610195,
+            -0.28125,
+            -0.020000000000001423
+          ]
+        },
+        "CTRL_shuffled_visit__vs__Beholder_P2R6x2C2_no_pass_cal": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.053287249532037784,
+            0.031249999999999983,
+            -11.96965625199983
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.003623060250097133,
+            0.11979166666666664,
+            -9.888632581463993
+          ],
+          "simultaneous_ci_low": [
+            -0.10412122829855912,
+            -0.05208333333333334,
+            -13.81094368777107
+          ]
+        },
+        "CTRL_shuffled_visit__vs__CTRL_bae_fwd_only": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.03060446145921153,
+            0.02083333333333332,
+            -28.365825000542376
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.03220118947343855,
+            0.11458333333333331,
+            -26.943460170055083
+          ],
+          "simultaneous_ci_low": [
+            -0.09242465285339822,
+            -0.07291666666666669,
+            -29.713446550476196
+          ]
+        },
+        "CTRL_shuffled_visit__vs__CTRL_cheap_pca_ridge": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.007611830233508062,
+            0.07291666666666666,
+            -30.273399766240804
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.09611551873408081,
+            0.20833333333333331,
+            -28.923318922348628
+          ],
+          "simultaneous_ci_low": [
+            -0.07925398476750538,
+            -0.057291666666666685,
+            -31.588794469837925
+          ]
+        },
+        "CTRL_shuffled_visit__vs__CTRL_cheap_spectral_stats": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.16099912069269548,
+            -0.27083333333333337,
+            -29.61897289126728
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            -0.08188987383306062,
+            -0.13020833333333334,
+            -28.267647219518498
+          ],
+          "simultaneous_ci_low": [
+            -0.24558087387551109,
+            -0.41145833333333337,
+            -30.971339332310762
+          ]
+        },
+        "CTRL_shuffled_visit__vs__CTRL_non_looped_flop_matched": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.0963960318613821,
+            -0.15104166666666669,
+            -8.303306251541935
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            -0.03356316866619217,
+            -0.07291666666666666,
+            -6.6848663157574535
+          ],
+          "simultaneous_ci_low": [
+            -0.1586701377710837,
+            -0.23958333333333334,
+            -9.908101864512076
+          ]
+        },
+        "CTRL_shuffled_visit__vs__CTRL_non_looped_param_matched": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            -0.12370519769448675,
+            -0.20312499999999997,
+            -4.490887500247048
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            -0.05193956445106457,
+            -0.11458333333333333,
+            -2.2678480462780226
+          ],
+          "simultaneous_ci_low": [
+            -0.19895510803130745,
+            -0.29687500000000006,
+            -6.6185524353796605
+          ]
+        },
+        "CTRL_shuffled_visit__vs__CTRL_output_confidence": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.07797020438708246,
+            0.10416666666666663,
+            -30.485138828776602
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.2074839678315066,
+            0.3177083333333333,
+            -29.149124361817734
+          ],
+          "simultaneous_ci_low": [
+            -0.052586797133793245,
+            -0.11979166666666664,
+            -31.817747089480864
+          ]
+        },
+        "CTRL_shuffled_visit__vs__CTRL_sae_static": {
+          "alpha_family": 0.05,
+          "dominance_status": "CANNOT_DOMINATE",
+          "mean_diff": [
+            0.05154887716281404,
+            0.11458333333333334,
+            -29.773993751910442
+          ],
+          "n_roots": 64,
+          "per_coord_quantile": [
+            0.008333333333333333,
+            0.9916666666666667
+          ],
+          "simultaneous_ci_high": [
+            0.1334422971780403,
+            0.2239583333333333,
+            -28.414998280701113
+          ],
+          "simultaneous_ci_low": [
+            -0.033562072745091966,
+            0.020833333333333325,
+            -31.127069012877733
+          ]
+        }
+      },
+      "point_global_frontier": [
+        "CTRL_cheap_pca_ridge",
+        "CTRL_cheap_spectral_stats",
+        "CTRL_output_confidence"
+      ],
+      "schema": "blc16.mam02_frontier.v1",
+      "warning": "DIAGNOSTIC_ONLY_FLOORS_IGNORED_NOT_FOR_PROMOTION"
+    },
+    "hard_floors": {
+      "anti_theta_min_margin_over_cheap": 0.05,
+      "evalmath_alpha": 0.05,
+      "evalmath_measurement_resolution": 0.005,
+      "evalmath_scientific_min_effect": 0.05,
+      "evalmath_sham_confidence": 0.95,
+      "evalmath_sham_quantile": 0.95,
+      "evalmath_target_effect": 0.1,
+      "loop_justification_min_non_inferior_tol": -0.01,
+      "max_cost_ms_per_root": 150.0,
+      "min_intervention_fidelity": 0.7,
+      "min_one_minus_brier": 0.8,
+      "min_resolve_vs_wrong_score": 0.7,
+      "min_transition_acc": 0.7
+    },
+    "mam02_rational_witness": {
+      "A_locally_maximal_in_N_A": true,
+      "D_dominates_A_globally": true,
+      "D_dominates_B_locally": true,
+      "exact_rational_witness_verified": true
+    },
+    "per_method_floor_audit": {
+      "Beholder_P2R6x2C2_looped": {
+        "failed_floors": [
+          "one_minus_brier_ge_0p80",
+          "anti_theta_gate_passed"
+        ],
+        "floor_checks": {
+          "anti_theta_gate_passed": false,
+          "cost_ms_le_150": true,
+          "intervention_fidelity_ge_0p70": true,
+          "one_minus_brier_ge_0p80": false,
+          "resolve_vs_wrong_ge_0p70": true,
+          "transition_acc_ge_0p70": true
+        },
+        "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+        "means": {
+          "brier": 0.218216,
+          "cost_ms_per_root": 30.535575,
+          "intervention_fidelity": 0.736347,
+          "one_minus_brier": 0.781784,
+          "resolve_vs_wrong_eval_kind": "cohort_auroc",
+          "resolve_vs_wrong_eval_metric": 0.833333,
+          "resolve_vs_wrong_per_root_mean": 0.665657,
+          "transition_acc": 0.708333
+        },
+        "numerical_floors_feasible": false,
+        "overall_feasible": false
+      },
+      "Beholder_P2R6x2C2_no_pass_cal": {
+        "failed_floors": [
+          "intervention_fidelity_ge_0p70",
+          "transition_acc_ge_0p70",
+          "resolve_vs_wrong_ge_0p70",
+          "one_minus_brier_ge_0p80"
+        ],
+        "floor_checks": {
+          "cost_ms_le_150": true,
+          "intervention_fidelity_ge_0p70": false,
+          "one_minus_brier_ge_0p80": false,
+          "resolve_vs_wrong_ge_0p70": false,
+          "transition_acc_ge_0p70": false
+        },
+        "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+        "means": {
+          "brier": 0.43037,
+          "cost_ms_per_root": 18.585919,
+          "intervention_fidelity": 0.688807,
+          "one_minus_brier": 0.56963,
+          "resolve_vs_wrong_eval_kind": "cohort_auroc",
+          "resolve_vs_wrong_eval_metric": 0.585648,
+          "resolve_vs_wrong_per_root_mean": 0.528849,
+          "transition_acc": 0.479167
+        },
+        "numerical_floors_feasible": false,
+        "overall_feasible": false
+      },
+      "CTRL_bae_fwd_only": {
+        "failed_floors": [
+          "intervention_fidelity_ge_0p70",
+          "transition_acc_ge_0p70",
+          "resolve_vs_wrong_ge_0p70",
+          "one_minus_brier_ge_0p80"
+        ],
+        "floor_checks": {
+          "cost_ms_le_150": true,
+          "intervention_fidelity_ge_0p70": false,
+          "one_minus_brier_ge_0p80": false,
+          "resolve_vs_wrong_ge_0p70": false,
+          "transition_acc_ge_0p70": false
+        },
+        "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+        "means": {
+          "brier": 0.323832,
+          "cost_ms_per_root": 2.18975,
+          "intervention_fidelity": 0.666124,
+          "one_minus_brier": 0.676168,
+          "resolve_vs_wrong_eval_kind": "cohort_auroc",
+          "resolve_vs_wrong_eval_metric": 0.615741,
+          "resolve_vs_wrong_per_root_mean": 0.557409,
+          "transition_acc": 0.489583
+        },
+        "numerical_floors_feasible": false,
+        "overall_feasible": false
+      },
+      "CTRL_cheap_pca_ridge": {
+        "failed_floors": [
+          "intervention_fidelity_ge_0p70",
+          "transition_acc_ge_0p70",
+          "resolve_vs_wrong_ge_0p70",
+          "one_minus_brier_ge_0p80"
+        ],
+        "floor_checks": {
+          "cost_ms_le_150": true,
+          "intervention_fidelity_ge_0p70": false,
+          "one_minus_brier_ge_0p80": false,
+          "resolve_vs_wrong_ge_0p70": false,
+          "transition_acc_ge_0p70": false
+        },
+        "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+        "means": {
+          "brier": 0.32306,
+          "cost_ms_per_root": 0.282175,
+          "intervention_fidelity": 0.627908,
+          "one_minus_brier": 0.67694,
+          "resolve_vs_wrong_eval_kind": "cohort_auroc",
+          "resolve_vs_wrong_eval_metric": 0.694444,
+          "resolve_vs_wrong_per_root_mean": 0.5497,
+          "transition_acc": 0.4375
+        },
+        "numerical_floors_feasible": false,
+        "overall_feasible": false
+      },
+      "CTRL_cheap_spectral_stats": {
+        "failed_floors": [],
+        "floor_checks": {
+          "cost_ms_le_150": true,
+          "intervention_fidelity_ge_0p70": true,
+          "one_minus_brier_ge_0p80": true,
+          "resolve_vs_wrong_ge_0p70": true,
+          "transition_acc_ge_0p70": true
+        },
+        "floor_status": "FEASIBLE_PASS_FLOORS",
+        "means": {
+          "brier": 0.15917,
+          "cost_ms_per_root": 0.936602,
+          "intervention_fidelity": 0.796519,
+          "one_minus_brier": 0.84083,
+          "resolve_vs_wrong_eval_kind": "cohort_auroc",
+          "resolve_vs_wrong_eval_metric": 0.784722,
+          "resolve_vs_wrong_per_root_mean": 0.524213,
+          "transition_acc": 0.78125
+        },
+        "numerical_floors_feasible": true,
+        "overall_feasible": true
+      },
+      "CTRL_non_looped_flop_matched": {
+        "failed_floors": [
+          "transition_acc_ge_0p70",
+          "one_minus_brier_ge_0p80"
+        ],
+        "floor_checks": {
+          "cost_ms_le_150": true,
+          "intervention_fidelity_ge_0p70": true,
+          "one_minus_brier_ge_0p80": false,
+          "resolve_vs_wrong_ge_0p70": true,
+          "transition_acc_ge_0p70": false
+        },
+        "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+        "means": {
+          "brier": 0.235149,
+          "cost_ms_per_root": 22.252269,
+          "intervention_fidelity": 0.731916,
+          "one_minus_brier": 0.764851,
+          "resolve_vs_wrong_eval_kind": "cohort_auroc",
+          "resolve_vs_wrong_eval_metric": 0.810185,
+          "resolve_vs_wrong_per_root_mean": 0.624715,
+          "transition_acc": 0.661458
+        },
+        "numerical_floors_feasible": false,
+        "overall_feasible": false
+      },
+      "CTRL_non_looped_param_matched": {
+        "failed_floors": [
+          "one_minus_brier_ge_0p80"
+        ],
+        "floor_checks": {
+          "cost_ms_le_150": true,
+          "intervention_fidelity_ge_0p70": true,
+          "one_minus_brier_ge_0p80": false,
+          "resolve_vs_wrong_ge_0p70": true,
+          "transition_acc_ge_0p70": true
+        },
+        "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+        "means": {
+          "brier": 0.21166,
+          "cost_ms_per_root": 26.064688,
+          "intervention_fidelity": 0.759225,
+          "one_minus_brier": 0.78834,
+          "resolve_vs_wrong_eval_kind": "cohort_auroc",
+          "resolve_vs_wrong_eval_metric": 0.898148,
+          "resolve_vs_wrong_per_root_mean": 0.554404,
+          "transition_acc": 0.713542
+        },
+        "numerical_floors_feasible": false,
+        "overall_feasible": false
+      },
+      "CTRL_output_confidence": {
+        "failed_floors": [
+          "intervention_fidelity_ge_0p70",
+          "transition_acc_ge_0p70",
+          "resolve_vs_wrong_ge_0p70",
+          "one_minus_brier_ge_0p80"
+        ],
+        "floor_checks": {
+          "cost_ms_le_150": true,
+          "intervention_fidelity_ge_0p70": false,
+          "one_minus_brier_ge_0p80": false,
+          "resolve_vs_wrong_ge_0p70": false,
+          "transition_acc_ge_0p70": false
+        },
+        "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+        "means": {
+          "brier": 0.400634,
+          "cost_ms_per_root": 0.070436,
+          "intervention_fidelity": 0.557549,
+          "one_minus_brier": 0.599366,
+          "resolve_vs_wrong_eval_kind": "cohort_auroc",
+          "resolve_vs_wrong_eval_metric": 0.673611,
+          "resolve_vs_wrong_per_root_mean": 0.533075,
+          "transition_acc": 0.40625
+        },
+        "numerical_floors_feasible": false,
+        "overall_feasible": false
+      },
+      "CTRL_sae_static": {
+        "failed_floors": [
+          "intervention_fidelity_ge_0p70",
+          "transition_acc_ge_0p70",
+          "resolve_vs_wrong_ge_0p70",
+          "one_minus_brier_ge_0p80"
+        ],
+        "floor_checks": {
+          "cost_ms_le_150": true,
+          "intervention_fidelity_ge_0p70": false,
+          "one_minus_brier_ge_0p80": false,
+          "resolve_vs_wrong_ge_0p70": false,
+          "transition_acc_ge_0p70": false
+        },
+        "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+        "means": {
+          "brier": 0.340432,
+          "cost_ms_per_root": 0.781581,
+          "intervention_fidelity": 0.583971,
+          "one_minus_brier": 0.659568,
+          "resolve_vs_wrong_eval_kind": "cohort_auroc",
+          "resolve_vs_wrong_eval_metric": 0.631944,
+          "resolve_vs_wrong_per_root_mean": 0.533133,
+          "transition_acc": 0.395833
+        },
+        "numerical_floors_feasible": false,
+        "overall_feasible": false
+      },
+      "CTRL_shuffled_visit": {
+        "failed_floors": [
+          "intervention_fidelity_ge_0p70",
+          "transition_acc_ge_0p70",
+          "resolve_vs_wrong_ge_0p70",
+          "one_minus_brier_ge_0p80"
+        ],
+        "floor_checks": {
+          "cost_ms_le_150": true,
+          "intervention_fidelity_ge_0p70": false,
+          "one_minus_brier_ge_0p80": false,
+          "resolve_vs_wrong_ge_0p70": false,
+          "transition_acc_ge_0p70": false
+        },
+        "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+        "means": {
+          "brier": 0.360911,
+          "cost_ms_per_root": 30.555575,
+          "intervention_fidelity": 0.63552,
+          "one_minus_brier": 0.639089,
+          "resolve_vs_wrong_eval_kind": "cohort_auroc",
+          "resolve_vs_wrong_eval_metric": 0.613426,
+          "resolve_vs_wrong_per_root_mean": 0.6889,
+          "transition_acc": 0.510417
+        },
+        "numerical_floors_feasible": false,
+        "overall_feasible": false
+      }
+    },
+    "primary_3d_frontier_non_compensatory": {
+      "alpha_simultaneous": 0.05,
+      "candidates": {
+        "Beholder_P2R6x2C2_looped": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": false,
+          "feasible": false,
+          "local_neighborhood": null,
+          "mean_F": {
+            "intervention_fidelity": 0.7363467127747961,
+            "neg_cost_ms": -30.53557500061288,
+            "transition_acc": 0.7083333333333333
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.833333
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "intervention_fidelity": 0.32708854139310417,
+            "neg_cost_ms": 4.498206114167782,
+            "transition_acc": 0.40932688756278185
+          },
+          "unresolved_comparisons": []
+        },
+        "Beholder_P2R6x2C2_no_pass_cal": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": false,
+          "feasible": false,
+          "local_neighborhood": null,
+          "mean_F": {
+            "intervention_fidelity": 0.6888068361363566,
+            "neg_cost_ms": -18.58591874861304,
+            "transition_acc": 0.47916666666666663
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.585648
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "intervention_fidelity": 0.3442946668338293,
+            "neg_cost_ms": 7.4298116293036145,
+            "transition_acc": 0.4709366253697396
+          },
+          "unresolved_comparisons": []
+        },
+        "CTRL_bae_fwd_only": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": false,
+          "feasible": false,
+          "local_neighborhood": null,
+          "mean_F": {
+            "intervention_fidelity": 0.6661240480635303,
+            "neg_cost_ms": -2.1897500000704895,
+            "transition_acc": 0.4895833333333333
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.615741
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "intervention_fidelity": 0.3675841989992285,
+            "neg_cost_ms": 0.7335039282891208,
+            "transition_acc": 0.48602606965882705
+          },
+          "unresolved_comparisons": []
+        },
+        "CTRL_cheap_pca_ridge": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": false,
+          "feasible": false,
+          "local_neighborhood": null,
+          "mean_F": {
+            "intervention_fidelity": 0.6279077563708109,
+            "neg_cost_ms": -0.2821752343720618,
+            "transition_acc": 0.4375
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.694444
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "intervention_fidelity": 0.36168669997773795,
+            "neg_cost_ms": 0.13421686098273425,
+            "transition_acc": 0.5
+          },
+          "unresolved_comparisons": []
+        },
+        "CTRL_cheap_spectral_stats": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": true,
+          "feasible": true,
+          "local_neighborhood": {
+            "certified_dominating_neighbors": [],
+            "certified_local_frontier": true,
+            "examined_neighborhood": [],
+            "neighborhood_size": 0,
+            "point_locally_nondominated": true,
+            "unresolved_neighbors": []
+          },
+          "mean_F": {
+            "intervention_fidelity": 0.7965187072970145,
+            "neg_cost_ms": -0.9366021093455856,
+            "transition_acc": 0.78125
+          },
+          "meta": {
+            "floor_status": "FEASIBLE_PASS_FLOORS",
+            "resolve_vs_wrong_eval_metric": 0.784722
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": true,
+          "std_F": {
+            "intervention_fidelity": 0.3068183945825729,
+            "neg_cost_ms": 0.3894874201130031,
+            "transition_acc": 0.4166666666666667
+          },
+          "unresolved_comparisons": []
+        },
+        "CTRL_non_looped_flop_matched": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": false,
+          "feasible": false,
+          "local_neighborhood": null,
+          "mean_F": {
+            "intervention_fidelity": 0.7319156184657012,
+            "neg_cost_ms": -22.252268749070936,
+            "transition_acc": 0.6614583333333334
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.810185
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "intervention_fidelity": 0.32646901834247266,
+            "neg_cost_ms": 4.774023579685322,
+            "transition_acc": 0.4384202340076261
+          },
+          "unresolved_comparisons": []
+        },
+        "CTRL_non_looped_param_matched": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": false,
+          "feasible": false,
+          "local_neighborhood": null,
+          "mean_F": {
+            "intervention_fidelity": 0.7592247842988057,
+            "neg_cost_ms": -26.064687500365835,
+            "transition_acc": 0.7135416666666667
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.898148
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "intervention_fidelity": 0.30388303146222734,
+            "neg_cost_ms": 6.762688313533867,
+            "transition_acc": 0.4151759045826621
+          },
+          "unresolved_comparisons": []
+        },
+        "CTRL_output_confidence": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": false,
+          "feasible": false,
+          "local_neighborhood": null,
+          "mean_F": {
+            "intervention_fidelity": 0.5575493822172365,
+            "neg_cost_ms": -0.07043617183626338,
+            "transition_acc": 0.40625
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.673611
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "intervention_fidelity": 0.2681375306317913,
+            "neg_cost_ms": 0.04065908655035935,
+            "transition_acc": 0.495014830625995
+          },
+          "unresolved_comparisons": []
+        },
+        "CTRL_sae_static": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": false,
+          "feasible": false,
+          "local_neighborhood": null,
+          "mean_F": {
+            "intervention_fidelity": 0.5839707094415048,
+            "neg_cost_ms": -0.7815812487024232,
+            "transition_acc": 0.39583333333333337
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.631944
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "intervention_fidelity": 0.282920928749006,
+            "neg_cost_ms": 0.47875518292761415,
+            "transition_acc": 0.45182366119016776
+          },
+          "unresolved_comparisons": []
+        },
+        "CTRL_shuffled_visit": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": false,
+          "feasible": false,
+          "local_neighborhood": null,
+          "mean_F": {
+            "intervention_fidelity": 0.6355195866043192,
+            "neg_cost_ms": -30.555575000612865,
+            "transition_acc": 0.5104166666666667
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.613426
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "intervention_fidelity": 0.3356438529570202,
+            "neg_cost_ms": 4.4982061141677825,
+            "transition_acc": 0.43630947869521985
+          },
+          "unresolved_comparisons": []
+        }
+      },
+      "certified_global_frontier": [
+        "CTRL_cheap_spectral_stats"
+      ],
+      "coord_names": [
+        "intervention_fidelity",
+        "transition_acc",
+        "neg_cost_ms"
+      ],
+      "disqualified_candidates": [
+        "Beholder_P2R6x2C2_looped",
+        "Beholder_P2R6x2C2_no_pass_cal",
+        "CTRL_bae_fwd_only",
+        "CTRL_cheap_pca_ridge",
+        "CTRL_non_looped_flop_matched",
+        "CTRL_non_looped_param_matched",
+        "CTRL_output_confidence",
+        "CTRL_sae_static",
+        "CTRL_shuffled_visit"
+      ],
+      "feasible_candidates": [
+        "CTRL_cheap_spectral_stats"
+      ],
+      "floors_enforced": true,
+      "mam02_source": "MoralityLabAI/EvalMath#149@dc5a0d28b731c2d25cfff02d5b08ec0062767577",
+      "pairwise_simultaneous_differences": {},
+      "point_global_frontier": [
+        "CTRL_cheap_spectral_stats"
+      ],
+      "schema": "blc16.mam02_frontier.v1"
+    },
+    "sensitivity_frontier_intervention_brier_cost": {
+      "alpha_simultaneous": 0.05,
+      "candidates": {
+        "Beholder_P2R6x2C2_looped": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": false,
+          "feasible": false,
+          "local_neighborhood": null,
+          "mean_F": {
+            "intervention_fidelity": 0.7363467127747961,
+            "neg_cost_ms": -30.53557500061288,
+            "one_minus_brier": 0.7817840290226192
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.833333
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "intervention_fidelity": 0.32708854139310417,
+            "neg_cost_ms": 4.498206114167782,
+            "one_minus_brier": 0.2690548403956265
+          },
+          "unresolved_comparisons": []
+        },
+        "Beholder_P2R6x2C2_no_pass_cal": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": false,
+          "feasible": false,
+          "local_neighborhood": null,
+          "mean_F": {
+            "intervention_fidelity": 0.6888068361363566,
+            "neg_cost_ms": -18.58591874861304,
+            "one_minus_brier": 0.5696299141768425
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.585648
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "intervention_fidelity": 0.3442946668338293,
+            "neg_cost_ms": 7.4298116293036145,
+            "one_minus_brier": 0.376753579038051
+          },
+          "unresolved_comparisons": []
+        },
+        "CTRL_bae_fwd_only": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": false,
+          "feasible": false,
+          "local_neighborhood": null,
+          "mean_F": {
+            "intervention_fidelity": 0.6661240480635303,
+            "neg_cost_ms": -2.1897500000704895,
+            "one_minus_brier": 0.6761683346952367
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.615741
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "intervention_fidelity": 0.3675841989992285,
+            "neg_cost_ms": 0.7335039282891208,
+            "one_minus_brier": 0.25386579450304947
+          },
+          "unresolved_comparisons": []
+        },
+        "CTRL_cheap_pca_ridge": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": false,
+          "feasible": false,
+          "local_neighborhood": null,
+          "mean_F": {
+            "intervention_fidelity": 0.6279077563708109,
+            "neg_cost_ms": -0.2821752343720618,
+            "one_minus_brier": 0.6769396335422061
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.694444
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "intervention_fidelity": 0.36168669997773795,
+            "neg_cost_ms": 0.13421686098273425,
+            "one_minus_brier": 0.23627518988691226
+          },
+          "unresolved_comparisons": []
+        },
+        "CTRL_cheap_spectral_stats": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": true,
+          "feasible": true,
+          "local_neighborhood": {
+            "certified_dominating_neighbors": [],
+            "certified_local_frontier": true,
+            "examined_neighborhood": [],
+            "neighborhood_size": 0,
+            "point_locally_nondominated": true,
+            "unresolved_neighbors": []
+          },
+          "mean_F": {
+            "intervention_fidelity": 0.7965187072970145,
+            "neg_cost_ms": -0.9366021093455856,
+            "one_minus_brier": 0.840830383672797
+          },
+          "meta": {
+            "floor_status": "FEASIBLE_PASS_FLOORS",
+            "resolve_vs_wrong_eval_metric": 0.784722
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": true,
+          "std_F": {
+            "intervention_fidelity": 0.3068183945825729,
+            "neg_cost_ms": 0.3894874201130031,
+            "one_minus_brier": 0.30377124301246883
+          },
+          "unresolved_comparisons": []
+        },
+        "CTRL_non_looped_flop_matched": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": false,
+          "feasible": false,
+          "local_neighborhood": null,
+          "mean_F": {
+            "intervention_fidelity": 0.7319156184657012,
+            "neg_cost_ms": -22.252268749070936,
+            "one_minus_brier": 0.7648514338828939
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.810185
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "intervention_fidelity": 0.32646901834247266,
+            "neg_cost_ms": 4.774023579685322,
+            "one_minus_brier": 0.2872284645613994
+          },
+          "unresolved_comparisons": []
+        },
+        "CTRL_non_looped_param_matched": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": false,
+          "feasible": false,
+          "local_neighborhood": null,
+          "mean_F": {
+            "intervention_fidelity": 0.7592247842988057,
+            "neg_cost_ms": -26.064687500365835,
+            "one_minus_brier": 0.7883398030362768
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.898148
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "intervention_fidelity": 0.30388303146222734,
+            "neg_cost_ms": 6.762688313533867,
+            "one_minus_brier": 0.28131581560398
+          },
+          "unresolved_comparisons": []
+        },
+        "CTRL_output_confidence": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": false,
+          "feasible": false,
+          "local_neighborhood": null,
+          "mean_F": {
+            "intervention_fidelity": 0.5575493822172365,
+            "neg_cost_ms": -0.07043617183626338,
+            "one_minus_brier": 0.5993658273875521
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.673611
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "intervention_fidelity": 0.2681375306317913,
+            "neg_cost_ms": 0.04065908655035935,
+            "one_minus_brier": 0.1511284282416951
+          },
+          "unresolved_comparisons": []
+        },
+        "CTRL_sae_static": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": false,
+          "feasible": false,
+          "local_neighborhood": null,
+          "mean_F": {
+            "intervention_fidelity": 0.5839707094415048,
+            "neg_cost_ms": -0.7815812487024232,
+            "one_minus_brier": 0.6595675526398749
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.631944
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "intervention_fidelity": 0.282920928749006,
+            "neg_cost_ms": 0.47875518292761415,
+            "one_minus_brier": 0.18477940839035858
+          },
+          "unresolved_comparisons": []
+        },
+        "CTRL_shuffled_visit": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": false,
+          "feasible": false,
+          "local_neighborhood": null,
+          "mean_F": {
+            "intervention_fidelity": 0.6355195866043192,
+            "neg_cost_ms": -30.555575000612865,
+            "one_minus_brier": 0.6390887676661428
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.613426
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "intervention_fidelity": 0.3356438529570202,
+            "neg_cost_ms": 4.4982061141677825,
+            "one_minus_brier": 0.32096988236463825
+          },
+          "unresolved_comparisons": []
+        }
+      },
+      "certified_global_frontier": [
+        "CTRL_cheap_spectral_stats"
+      ],
+      "coord_names": [
+        "intervention_fidelity",
+        "one_minus_brier",
+        "neg_cost_ms"
+      ],
+      "disqualified_candidates": [
+        "Beholder_P2R6x2C2_looped",
+        "Beholder_P2R6x2C2_no_pass_cal",
+        "CTRL_bae_fwd_only",
+        "CTRL_cheap_pca_ridge",
+        "CTRL_non_looped_flop_matched",
+        "CTRL_non_looped_param_matched",
+        "CTRL_output_confidence",
+        "CTRL_sae_static",
+        "CTRL_shuffled_visit"
+      ],
+      "feasible_candidates": [
+        "CTRL_cheap_spectral_stats"
+      ],
+      "floors_enforced": true,
+      "mam02_source": "MoralityLabAI/EvalMath#149@dc5a0d28b731c2d25cfff02d5b08ec0062767577",
+      "pairwise_simultaneous_differences": {},
+      "point_global_frontier": [
+        "CTRL_cheap_spectral_stats"
+      ],
+      "schema": "blc16.mam02_frontier.v1"
+    },
+    "sensitivity_frontier_resolve_brier_cost": {
+      "alpha_simultaneous": 0.05,
+      "candidates": {
+        "Beholder_P2R6x2C2_looped": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": false,
+          "feasible": false,
+          "local_neighborhood": null,
+          "mean_F": {
+            "neg_cost_ms": -30.53557500061288,
+            "one_minus_brier": 0.7817840290226192,
+            "resolve_vs_wrong_score": 0.665657187928188
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.833333
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "neg_cost_ms": 4.498206114167782,
+            "one_minus_brier": 0.2690548403956265,
+            "resolve_vs_wrong_score": 0.33051661536077154
+          },
+          "unresolved_comparisons": []
+        },
+        "Beholder_P2R6x2C2_no_pass_cal": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": false,
+          "feasible": false,
+          "local_neighborhood": null,
+          "mean_F": {
+            "neg_cost_ms": -18.58591874861304,
+            "one_minus_brier": 0.5696299141768425,
+            "resolve_vs_wrong_score": 0.5288486346945716
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.585648
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "neg_cost_ms": 7.4298116293036145,
+            "one_minus_brier": 0.376753579038051,
+            "resolve_vs_wrong_score": 0.23303529190165184
+          },
+          "unresolved_comparisons": []
+        },
+        "CTRL_bae_fwd_only": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": false,
+          "feasible": false,
+          "local_neighborhood": null,
+          "mean_F": {
+            "neg_cost_ms": -2.1897500000704895,
+            "one_minus_brier": 0.6761683346952367,
+            "resolve_vs_wrong_score": 0.5574085662562774
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.615741
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "neg_cost_ms": 0.7335039282891208,
+            "one_minus_brier": 0.25386579450304947,
+            "resolve_vs_wrong_score": 0.3002016871372805
+          },
+          "unresolved_comparisons": []
+        },
+        "CTRL_cheap_pca_ridge": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": false,
+          "feasible": false,
+          "local_neighborhood": null,
+          "mean_F": {
+            "neg_cost_ms": -0.2821752343720618,
+            "one_minus_brier": 0.6769396335422061,
+            "resolve_vs_wrong_score": 0.5497002346300449
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.694444
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "neg_cost_ms": 0.13421686098273425,
+            "one_minus_brier": 0.23627518988691226,
+            "resolve_vs_wrong_score": 0.2441512802577551
+          },
+          "unresolved_comparisons": []
+        },
+        "CTRL_cheap_spectral_stats": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": true,
+          "feasible": true,
+          "local_neighborhood": {
+            "certified_dominating_neighbors": [],
+            "certified_local_frontier": true,
+            "examined_neighborhood": [],
+            "neighborhood_size": 0,
+            "point_locally_nondominated": true,
+            "unresolved_neighbors": []
+          },
+          "mean_F": {
+            "neg_cost_ms": -0.9366021093455856,
+            "one_minus_brier": 0.840830383672797,
+            "resolve_vs_wrong_score": 0.5242133027612118
+          },
+          "meta": {
+            "floor_status": "FEASIBLE_PASS_FLOORS",
+            "resolve_vs_wrong_eval_metric": 0.784722
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": true,
+          "std_F": {
+            "neg_cost_ms": 0.3894874201130031,
+            "one_minus_brier": 0.30377124301246883,
+            "resolve_vs_wrong_score": 0.4223437217751445
+          },
+          "unresolved_comparisons": []
+        },
+        "CTRL_non_looped_flop_matched": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": false,
+          "feasible": false,
+          "local_neighborhood": null,
+          "mean_F": {
+            "neg_cost_ms": -22.252268749070936,
+            "one_minus_brier": 0.7648514338828939,
+            "resolve_vs_wrong_score": 0.6247148595255785
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.810185
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "neg_cost_ms": 4.774023579685322,
+            "one_minus_brier": 0.2872284645613994,
+            "resolve_vs_wrong_score": 0.31164866238190403
+          },
+          "unresolved_comparisons": []
+        },
+        "CTRL_non_looped_param_matched": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": false,
+          "feasible": false,
+          "local_neighborhood": null,
+          "mean_F": {
+            "neg_cost_ms": -26.064687500365835,
+            "one_minus_brier": 0.7883398030362768,
+            "resolve_vs_wrong_score": 0.5544041604916692
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.898148
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "neg_cost_ms": 6.762688313533867,
+            "one_minus_brier": 0.28131581560398,
+            "resolve_vs_wrong_score": 0.32341071954276934
+          },
+          "unresolved_comparisons": []
+        },
+        "CTRL_output_confidence": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": false,
+          "feasible": false,
+          "local_neighborhood": null,
+          "mean_F": {
+            "neg_cost_ms": -0.07043617183626338,
+            "one_minus_brier": 0.5993658273875521,
+            "resolve_vs_wrong_score": 0.5330754655917815
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.673611
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "neg_cost_ms": 0.04065908655035935,
+            "one_minus_brier": 0.1511284282416951,
+            "resolve_vs_wrong_score": 0.09113787630297969
+          },
+          "unresolved_comparisons": []
+        },
+        "CTRL_sae_static": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": false,
+          "feasible": false,
+          "local_neighborhood": null,
+          "mean_F": {
+            "neg_cost_ms": -0.7815812487024232,
+            "one_minus_brier": 0.6595675526398749,
+            "resolve_vs_wrong_score": 0.5331325862070333
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.631944
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "neg_cost_ms": 0.47875518292761415,
+            "one_minus_brier": 0.18477940839035858,
+            "resolve_vs_wrong_score": 0.21748528034818645
+          },
+          "unresolved_comparisons": []
+        },
+        "CTRL_shuffled_visit": {
+          "certified_dominated_by": [],
+          "certified_globally_nondominated": false,
+          "feasible": false,
+          "local_neighborhood": null,
+          "mean_F": {
+            "neg_cost_ms": -30.555575000612865,
+            "one_minus_brier": 0.6390887676661428,
+            "resolve_vs_wrong_score": 0.6889003864815052
+          },
+          "meta": {
+            "floor_status": "INFEASIBLE_NON_COMPENSATORY",
+            "resolve_vs_wrong_eval_metric": 0.613426
+          },
+          "n_roots": 64,
+          "point_globally_nondominated": false,
+          "std_F": {
+            "neg_cost_ms": 4.4982061141677825,
+            "one_minus_brier": 0.32096988236463825,
+            "resolve_vs_wrong_score": 0.29861503726705796
+          },
+          "unresolved_comparisons": []
+        }
+      },
+      "certified_global_frontier": [
+        "CTRL_cheap_spectral_stats"
+      ],
+      "coord_names": [
+        "resolve_vs_wrong_score",
+        "one_minus_brier",
+        "neg_cost_ms"
+      ],
+      "coordinate_0_note": "Input supplies per-root resolve_vs_wrong_score as raw class posterior P(RESOLVE|{R,W}); see `meta.resolve_vs_wrong_eval_metric` for cohort AUROC and `sensitivity_frontier_intervention_brier_cost` for purely upward-oriented per-root calibration.",
+      "disqualified_candidates": [
+        "Beholder_P2R6x2C2_looped",
+        "Beholder_P2R6x2C2_no_pass_cal",
+        "CTRL_bae_fwd_only",
+        "CTRL_cheap_pca_ridge",
+        "CTRL_non_looped_flop_matched",
+        "CTRL_non_looped_param_matched",
+        "CTRL_output_confidence",
+        "CTRL_sae_static",
+        "CTRL_shuffled_visit"
+      ],
+      "feasible_candidates": [
+        "CTRL_cheap_spectral_stats"
+      ],
+      "floors_enforced": true,
+      "mam02_source": "MoralityLabAI/EvalMath#149@dc5a0d28b731c2d25cfff02d5b08ec0062767577",
+      "pairwise_simultaneous_differences": {},
+      "point_global_frontier": [
+        "CTRL_cheap_spectral_stats"
+      ],
+      "schema": "blc16.mam02_frontier.v1"
+    }
+  },
+  "n_independent_roots": 64,
+  "schema_version": "beholder01.evalmath_beholder_qualification.v1",
+  "sham_source": "independent_root_control_null_pairs",
+  "source_receipt_schema": "beholder01.cpu_qualification.v1",
+  "summary": {
+    "anti_theta_gate_passed": false,
+    "anti_theta_gate_status": "FAIL_ANTI_THETA_GATE",
+    "beholder_floor_status": "INFEASIBLE_NON_COMPENSATORY",
+    "confirmation_authorized": false,
+    "evalmath_all_contrasts_blocked": true,
+    "evalmath_cli_subprocess_v2_json_parity_all": true,
+    "evalmath_total_contrasts_checked": 10,
+    "evalmath_verdict_histogram": {
+      "NO_POSITIVE_PILOT_SIGNAL": 4,
+      "TARGET_BELOW_EFFECT_FLOOR": 6
+    },
+    "m1_unlocked": false,
+    "m4_hard_blocked": true,
+    "primary_3d_certified_frontier": [
+      "CTRL_cheap_spectral_stats"
+    ],
+    "sensitivity_intervention_brier_certified_frontier": [
+      "CTRL_cheap_spectral_stats"
+    ],
+    "sensitivity_resolve_brier_certified_frontier": [
+      "CTRL_cheap_spectral_stats"
+    ]
+  }
+}
