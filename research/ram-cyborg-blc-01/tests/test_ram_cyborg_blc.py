@@ -15,7 +15,7 @@ LVMI02_DIR = REPO_ROOT / "research" / "lean_mechinterp" / "lvmi02"
 CYBORG01_DIR = REPO_ROOT / "research" / "bpd-cyborg-01"
 CYBORG02_DIR = REPO_ROOT / "research" / "bpd-cyborg-02"
 CYBORG03_DIR = REPO_ROOT / "research" / "bpd-cyborg-03"
-for p in (str(HERE), str(LVMI02_DIR), str(CYBORG01_DIR), str(CYBORG02_DIR), str(CYBORG03_DIR)):
+for p in (str(CYBORG03_DIR), str(CYBORG02_DIR), str(CYBORG01_DIR), str(LVMI02_DIR), str(HERE)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
