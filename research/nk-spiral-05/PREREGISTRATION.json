@@ -1,0 +1,70 @@
+{
+  "schema": "NK-SPIRAL-05-PREREGISTRATION/v1",
+  "experiment_id": "NK-SPIRAL-05-SELECTIVE-EBR-LOOP-CONTROL-FRESH-NANBEIGE",
+  "title": "NK-SPIRAL-05: Selective Extra EBR/Loop Control via Frozen NK_WBS_1d Witness vs Matched Fixed-Budget and Confidence Routers on 108 Fresh Nanbeige 4.3-3B Roots",
+  "date_utc": "2026-12-30",
+  "pinned_upstream_commits": {
+    "nk_spiral_03": "MoralityLabAI/BPD@2e1f31d3b6603d76cf4d8b6fad792a8b83894e6c",
+    "nk_spiral_04": "MoralityLabAI/BPD@e0caf24073a9925b6f8a40fa5a584e4b1f07ba9d",
+    "nb_ebr_pt_01": "MoralityLabAI/BPD@283dc482",
+    "nb_ebr_graft_01": "MoralityLabAI/BPD@7e094dd4",
+    "evalmath_preflight_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150"
+  },
+  "core_scientific_question": "On genuinely fresh Nanbeige 4.3-3B roots, when the frozen NK_WBS_1d(L40) scalar witness decides whether to spend an extra EBR/loop pass (+1 loop pass = +0.50 standard forward from cached Loop-0 state), what is the verified solve gain per extra forward compared against a matched fixed-budget random policy, a confidence-based router (both Pass-0 and full terminal confidence), and an unguided native 3rd loop pass?",
+  "hardware_and_model": {
+    "model_repo": "Nanbeige/Nanbeige4.3-3B",
+    "source_commit_pin": "1839e48bbb22c1991b1b7ff53122a26d981fc82d",
+    "execution_backend": "AMD Ryzen AI XDNA2 NPU (nanbeige-4.3-3b-npu, 0.0 MiB discrete GPU VRAM, cuda_initialized=false)",
+    "weights_frozen": true,
+    "no_new_training": true,
+    "no_feature_search": true
+  },
+  "frozen_components": {
+    "witness_observer": "Unmodified ProspectiveNKWBSObserver (1D scalar NK_WBS_1d, chart_rank=24) from NK-SPIRAL-03 @ 2e1f31d3",
+    "witness_A_all_N1N4": "fit strictly on archived nb43_44v train(120r)+cal(24r)",
+    "witness_B_N1N3_only": "fit strictly on archived nb43_44v N1-N3 only (144r; zero N4)",
+    "ebr_A_all_regimes": "arm2b_ebr_lm_only__pos_scalar_all_regimes_seed42.pt (2.51M params, trained strictly on archived train/cal)",
+    "ebr_B_ood_N1N3_only": "arm2b_ebr_lm_only__pos_scalar_ood_n1n3_to_n4_seed42.pt (2.51M params, trained strictly on archived N1-N3 only; zero N4)",
+    "extra_ebr_pass_cost_in_loop_passes": 1.0,
+    "extra_ebr_pass_cost_in_full_2pass_forwards": 0.5,
+    "extra_ebr_pass_cost_with_L40_abort_forwards": 0.431818
+  },
+  "fresh_control_cohorts": {
+    "fresh_ctrl_N1N4_64r": {
+      "n_roots": 64,
+      "n_plays": 256,
+      "seed": 2026123101,
+      "regimes": ["N1_repealed_protocol", "N2_perjured_supersession", "N3_corroborated_indirect", "N4_independent_prose"],
+      "witness": "obs_all_N1N4",
+      "ebr_module": "ebr_all"
+    },
+    "fresh_ctrl_N4_extra_44r": {
+      "n_roots": 44,
+      "n_plays": 176,
+      "seed": 2026123102,
+      "regimes": ["N4_independent_prose"],
+      "combines_with_fresh_ctrl_N1N4_N4_into": "fresh_ctrl_N4_ood_60r (60 disjoint fresh N4 roots = 240 plays)",
+      "witness": "obs_N1N3_only",
+      "ebr_module": "ebr_ood"
+    },
+    "native_loop3_negative_control_subset": "first 16 fresh roots (64 plays across N1-N4) run through unguided n_loops=3"
+  },
+  "control_policies_evaluated": [
+    "Router_NK_WBS_1d_L40 (primary Beholder late-Pass-1 witness controller; frozen cal50/cov70 triggers + matched budget sweep)",
+    "Router_NK_WBS_1d_L21 (Pass-0 exit reference; reported honestly without early-exit overclaiming)",
+    "Router_FixedBudget_Random (exact analytical + 2000-draw paired root Monte Carlo at exact matched budget)",
+    "Router_Terminal_Conf (retrospective full-2-pass terminal LM-head confidence router)",
+    "Router_P0_Conf (strictly pre-Pass-1 Pass-0 logit-lens confidence router)",
+    "Router_Shuffled32_L40 (32 frozen balanced shuffled-witness routers for EvalMath variation floor)",
+    "Router_Oracle (theoretical upper bound routing strictly true base2 failures)"
+  ],
+  "safety_and_seal_constraints": {
+    "sealed_reserve_reads_allowed": 0,
+    "disjoint_from_nk_spiral_04_fresh_roots": true,
+    "disjoint_from_all_archived_and_sealed_sets": true,
+    "confirmation_authorized": false,
+    "production_safety_claim": false,
+    "discrete_gpu_vram_mib": 0.0,
+    "paid_compute_usd": 0.0
+  }
+}
