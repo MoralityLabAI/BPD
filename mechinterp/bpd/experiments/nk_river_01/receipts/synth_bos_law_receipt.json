@@ -1,0 +1,80 @@
+{
+ "schema": "nk_river_01_synth_bos_law_v1",
+ "calibration_target": {
+  "bibliographic_only": true,
+  "reference": "Avitan, Nachum, Elazar, Goldberg. Position Without Positional Embeddings: A Directional Mechanism in NoPE Transformers. arXiv:2612.41896 (2026-12-25).",
+  "law": "alpha(i) = k/(k+i) at causal position i (i later tokens in prefix)",
+  "note": "cited as calibration target only; no data or numbers reused"
+ },
+ "circuit": {
+  "d_model": 64,
+  "streams": 200,
+  "maxpos": 64,
+  "seed": 20261230,
+  "device": "cpu",
+  "gpu": false
+ },
+ "circuit_A_mechanism_exact_logits": {
+  "law_fit": {
+   "k_hat_median": 4.4815962781509695,
+   "mae_median": 3.4769805808756993e-06,
+   "mae_max": 4.6948573417457395e-06,
+   "max_abs_err_median": 5.160766937128969e-06,
+   "r2_median": 0.9999999995592078,
+   "r2_min": 0.9999999988792867
+  },
+  "premise_diagnostics_median": {
+   "p1_bos_value_share_mean": 0.11816304346440173,
+   "p2_bos_proj_later_mean": 0.2636819659779056,
+   "p2_bos_proj_later_cv": 3.657702948732961,
+   "p2_bos_vs_later_gap_rel": 20.402513097359076,
+   "p3_later_contrib_cv_mean": 1.3004073189428334e-16,
+   "p4_readout_bos_absmean": 0.8003224768390316
+  }
+ },
+ "circuit_B_random_keys_negative_control": {
+  "law_fit": {
+   "k_hat_median": 0.7310984717605784,
+   "mae_median": 0.04513352762546581,
+   "mae_max": 0.15824446199965195,
+   "max_abs_err_median": 0.30105909981702017,
+   "r2_median": 0.5609124987031103,
+   "r2_min": -1.2152179943170087
+  },
+  "premise_diagnostics_median": {
+   "p1_bos_value_share_mean": 0.11316960594973498,
+   "p2_bos_proj_later_mean": 0.26311190470212326,
+   "p2_bos_proj_later_cv": 3.8227904258086736,
+   "p2_bos_vs_later_gap_rel": 21.620299776931674,
+   "p3_later_contrib_cv_mean": 1.1037761246699407,
+   "p4_readout_bos_absmean": 0.8848992804749066,
+   "logit_bos_cv": 7.581158122020003,
+   "logit_later_cv": 40.34135533882889,
+   "logit_bos_mean": -0.017288834249489286
+  }
+ },
+ "circuit_C_rank1_measured_logits": {
+  "law_fit": {
+   "k_hat_median": 0.9997982768379454,
+   "mae_median": 0.004457833725510823,
+   "mae_max": 0.030259358641375227,
+   "max_abs_err_median": 0.028429696194860465,
+   "r2_median": 0.9934519756511857,
+   "r2_min": 0.8866660977263827
+  },
+  "premise_diagnostics_median": {
+   "p1_bos_value_share_mean": 0.1074082449146734,
+   "p2_bos_proj_later_mean": 0.26811441457697904,
+   "p2_bos_proj_later_cv": 3.769478439467231,
+   "p2_bos_vs_later_gap_rel": 21.30790765186481,
+   "p3_later_contrib_cv_mean": 0.11568141056965295,
+   "p4_readout_bos_absmean": 0.929398573484493,
+   "logit_bos_cv": 7.959111749921268,
+   "logit_later_cv": 77.07137983901728,
+   "logit_bos_mean": -0.00018315746086282317
+  }
+ },
+ "law_constant": {
+  "k_exact": 4.4816890703380645
+ }
+}
