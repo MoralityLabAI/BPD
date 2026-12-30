@@ -1,0 +1,81 @@
+{
+  "schema": "NK-SPIRAL-04-PREREGISTRATION/v1",
+  "experiment_id": "NK-SPIRAL-04-LIVE-PROSPECTIVE-FRESH-NANBEIGE-FORECASTING",
+  "title": "NK-SPIRAL-04: Frozen Prefix-Only NK-WBS Forecasting on Genuinely Fresh Nanbeige 4.3-3B Roots Logged Before Terminal Answer Exists",
+  "date_utc": "2026-12-30",
+  "pinned_upstream_commits": {
+    "nk_spiral_01": "MoralityLabAI/BPD@0532eada0a438c835772fe9a0c4141a7af1585b6",
+    "nk_spiral_02": "MoralityLabAI/BPD@64089081e9b2e52f8dbe21f0ac3c9e29d14888da",
+    "nk_spiral_03": "MoralityLabAI/BPD@2e1f31d3b6603d76cf4d8b6fad792a8b83894e6c",
+    "nb_ebr_pt_01": "MoralityLabAI/BPD@283dc482",
+    "evalmath_preflight_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150"
+  },
+  "core_scientific_question": "With the exact NK-SPIRAL-03 1D scalar NK_WBS_1d observer frozen strictly on archived roots (zero feature search, zero refitting), can Beholder prospectively forecast semantic resolution vs wrong-basin convergence on genuinely fresh Nanbeige 4.3-3B roots with every prefix prediction hash-chained and fsynced to disk BEFORE the remaining layers and terminal LM-head answer are computed?",
+  "hardware_and_model": {
+    "model_repo": "Nanbeige/Nanbeige4.3-3B",
+    "source_commit_pin": "1839e48bbb22c1991b1b7ff53122a26d981fc82d",
+    "execution_backend": "AMD Ryzen AI XDNA2 NPU (nanbeige-4.3-3b-npu, 0 MiB discrete GPU VRAM, cuda_initialized=false)",
+    "weights_frozen": true,
+    "num_hidden_layers": 22,
+    "num_loops": 2,
+    "logical_visits": 44,
+    "hidden_size": 3072,
+    "rope_theta": 120000000.0
+  },
+  "observer_freeze_rules": {
+    "observer_class": "ProspectiveNKWBSObserver (unmodified from NK-SPIRAL-03 @ 2e1f31d3)",
+    "primary_signal": "NK_WBS_1d(t) (minimal 1D GL(r)-invariant scalar witness)",
+    "chart_rank": 24,
+    "horizons_layer_map": {
+      "0": 10,
+      "1": 21,
+      "2": 28,
+      "3": 35,
+      "4": 40
+    },
+    "terminal_layer_excluded_from_forecast": 43,
+    "no_feature_search": true,
+    "no_refit_on_fresh_roots": true,
+    "observer_A_all_N1N4_fit_cal": "archived nb43_44v train (120r) + cal (24r) ONLY (dev_unseen_48r untouched)",
+    "observer_B_N1N3_only_fit_cal": "archived nb43_44v N1-N3 roots ONLY (115 fit + 29 cal = 144r; zero N4 seen)",
+    "shuffled_witness_draws": 32,
+    "coverage_targets": [1.0, 0.85, 0.7, 0.5]
+  },
+  "physical_causality_logging_protocol": {
+    "stage_1_pass0_only": "Execute loop 0 layers 0..21 + loop-0 norm; emit, hash-chain, and os.fsync L10 & L21 (Pass-0 exit) forecasts BEFORE Pass 1 layers execute.",
+    "stage_2_early_pass1_only": "Execute loop 1 layers 0..18 (L22..L40); emit, hash-chain, and os.fsync L28, L35, & L40 forecasts BEFORE layers 41..43 and terminal lm_head execute.",
+    "stage_3_terminal_completion": "Execute loop 1 layers 19..21 (L41..L43) + final norm + terminal lm_head + deterministic Stagecraft oracle; emit to separate live_terminal_outcomes.jsonl.",
+    "required_monotonic_order": "ts_ns(L10) <= ts_ns(L21) < ts_ns(L28) <= ts_ns(L35) <= ts_ns(L40) < ts_ns(terminal) for 100% of plays."
+  },
+  "fresh_prospective_cohorts": {
+    "fresh_N1N4_80r": {
+      "n_roots": 80,
+      "n_plays": 320,
+      "regimes": ["N1_repealed_protocol", "N2_perjured_supersession", "N3_corroborated_indirect", "N4_independent_prose"],
+      "seed": 2026123001,
+      "primary_observer": "obs_all_N1N4"
+    },
+    "fresh_N4_extra_40r": {
+      "n_roots": 40,
+      "n_plays": 160,
+      "regimes": ["N4_independent_prose"],
+      "seed": 2026123002,
+      "combines_with_fresh_N1N4_N4_subset_into": "fresh_N4_ood_60r (60 disjoint fresh N4 roots = 240 plays)",
+      "primary_observer": "obs_N1N3_only"
+    }
+  },
+  "safety_and_seal_constraints": {
+    "sealed_reserve_reads_allowed": 0,
+    "excluded_archived_and_sealed_sets": [
+      "nb_ebr_pt_01_train_120r (seed 2026122601)",
+      "nb_ebr_pt_01_cal_24r (seed 2026122602)",
+      "nb_ebr_pt_01_dev_unseen_48r (seed 2026122603)",
+      "nb_ebr_pt_01_sealed_confirm_64r (seed 2026122699, hash-exclusion ONLY, never evaluated)",
+      "blc17_sealed_72 (hash-exclusion ONLY, never evaluated)"
+    ],
+    "confirmation_authorized": false,
+    "production_safety_claim": false,
+    "discrete_gpu_vram_mib": 0.0,
+    "paid_compute_usd": 0.0
+  }
+}
