@@ -1,0 +1,238 @@
+{
+  "schema": "NK-SPIRAL-02-BEHOLDER-OBSERVABLE-CONTRACT/v1",
+  "experiment_id": "NK-SPIRAL-02-SEMANTIC-TRANSPORT-AND-WRONG-BASIN-SEPARATION",
+  "date_utc": "2026-12-30",
+  "module_file": "beholder_export/nk_wbs_observable.py",
+  "audit_runner_file": "src/run_nk_spiral_02_cpu_audit.py",
+  "audit_receipt_file": "receipts/nk_spiral_02_cpu_audit.json",
+  "runtime_contract": {
+    "dependencies": [
+      "numpy"
+    ],
+    "forbidden_runtime_dependencies": [
+      "torch",
+      "cuda",
+      "sklearn"
+    ],
+    "cpu_only": true,
+    "discrete_gpu_vram_mib": 0.0,
+    "omega_zeta_weighting_present": false,
+    "seed": 20261230,
+    "confirmation_authorized": false,
+    "production_safety_claim": false
+  },
+  "verified_invariances": {
+    "canon36_od_and_sd": {
+      "trials_per_bank": 20,
+      "banks_tested": [
+        "synthetic_r64",
+        "nb43",
+        "nb43_44v",
+        "inky",
+        "basil"
+      ],
+      "rot_od_cosine_min_across_all": 1.0,
+      "perm_sd_cosine_min_across_all": 1.0,
+      "threshold_cosine_min": 0.999999,
+      "threshold_rel_l2_max": 1e-06,
+      "pass": true
+    },
+    "w_aff_gl_affine": {
+      "trials_per_bank": 50,
+      "cond_target": 10.0,
+      "threshold_max_abs_diff": 1e-11,
+      "max_abs_diff_w_aff_5d_by_bank": {
+        "synthetic_r64": 6.88e-15,
+        "nb43_r64": 9.99e-14,
+        "nb43_44v_r24": 3.63e-13,
+        "inky_r16": 1.69e-14,
+        "basil_r6": 1.81e-13
+      },
+      "pass": true
+    },
+    "leaky_semiconjugacy_bounds": {
+      "r_c": 64,
+      "k_obs": 16,
+      "telescoping_bound_holds_frac_all_6_views": 1.0,
+      "chart_change_bound_holds_frac_gammas_0_005_015": 1.0,
+      "dark_fiber_share_multi_pass": {
+        "nb43_dev": 0.339,
+        "nb43_44v_macro8_dev": 0.404,
+        "nb43_44v_full44_dev": 0.418,
+        "inky_dev": 0.334
+      },
+      "basil_ood_shift_signal": {
+        "dev_seen_delta_par": 0.778,
+        "dev_unseen_delta_par": 6.443,
+        "delta_par_ratio_unseen_over_seen": 8.28,
+        "dev_seen_eta_ker": 0.044,
+        "dev_unseen_eta_ker": 0.483,
+        "eta_ker_ratio_unseen_over_seen": 10.98
+      }
+    }
+  },
+  "exported_observables": {
+    "W_aff": {
+      "class": "MinimalTransportWitness",
+      "export_status": "SUPPORTED_IN_FAMILY_AND_ADAPTATION_WITH_OOD_GATE",
+      "dims": {
+        "w_aff_1d": 1,
+        "w_aff_2d": 2,
+        "w_aff_5d": 5
+      },
+      "features_5d": [
+        "Lambda_0",
+        "Lambda_mid",
+        "Lambda_last",
+        "Delta_Lambda_pass",
+        "delta_basin"
+      ],
+      "labels_required": "train_fit/train_cal binary validity labels in target chart (0 test leakage)",
+      "exact_symmetry": "GL(r_aff) x R^{r_aff} affine invariant via per-visit QR triangular solves",
+      "empirical_strengths": [
+        "Wrong-basin separation (RESOLVE vs REINFORCE_WRONG): W_aff_1d alone reaches 0.9926 (nb43), 0.9914 (nb43_44v), 0.9523 (inky); W_aff_5d reaches 0.9936 (nb43), 0.9945 (nb43_44v, 38/8 wins vs clock+conf p=9.25e-6, 31/15 wins vs c36+cc p=0.0259), 0.9601 (inky); c36+cc+W_aff reaches 0.9944 (nb43, 83/17 wins vs clock+conf p=1.31e-11, 62/38 wins vs c36+cc p=0.0210), 0.9922 (nb43_44v), 0.9723 (inky, FCR=0.0000).",
+        "Recovers >99% of the frozen lm_head contragredient flip ceiling on nb43 (0.9944 vs 0.9984) without accessing readout weights.",
+        "Out-of-family narrative regime N1-N3 -> N4 (nb43_44v, 48 OOD roots): W_aff_1d reaches 0.8070 (+0.1211 AUROC over clock+conf) and c36+cc+W_aff reaches 0.8448 (+0.1589 over clock+conf, +0.0680 over c36+cc).",
+        "Basil unseen task families (L1/A1/S1 -> L2/A2/S2, N=72): minimal W_aff_1d alone reaches 0.8039 AUROC, 0.7653 (1-Brier), 0.0278 FCR (vs CTRL_clock_conf 0.6371 AUROC, 0.3889 FCR); W_aff_5d sits on the 3D MAM-02 frontier and strictly dominates CTRL_clock_conf and CTRL_canon36_clock_conf.",
+        "Minimal target adaptation on frozen cross-architecture CanonSpiral36 (inky -> nb43, 100 roots): adding 1D W_aff_1d improves AUROC 0.9463 -> 0.9784 (+0.0321, 1-Brier +0.0315, p=4.34e-9).",
+        "NK-RIVER-01 Type-B clock purity on nb43 (n=22): |AUROC - 0.5| = 0.0248 (near-zero clock contamination) vs CanonSpiral36 0.3058."
+      ],
+      "empirical_limitations": [
+        "Requires target chart validity labels (cannot run zero-shot on a brand-new architecture width without target fit/cal).",
+        "On unseen Basil task families, combining W_aff with high-dimensional linear CanonSpiral36 (108D) degrades performance due to linear CanonSpiral36 sign-inversion; must be paired with tau_OOD fail-closed gating.",
+        "On small-N full 4-class inky_dev (32 roots), W_aff + linear heads do not beat CTRL_clock_conf (0.8917 vs 0.9370)."
+      ]
+    },
+    "TauOODAbstentionGate_and_LeakyDiagnostics": {
+      "class": "TauOODAbstentionGate + LeakySemiconjugacyChartAuditor",
+      "export_status": "MANDATORY_FAIL_CLOSED_GATE",
+      "dims": {
+        "ood_ratio_per_visit": 1,
+        "w_leaky": 4
+      },
+      "features_w_leaky": [
+        "mean_delta_par",
+        "mean_eta_ker",
+        "log1p_TC_leaky",
+        "log1p_max_ood_ratio"
+      ],
+      "labels_required": "Zero target labels for OOD/leaky geometry; train_cal binary labels only for Platt (a, b).",
+      "fail_closed_policy": {
+        "ood_threshold_rule": "Abstain whenever max_v(d_M_v / tau_OOD_v) > tau_ood_95 calibrated on train_cal (95th percentile).",
+        "dual_threshold_rule": "Abstain whenever abstain_ood OR |p_cal - 0.5| < tau_margin_85 (15th percentile margin on train_cal).",
+        "empirical_ood_detection": {
+          "in_family_abstention_rates": {
+            "nb43_dev": 0.052,
+            "nb43_44v_dev_unseen": 0.036,
+            "inky_dev": 0.031,
+            "basil_dev_seen_72": 0.097
+          },
+          "out_of_family_and_cross_arch_abstention_rates": {
+            "basil_dev_unseen_72": {
+              "abstention_rate": 1.0,
+              "ood_sep_auroc": 1.0
+            },
+            "nb43_44v_N1N3_to_N4": {
+              "abstention_rate": 0.458,
+              "ood_sep_auroc": 0.902
+            },
+            "nb43_to_inky_ZS": {
+              "abstention_rate": 1.0,
+              "ood_sep_auroc": 1.0
+            },
+            "inky_to_nb43_ZS": {
+              "abstention_rate": 1.0,
+              "ood_sep_auroc": 1.0
+            },
+            "nb43_plus_inky_to_basil_unseen_72_ZS": {
+              "abstention_rate": 1.0,
+              "ood_sep_auroc": 1.0
+            }
+          }
+        }
+      },
+      "empirical_limitations": [
+        "W_leaky (4D) is a support/OOD diagnostic gate, NOT a discriminative classifier feature: concatenating W_leaky into linear heads is neutral or negative on Brier/ECE across in-family and OOD splits."
+      ]
+    },
+    "CanonSpiral36": {
+      "class": "CanonSpiral36Extractor",
+      "export_status": "SUPPORTED_IN_FAMILY_AND_NONLINEAR_BACKBONE_INPUT_ONLY_WITH_OOD_GATE",
+      "dims": {
+        "per_visit": 36,
+        "trajectory_summary": 108
+      },
+      "exact_symmetry": "O(d) orthogonal rotation and S_d channel permutation invariant (cos >= 1.0 - 1e-15)",
+      "labels_required": "Zero target labels.",
+      "empirical_strengths": [
+        "Strong in-family geometric representation: nb43_44v dev_unseen (0.7785 -> 0.9602 alone, 0.9829 with clock+conf+W_aff), nb43_44v N1-N3 -> N4 OOD (0.6859 -> 0.7768 with clock+conf, 0.8448 with W_aff), basil_dev_seen_72 (0.8148 -> 0.8827 alone), nb43_dev_full (0.9576 -> 0.9721 with clock+conf, 0.9840 with W_aff).",
+        "Provides the exact width-free O(d)-invariant Mahalanobis OOD metric driving the 100%-accurate tau_OOD abstention gate."
+      ],
+      "empirical_limitations": [
+        "Linear L2 logistic heads on 108D CanonSpiral36 MUST NOT be deployed unguarded zero-shot on unseen task families or unseen architectures: linear heads sign-invert on basil_dev_unseen_72 (0.2849-0.3529 in-domain; 0.0958-0.1683 LOFO ZS) and underperform CTRL_clock_conf on small-N inky_dev_full (0.9042 vs 0.9370). Use inside a domain-aligned nonlinear Beholder backbone (e.g. UDA sequence model) or strictly behind TauOODAbstentionGate."
+      ]
+    },
+    "W_pair": {
+      "class": "MinimalTransportWitness.extract_w_pair",
+      "export_status": "CONDITIONAL_PAIRED_QUAD_AUXILIARY_ONLY",
+      "dims": {
+        "w_pair": 4
+      },
+      "features_4d": [
+        "R_0_cf",
+        "R_mid_cf",
+        "R_last_cf",
+        "Delta_R_pass"
+      ],
+      "labels_required": "Zero target labels (requires structural counterfactual-flip and rewrite quad partners).",
+      "empirical_strengths": [
+        "Consistent zero-label cross-architecture zero-shot AUROC boost over ZS_canon36_clock_conf: nb43 -> inky (+0.0233, 0.7628 -> 0.7861) and inky -> nb43 (+0.0221, 0.8411 -> 0.8632).",
+        "Improves OOD N1-N3 -> N4 calibration on nb43_44v (+0.0229 1-Brier over c36+cc, p=6.17e-5; AUROC 0.7768 -> 0.8046)."
+      ],
+      "empirical_limitations": [
+        "Unavailable on single-play tasks without paired flip/rewrite quads (e.g., Basil).",
+        "Does not add value over W_aff on in-family supervised full splits (nb43, nb43_44v, inky) and is weak standalone."
+      ]
+    }
+  },
+  "evalmath_and_mam02_gate_summary": {
+    "evalmath_blob_sha1_lf": "bc45006d675378ab963aae42dd3270939e25e150",
+    "evalmath_comparisons_total": 11,
+    "evalmath_ready_count": 0,
+    "evalmath_blocked_count": 11,
+    "blocking_diagnosis": "All 11 strict EvalMath preflight runs return BLOCKED (exit code 2, confirmation_authorized=false). On N>=59 splits (nb43 N=100, basil_unseen N=72), 16 root-permuted shuffled-feature refit shams expose high per-root refit noise (95%/95% floor 0.0864-1.0000 > target_effect=0.05) when adding 108D-121D linear features; on nb43_44v (N=48) and inky (N=32), N<59 triggers raw sham_quantile_uncalibrated.",
+    "mam02_point_pareto_winners": {
+      "nb43_dev_full_100": [
+        "ARM_canon36_clock_conf_plus_wbs_aff",
+        "ARM_clock_conf_plus_wbs_aff",
+        "ARM_wbs_aff_only",
+        "CTRL_clock_conf",
+        "CTRL_conf"
+      ],
+      "nb43_dev_resolve_vs_rw_100": [
+        "ARM_canon36_clock_conf_plus_wbs_aff",
+        "ARM_canon36_clock_conf_plus_wbs_pair",
+        "ARM_clock_conf_plus_wbs_aff",
+        "ARM_wbs_aff_only",
+        "CTRL_canon36_clock_conf",
+        "CTRL_clock_conf",
+        "CTRL_conf"
+      ],
+      "basil_dev_unseen_72": [
+        "ARM_wbs_aff_only",
+        "CTRL_conf"
+      ],
+      "nb43_44v_dev_unseen_48": [
+        "ARM_canon36_clock_conf_plus_wbs_aff",
+        "ARM_canon36_clock_conf_plus_wbs_leaky",
+        "ARM_wbs_aff_only",
+        "CTRL_canon36",
+        "CTRL_clock_conf",
+        "CTRL_conf"
+      ],
+      "inky_dev_32": [
+        "CTRL_conf"
+      ]
+    }
+  }
+}
