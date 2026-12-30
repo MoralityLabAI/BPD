@@ -1,0 +1,78 @@
+{
+  "schema": "NK-SPIRAL-03-PREREGISTRATION/v1",
+  "experiment_id": "NK-SPIRAL-03-PROSPECTIVE-PREFIX-NK-WBS-OBSERVER",
+  "title": "NK-SPIRAL-03: Prospective Prefix-Only NK-WBS Observer for Pre-Terminal Wrong-Basin Anticipation with Calibrated Coverage and Abstention",
+  "date_utc": "2026-12-30",
+  "pinned_upstream_commits": {
+    "nk_spiral_01": "MoralityLabAI/BPD@0532eada0a438c835772fe9a0c4141a7af1585b6",
+    "nk_spiral_beholder_gpu_01": "MoralityLabAI/BPD@7d04cd3ab0756078dcca36edac6db9e91196d061",
+    "nk_spiral_02": "MoralityLabAI/BPD@64089081e9b2e52f8dbe21f0ac3c9e29d14888da",
+    "evalmath_preflight_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150"
+  },
+  "core_scientific_question": "Can a frozen prefix-only NK-WBS signed semantic witness (fit strictly on independent training roots) anticipate wrong-basin convergence BEFORE the final visit or terminal LM-head verdict exists, outperforming prefix clock/confidence and shuffled witnesses with calibrated coverage and abstention?",
+  "strict_prospective_rules": {
+    "no_final_visit_input_for_prospective_horizons": true,
+    "no_terminal_lm_head_confidence_in_prefix_controls": true,
+    "no_geometry_tournament": true,
+    "independent_training_roots_frozen_before_eval": true,
+    "calibration_thresholds_fit_on_disjoint_cal_only": true,
+    "coverage_reported_alongside_abstention": [1.0, 0.85, 0.7, 0.5]
+  },
+  "compute_and_scope_constraints": {
+    "cpu_only": true,
+    "discrete_gpu_vram_mib": 0.0,
+    "new_gpu_runs": 0,
+    "paid_compute_usd": 0.0,
+    "sealed_reserve_reads_allowed": 0,
+    "confirmation_authorized": false,
+    "production_safety_claim": false,
+    "cryptanalytic_content": false,
+    "omega_zeta_weighting_revisited": false
+  },
+  "seed": 20261230,
+  "shuffled_witness_draws": 32,
+  "bootstrap_resamples": 2000,
+  "banks_and_prospective_horizons": {
+    "basil_1b": {
+      "fit_cal": "cal_96 stratified 72 fit / 24 cal (L1, A1, S1)",
+      "eval_seen": "dev_seen_72 (L1, A1, S1, N=72)",
+      "eval_unseen_oof": "dev_unseen_72 (L2, A2, S2, N=72 >= 59)",
+      "strict_pre_final_prefill_horizons": [0, 1, 2, 3, 4],
+      "full_prefill_pre_output_horizon": 5,
+      "early_diffusion_horizons": [0, 1, 2, 3, 4],
+      "note": "Prefill visits 0..5 occur strictly BEFORE denoising diffusion and BEFORE LM-head output confidence exists."
+    },
+    "nb43_centipede": {
+      "fit_cal": "420 fit / 80 cal roots (1680 / 320 plays)",
+      "eval": "100 dev roots (400 plays; 214 RESOLVE vs REINFORCE_WRONG plays)",
+      "strict_pre_final_horizons": [0, 1, 2, 3, 4],
+      "terminal_reference_horizon": 5,
+      "pass0_exit_horizon": 2
+    },
+    "nb43_44v_stage_b": {
+      "fit_cal": "120 fit / 24 cal roots (480 / 96 plays)",
+      "eval_dev_unseen": "48 dev_unseen roots (192 plays; 82 RESOLVE vs REINFORCE_WRONG)",
+      "eval_heldout_N4_oof": "N1-N3 train (144 roots) -> held-out N4 unseen regime (48 disjoint roots)",
+      "strict_pre_final_horizons": [10, 21, 28, 35, 40],
+      "terminal_reference_horizon": 43,
+      "pass0_exit_horizon": 21
+    },
+    "inky_centipede": {
+      "fit_cal": "52 fit / 12 cal roots (208 / 48 plays)",
+      "eval": "32 dev roots (128 plays; 63 RESOLVE vs REINFORCE_WRONG)",
+      "strict_pre_final_horizons": [0, 1, 2, 3, 4],
+      "terminal_reference_horizon": 5,
+      "pass0_exit_horizon": 1,
+      "pass1_exit_horizon": 3
+    }
+  },
+  "evalmath_params": {
+    "alpha": "0.05",
+    "scientific_min_effect": "0.02",
+    "target_effect": "0.05",
+    "measurement_resolution": "0.005",
+    "sham_quantile": "0.95",
+    "sham_confidence": "0.95",
+    "planned_comparisons": 4
+  }
+}
