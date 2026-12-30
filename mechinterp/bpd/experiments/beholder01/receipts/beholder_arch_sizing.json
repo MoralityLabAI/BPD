@@ -1,0 +1,277 @@
+{
+  "schema_version": "beholder01.arch_sizing.v1",
+  "device": "meta",
+  "gpu_vram_mib": 0,
+  "torch_cuda_initialized": false,
+  "torch_version": "2.15.0+cpu",
+  "architecture_notation": "P2(R6)^2 C2 (2 prelude + 6-layer core x 2 loops + 2 coda = 16 executed layers)",
+  "blc_classes": [
+    "RESOLVE",
+    "PRESERVE_VALID",
+    "REINFORCE_WRONG",
+    "REGRESS",
+    "UNKNOWN"
+  ],
+  "coda_contract": {
+    "measurable_heads": [
+      "head_masked_patch",
+      "head_next_state",
+      "head_blc_transition",
+      "head_intervention"
+    ],
+    "text_coda_strictly_separated": true,
+    "coda_cannot_mutate_heads": true
+  },
+  "models": [
+    {
+      "name": "Beholder-Toy-350K",
+      "stage_role": "CPU_QUALIFICATION_TOY",
+      "seq_len_window": 9,
+      "config": {
+        "name": "Beholder-Toy-350K",
+        "d_patch": 32,
+        "d_model": 48,
+        "n_heads": 4,
+        "d_ff": 160,
+        "n_prelude": 2,
+        "n_core": 6,
+        "n_loops": 2,
+        "n_coda": 2,
+        "max_passes": 8,
+        "max_diff_steps": 16,
+        "max_visits": 32,
+        "num_blc_classes": 5,
+        "use_pass_calibration": true,
+        "dropout": 0.0
+      },
+      "looped_P2R6x2C2": {
+        "unique_params": 348114,
+        "unique_params_millions": 0.3481,
+        "unique_transformer_blocks": 10,
+        "executed_transformer_layers": 16,
+        "forward_flops_per_window": 9784464,
+        "forward_gflops_per_window": 0.009784
+      },
+      "non_looped_param_matched_P2U6C2": {
+        "unique_params": 347874,
+        "unique_params_millions": 0.3479,
+        "unique_transformer_blocks": 10,
+        "executed_transformer_layers": 10,
+        "forward_flops_per_window": 6162360,
+        "forward_gflops_per_window": 0.006162,
+        "param_rel_diff_vs_looped": 0.000689,
+        "within_2pct_param_match": true
+      },
+      "non_looped_flop_matched_P2U12C2": {
+        "unique_params": 542010,
+        "unique_params_millions": 0.542,
+        "unique_transformer_blocks": 16,
+        "executed_transformer_layers": 16,
+        "forward_flops_per_window": 9781872,
+        "forward_gflops_per_window": 0.009782,
+        "flop_rel_diff_vs_looped": 0.000265,
+        "param_savings_vs_flop_matched": 0.357735
+      }
+    },
+    {
+      "name": "Beholder-50M",
+      "stage_role": "STAGE_0_PILOT",
+      "seq_len_window": 64,
+      "config": {
+        "name": "Beholder-50M",
+        "d_patch": 512,
+        "d_model": 640,
+        "n_heads": 10,
+        "d_ff": 1664,
+        "n_prelude": 2,
+        "n_core": 6,
+        "n_loops": 2,
+        "n_coda": 2,
+        "max_passes": 8,
+        "max_diff_steps": 16,
+        "max_visits": 64,
+        "num_blc_classes": 5,
+        "use_pass_calibration": true,
+        "dropout": 0.0
+      },
+      "looped_P2R6x2C2": {
+        "unique_params": 51892590,
+        "unique_params_millions": 51.8926,
+        "unique_transformer_blocks": 10,
+        "executed_transformer_layers": 16,
+        "forward_flops_per_window": 10209704320,
+        "forward_gflops_per_window": 10.209704
+      },
+      "non_looped_param_matched_P2U6C2": {
+        "unique_params": 51889390,
+        "unique_params_millions": 51.8894,
+        "unique_transformer_blocks": 10,
+        "executed_transformer_layers": 10,
+        "forward_flops_per_window": 6430603648,
+        "forward_gflops_per_window": 6.430604,
+        "param_rel_diff_vs_looped": 6.2e-05,
+        "within_2pct_param_match": true
+      },
+      "non_looped_flop_matched_P2U12C2": {
+        "unique_params": 80896810,
+        "unique_params_millions": 80.8968,
+        "unique_transformer_blocks": 16,
+        "executed_transformer_layers": 16,
+        "forward_flops_per_window": 10209458560,
+        "forward_gflops_per_window": 10.209459,
+        "flop_rel_diff_vs_looped": 2.4e-05,
+        "param_savings_vs_flop_matched": 0.358534
+      }
+    },
+    {
+      "name": "Beholder-100M",
+      "stage_role": "MILESTONE_1_TARGET",
+      "seq_len_window": 64,
+      "config": {
+        "name": "Beholder-100M",
+        "d_patch": 512,
+        "d_model": 896,
+        "n_heads": 14,
+        "d_ff": 2240,
+        "n_prelude": 2,
+        "n_core": 6,
+        "n_loops": 2,
+        "n_coda": 2,
+        "max_passes": 8,
+        "max_diff_steps": 16,
+        "max_visits": 64,
+        "num_blc_classes": 5,
+        "use_pass_calibration": true,
+        "dropout": 0.0
+      },
+      "looped_P2R6x2C2": {
+        "unique_params": 98673558,
+        "unique_params_millions": 98.6736,
+        "unique_transformer_blocks": 10,
+        "executed_transformer_layers": 16,
+        "forward_flops_per_window": 19346018432,
+        "forward_gflops_per_window": 19.346018
+      },
+      "non_looped_param_matched_P2U6C2": {
+        "unique_params": 98669078,
+        "unique_params_millions": 98.6691,
+        "unique_transformer_blocks": 10,
+        "executed_transformer_layers": 10,
+        "forward_flops_per_window": 12161618048,
+        "forward_gflops_per_window": 12.161618,
+        "param_rel_diff_vs_looped": 4.5e-05,
+        "within_2pct_param_match": true
+      },
+      "non_looped_flop_matched_P2U12C2": {
+        "unique_params": 154074218,
+        "unique_params_millions": 154.0742,
+        "unique_transformer_blocks": 16,
+        "executed_transformer_layers": 16,
+        "forward_flops_per_window": 19345674368,
+        "forward_gflops_per_window": 19.345674,
+        "flop_rel_diff_vs_looped": 1.8e-05,
+        "param_savings_vs_flop_matched": 0.359571
+      }
+    },
+    {
+      "name": "Beholder-200M",
+      "stage_role": "STAGE_2_GATE",
+      "seq_len_window": 64,
+      "config": {
+        "name": "Beholder-200M",
+        "d_patch": 768,
+        "d_model": 1280,
+        "n_heads": 20,
+        "d_ff": 3072,
+        "n_prelude": 2,
+        "n_core": 6,
+        "n_loops": 2,
+        "n_coda": 2,
+        "max_passes": 8,
+        "max_diff_steps": 16,
+        "max_visits": 64,
+        "num_blc_classes": 5,
+        "use_pass_calibration": true,
+        "dropout": 0.0
+      },
+      "looped_P2R6x2C2": {
+        "unique_params": 196505810,
+        "unique_params_millions": 196.5058,
+        "unique_transformer_blocks": 10,
+        "executed_transformer_layers": 16,
+        "forward_flops_per_window": 38338294528,
+        "forward_gflops_per_window": 38.338295
+      },
+      "non_looped_param_matched_P2U6C2": {
+        "unique_params": 196499410,
+        "unique_params_millions": 196.4994,
+        "unique_transformer_blocks": 10,
+        "executed_transformer_layers": 10,
+        "forward_flops_per_window": 24111346432,
+        "forward_gflops_per_window": 24.111346,
+        "param_rel_diff_vs_looped": 3.3e-05,
+        "within_2pct_param_match": true
+      },
+      "non_looped_flop_matched_P2U12C2": {
+        "unique_params": 306615370,
+        "unique_params_millions": 306.6154,
+        "unique_transformer_blocks": 16,
+        "executed_transformer_layers": 16,
+        "forward_flops_per_window": 38337803008,
+        "forward_gflops_per_window": 38.337803,
+        "flop_rel_diff_vs_looped": 1.3e-05,
+        "param_savings_vs_flop_matched": 0.359113
+      }
+    },
+    {
+      "name": "Beholder-1B",
+      "stage_role": "STAGE_3_COMPARISON_GATE",
+      "seq_len_window": 64,
+      "config": {
+        "name": "Beholder-1B",
+        "d_patch": 1024,
+        "d_model": 2816,
+        "n_heads": 22,
+        "d_ff": 7296,
+        "n_prelude": 2,
+        "n_core": 6,
+        "n_loops": 2,
+        "n_coda": 2,
+        "max_passes": 8,
+        "max_diff_steps": 16,
+        "max_visits": 64,
+        "num_blc_classes": 5,
+        "use_pass_calibration": true,
+        "dropout": 0.0
+      },
+      "looped_P2R6x2C2": {
+        "unique_params": 990252774,
+        "unique_params_millions": 990.2528,
+        "unique_transformer_blocks": 10,
+        "executed_transformer_layers": 16,
+        "forward_flops_per_window": 193181646080,
+        "forward_gflops_per_window": 193.181646
+      },
+      "non_looped_param_matched_P2U6C2": {
+        "unique_params": 990238694,
+        "unique_params_millions": 990.2387,
+        "unique_transformer_blocks": 10,
+        "executed_transformer_layers": 10,
+        "forward_flops_per_window": 121191513344,
+        "forward_gflops_per_window": 121.191513,
+        "param_rel_diff_vs_looped": 1.4e-05,
+        "within_2pct_param_match": true
+      },
+      "non_looped_flop_matched_P2U12C2": {
+        "unique_params": 1550408810,
+        "unique_params_millions": 1550.4088,
+        "unique_transformer_blocks": 16,
+        "executed_transformer_layers": 16,
+        "forward_flops_per_window": 193180564736,
+        "forward_gflops_per_window": 193.180565,
+        "flop_rel_diff_vs_looped": 6e-06,
+        "param_savings_vs_flop_matched": 0.361296
+      }
+    }
+  ]
+}
