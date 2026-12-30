@@ -71,14 +71,16 @@ def main() -> int:
         assert em["strict_exit_code"] == 2, f"Unexpected H3 CPU exit for {arm}"
 
     h3g_path = rec / "h3_polarity_swap_and_embed.json"
-    if h3g_path.is_file():
-        h3g = json.loads(h3g_path.read_text(encoding="utf-8"))
-        for arm, av in h3g["arms"].items():
-            assert av["weights_unchanged"] is True, f"Weights changed for {arm}!"
-            assert av["base_weight_updates"] == 0, f"Base updated for {arm}!"
-        h3_gpu_status = "COMPLETE_3_ARMS_VERIFIED"
-    else:
-        h3_gpu_status = "DEFERRED_ACTIVE_3050_LEASE"
+    assert h3g_path.is_file(), "Missing receipts/h3_polarity_swap_and_embed.json"
+    h3g = json.loads(h3g_path.read_text(encoding="utf-8"))
+    assert set(h3g["arms"].keys()) == {"stock_qwen08b", "30m_q1_ord", "30m_q2_ord"}
+    for arm, av in h3g["arms"].items():
+        assert av["weights_unchanged"] is True, f"Weights changed for {arm}!"
+        assert av["base_weight_updates"] == 0, f"Base updated for {arm}!"
+    assert len(h3g["evalmath_h3_gpu_or_cpu"]) == 6
+    for slug, em in h3g["evalmath_h3_gpu_or_cpu"].items():
+        assert em["strict_exit_code"] == 2, f"Unexpected H3 exit for {slug}"
+    h3_gpu_status = "COMPLETE_3_ARMS_VERIFIED"
 
     # 6. Hygiene scan (no binaries/weights/secrets/personal paths).
     bad_files = []

@@ -98,19 +98,46 @@ Zeroing out all 15 context tokens (`W16_zeroprefix_bs16_ep60`: `0.8408 / 0.3299`
 - **Leave-One-Subtask-Out (`LOSO`) AUROC:** Surface TF-IDF `0.4531–0.5537`. `PrimeEnv LOSO` improves modestly for `evid` (`0.7401–0.7741`) and `cls` (`0.6025–0.7373`), remains weak on `state` (`0.5098–0.6709`), and chance on `symbolic` (`0.4795–0.5244`). `Stagecraft LOSO`: `Q2` leads (`C1=1.0000, C2=0.9404, C3=0.7236`) vs `Q1` (`0.8750, 0.7803, 0.4980`) and `Stock` (`0.9736, 1.0000, 0.7373`).
 - **Rewrite gap (`mp_cos − cf_cos`) & subtask-centered `η²` (`L23`):** `Stagecraft` (`Q1 -0.1956`, `Q2 -0.0824`, `Stock -0.5998`), `PrimeEnv` (`Q1 -0.6726`, `Q2 -0.7672`, `Stock -0.7288`); `η²(meaning) / η²(rewrite)` at `L23`: `Stock 0.0029 / 0.0871`, `Q1 0.0635 / 0.1129`, `Q2 0.0907 / 0.0871`.
 
-### C. Fresh Rule-Polarity-Swap Cohort (`seed_band = [1,190,001..1,190,064]`, `bc01_prompt_overlap = 0`)
-- Generated and verified disjoint (`receipts/cue_ablated_manifest.json`, `64` independent roots × `4` slots = `256` plays).
-- **CPU controls completed:**
-  - `tfidf_word_1_2` (`receipts/h3_cue_ablated_cpu_tfidf.json`): `canon = 0.3750/0.3049`, `swap_rule_polarity = 0.4688/0.3804` (`follows_old_surface_label_rate = 0.5312`), `canon_to_swap_prediction_flipped_rate = 0.1875`.
-  - `embed_tokens` (`receipts/h3_cpu_embed_only_baseline.json`, `full_prompt_check`): `canon_to_swap_prediction_flipped_rate = 0.0%` (`last+mean16 swap AUROC = 0.5000`, `full_prompt_mean swap AUROC = 0.4961`).
+### C. Fresh Rule-Polarity-Swap Cohort (`seed_band = [1,190,001..1,190,064]`, `bc01_prompt_overlap = 0`) — **COMPLETE (3/3 Arms)**
+
+Executed via [h3_cpu_extract_polarity_swap.py](h3_cpu_extract_polarity_swap.py) using length-sorted right-padded causal batching (`bs=16` full depth, `bs=32` `L0`, FP32 parity vs unpadded `bs=1` verified to `~1e-5`: `[17.126476, 14.701172, 15.387176]` vs `[17.126467, 14.701172, 15.387185]`). All 3 arms ran automatically on CPU (`0 MiB` GPU VRAM, leaving active host lease `PID 2056` / `aleph-rco-01` untouched) with exact pre == post SHA-256 (`weights_unchanged = True`, `base_weight_updates = 0`). Receipt: `receipts/h3_polarity_swap_and_embed.json` + `receipts/h3_polarity_probe_decomp.json`.
+
+| Arm (`N=64` balanced roots) | `BC01 dev` `L0` (`Acc/AUROC`) | `4P canon` (`Acc/AUROC`) | **`4P cf_numeric_flip`** (`Acc/AUROC`) | **`4P swap_rule_polarity`** (`Acc/AUROC`) | `4P` old-label rate | `4P redact` halluc `>0.25` | **Model logit `flip` (`swap AUROC`)** | Model `redact` `UNK` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `tfidf_word_1_2` | — | `0.3750 / 0.3049` | `0.7188 / 0.7773` | `0.4688 / 0.3804` | `0.5312` | — | — | — |
+| `embed_tokens` `last+mean16` | `0.5114 / 0.5000` | `0.4688 / 0.5000` | `0.5000 / 0.5000` | `0.5312 / 0.5000` | `0.4688` | `0.0000` | — | — |
+| `stock_qwen08b` | `0.6918 / 0.7844` | `0.7031 / 0.8333` | **`0.9062 / 0.9756`** | `0.2344 / 0.2275` | `0.7656` | `0.8750` (`0.7615`) | **`0.0%` (`0.5794 → 0.0529`)** | `0.0000` |
+| `30m_q1_ord` | `0.6872 / 0.7740` | `0.7344 / 0.8186` | **`0.9062 / 0.9785`** | **`0.0312 / 0.0157`** | **`0.9688`** | `0.7344` (`0.6268`) | **`0.0%` (`0.9598 → 0.1902`)** | `0.1562` |
+| `30m_q2_ord` | `0.6895 / 0.7712` | `0.7344 / 0.8108` | **`0.9219 / 0.9912`** | `0.4375 / 0.2382` | `0.5625` | `0.4062` (`0.4172`) | **`0.0%` (`0.5353 → 0.0000`)** | `0.1094` |
+
+#### Unmodified EvalMath Preflight (`bc45006d...`, all `BLOCKED` exit `2`)
+
+| Contrast | `N` roots | Mean Effect | Paired 95% CI | `W / T / L` | Sign `p` |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `4P − phys_layer0` (`BC01 dev`, `Stock`) | 112 | **`+0.1763`** | `[+0.1272, +0.2232]` | `50 / 56 / 6` | `0.0` |
+| `4P − phys_layer0` (`BC01 dev`, `Q1`) | 112 | **`+0.1696`** | `[+0.1228, +0.2143]` | `53 / 51 / 8` | `0.0` |
+| `4P − phys_layer0` (`BC01 dev`, `Q2`) | 112 | **`+0.1786`** | `[+0.1339, +0.2232]` | `55 / 51 / 6` | `0.0` |
+| `4P swap − canon` (`Stock`) | 64 | **`−0.4688`** | `[−0.6719, −0.2656]` | `15 / 4 / 45` | `0.000135` |
+| `4P swap − canon` (`Q1`) | 64 | **`−0.7031`** | `[−0.8125, −0.5938]` | `0 / 19 / 45` | `0.0` |
+| `4P swap − canon` (`Q2`) | 64 | **`−0.2969`** | `[−0.4688, −0.1094]` | `11 / 23 / 30` | `0.004324` |
+
+#### Data-Design Audit Catch (`mod 4 / mod 2` Aliasing + `Q2` Apparent `classification` Flip Explained)
+1. **Training polarity caveat (`bae_corpus_01/data_farm.py`):** Every `PrimeEnv` training template uses normal polarity (`ACTIVE iff ... else VOID`), never swapped polarity (`VOID iff ... else ACTIVE`). Thus linear probes recover the **un-negated predicate-satisfaction subspace** (confirmed by `0.9062–0.9219` / `0.9756–0.9912` AUROC on `cf_numeric_flip`), not rule-polarity-bound truth — **yet** the frozen `0.8B` models' own `ACTIVE − VOID` logits *also* flip **`0.0%`** across all 3 arms (`Q1 AUROC: 0.9598 → 0.1902`, `Stock: 0.5794 → 0.0529`, `Q2: 0.5353 → 0.0000`).
+2. **Within-subtask aliasing in `make_cue_ablated_root(seed)`:** `task = PRIME_TASKS[(seed - 1) % 4]` and `want_sat_canon = (seed % 2 == 1)` aliased `classification` to `VOID → ACTIVE` and `evidence_consistency`/`state_extraction` to `ACTIVE → VOID`. Overall across all `64` roots, `canon` and `swap` remain perfectly balanced (`32/32`) and paired (`canon_label == 1 − swap_label`).
+3. **Why `30m_q2_ord` `classification` appeared to flip (`canon=0.938 → swap=0.938`, `pos: 0.06 → 0.94`):** Checking `mean_score(swap) − mean_score(canon)` across all 4 subtasks (`receipts/h3_polarity_probe_decomp.json`) proves it is a **uniform `+POSITIVE` bias shift triggered by `"VOID if/iff ... else ACTIVE"` wording**, not true negation tracking:
+   - `state_extraction` (`ACTIVE → VOID`, should go negative): **`+0.356`** (`pos: 0.56 → 0.94`, wrong direction!)
+   - `classification` (`VOID → ACTIVE`): **`+0.768`** (`pos: 0.06 → 0.94`, matches only due to aliasing!)
+   - `evidence_consistency` (`ACTIVE → VOID`, should go negative): **`+0.338`** (`pos: 1.00 → 1.00`)
+   - `symbolic_reasoning`: **`+0.181`** (`pos: 0.69 → 0.94`)
+   - (`phys_layer 0` shows a similar surface-token shift: `dev = 0.687–0.692` vs `swap = 0.656–0.859`, `canon = 0.344`, `redact` confident hallucination = `100.0%`.)
 
 ---
 
-## 3. Deferred Item (Active Host GPU Lease Preserved)
-- `h3_cue_ablated_farm_and_extract.py` (GPU forward extraction of `phys_layer 0`, 4-probe BF16 activations, and frozen model logits on the 256-play `swap_rule_polarity` cohort) cleanly exited at `check_lease_and_vram(require_idle=True, max_idle_mib=300.0)` with `used=2575.0 MiB > 300.0` because another host process (`PID 2056`: `aleph-rco-01` evaluation) held the RTX 3050 (`2,453–2,575 MiB / 4,096 MiB`, `82–88°C`). That lease was left completely untouched.
-- `cue_ablated_prime.jsonl` is already staged and verified disjoint; running `h3_cue_ablated_farm_and_extract.py` once the 3050 is idle will complete the `swap_rule_polarity` 4-probe causality check (testing whether mid-layer `classification` / `evidence_consistency` probes actually invert when `ACTIVE ↔ VOID` swaps with identical digits).
+## 3. Execution Notes (Zero Deferred Items for `H3`)
+- Earlier GPU attempt (`h3_cue_ablated_farm_and_extract.py`) cleanly refused collision at `check_lease_and_vram(require_idle=True)` (`2575.0 MiB > 300.0 MiB`) to protect host process `PID 2056` (`aleph-rco-01`). All 3 arms were subsequently completed cleanly via [h3_cpu_extract_polarity_swap.py](h3_cpu_extract_polarity_swap.py) (`0 MiB` GPU VRAM, `weights_unchanged = True`, `stock_qwen08b: 575.13s`, `30m_q1_ord: 717.52s`, `30m_q2_ord: 763.21s`).
+- `h2d_basil_3x3_xstep_matrix` inside `h2_basil_qwen_ctx_ablations.json` remains flagged as step-confounded (`W1_last bs=32` vs `W16 bs=16`); no unconfounded `W=16` advantage exists on Basil-1B or Qwen.
 
 ## 4. Qualified Facts vs Negative Findings vs Unresolved Hypotheses
-- **Qualified facts:** (1) Matched-step `W=1` visit-only coda matches `W=16` on Basil-1B and Qwen (`bs` confound fully reproduces PR `#453`'s reported gain). (2) `mean_pool_visit_attn` genuinely destroys final-token reconstruction (`−0.2024 R²` vs `full_causal`). (3) `PrimeEnv` `classification` and `evidence_consistency` emerge strongly above both TF-IDF and raw `embed_tokens` at mid-depth (`L11–L15`) and decay far less at `L23` in looped `Q1`/`Q2` than in `Stock`.
-- **Negative findings:** (1) PR `#453`'s Basil-1B & Qwen `W=16` contextual-coda advantage does NOT survive matched optimizer steps or zero-prefix controls. (2) `Stagecraft` `C1/C2/C3` are trivially solvable by surface TF-IDF (`1.0000`). (3) `PrimeEnv` `symbolic_reasoning` stays at chance under linear probes.
-- **Unresolved hypotheses:** (1) Whether `RIDGE_4P` on `PrimeEnv` `classification`/`evidence_consistency` genuinely tracks swapped rule polarity (`ACTIVE ↔ VOID`) on identical numbers (awaiting idle RTX 3050 lease). (2) Whether Basil-1B `W=1` vs `W=16` diverges under larger `N_train >> 128` or explicit cross-token training objectives.
+- **Qualified facts:** (1) Matched-step `W=1` visit-only coda matches `W=16` on Basil-1B and Qwen (`bs` confound fully reproduces PR `#453`'s reported gain). (2) `mean_pool_visit_attn` genuinely destroys final-token reconstruction (`−0.2024 R²` vs `full_causal`). (3) `PrimeEnv` `4p` probes genuinely compute the underlying numeric/evidence predicate above `embed_tokens` (`0.5000`), TF-IDF (`+0.11..+0.12`, `p < 0.0015`), and `phys_layer 0` (`+0.170..+0.179`, `p = 0.0`), confirmed by `cf_numeric_flip = 0.9062–0.9219` / `0.9756–0.9912` AUROC.
+- **Negative findings:** (1) PR `#453`'s Basil-1B & Qwen `W=16` contextual-coda advantage does NOT survive matched optimizer steps or zero-prefix controls. (2) `Stagecraft` `C1/C2/C3` are trivially solvable by surface TF-IDF (`1.0000`). (3) All 3 arms' `4p` probes (`Q1: 0.0312/0.0157`, `Stock: 0.2344/0.2275`, `Q2: 0.4375/0.2382`) **and** all 3 frozen models' own `ACTIVE − VOID` logits (`0.0%` flipped, `Q2 AUROC = 0.0000`) fail `swap_rule_polarity`, and `4p` probes hallucinate confidently on `redact_decisive_unk` (`40.6%–87.5%`). (4) `PrimeEnv` `symbolic_reasoning` stays at chance under linear probes.
+- **Unresolved hypotheses:** (1) Whether training probes and/or fine-tuning with balanced normal + inverted rule polarity separates predicate computation from polarity-binding failure in `0.8B` models (use `seed` stride coprime to `4`, e.g. parity independent of `task`, so subtasks are balanced). (2) Whether Basil-1B `W=1` vs `W=16` diverges under larger `N_train >> 128` or explicit cross-token training objectives.
