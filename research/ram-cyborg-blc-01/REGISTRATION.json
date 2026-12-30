@@ -1,0 +1,63 @@
+{
+  "schema": "RAM-CYBORG-BLC-01/registration/v1",
+  "experiment_id": "RAM-CYBORG-BLC-01",
+  "evidence_status": "exposed_development_unified_pilot",
+  "heldout_sealed": false,
+  "confirmation_authorized": false,
+  "base_commit_sha": "04ec618e15ba1bd34c34b2163f38f6f48110ba43",
+  "frozen_dependencies": {
+    "cyborg01_tied_artifacts_sha256": "448175396891866861938b526a6c58aad7571c75bb7931dad7c58bee50aec04b",
+    "cyborg01_bounded_fsm_inner_sha256": "b6b39ae062d851b2166162658f1844dc549071594b7452b77ae22532a91f6535",
+    "cyborg03_interface_24d_sha256": "20f7cd8d5eed841a6e6d03240791a67ca4dc65e436476bc93dc1dc5f6625a46a",
+    "evalmath_preflight_commit": "641088594873f15eb01d3880449c56867b6d788a",
+    "evalmath_preflight_sha256": "9b6ce098facb1265b067866a8b9d42902f2f6f85993e23963db9d362016af602"
+  },
+  "splits": {
+    "fit_seeds": [10, 11, 12, 13, 14, 15, 16, 17],
+    "dev_seeds": [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112],
+    "primary_cohort": "tied/v1_causal_iit",
+    "negative_boundary_comparators": [
+      "untied/v1_causal_iit",
+      "tied/task_only"
+    ],
+    "sealed_cohorts_touched": []
+  },
+  "gold_free_gate_calibration": {
+    "calibration_source": "transport_fit/tied/seed_{10..17}",
+    "metric": "v_exc(h) = max(0, d1_24d(h) - cal_max_d1(r)) / sep_24d(r)",
+    "quantile_rule": "exact_index_floor_0.95_of_sorted_clean_fit_v_exc",
+    "tau_v2": 0.592952,
+    "tau_v3": 0.462625,
+    "oracle_labels_used": false,
+    "readout_head_queried": false
+  },
+  "noise_stress_grid": {
+    "scale": 64,
+    "sigmas": [0, 8, 16, 24, 32, 48, 64],
+    "primary_stress_sigma": 32,
+    "rng_seed_formula": "20261230 + seed * 10000 + visit_idx * 1000 + sigma * 10 + prefix_idx",
+    "complement_flow_pct": 0.0
+  },
+  "primary_holm_family_sigma32": [
+    "H1_v2_cal24d_gt_intact_noisy",
+    "H2_v3_cal24d_gt_intact_noisy",
+    "H3_v2_cal24d_gt_tiny_mlp_h16",
+    "H4_v3_cal24d_gt_tiny_mlp_h16",
+    "H5_v2_cal24d_gt_max_wrong_and_sham",
+    "H6_v3_cal24d_gt_max_wrong_and_sham"
+  ],
+  "gates": {
+    "G1_min_repair_gain_pp": 40.0,
+    "G1_min_rst_sim": 0.90,
+    "G2_min_gain_over_mlp_pp": 25.0,
+    "G3_min_gain_over_wrong_and_sham_pp": 40.0,
+    "G4_max_clean_c2w": 0.05,
+    "G4_max_clean_invocation_rate": 0.15,
+    "G4_min_gated_v2_gain_sigma32_pp": 35.0,
+    "G4_min_gated_v3_gain_sigma32_pp": 25.0,
+    "G4_min_spearman_rho": 0.60,
+    "G5_cold_q1_must_be_lt_1x": true,
+    "G5_min_amortized_q1000_speedup": 1.15,
+    "G6_evalmath_strict_exit_preserved": true
+  }
+}
