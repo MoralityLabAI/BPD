@@ -1,0 +1,26 @@
+# NK-SPIRAL-BEHOLDER-GPU-01 Verdict
+
+- **Experiment ID:** `NK-SPIRAL-BEHOLDER-GPU-01`
+- **Overall Verdict:** `HOLD_DEV_BLOCKED_TRANSFER_REPAIRED_AND_SPIRAL_AUDITED`
+- **Confirmation Authorized:** `false` (`EvalMath preflight.py --strict --report` [`bc45006d`]: **`0/17` READY**, `17/17` `BLOCKED`)
+- **Confirmation Splits Opened:** `false` (`protected_sealed_reserves_reads = 0` via `SealedReserveGuard`)
+- **Production Safety Claim:** `false` | **Cryptanalytic Content:** `false`
+- **Hardware Envelope:** Local `NVIDIA GeForce RTX 5080 Laptop GPU` (`torch 2.11.0+cu128`), scheduled via `vramorama run --vram 2560`; peak VRAM `1,289.9 MiB` (Part A) / `1,776.2 MiB` (Part B); `$0.00` paid compute.
+
+---
+
+## Non-Compensatory Outcomes Scorecard
+
+| Strand / Question | Headline Positive / Structural Result | Honest Negative / Falsification Preserved | Status |
+| :--- | :--- | :--- | :--- |
+| **Part A `R1`/`R5` (`NK-SPIRAL-01` Real Semiconjugacy)** | **`e_V <= TC(V)` holds `100.0%`** across all 6 unsealed banks; $M_v$-orthonormalization prevents 44-visit Lipschitz explosion (`Lin-Eu prod L = 6.04e8` $\to$ `Lin-M 1.982`); GPU `MLP-Semi-SN` cuts defect `2–3x` and rescues `Basil dev_unseen` OOD (`0.3637 -> 0.8147 ± 0.0052`) | Nonlinear `MLP-SN` collapses effective rank (`1.2–2.7`) and **tangent ker-chain leakage remains `0.801–0.896`** (real looped LLMs do not admit an exact low-rank foliation-invariant quotient); degrades `dory` & `nb43_44v_macro8` probe AUROC | **PARTIAL — BOUND HOLDS, NO EXACT QUOTIENT** |
+| **Part A `R2`/`R3` (Real-LLM `CE-W` Wrong-Answer Attractors)** | `92%–100%` of holonomy modes contract (`53%–81%` complex inward spirals); direct real-LLM `CE-W` witnesses on **`inky` (`18/22 = 81.8%` `MLP-SN`, `15/22 = 68.2%` `Lin-M`)** and **`nb43_44v` (`34/61 = 55.7%`)** — confirming Lean `S5` in nature | On `inky`, `REINFORCE_WRONG` has statistically *lower* median defect than `PRESERVE_VALID` (`0.546` vs `0.612`, `p = 0.042`). Commutation defect alone never certifies correctness | **CONFIRMED NEGATIVE (`CE-W` LIVE IN LLMS)** |
+| **Part A `R4` (Chart-Change Trace Powers `m = 1..4`)** | Closed gauge preserves `tr(H^m)` to `<= 5.5e-13`; open pure orthogonal Procrustes jump (`|det| = 1`, zero RMS scaling) breaks `m = 1..4` trace powers by `0.6x–3929x` | Confirms `NK-SPIRAL-01` `CE-O`: open inter-loop chart jumps break spectral invariants even at unit determinant | **PASS** |
+| **Part A `R6` (`H-NEW` Stopped-$\Omega/\zeta$ vs 30 Kraft Shams)** | `omega_boundary`/`zeta_boundary` improve over `uniform` on `inky` (`0.880` vs `0.864`), `nb43_44v` (`0.937` vs `0.929`), `dory_seen` (`0.872` vs `0.617`), and `basil_unseen` (`0.649` vs `0.240`) | **`0/9` splits clear `p95` of 30 matched random Kraft shams** (`AUROC`, `TC`, `lm_head`). Gains come from terminal/high-innovation visit upweighting, not unique $\Omega/\zeta$ structure; worsens 44v `TC` (`58.2` vs `41.4`). Flagged `H-NEW` (not derived from uncomputable $\Omega$ or shtukas) | **FALSIFIED VS SHAMS** |
+| **Part B `Suite 1–3` (`CanonSpiral` vs StrandB3 Transfer Collapse)** | **Exact $O(d)$ & $S_d$ invariance** (`perm_cos = 1.0000000`, `rot_od_cos = 1.0000000`, `rel_l2 <= 1.85e-7`); **repairs StrandB3 `nb43->inky` collapse** (`0.4207 -> 0.6233` sample ZS, `0.4342 -> 0.5865` ZS / `0.6120` PassCal full hive); **cross-width raw transfer** (`inky 2304d -> nb43 3072d` **`0.7453` ZS**; `nb43 -> inky` **`0.7432` PassCal**; **LOFO `nb43+inky -> basil_unseen_72 2048d` `0.8109` ZS** vs PCA crash `0.0757`) | **No looped-depth advantage** (`P2(R4)^2C2` `0.855` vs param-matched `P2 U4 C2` `0.868`); **`CTRL_shuffled_visit` matches unshuffled** (Gram rows already encode visit geometry); **276K overfits vs 15.8K `SSE_Tiny` on ZS**; **UDA (`CORAL+MMD`) degrades AUROC vs ZS**; exact $O(d)$ trades `-0.086` in-domain AUROC vs coordinate `raw_SSE` (`0.941`) | **PARTIAL — TRANSFER REPAIRED, NO LOOPED/UDA WIN** |
+| **Part B `Suite 4–6` (`NK-RIVER` T1/T2, Abstention $\tau$, `EvalMath`, `MAM-02`)** | `T1` micro `0.5844` vs clock `0.4903` (`+0.0941`); `T2` `basil_unseen` contamination cut `>52%` (`0.500 -> 0.239`), `dory` Type-B `0.016`, `inky` Type-B `0.000`; **`100.0%` auto-OOD abstention** on unseen transfer (`OOD sep AUROC = 1.000`); `CanonSpiral_PassCal`/`SSE_Tiny` on `MAM-02` transfer frontier | `T2` still fails on `basil_dev_seen` (`0.487`); **`EvalMath`: `0/17` READY (`17/17` `BLOCKED`)** because root-level fit-seed Brier dispersion drives the 95%/95% nonparametric sham floor to `0.233–0.520` above observed effects (`+0.051` to `+0.432`) | **HOLD / BLOCKED** |
+
+## Decision
+1. **Keep all confirmation splits sealed (`0` reads)**; `EvalMath` blocks confirmation (`0/17` READY) due to root-level fit-seed variance floors.
+2. **Adopt compact $O(d)$-canonical `CanonSpiral_SSE_Tiny` (`15.8K`) + `PassCal` (`2.3%`) + Mahalanobis $\tau_{\mathrm{OOD}}$ abstention** as BPD's cross-family observer baseline — replacing coordinate-aligned `raw_SSE` for transfer and retiring `UDA (CORAL+MMD)` and `276K` looped depth on $V=6$.
+3. **Retire `H-NEW` $\Omega/\zeta$ weighting as a standalone mechanism** (equivalently reproduced by late-visit Kraft shams) and preserve real-LLM `CE-W` wrong-answer attractors (`55.7%–81.8%`) as hard proof that commutation checks require external semantic verification.
