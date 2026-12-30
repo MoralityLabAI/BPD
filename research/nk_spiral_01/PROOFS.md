@@ -2,10 +2,11 @@
 
 **Study ID:** `NK-SPIRAL-01-FINITE-DIMENSIONAL-RECURRENT-REASONING-DYNAMICS`
 **Formal file:** [`formal/nk_spiral_dynamics.lean`](formal/nk_spiral_dynamics.lean) (pure Lean 4.35.0 core, Init-only, zero Mathlib)
-**Verification command (CPU):**
+**Verification commands (CPU):**
 ```powershell
 elan run leanprover/lean4:v4.35.0 lean -DwarningAsError=true research/nk_spiral_01/formal/nk_spiral_dynamics.lean
 ```
+Standalone `lake build` wrapper (same file as module root, `srcDir = "src"`, toolchain `leanprover/lean4:v4.35.0`): `lake build nk_spiral_dynamics` → **`Build completed successfully (3 jobs)`, exit `0`**, zero `sorry`.
 **Result:** exit code `0`, `0` errors, `0` warnings (`-DwarningAsError=true`), **ZERO `sorry`, ZERO `admit`, ZERO custom axioms**. Headline axioms audit (`#print axioms`): `[propext]` or `[propext, Quot.sound]` (standard Lean kernel axioms only); `fixed_point_transfer` and `gauge_covariant_semiconjugacy` depend on **no axioms at all**. Preamble (commutative-ring/matrix/gauge algebra `CRing`, `Mat`, `GLMat`) reused from `NK-PCURVATURE-GLN-01` `formal/NKPCurvature.lean` at pin `f47dcfd6` (same lineage file, unchanged).
 
 **Headline kernel-verified theorems (12):**
