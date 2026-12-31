@@ -1,0 +1,112 @@
+{
+  "created_utc": "2026-12-31T03:10:26Z",
+  "track_a_bpd_474": {
+    "codec_sha256": "458d9ecaacbf187073d43bfbc7d96085eb12b3f473306c7a5620b46d00b91b5e",
+    "commit": "f199d47a17990c8e45ac8db93bc05c344b0e7657",
+    "pr": 474
+  },
+  "track_a_bpd_477": {
+    "arm": "arm2b_ebr_lm_only__pos_scalar",
+    "best_epoch": 3,
+    "bpd_commit": "b981a86046de76f0ebfa931cc6a257aa907020be",
+    "bpd_pr": 477,
+    "checkpoint_file": "arm2b_ebr_lm_only__pos_scalar_all_regimes_seed42.pt",
+    "checkpoint_sha256": "7a648010c0c764e89209e0c301af1565c389e8c42c2f4a1b1a6c4957f4182e3d",
+    "d_energy": 384,
+    "d_model": 3072,
+    "ebr_step_sizes_alpha": [
+      0.28873,
+      0.28848,
+      0.28856
+    ],
+    "effective_gate_scalar": 0.121685,
+    "frac_negative_channels": 0.0,
+    "gate_mode": "pos_scalar",
+    "num_steps": 3,
+    "param_count": 2508038,
+    "pos_gate_eps": 0.0002,
+    "regime_mode": "all_regimes",
+    "seed": 42
+  },
+  "track_a_centibeige": {
+    "native_bf16_source": {
+      "all_verified": true,
+      "files_checked": {
+        "model-00001-of-00002.safetensors": {
+          "actual_bytes": 4998795368,
+          "expected_bytes": 4998795368,
+          "present": true,
+          "sha256": "77c7bb12fccd97c6a8df862029a2433519b4d183222450f8f0627dcd7420fe5f",
+          "verified": true
+        },
+        "model-00002-of-00002.safetensors": {
+          "actual_bytes": 3340829360,
+          "expected_bytes": 3340829360,
+          "present": true,
+          "sha256": "eb7d0fdba95d4491c6da9473099b5143964d398a0c68510def3ac0c3027b2405",
+          "verified": true
+        },
+        "tokenizer.json": {
+          "actual_bytes": 18450979,
+          "expected_bytes": 18450979,
+          "present": true,
+          "sha256": "1d858a0fc007f22af6ae18bfa1ae52d30e398aa9cd1ea06e7777176869346a3f",
+          "verified": true
+        },
+        "tokenizer.model": {
+          "actual_bytes": 2782298,
+          "expected_bytes": 2782298,
+          "present": true,
+          "sha256": "fb41d04798b714520a9b075727b0226538b7330254299062742c50ec8374bc36",
+          "verified": true
+        }
+      },
+      "hf_repo": "Nanbeige/Nanbeige4.3-3B",
+      "hf_revision": "1839e48bbb22c1991b1b7ff53122a26d981fc82d",
+      "lsa_word": "P0 R22^2 C0 + InterLoopRMSNorm"
+    },
+    "xdna2_npu_runtime": {
+      "config_sha256": "0c43f9fa11615f888efae623b1dc574aac5d741ae8ebe73e8449e26cf03783b3",
+      "embed_q8_0_rel_l2": 0.005362,
+      "hidden_size": 3072,
+      "manifest_sha256": "99a70a187286c75cdf3b71b9809568b3139abf2dd6708dcfea0a87bc8cfe3349",
+      "model_key": "nanbeige4.3",
+      "npu_format": "xdna2_deli_q4_1_v1",
+      "num_hidden_layers": 22,
+      "num_loops": 2,
+      "precision_disclosure": "Weights pinned to native BF16 Nanbeige/Nanbeige4.3-3B@1839e48b (8,339,624,728 B safetensors); live XDNA2 NPU execution uses the directly derived xdna2_deli_q4_1_v1 bundle (Q8_0 embed + Q4_1 linear weights/lm_head + FP32 RMSNorm/RoPE/attention, 0 MiB GPU VRAM).",
+      "quant_stats": {
+        "conversion_seconds": 55.44,
+        "max_rel_l2": 0.081544,
+        "mean_rel_l2": 0.078778,
+        "num_q4_matrices": 155,
+        "streamed_bf16_bytes": 8339601408,
+        "total_disk_bytes": 2829903644,
+        "weights_q4_1_bytes": 2287042560
+      },
+      "repo_id": "Nanbeige/Nanbeige4.3-3B",
+      "rope_theta": 120000000.0,
+      "skip_loop_final_norm": false
+    }
+  },
+  "track_b_datagoblin": {
+    "base_model_name": "s1_500m_rem_2k_final_step11344 (TiedAleph 500M schedule r=2 s=1)",
+    "base_weights_sha256": "cca5dc2d35a6c2d7eede0fa99f57dd5d00978594de85c433b4dc07c78337b271",
+    "latest_checkpoint": {
+      "arm_id": "latest_scale04_v2",
+      "file": "aleph_sft_scale_04_v2_h100_final.safetensors",
+      "h100_ref_present": true,
+      "init_adapter_sha256": "55e17d86c94d3a5c883496f75e34719129b2d9a4fa1d0d26a4f48d6c7ca0248e",
+      "sha256": "1e386535dd061e4a28fcaf777d15a69d4e7467de0abcaba0ca107165d3225493"
+    },
+    "lineage_verified_parent_equals_init_sha": true,
+    "npu_bundle_name": "silico_s1_500m_rem_final_step11344_npu",
+    "parent_checkpoint": {
+      "arm_id": "parent_scale03_muon",
+      "file": "aleph_sft_scale_03_muon_final.safetensors",
+      "h100_ref_present": true,
+      "sha256": "55e17d86c94d3a5c883496f75e34719129b2d9a4fa1d0d26a4f48d6c7ca0248e"
+    },
+    "precision_disclosure": "AMD Ryzen AI XDNA2 NPU Q4_1 base weights + Q8_0 embed + FP32 RMSNorms + exact FP32 per-slot (s0..s23) rank-16 LoRA deltas (alpha=32, scale=2.0), matched natural decoding with H100 BF16 caps (max_new_short=256, max_new_long=512, terminal max_turns=6/max_new=256)."
+  }
+}
