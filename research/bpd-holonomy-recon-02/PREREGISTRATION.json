@@ -1,0 +1,105 @@
+{
+  "experiment_id": "BPD-HOLONOMY-RECON-02",
+  "title": "Independent reconstruction and qualification of INT-4 quad-cycle holonomy and reconciliation with Astra KDV-HOLONOMY-01/02",
+  "status": "FROZEN_BEFORE_MODEL_EVALUATION",
+  "pins": {
+    "july_paper_pdf_sha256": "116ebc98f3aa8b1d106a1873e25c8f54f2d432074509c0f8e713bc7d83689ba3",
+    "rsi_topology_commit": "1490351216907dcced264e1ab088b263fe8ff270",
+    "astra_kdv_holonomy_01_commit": "244fef6b1bb98c1058a58f2caf59efa37e11ef25",
+    "bpd_pr_476_commit": "41971faadb0414d92f18a10e62e092a49a351e2f",
+    "bpd_pr_477_commit": "b981a86046de76f0ebfa931cc6a257aa907020be",
+    "bpd_pr_453_bae_corpus_01_commit": "2fec7ecc9a2131854a8409062e15a5d9c45b1536",
+    "bpd_pr_472_bae_corpus_02_commit": "50687f5bcc6ebf047483e0343cc58d5b0e9d1291",
+    "bpd_pr_465_nk_river_01_commit": "01866ef391e4165ff7431f982b7d8fb559db9db3"
+  },
+  "checkpoint_pins": {
+    "stock_qwen08b": {
+      "revision": "Qwen/Qwen3.5-0.8B@2fc06364715b967f1860aea9cf38778875588b17",
+      "bytes": 1746942600,
+      "sha256": "04b1c301231dd422b8860db31311ab2721511346a32cb1e079c4c4e5f1fe4696"
+    },
+    "30m_q1_ord": {
+      "revision": "gimme:QWEN-GIMME-02/30M/Q1_ord_step610",
+      "bytes": 1504827520,
+      "sha256": "00f03ac87a0ed24af7caa79a7163013e87542a2302e49fd6c8e470361fbd7f3d"
+    },
+    "30m_q2_ord": {
+      "revision": "gimme:QWEN-GIMME-02/30M/Q2_ord_step610",
+      "bytes": 1504827520,
+      "sha256": "947c2e5bcf074ef5a0a90b1be88af3a2fb91375696f4535b665c6abd773c3180"
+    },
+    "basil_1b": {
+      "revision": "hf:Rhine-AI/basil-1b@4a6f256d268118832c62fa6e27aa2df9c3d3bd75",
+      "bytes": 2000519952,
+      "sha256": "6de4d8a5f77c4c9dcd3ea210d21dc51c39626ec64b863f559763ff7ec31f0b92"
+    }
+  },
+  "frozen_gates": {
+    "ranks": [4, 8],
+    "support_ratio_floor": 0.01,
+    "lineage_floors": {
+      "july_dense_local_floor": 0.90,
+      "astra_kdv_floor": 0.95
+    },
+    "orientation_liveness_rule": "sum_e arccos(prod_i sigma_i^(e)) >= pi required for live det(H); else orientation_forced_positive",
+    "noise_null_rule": "Matched flat tangent-space resampling null conditioned on (rank, ambient_dim, perimeter, observed_min_retention, sample_size). Split-half agreement is a stability diagnostic ONLY, never the noise certificate.",
+    "dormancy_rule": "If zero cycles pass frozen support and lineage gates, report dormancy (holonomy_unavailable). Never lower thresholds retrospectively to obtain a positive result. Ungated regressions are reported strictly as pilot-reconstruction diagnostics.",
+    "four_control_regression_rule": {
+      "controls": [
+        "local_overlap",
+        "actual_jacobian_vjp",
+        "visit_clock",
+        "reconstruction_error"
+      ],
+      "proxy_arm_separation": "Never substitute cross-fitted empirical transition maps for actual neural VJPs; report empirical transitions only as an explicitly labeled separate proxy arm.",
+      "grouping": "GroupKFold and paired root-bootstrap strictly grouped by root_id, never individual visit.",
+      "regularization": "Identical StandardScaler + OneHotEncoder + Ridge(alpha=1.0) on identical rows and splits for baseline vs baseline+holonomy.",
+      "outputs": "Report absolute SSE, normalized SSE (relative SSE reduction), R^2, paired root-bootstrap 95% and 90% CIs, and seeded root-permuted holonomy feature nulls."
+    },
+    "semantic_edge_filter": {
+      "polarity_edges": "Count ONLY edges where exact programmatic verifier confirms label(u) != label(v). Exclude C4_redacted_unobservable and any constant-label polarity edges from true label-flip metrics.",
+      "rewrite_edges": "Verify label(u) == label(v) on all rewrite edges.",
+      "correct_flip_separation": "Separately track correct_semantic_flip (both endpoints predicted correctly with verified label change) vs arbitrary/reversed/no_flip."
+    },
+    "sealed_reserve_firewall": {
+      "sealed_reads_allowed": 0,
+      "protected_tokens": [
+        "confirm_sealed",
+        "nb43_full_confirm",
+        "inky_ndif_full_confirm",
+        "nk01_confirm_seen_72",
+        "nk01_confirm_unseen_72",
+        "blc17_72world_reserve",
+        "gauge05_conf_split_sealed",
+        "nk03_confirm_24",
+        "gimme_confirm_sealed_64001_64128",
+        "bae02_eval_holdout_930001_930064",
+        "basil_bae01_sealed_confirm_144",
+        "positron02_conf_fresh_sealed_64",
+        "bae03_fresh_confirm_970001_970060",
+        "bae04_inky_eval_980001_980102",
+        "bae05_nanbeige_confirm_sealed",
+        "bae_corpus_01_confirm_sealed_256"
+      ]
+    },
+    "prospective_multiscale_hypothesis": {
+      "question": "Does a near-degenerate support spectrum demand finer sampling to recover stable projected transport under a fixed evaluation budget?",
+      "controls": "Planted flat controls matched on spectrum, noise, and node budget; zero inference of intrinsic KdV geometry or integer topological structure from neural activations."
+    },
+    "success_gate": {
+      "conditions": [
+        "Independently reproduce or refute INT-4 pilot (+5.87 pp flip vs +0.8 pp rewrite)",
+        "Show incremental semantic prediction beyond ALL FOUR controls (local overlap, actual VJP, visit clock, reconstruction error) without corresponding rewrite-drift lift",
+        "Pass frozen support, lineage, cycle existence, liveness, and matched noise null gates on fresh root-disjoint held-out families"
+      ],
+      "negative_completion": "A well-documented negative is a successful completion."
+    }
+  },
+  "compute_policy": {
+    "device": "cpu",
+    "cuda_visible_devices": "",
+    "paid_compute_usd": 0.0,
+    "new_neural_training": false,
+    "gpu_npu_interference": false
+  }
+}
