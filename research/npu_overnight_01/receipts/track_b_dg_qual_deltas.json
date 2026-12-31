@@ -19,7 +19,7 @@
     },
     "precision_disclosure": "AMD Ryzen AI XDNA2 NPU Q4_1 base weights + Q8_0 embed + FP32 RMSNorms + exact FP32 per-slot (s0..s23) rank-16 LoRA deltas (alpha=32, scale=2.0), matched natural decoding with H100 BF16 caps (max_new_short=256, max_new_long=512, terminal max_turns=6/max_new=256)."
   },
-  "created_utc": "2026-12-31T03:10:26Z",
+  "created_utc": "2026-12-31T04:38:11Z",
   "schema_version": "npu_overnight_01.track_b_dg_qual.v1",
   "suites": {
     "account_inky_dev_8": {
@@ -1298,29 +1298,29 @@
         },
         "parent_scale03_muon": {
           "invalid_tool_calls": 5,
-          "n_completed": 5,
+          "n_completed": 14,
           "n_expected": 14,
-          "npu_service_sec": 2281.27,
+          "npu_service_sec": 3606.44,
           "status_counts": {
             "FAIL_CLEAN": 1,
             "OOM_GUARD_ABORT": 0,
-            "PASS": 1,
-            "TOOL_BUDGET_EXHAUSTED": 3,
+            "PASS": 7,
+            "TOOL_BUDGET_EXHAUSTED": 6,
             "TRUNCATED_AT_CAP": 0
           },
           "strict_pass": {
             "ci95": [
-              0.0051,
-              0.7164
+              0.2304,
+              0.7696
             ],
-            "k": 1,
-            "n": 5,
-            "rate": 0.2
+            "k": 7,
+            "n": 14,
+            "rate": 0.5
           },
           "truncated_inside_think_count": 0,
-          "untruncated_pass_rate": 0.2,
-          "valid_tool_calls": 19,
-          "valid_tool_rate": 0.7917
+          "untruncated_pass_rate": 0.5,
+          "valid_tool_calls": 59,
+          "valid_tool_rate": 0.9219
         }
       },
       "h100_bf16_reference": {
@@ -1338,15 +1338,15 @@
         }
       },
       "paired_latest_minus_parent": {
-        "delta_pp": 0.0,
-        "latest_k": 1,
-        "latest_rate": 0.2,
+        "delta_pp": 14.29,
+        "latest_k": 9,
+        "latest_rate": 0.6429,
         "losses": 1,
-        "mcnemar_p": 1.0,
-        "n_paired": 5,
-        "parent_k": 1,
-        "parent_rate": 0.2,
-        "wins": 1
+        "mcnemar_p": 0.625,
+        "n_paired": 14,
+        "parent_k": 7,
+        "parent_rate": 0.5,
+        "wins": 3
       },
       "pillar": "terminal",
       "tier": "tier1_core_h100_match"
@@ -1432,12 +1432,12 @@
         "npu_service_sec": 4984.735000000001
       },
       "parent_scale03_muon": {
-        "items": 443,
-        "npu_service_sec": 4071.8959999999997
+        "items": 452,
+        "npu_service_sec": 5397.058999999999
       }
     },
-    "items_evaluated": 895,
-    "npu_service_sec": 9056.631,
+    "items_evaluated": 904,
+    "npu_service_sec": 10381.793999999998,
     "oom_aborts": 0,
     "swap_load_sec": 0.0
   }

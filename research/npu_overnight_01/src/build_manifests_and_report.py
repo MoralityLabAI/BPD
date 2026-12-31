@@ -448,9 +448,9 @@ def _render_report_md(hb: dict[str, Any], phase0: dict[str, Any], man: dict[str,
         + "\n".join(dg_rows)
         + "\n\n**Track B Qualification Notes:**\n"
         "- **Significant gains over parent on XDNA2 NPU:** `distillbench_dev_16` (`+37.5 pp`, McNemar `p=0.031`) and `nl_custody_gate_v1` (`+10.0 pp`, `p=0.039`).\n"
-        "- **Terminal & retention parity with H100 BF16:** `practice_dev_14` Latest achieved **`9/14` (`64.3%`)**, matching H100 BF16 exactly (`9/14`), with `98.3%` valid tool calls (`58/59`) and `4/5` non-passes explicitly flagged `TOOL_BUDGET_EXHAUSTED` (only `1` clean failure); `lmcb_dev_16` matched H100 BF16 (`12/16 = 75.0%`); `blimp_300` tracked within `-0.7 pp` (`84.3%` vs `85.0%`).\n"
+        "- **Terminal & retention parity with H100 BF16:** `practice_dev_14` completed **`14/14` paired** (with the final 9 parent items completed in a clean `+22.1 min` XDNA2 NPU addendum, `0 MiB` GPU): Latest achieved **`9/14` (`64.3%`)** vs Parent **`7/14` (`50.0%`)** (**`+14.3 pp`**, `3` wins / `1` loss, `p=0.625`), matching Latest H100 BF16 exactly (`9/14`, `0.0 pp` Q4_1 drop vs `-21.4 pp` Q4_1 drop on Parent `10/14 -> 7/14`), with `98.3%` vs `92.2%` valid tool calls (`1` vs `5` invalid) and `4/5` Latest misses + `6/7` Parent misses explicitly flagged `TOOL_BUDGET_EXHAUSTED` (only `1` clean failure each). `lmcb_dev_16` matched H100 BF16 (`12/16 = 75.0%`); `blimp_300` tracked within `-0.7 pp` (`84.3%` vs `85.0%`).\n"
         "- **Explicit truncation & accounting diagnostics:** On `mrmb_dev_18`, `3/4` Latest misses and `2/3` Parent misses were `TRUNCATED_AT_CAP` (`max_new=256`); untruncated pass rates were `93.3%` vs `93.8%`. On `account_inky_dev_8` (`max_new=512`), Latest improved schema parse (`62.5% -> 100.0%`), `action_exact` (`50.0% -> 87.5%`), and eliminated both parent truncations (`2T -> 0T`), though strict full-close remained `0/8` on Q4_1 NPU (vs `1/8` on H100 BF16).\n"
-        "- **Wall-clock cutoff:** Remaining queued suites (`practice_dev_14` parent items 6..14, `tb2_harbor_5`, `hs2_val_*`, BPB suites, and Tier 2/3 extensions) remain cleanly resumable from atomic per-item JSONL checkpoints.\n"
+        "- **Wall-clock cutoff:** Remaining queued suites (`tb2_harbor_5`, `hs2_val_*`, BPB suites, and Tier 2/3 extensions) remain cleanly resumable from atomic per-item JSONL checkpoints.\n"
     )
 
 
