@@ -129,22 +129,63 @@ def run_part_d() -> dict[str, Any]:
     basil_c = _git_json(PIN_BASIL, "mechinterp/bae01/results/sealed_confirm_receipt.json")
     inky_s2 = _git_json(PIN_INKY, "mechinterp/bpd/experiments/bae04_inky/receipts/bae04_stage2_dense_bae_attres.json")
 
-    # Optional fresh Part C live receipts (loaded when available!)
+    # Optional fresh Part C live receipts AND newly measured Basil-1B centered kurtosis receipt!
     part_c_c1_p = RECEIPTS_DIR / "part_c_ndif_live_c1_recon_and_coverage.json"
     part_c_c2_p = RECEIPTS_DIR / "part_c_ndif_live_c2_c3_c4_interventions.json"
+    basil_ctr_p = RECEIPTS_DIR / "part_d_basil_centered_geometry.json"
     part_c_c1 = json.loads(part_c_c1_p.read_text(encoding="utf-8")) if part_c_c1_p.exists() else None
     part_c_c2 = json.loads(part_c_c2_p.read_text(encoding="utf-8")) if part_c_c2_p.exists() else None
+    basil_ctr = json.loads(basil_ctr_p.read_text(encoding="utf-8")) if basil_ctr_p.exists() else None
 
     # 1. Basil-1B (Core P2 R5^4 C7)
     basil_geo = wp2_base["architectures"]["basil_1b_bae01"]
     basil_b256 = basil_c["budgets"]["tight_256B"]["arms"]
     basil_b512 = basil_c["budgets"]["med_512B"]["arms"]
+    basil_ctr_summary = None
+    if basil_ctr is not None:
+        a05_pos0 = basil_ctr["by_diffusion_step"]["alpha_0.5"]["pos0_token"]
+        a05_all = basil_ctr["by_diffusion_step"]["alpha_0.5"]["all_block_tokens_pooled"]
+        a09_all = basil_ctr["by_diffusion_step"]["alpha_0.9"]["all_block_tokens_pooled"]
+        basil_ctr_summary = {
+            "measured_in_bae_harden_01": True,
+            "alpha_0.5_pos0": {
+                "raw_kurt": a05_pos0["astra_256B"]["raw_kurt_per_visit"],
+                "ctr_kurt": a05_pos0["astra_256B"]["ctr_kurt_per_visit"],
+                "kurt_K_median": a05_pos0["astra_256B"]["kurt_K"],
+                "concentration_C": a05_pos0["astra_256B"]["concentration_C"],
+                "reuse_U": a05_pos0["astra_256B"]["reuse_U"],
+                "radius_cv_V": a05_pos0["astra_256B"]["radius_cv_V"],
+                "legacy_ratio": a05_pos0["astra_256B"]["legacy_ratio"],
+                "bae05_selector_pred": a05_pos0["frozen_bae05_selector"]["predicted_fixed_byte_recon_winner"],
+                "astra_defect_ablation_256B": a05_pos0["frozen_astra_defect_ablation_256B"][0],
+            },
+            "alpha_0.5_all_block_tokens": {
+                "raw_kurt": a05_all["astra_256B"]["raw_kurt_per_visit"],
+                "ctr_kurt": a05_all["astra_256B"]["ctr_kurt_per_visit"],
+                "kurt_K_median": a05_all["astra_256B"]["kurt_K"],
+                "concentration_C": a05_all["astra_256B"]["concentration_C"],
+                "reuse_U": a05_all["astra_256B"]["reuse_U"],
+                "legacy_ratio": a05_all["astra_256B"]["legacy_ratio"],
+                "bae05_selector_pred": a05_all["frozen_bae05_selector"]["predicted_fixed_byte_recon_winner"],
+                "astra_defect_ablation_256B": a05_all["frozen_astra_defect_ablation_256B"][0],
+            },
+            "alpha_0.9_all_block_tokens": {
+                "kurt_K_median": a09_all["astra_256B"]["kurt_K"],
+                "concentration_C": a09_all["astra_256B"]["concentration_C"],
+                "bae05_selector_pred": a09_all["frozen_bae05_selector"]["predicted_fixed_byte_recon_winner"],
+                "astra_defect_ablation_256B": a09_all["frozen_astra_defect_ablation_256B"][0],
+            },
+        }
+
     basil_row = {
         "architecture": "Basil-1B (Rhine-AI/basil-1b, P2 R5^4 C7)",
         "source_commit": PIN_BASIL,
         "geometry": {
             "kurt_rawD_range": basil_geo["core_kurt_rawD_range"],
-            "kurt_ctrD_status": basil_geo["core_kurt_ctrD_status"],
+            "kurt_ctrD_status": (
+                "NEWLY_MEASURED_IN_BAE_HARDEN_01" if basil_ctr is not None else basil_geo["core_kurt_ctrD_status"]
+            ),
+            "newly_measured_centered_geometry": basil_ctr_summary,
             "trajectory_redundancy": basil_geo["trajectory_redundancy_ratio"],
             "consecutive_visit_cosine": basil_geo["consecutive_visit_cosine"],
             "core_rms_range": basil_geo["core_rms_range"],
@@ -163,12 +204,22 @@ def run_part_d() -> dict[str, Any]:
                 "winner_family": "SAE",
             },
         },
-        "frozen_bae05_selector_with_archived_raw_kurt": frozen_bae05_predict_observer_regime(
-            kurt_ctrD=740.9, trajectory_redundancy=basil_geo["trajectory_redundancy_ratio"],
-            conformal_log_std=None, rot_mean_angle_deg=11.0,
+        "frozen_bae05_selector_with_true_centered_kurt": (
+            frozen_bae05_predict_observer_regime(
+                kurt_ctrD=basil_ctr_summary["alpha_0.5_all_block_tokens"]["kurt_K_median"],
+                trajectory_redundancy=basil_ctr_summary["alpha_0.5_all_block_tokens"]["legacy_ratio"],
+                conformal_log_std=None,
+                rot_mean_angle_deg=11.0,
+            )
+            if basil_ctr_summary is not None
+            else frozen_bae05_predict_observer_regime(
+                kurt_ctrD=740.9, trajectory_redundancy=basil_geo["trajectory_redundancy_ratio"],
+                conformal_log_std=None, rot_mean_angle_deg=11.0,
+            )
         ),
         "failure_cases": [
-            "Archived Basil stage1 receipt recorded ONLY raw kurtosis (740.9..782.1), NOT centered kurt_ctrD; the BAE-05 backtest plugged raw kurtosis into a kurt_ctrD >= 15 threshold.",
+            "Archived BAE-01 stage1 receipt stored ONLY raw kurtosis (740.9..782.1); BAE-HARDEN-01 newly measured Basil-1B's true centered dynamic kurtosis (med kurt_ctrD = 24.18 pos0 / 54.14 all-tokens at alpha=0.5; 17.58 / 77.52 at alpha=0.9), confirming Basil genuinely exceeds BAE-05's kurt_ctrD >= 15 threshold.",
+            "ASTRA RULE FAILURE ON BASIL-1B: Basil's dynamic heavy-tailed residuals are NOT axis-concentrated (native concentration C = 0.145..0.219 << 0.55!), so Astra's frozen ordinal rule (heavy := K>=8 AND C>=0.55) misclassifies Basil as non-heavy and predicts Dense FIRST (putting SAE DEAD LAST!) across all 4 (alpha_t, pooling) conventions — directly contradicting Basil's Holm p<1e-6 SAE win (0.0080 vs 0.0309)!",
             "Frozen BAE-05 causal selector predicts WEIGHT_TIED_LOOPED_BIBAE on Basil (never tested on Basil).",
         ],
     }

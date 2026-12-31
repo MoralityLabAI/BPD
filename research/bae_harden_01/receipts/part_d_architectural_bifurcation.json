@@ -17,15 +17,16 @@
         }
       },
       "failure_cases": [
-        "Archived Basil stage1 receipt recorded ONLY raw kurtosis (740.9..782.1), NOT centered kurt_ctrD; the BAE-05 backtest plugged raw kurtosis into a kurt_ctrD >= 15 threshold.",
+        "Archived BAE-01 stage1 receipt stored ONLY raw kurtosis (740.9..782.1); BAE-HARDEN-01 newly measured Basil-1B's true centered dynamic kurtosis (med kurt_ctrD = 24.18 pos0 / 54.14 all-tokens at alpha=0.5; 17.58 / 77.52 at alpha=0.9), confirming Basil genuinely exceeds BAE-05's kurt_ctrD >= 15 threshold.",
+        "ASTRA RULE FAILURE ON BASIL-1B: Basil's dynamic heavy-tailed residuals are NOT axis-concentrated (native concentration C = 0.145..0.219 << 0.55!), so Astra's frozen ordinal rule (heavy := K>=8 AND C>=0.55) misclassifies Basil as non-heavy and predicts Dense FIRST (putting SAE DEAD LAST!) across all 4 (alpha_t, pooling) conventions \u2014 directly contradicting Basil's Holm p<1e-6 SAE win (0.0080 vs 0.0309)!",
         "Frozen BAE-05 causal selector predicts WEIGHT_TIED_LOOPED_BIBAE on Basil (never tested on Basil)."
       ],
-      "frozen_bae05_selector_with_archived_raw_kurt": {
+      "frozen_bae05_selector_with_true_centered_kurt": {
         "inputs": {
           "conformal_log_std": null,
-          "kurt_ctrD": 740.9,
+          "kurt_ctrD": 54.1393,
           "rot_mean_angle_deg": 11.0,
-          "trajectory_redundancy": 3.5608
+          "trajectory_redundancy": 2.6787
         },
         "predicted_causal_counterfactual_winner": "WEIGHT_TIED_LOOPED_BIBAE",
         "predicted_fixed_byte_recon_winner": "SPARSE_PER_VISIT_SAE"
@@ -40,11 +41,61 @@
           1.0902,
           1.2862
         ],
-        "kurt_ctrD_status": "MISSING_IN_ARCHIVED_AGGREGATE_AUDIT_PER_ASTRA_REPORT_S2",
+        "kurt_ctrD_status": "NEWLY_MEASURED_IN_BAE_HARDEN_01",
         "kurt_rawD_range": [
           740.92,
           782.08
         ],
+        "newly_measured_centered_geometry": {
+          "alpha_0.5_all_block_tokens": {
+            "astra_defect_ablation_256B": "Dense",
+            "bae05_selector_pred": "SPARSE_PER_VISIT_SAE",
+            "concentration_C": 0.19004,
+            "ctr_kurt": [
+              91.7751,
+              62.8351,
+              45.4435,
+              37.8233
+            ],
+            "kurt_K_median": 54.1393,
+            "legacy_ratio": 2.6787,
+            "raw_kurt": [
+              707.3659,
+              739.3953,
+              811.1461,
+              827.8812
+            ],
+            "reuse_U": 0.83836
+          },
+          "alpha_0.5_pos0": {
+            "astra_defect_ablation_256B": "Dense",
+            "bae05_selector_pred": "SPARSE_PER_VISIT_SAE",
+            "concentration_C": 0.16322,
+            "ctr_kurt": [
+              43.8976,
+              18.5009,
+              29.8612,
+              15.6045
+            ],
+            "kurt_K_median": 24.181,
+            "legacy_ratio": 3.4759,
+            "radius_cv_V": 0.31926,
+            "raw_kurt": [
+              737.3484,
+              669.0826,
+              739.08,
+              758.9551
+            ],
+            "reuse_U": 1.0
+          },
+          "alpha_0.9_all_block_tokens": {
+            "astra_defect_ablation_256B": "Dense",
+            "bae05_selector_pred": "SPARSE_PER_VISIT_SAE",
+            "concentration_C": 0.21893,
+            "kurt_K_median": 77.5161
+          },
+          "measured_in_bae_harden_01": true
+        },
         "trajectory_redundancy": 3.5608
       },
       "source_commit": "da63520fbf4af789da38ca18f725269663fd3712"
@@ -72,7 +123,76 @@
         "BAE-04 Stage 3 LoopedBidirBAE placed 99.71% of its k=8 counterfactual swap energy on Pass 2 alone (0.00% Pass 0, 0.29% Pass 1), contradicting the 'multi-pass recurrent dynamics' framing.",
         "Fresh BAE-HARDEN-01 live qualification tests whether LoopedBidirBAE survives information-matched direct_margin_2B, margin_plus_pca_256B, and hardened VJP-SAE on unseen rules, paraphrases, and decoys."
       ],
-      "fresh_bae_harden_01_live_summary": null,
+      "fresh_bae_harden_01_live_summary": {
+        "c1_256B_eval_seen_tv": {
+          "dense_bae_256B": 0.005023,
+          "direct_margin_2B": 0.007131,
+          "looped_bibae_252B": 0.007713,
+          "looped_bibae_unsup_252B": 0.007404,
+          "margin_plus_pca_256B": 0.005941,
+          "pca_per_visit_256B": 0.005116,
+          "pca_traj_256B": 0.007679,
+          "per_visit_sae_256B": 0.005622,
+          "vjp_sae_fullrank_256B": 0.005128,
+          "vjp_sae_isoparam_shared_256B": 0.005543
+        },
+        "c1_256B_eval_unseen_tv": {
+          "dense_bae_256B": 0.007475,
+          "direct_margin_2B": 0.008139,
+          "looped_bibae_252B": 0.0117,
+          "looped_bibae_unsup_252B": 0.012538,
+          "margin_plus_pca_256B": 0.009155,
+          "pca_per_visit_256B": 0.009874,
+          "pca_traj_256B": 0.010377,
+          "per_visit_sae_256B": 0.007381,
+          "vjp_sae_fullrank_256B": 0.008255,
+          "vjp_sae_isoparam_shared_256B": 0.007322
+        },
+        "c1_loaded": true,
+        "c2_loaded": true,
+        "c2_seen_k8_flip": {
+          "dense_bae_256B__k8": null,
+          "direct_adjoint_2B__full": null,
+          "direct_margin_2B__full": null,
+          "full_state_swap_ceiling": null,
+          "looped_bibae_252B__full": null,
+          "looped_bibae_252B__k8": null,
+          "looped_bibae_nolt_252B__k8": null,
+          "looped_bibae_unsup_252B__k8": null,
+          "margin_plus_pca_256B__full": null,
+          "margin_plus_pca_256B__k8": null,
+          "pca_traj_256B__k8": null,
+          "per_visit_sae_256B__k8": null,
+          "sham_label_perm_bibae_252B__k8": null,
+          "sham_label_perm_margin_pca_256B__k8": null,
+          "sham_shuffled_visit_bibae_252B__k8": null,
+          "vjp_sae_fullrank_256B__full": null,
+          "vjp_sae_fullrank_256B__k8": null,
+          "vjp_sae_fullrank_eqactive126_504B__k8": null,
+          "vjp_sae_isoparam_shared_256B__k8": null
+        },
+        "c2_unseen_k8_flip": {
+          "dense_bae_256B__k8": null,
+          "direct_adjoint_2B__full": null,
+          "direct_margin_2B__full": null,
+          "full_state_swap_ceiling": null,
+          "looped_bibae_252B__full": null,
+          "looped_bibae_252B__k8": null,
+          "looped_bibae_nolt_252B__k8": null,
+          "looped_bibae_unsup_252B__k8": null,
+          "margin_plus_pca_256B__full": null,
+          "margin_plus_pca_256B__k8": null,
+          "pca_traj_256B__k8": null,
+          "per_visit_sae_256B__k8": null,
+          "sham_label_perm_bibae_252B__k8": null,
+          "sham_label_perm_margin_pca_256B__k8": null,
+          "sham_shuffled_visit_bibae_252B__k8": null,
+          "vjp_sae_fullrank_256B__full": null,
+          "vjp_sae_fullrank_256B__k8": null,
+          "vjp_sae_fullrank_eqactive126_504B__k8": null,
+          "vjp_sae_isoparam_shared_256B__k8": null
+        }
+      },
       "frozen_astra_defect_ablation": {
         "256B": "Dense",
         "512B": "Dense"

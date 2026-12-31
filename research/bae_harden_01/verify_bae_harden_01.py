@@ -88,12 +88,12 @@ def evaluate_preregistered_verdict(
         "bibae_k8_vs_vjp_sae_isoparam_k8",
     ]
     bibae_beats_all_seen = all(
-        contrasts_c2["C2_seen_flip"]["norm_live_intervention_error"][k]["mean_diff_a_minus_b"] < 0
+        contrasts_c2["C2_seen_flip"]["norm_live_intervention_error"][k]["diff_a_minus_b"] < 0
         and contrasts_c2["C2_seen_flip"]["norm_live_intervention_error"][k]["holm_p"] < 0.05
         for k in sig_keys
     )
     bibae_beats_all_unseen = all(
-        contrasts_c2["C2_unseen_flip"]["norm_live_intervention_error"][k]["mean_diff_a_minus_b"] < 0
+        contrasts_c2["C2_unseen_flip"]["norm_live_intervention_error"][k]["diff_a_minus_b"] < 0
         and contrasts_c2["C2_unseen_flip"]["norm_live_intervention_error"][k]["holm_p"] < 0.05
         for k in sig_keys
     )
@@ -104,8 +104,8 @@ def evaluate_preregistered_verdict(
     bibae_decoy_flip = float(arms_c2["looped_bibae_252B__k8"]["C4_decoys"]["spurious_verdict_flip_rate"])
     low_false_attr = max(bibae_para_seen_flip, bibae_para_unseen_flip, bibae_decoy_flip) <= 0.125
 
-    # C5 Pass-0+1 dissection check
-    bibae_p2_energy_seen = float(arms_c2["looped_bibae_252B__k8"]["seen_flip_pass_energy_fracs"][2])
+    # C5 early/middle vs final exit dissection check (index -1 works cleanly for both 3-pass Inky and 4-visit Q2!)
+    bibae_p2_energy_seen = float(arms_c2["looped_bibae_252B__k8"]["seen_flip_pass_energy_fracs"][-1])
     bibae_p01_seen_rec = float(disc_c5["looped_bibae_k8__pass01_only"]["seen_flip"]["margin_recovery_vs_full_flip"])
     bibae_p01_seen_flip = float(disc_c5["looped_bibae_k8__pass01_only"]["seen_flip"]["verdict_flip_rate"])
     full_p01_seen_rec = float(disc_c5["full_state__pass01_only"]["seen_flip"]["margin_recovery_vs_full_flip"])
