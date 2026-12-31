@@ -1,0 +1,106 @@
+{
+  "created_utc": "2026-12-30T17:01:47Z",
+  "ebr_477_meta": {
+    "arm": "arm2b_ebr_lm_only__pos_scalar",
+    "best_epoch": 3,
+    "bpd_commit": "b981a86046de76f0ebfa931cc6a257aa907020be",
+    "bpd_pr": 477,
+    "checkpoint_file": "arm2b_ebr_lm_only__pos_scalar_all_regimes_seed42.pt",
+    "checkpoint_sha256": "7a648010c0c764e89209e0c301af1565c389e8c42c2f4a1b1a6c4957f4182e3d",
+    "d_energy": 384,
+    "d_model": 3072,
+    "ebr_step_sizes_alpha": [
+      0.28873,
+      0.28848,
+      0.28856
+    ],
+    "effective_gate_scalar": 0.121685,
+    "frac_negative_channels": 0.0,
+    "gate_mode": "pos_scalar",
+    "num_steps": 3,
+    "param_count": 2508038,
+    "pos_gate_eps": 0.0002,
+    "regime_mode": "all_regimes",
+    "seed": 42
+  },
+  "elapsed_sec": 18.56,
+  "parity_passed": true,
+  "pins": {
+    "native_bf16_source": {
+      "all_verified": true,
+      "files_checked": {
+        "model-00001-of-00002.safetensors": {
+          "actual_bytes": 4998795368,
+          "expected_bytes": 4998795368,
+          "present": true,
+          "sha256": "77c7bb12fccd97c6a8df862029a2433519b4d183222450f8f0627dcd7420fe5f",
+          "verified": true
+        },
+        "model-00002-of-00002.safetensors": {
+          "actual_bytes": 3340829360,
+          "expected_bytes": 3340829360,
+          "present": true,
+          "sha256": "eb7d0fdba95d4491c6da9473099b5143964d398a0c68510def3ac0c3027b2405",
+          "verified": true
+        },
+        "tokenizer.json": {
+          "actual_bytes": 18450979,
+          "expected_bytes": 18450979,
+          "present": true,
+          "sha256": "1d858a0fc007f22af6ae18bfa1ae52d30e398aa9cd1ea06e7777176869346a3f",
+          "verified": true
+        },
+        "tokenizer.model": {
+          "actual_bytes": 2782298,
+          "expected_bytes": 2782298,
+          "present": true,
+          "sha256": "fb41d04798b714520a9b075727b0226538b7330254299062742c50ec8374bc36",
+          "verified": true
+        }
+      },
+      "hf_repo": "Nanbeige/Nanbeige4.3-3B",
+      "hf_revision": "1839e48bbb22c1991b1b7ff53122a26d981fc82d",
+      "lsa_word": "P0 R22^2 C0 + InterLoopRMSNorm"
+    },
+    "xdna2_npu_runtime": {
+      "config_sha256": "0c43f9fa11615f888efae623b1dc574aac5d741ae8ebe73e8449e26cf03783b3",
+      "embed_q8_0_rel_l2": 0.005362,
+      "hidden_size": 3072,
+      "manifest_sha256": "99a70a187286c75cdf3b71b9809568b3139abf2dd6708dcfea0a87bc8cfe3349",
+      "model_key": "nanbeige4.3",
+      "npu_format": "xdna2_deli_q4_1_v1",
+      "num_hidden_layers": 22,
+      "num_loops": 2,
+      "precision_disclosure": "Weights pinned to native BF16 Nanbeige/Nanbeige4.3-3B@1839e48b (8,339,624,728 B safetensors); live XDNA2 NPU execution uses the directly derived xdna2_deli_q4_1_v1 bundle (Q8_0 embed + Q4_1 linear weights/lm_head + FP32 RMSNorm/RoPE/attention, 0 MiB GPU VRAM).",
+      "quant_stats": {
+        "conversion_seconds": 55.44,
+        "max_rel_l2": 0.081544,
+        "mean_rel_l2": 0.078778,
+        "num_q4_matrices": 155,
+        "streamed_bf16_bytes": 8339601408,
+        "total_disk_bytes": 2829903644,
+        "weights_q4_1_bytes": 2287042560
+      },
+      "repo_id": "Nanbeige/Nanbeige4.3-3B",
+      "rope_theta": 120000000.0,
+      "skip_loop_final_norm": false
+    }
+  },
+  "right_pad_batched_vs_b1_exit1_cosine": 0.999938,
+  "right_pad_batched_vs_b1_sign_match": true,
+  "right_pad_batched_vs_b1_tf_margin_diff": 0.375,
+  "right_pad_batched_vs_b1_top1_match": true,
+  "schema_version": "npu_overnight_01.phase0_parity.v1",
+  "smoke_ebr_mean_rel_dh": 0.0834,
+  "smoke_ebr_pass1_acc": 0.75,
+  "smoke_vanilla_pass1_acc": 0.5,
+  "wire_68b_codec_sha256": "458d9ecaacbf187073d43bfbc7d96085eb12b3f473306c7a5620b46d00b91b5e",
+  "wire_68b_compression_ratio_nb43": 90.3529,
+  "wire_68b_pythagoras_max_fp16_err": 0.000433,
+  "zero_gpu_check": {
+    "cuda_available": false,
+    "cuda_initialized": false,
+    "discrete_gpu_vram_mib": 0.0,
+    "nvidia_smi_pid_hits": []
+  }
+}
