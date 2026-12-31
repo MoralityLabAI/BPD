@@ -1,0 +1,49 @@
+{
+  "experiment_id": "DELI-OVERLAY-01",
+  "schema": "deli_overlay_01.preregistration.v1",
+  "objective": "Run stock Q0 (24 visits: P4 A4 B4 M4 C8) then nested Q2 (44 visits: P4 ((A4)^2 B4 M4)^2 C8) sequentially on identical Sudoku and Stagecraft 64-root pilot cohorts using the EXACT SAME Qwen3.5-0.8B weight set; qualify BF16/Q4 parity and task accuracy first; overlay identical physical blocks across visits on identical scales; progress from plain component maps to Anti-Goodhart #481 matched SAE/BAE compression; validate apparent semantic localization via genuine live in-model ablation and dose-matched sham controls.",
+  "commit_pins": {
+    "xdna2_qwen_runner_and_deli_hook_bus": "patrickdugan/Dexys-NPU-Runners@4b1f81ff3fec003a4134c1062f938447d297428b",
+    "vpd_baseline": "MoralityLabAI/VPD@4a09c536e3e05a136f7077f12acd5b5d82dc1c1a",
+    "bpd_starter_kit_goose_gdk": "MoralityLabAI/BPD@3741152a8ac32cebd46d5adb65ea15a1fd00bd13",
+    "bae02_tournament_and_sudoku_harness": "MoralityLabAI/BPD@13e2df2dcf7b33b08c1814d07de5fa915332f71e",
+    "stagecraft_provider_and_npu_dispatcher": "MoralityLabAI/BPD@07045c59cc514fcc6b5d2885b5f13c685bbefb11",
+    "anti_goodhart_audit_481": "MoralityLabAI/BPD@3f5fc8121777d226f3256b74a35e6be97bbcc1c4",
+    "base_model_hf": "Qwen/Qwen3.5-0.8B@2fc06364715b967f1860aea9cf38778875588b17"
+  },
+  "weight_custody": {
+    "same_weights_only": true,
+    "forbid_gimme_trained_checkpoint_substitution": true,
+    "bf16_safetensors_bytes": 1746942600,
+    "bf16_safetensors_sha256": "04b1c301231dd422b8860db31311ab2721511346a32cb1e079c4c4e5f1fe4696",
+    "derived_q4_sha256": {
+      "weights_q4_1.bin": "0164ba16d7b82792347b52a57ba0d9b845caab9b9c95dd6217c46f369bd5a41c",
+      "embed_q8_0.bin": "28620d343290629a872b2d70d85a049dfe454d8d6c971440cab8eb761323de6b",
+      "embed_q8_0_scales.bin": "dd451c509afc62a4fff7ac528ad355605c27aced60410eac90ccdf3a95cfd272",
+      "scalars.pt": "3a0261894d0d1a1ee89d377af941cdb7eb7ad1550cd9ef5d5985ac5a3ef269ff",
+      "config.json": "160abb7d60e041c0240e693978c066112ebd0a0a7c61d643455587f510cec9a5",
+      "tokenizer.json": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+      "tokenizer_config.json": "49e2b6e395f959f077f1e992b338919c0d4a9732fc6e613995e06557f843500c"
+    }
+  },
+  "pilot_cohort": {
+    "n_roots_total": 64,
+    "n_sudoku_roots": 32,
+    "n_stagecraft_roots": 32,
+    "sudoku_strata_per_stratum": 8,
+    "sudoku_seed": 20275001,
+    "stagecraft_seed_range": [2027500001, 2027500032],
+    "sealed_reads_allowed": 0,
+    "cv_protocol": "4-fold root-grouped cross-validation (48 train / 16 held-out roots per fold)"
+  },
+  "execution_gates": {
+    "phase0_parity_before_claims": true,
+    "sequential_q0_then_q2": true,
+    "spare_npu_only_yield_to_existing_jobs": true,
+    "gpu_vram_mib_allowed": 0,
+    "min_free_ram_gb": 4.0,
+    "anti_goodhart_481_equal_info_and_rank_parity": true,
+    "live_ablation_plus_matched_sham_required": true,
+    "bootstrap_unit": "independent_root"
+  }
+}
