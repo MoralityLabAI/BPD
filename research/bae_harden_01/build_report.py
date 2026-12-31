@@ -34,7 +34,7 @@ def _fmt(val: Any, d: int = 4) -> str:
 
 
 def _sha256_file(p: Path) -> str:
-    return hashlib.sha256(p.read_bytes()).hexdigest()
+    return hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def build_report() -> Path:
