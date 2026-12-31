@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="440" viewBox="0 0 980 440">
+<style>
+  .bg { fill: #ffffff; }
+  .title { font: 700 18px 'Segoe UI', Arial, sans-serif; fill: #0f172a; }
+  .sub { font: 400 12px 'Segoe UI', Arial, sans-serif; fill: #475569; }
+  .ax { font: 600 11px 'Segoe UI', Arial, sans-serif; fill: #334155; }
+  .tick { font: 400 10px 'Segoe UI', Arial, sans-serif; fill: #475569; }
+  .val { font: 700 10px 'Segoe UI', Arial, sans-serif; fill: #0f172a; }
+  .leg { font: 500 11px 'Segoe UI', Arial, sans-serif; fill: #1e293b; }
+  .grid { stroke: #e2e8f0; stroke-width: 1; stroke-dasharray: 3 3; }
+  .axis { stroke: #64748b; stroke-width: 1.2; }
+  .panel { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1; rx: 6; }
+</style>
+<rect class="bg" x="0" y="0" width="980" height="440"/>
+<text class="title" x="28" y="34">BASIL-THETA-01 Phase 1: Frozen Pretrained Theta-200M Bridge on Native Basil-1B</text>
+<text class="sub" x="28" y="54">Exact two-stage VJP parity (top1=1.00, max_temp=78.0C, peak_vram=2261 MiB)</text>
+<rect class="panel" x="36" y="78" width="430" height="320"/>
+<text class="ax" x="50" y="102">A. Single-Step Basil-1B Diffusion Loss Drop (-Delta L, nats)</text>
+<line class="grid" x1="211.0" y1="126" x2="211.0" y2="346"/>
+<text class="tick" x="211.0" y="362" text-anchor="middle">0.0</text>
+<line class="grid" x1="275.3" y1="126" x2="275.3" y2="346"/>
+<text class="tick" x="275.3" y="362" text-anchor="middle">0.1</text>
+<line class="grid" x1="339.6" y1="126" x2="339.6" y2="346"/>
+<text class="tick" x="339.6" y="362" text-anchor="middle">0.2</text>
+<line class="grid" x1="403.9" y1="126" x2="403.9" y2="346"/>
+<text class="tick" x="403.9" y="362" text-anchor="middle">0.3</text>
+<line class="axis" x1="211" y1="126" x2="211" y2="346"/>
+<text class="tick" x="203" y="160" text-anchor="end">norm.adaLN (524K, 2w)</text>
+<rect x="211" y="144" width="33.6" height="24" rx="4" fill="#64748b"/>
+<text class="val" x="250.6" y="160">-0.052 nats</text>
+<text class="tick" x="203" y="212" text-anchor="end">loop_write.proj (4.19M, 8w)</text>
+<rect x="211" y="196" width="180.6" height="24" rx="4" fill="#0ea5e9"/>
+<text class="val" x="397.6" y="212">-0.281 nats</text>
+<text class="tick" x="203" y="264" text-anchor="end">core.L6.attn_out (4.19M, 8w)</text>
+<rect x="211" y="248" width="195.1" height="24" rx="4" fill="#2563eb"/>
+<text class="val" x="412.1" y="264">-0.304 nats</text>
+<text class="tick" x="203" y="316" text-anchor="end">coda.L13.attn_out (4.19M, 8w)</text>
+<rect x="211" y="300" width="122.1" height="24" rx="4" fill="#7c3aed"/>
+<text class="val" x="339.1" y="316">-0.190 nats</text>
+<rect class="panel" x="500" y="78" width="430" height="320"/>
+<text class="ax" x="514" y="102">B. Theta-200M Jacobian Alignment &amp; Gradient Delivery</text>
+<line class="grid" x1="675.0" y1="126" x2="675.0" y2="346"/>
+<text class="tick" x="675.0" y="362" text-anchor="middle">0%</text>
+<line class="grid" x1="739.3" y1="126" x2="739.3" y2="346"/>
+<text class="tick" x="739.3" y="362" text-anchor="middle">4%</text>
+<line class="grid" x1="803.6" y1="126" x2="803.6" y2="346"/>
+<text class="tick" x="803.6" y="362" text-anchor="middle">8%</text>
+<line class="grid" x1="867.9" y1="126" x2="867.9" y2="346"/>
+<text class="tick" x="867.9" y="362" text-anchor="middle">12%</text>
+<line class="axis" x1="675" y1="126" x2="675" y2="346"/>
+<text class="tick" x="667" y="160" text-anchor="end">norm.adaLN (524K, 2w)</text>
+<rect x="675" y="144" width="181.0" height="24" rx="4" fill="#64748b"/>
+<text class="val" x="862.0" y="160">cos=11.3% (FD 2.9%)</text>
+<text class="tick" x="667" y="212" text-anchor="end">loop_write.proj (4.19M, 8w)</text>
+<rect x="675" y="196" width="103.4" height="24" rx="4" fill="#0ea5e9"/>
+<text class="val" x="784.4" y="212">cos=6.4% (FD 26.8%)</text>
+<text class="tick" x="667" y="264" text-anchor="end">core.L6.attn_out (4.19M, 8w)</text>
+<rect x="675" y="248" width="103.1" height="24" rx="4" fill="#2563eb"/>
+<text class="val" x="784.1" y="264">cos=6.4% (FD 16.8%)</text>
+<text class="tick" x="667" y="316" text-anchor="end">coda.L13.attn_out (4.19M, 8w)</text>
+<rect x="675" y="300" width="100.4" height="24" rx="4" fill="#7c3aed"/>
+<text class="val" x="781.4" y="316">cos=6.2% (FD 2.6%)</text>
+</svg>
