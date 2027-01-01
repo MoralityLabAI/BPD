@@ -1,0 +1,121 @@
+{
+  "anti_goodhart_481_compliance": {
+    "equal_active_rank_k": 8,
+    "matched_per_visit_normalization": true,
+    "root_grouped_4fold_cv": true,
+    "supervised_ceiling_explicitly_separated": true,
+    "zero_readout_injection_into_unsupervised_codecs": true
+  },
+  "arms": {
+    "Q0": {
+      "active_rank_k": 8,
+      "methods": {
+        "BAE_Transition_Obs": {
+          "label_tag": "EQUAL_INFO_READOUT_BLIND",
+          "mean_recon_r2": 0.95864,
+          "oof_correct_auroc": 0.47451,
+          "oof_semantic_label_auroc": 0.52344,
+          "readout_blind": true
+        },
+        "CTRL_Shuffled_Visit_BAE": {
+          "label_tag": "EQUAL_INFO_READOUT_BLIND",
+          "mean_recon_r2": 0.94229,
+          "oof_correct_auroc": 0.47059,
+          "oof_semantic_label_auroc": 0.54297,
+          "readout_blind": true
+        },
+        "PCA_MatchedRank": {
+          "label_tag": "EQUAL_INFO_READOUT_BLIND",
+          "mean_recon_r2": 0.94971,
+          "oof_correct_auroc": 0.48235,
+          "oof_semantic_label_auroc": 0.52344,
+          "readout_blind": true
+        },
+        "Plain_Component_Map": {
+          "label_tag": "EQUAL_INFO_READOUT_BLIND",
+          "mean_recon_r2": 0.95021,
+          "oof_correct_auroc": 0.56078,
+          "oof_semantic_label_auroc": 0.40234,
+          "readout_blind": true
+        },
+        "Ridge_Supervised_Ceiling": {
+          "label_tag": "SUPERVISED_CEILING_NOT_READOUT_BLIND",
+          "mean_recon_r2": 1.0,
+          "oof_correct_auroc": 0.50588,
+          "oof_semantic_label_auroc": 0.55859,
+          "readout_blind": false
+        },
+        "SAE_Static_Recon": {
+          "label_tag": "EQUAL_INFO_READOUT_BLIND",
+          "mean_recon_r2": 0.89315,
+          "oof_correct_auroc": 0.46275,
+          "oof_semantic_label_auroc": 0.53125,
+          "readout_blind": true
+        }
+      },
+      "probe_visits": [
+        7,
+        11,
+        15,
+        23
+      ]
+    },
+    "Q2": {
+      "active_rank_k": 8,
+      "methods": {
+        "BAE_Transition_Obs": {
+          "label_tag": "EQUAL_INFO_READOUT_BLIND",
+          "mean_recon_r2": 0.94534,
+          "oof_correct_auroc": 0.59375,
+          "oof_semantic_label_auroc": 0.59375,
+          "readout_blind": true
+        },
+        "CTRL_Shuffled_Visit_BAE": {
+          "label_tag": "EQUAL_INFO_READOUT_BLIND",
+          "mean_recon_r2": 0.9474,
+          "oof_correct_auroc": 0.57812,
+          "oof_semantic_label_auroc": 0.57812,
+          "readout_blind": true
+        },
+        "PCA_MatchedRank": {
+          "label_tag": "EQUAL_INFO_READOUT_BLIND",
+          "mean_recon_r2": 0.94992,
+          "oof_correct_auroc": 0.57422,
+          "oof_semantic_label_auroc": 0.57422,
+          "readout_blind": true
+        },
+        "Plain_Component_Map": {
+          "label_tag": "EQUAL_INFO_READOUT_BLIND",
+          "mean_recon_r2": 0.948,
+          "oof_correct_auroc": 0.58984,
+          "oof_semantic_label_auroc": 0.58984,
+          "readout_blind": true
+        },
+        "Ridge_Supervised_Ceiling": {
+          "label_tag": "SUPERVISED_CEILING_NOT_READOUT_BLIND",
+          "mean_recon_r2": 1.0,
+          "oof_correct_auroc": 0.61719,
+          "oof_semantic_label_auroc": 0.61719,
+          "readout_blind": false
+        },
+        "SAE_Static_Recon": {
+          "label_tag": "EQUAL_INFO_READOUT_BLIND",
+          "mean_recon_r2": 0.88916,
+          "oof_correct_auroc": 0.51172,
+          "oof_semantic_label_auroc": 0.51172,
+          "readout_blind": true
+        }
+      },
+      "probe_visits": [
+        11,
+        15,
+        19,
+        35
+      ]
+    }
+  },
+  "n_plays": 32,
+  "n_roots": 16,
+  "schema": "deli_overlay_01.bf16_codec_progression_anti_goodhart.v1",
+  "source_precision": "BF16_CPU_EXACT_04b1c301"
+}

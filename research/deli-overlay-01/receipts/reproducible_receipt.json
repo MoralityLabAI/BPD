@@ -1,0 +1,36 @@
+{
+  "experiment_id": "DELI-OVERLAY-01",
+  "schema": "deli_overlay_01.reproducible_receipt.v1",
+  "verdict": "PHASE0_QUALIFIED_HOLD",
+  "verdict_reasons": [
+    "Stock unmodified Qwen3.5-0.8B@2fc06364 operates at chance on Stagecraft (56.25% Q0, 50.00% Q2) and Sudoku intermediate peer-elimination (50.00% Q0/Q2) and 0.00% on 9x9 Sudoku grids; Q2 collapses into 100% constant-False binary predictions.",
+    "Q4_1 quantization is NOT invisible on narrow-margin plays: BF16 vs Q4 CPU parity yields margin_mae=0.7884 and 25.0% (1/4) candidate/top-1 decision match on Q0 (75.0% on Q2, margin_mae=0.4017).",
+    "Under strict Anti-Goodhart #481 equal-rank readout-blind CV, no codec (Plain, PCA, SAE, BAE) beats chance or CTRL_Shuffled_Visit_BAE.",
+    "Genuine live in-model BF16 ablation of top plain-localized core site (phys 15 mixer_out) produced less shift than dose-matched shams on Q0 (0.031 vs 0.313 ortho / 1.719 block) and sham-indistinguishable shift on Q2 (0.125 vs 0.094, p=1.0).",
+    "External XDNA2 NPU workload occupied the NPU continuously; zero competing NPU dispatches were issued per spare-NPU yield constraint."
+  ],
+  "weight_custody": {
+    "model_hf_pin": "Qwen/Qwen3.5-0.8B@2fc06364715b967f1860aea9cf38778875588b17",
+    "bf16_safetensors_sha256": "04b1c301231dd422b8860db31311ab2721511346a32cb1e079c4c4e5f1fe4696",
+    "q4_weights_sha256": "0164ba16d7b82792347b52a57ba0d9b845caab9b9c95dd6217c46f369bd5a41c",
+    "reconversion_bit_exact": true,
+    "same_weights_for_q0_and_q2": true,
+    "gimme_trained_checkpoints_substituted": false
+  },
+  "resource_compliance": {
+    "discrete_gpu_vram_mib_used": 0,
+    "competing_npu_dispatches_issued": 0,
+    "external_npu_job_respected": true,
+    "min_observed_free_ram_gb": 8.23,
+    "ram_floor_gb": 4.0,
+    "sealed_reads": 0
+  },
+  "receipt_files": [
+    "receipts/q4_provenance_manifest.json",
+    "receipts/pilot64_root_manifest.json",
+    "receipts/phase0_bf16_q4_parity_and_accuracy.json",
+    "receipts/phase2_plain_component_overlay.json",
+    "receipts/phase2_codec_progression_anti_goodhart.json",
+    "receipts/phase3_live_ablation_and_shams.json"
+  ]
+}
