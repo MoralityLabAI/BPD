@@ -1,0 +1,220 @@
+{
+  "anti_goodhart_481_codec_conclusion": "Equal-rank Plain_Component_Map and PCA_MatchedRank match or outperform SAE_Static_Recon; BAE_Transition_Obs never beats CTRL_Shuffled_Visit_BAE (0/6 cells); SAE and BAE rank-1 directional ablations produce 0.0% decision flips on all Q2 runs.",
+  "checkpoints": {
+    "100M_Q2_ord": {
+      "arm": "Q2",
+      "cumulative_positions": 60004352,
+      "lsa_word": "P4 ((A4)^2 B4 M4)^2 C8",
+      "num_visits": 44,
+      "schedule_fingerprint": "2d5b9a5cc3b89a973f445eec510cb29691ed0302c905f06ae2bc3b960d2b3029",
+      "steps_completed": 916,
+      "verified": true,
+      "weights_bytes": 1504827520,
+      "weights_sha256": "26cdcd9f34726353ad2c406374eb43be3f80da7b2df41cc9ed43a7eb9a078b73"
+    },
+    "30M_Q1_ord": {
+      "arm": "Q1",
+      "cumulative_positions": 29988864,
+      "lsa_word": "P4 A4^4 B4^2 M4^2 C8",
+      "num_visits": 44,
+      "schedule_fingerprint": "3df0c8f88f54cd49ed9db99e0ab2e7851e95067082e245faba59152bcedf042b",
+      "steps_completed": 610,
+      "verified": true,
+      "weights_bytes": 1504827520,
+      "weights_sha256": "00f03ac87a0ed24af7caa79a7163013e87542a2302e49fd6c8e470361fbd7f3d"
+    },
+    "30M_Q2_ord": {
+      "arm": "Q2",
+      "cumulative_positions": 29988864,
+      "lsa_word": "P4 ((A4)^2 B4 M4)^2 C8",
+      "num_visits": 44,
+      "schedule_fingerprint": "2d5b9a5cc3b89a973f445eec510cb29691ed0302c905f06ae2bc3b960d2b3029",
+      "steps_completed": 610,
+      "verified": true,
+      "weights_bytes": 1504827520,
+      "weights_sha256": "947c2e5bcf074ef5a0a90b1be88af3a2fb91375696f4535b665c6abd773c3180"
+    }
+  },
+  "commit_pins": {
+    "anti_goodhart_audit_481": "MoralityLabAI/BPD@3f5fc8121777d226f3256b74a35e6be97bbcc1c4",
+    "base_model_hf": "Qwen/Qwen3.5-0.8B@2fc06364715b967f1860aea9cf38778875588b17",
+    "datagoblin_gimme_02": "MoralityLabAI/DataGoblin@af53fb3ff549e753a115a687f8c36dee51268d66",
+    "deli_overlay_01_pr483": "MoralityLabAI/BPD@f3fb60c732d026f2c48dc4438ff23164279de7da",
+    "evalmath_preflight_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150"
+  },
+  "evalmath_preflight_git_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150",
+  "evalmath_preflight_note": "All passing Cycle-2 M4 causal sites register PILOT_SIGNAL_ABOVE_FLOOR; statistical_gate remains BLOCKED (CALIBRATE_SHAMS) until sealed n>=32 confirmation cohort with empirical multi-draw sham quantiles.",
+  "experiment_id": "DELI-OVERLAY-02",
+  "headline_causal_gate_passes_holm_lt_0p05": [
+    {
+      "arm": "cf_donor_patch_core",
+      "checkpoint": "100M_Q2_ord",
+      "family": "kv_recall",
+      "holm_p": 0.03906,
+      "mean_block_sham": 0.00933,
+      "mean_live_effect": 3.69486,
+      "mean_ortho_sham": -0.03498,
+      "site": "v35 phys15 occ1 M4 mixer_out"
+    },
+    {
+      "arm": "plain_top_core_ablation",
+      "checkpoint": "100M_Q2_ord",
+      "family": "logic_dependency",
+      "holm_p": 0.03906,
+      "mean_block_sham": 1.02662,
+      "mean_live_effect": 4.41932,
+      "mean_ortho_sham": 2.34306,
+      "site": "v34 phys14 occ1 M4 mlp_out"
+    },
+    {
+      "arm": "cf_donor_patch_core",
+      "checkpoint": "30M_Q2_ord",
+      "family": "kv_recall",
+      "holm_p": 0.03906,
+      "mean_block_sham": -0.05978,
+      "mean_live_effect": 3.53587,
+      "mean_ortho_sham": 0.00961,
+      "site": "v35 phys15 occ1 M4 mixer_out"
+    },
+    {
+      "arm": "plain_top_core_ablation",
+      "checkpoint": "30M_Q2_ord",
+      "family": "logic_dependency",
+      "holm_p": 0.03906,
+      "mean_block_sham": 4.01973,
+      "mean_live_effect": 6.75111,
+      "mean_ortho_sham": 2.68686,
+      "site": "v35 phys15 occ1 M4 mixer_out"
+    },
+    {
+      "arm": "cf_donor_patch_core",
+      "checkpoint": "30M_Q1_ord",
+      "family": "kv_recall",
+      "holm_p": 0.03906,
+      "mean_block_sham": -0.00164,
+      "mean_live_effect": 1.03388,
+      "mean_ortho_sham": -0.00348,
+      "site": "v31 phys15 occ0 M4 mixer_out"
+    }
+  ],
+  "hf_activation_banks": {
+    "commit_sha": "e42a44e83b1b556d6110d4b647bc2b9bf4ceb76d",
+    "manifest_file": "receipts/hf_activation_banks_manifest.json",
+    "repo_id": "AlephFunk/deli-overlay-02-bf16-banks",
+    "repo_url": "https://huggingface.co/datasets/AlephFunk/deli-overlay-02-bf16-banks",
+    "total_bytes": 190250846
+  },
+  "hook_parity_verified_zero_drift": {
+    "100M_Q2_ord": {
+      "direct_layer_max_abs_err": 0.0,
+      "full_batch_B32_identity_kv_recall": 0.0,
+      "full_batch_B32_identity_logic_dependency": 0.0
+    },
+    "30M_Q1_ord": {
+      "direct_layer_max_abs_err": 0.0,
+      "full_batch_B32_identity_kv_recall": 0.0,
+      "full_batch_B32_identity_logic_dependency": 0.0
+    },
+    "30M_Q2_ord": {
+      "direct_layer_max_abs_err": 0.0,
+      "full_batch_B32_identity_kv_recall": 0.0,
+      "full_batch_B32_identity_logic_dependency": 0.0
+    }
+  },
+  "matched_30m_q2_minus_q1_summary": {
+    "behavioral_kv_gold_margin_diff": {
+      "bootstrap_95_ci": [
+        0.687773,
+        1.50784
+      ],
+      "ci_excludes_zero_pos": true,
+      "losses": 5,
+      "mean": 1.084594,
+      "median": 0.773441,
+      "n_roots": 32,
+      "std": 1.185261,
+      "ties": 0,
+      "two_sided_sign_p": 0.000113,
+      "wins": 27
+    },
+    "behavioral_kv_json_exact_diff": {
+      "bootstrap_95_ci": [
+        0.234375,
+        0.390625
+      ],
+      "ci_excludes_zero_pos": true,
+      "losses": 0,
+      "mean": 0.3125,
+      "median": 0.5,
+      "n_roots": 32,
+      "std": 0.228953,
+      "ties": 10,
+      "two_sided_sign_p": 0.0,
+      "wins": 22
+    },
+    "behavioral_logic_decision_acc_diff": {
+      "bootstrap_95_ci": [
+        0.007812,
+        0.21875
+      ],
+      "ci_excludes_zero_pos": true,
+      "losses": 4,
+      "mean": 0.117188,
+      "median": 0.0,
+      "n_roots": 32,
+      "std": 0.310984,
+      "ties": 16,
+      "two_sided_sign_p": 0.076813,
+      "wins": 12
+    },
+    "behavioral_logic_gold_margin_diff": {
+      "bootstrap_95_ci": [
+        0.236566,
+        2.617955
+      ],
+      "ci_excludes_zero_pos": true,
+      "losses": 10,
+      "mean": 1.453862,
+      "median": 2.019668,
+      "n_roots": 32,
+      "std": 3.474598,
+      "ties": 0,
+      "two_sided_sign_p": 0.050102,
+      "wins": 22
+    },
+    "live_causal_kv_cf_donor_patch_diff_vs_ortho": {
+      "bootstrap_95_ci": [
+        1.385114,
+        3.725822
+      ],
+      "ci_excludes_zero_pos": true,
+      "losses": 0,
+      "mean": 2.488894,
+      "median": 1.955217,
+      "n_roots": 8,
+      "std": 1.828622,
+      "ties": 0,
+      "two_sided_sign_p": 0.007812,
+      "wins": 8
+    },
+    "live_causal_logic_core_ablation_diff_vs_ortho": {
+      "bootstrap_95_ci": [
+        2.486154,
+        5.657953
+      ],
+      "ci_excludes_zero_pos": true,
+      "losses": 0,
+      "mean": 3.976739,
+      "median": 2.782017,
+      "n_roots": 8,
+      "std": 2.480268,
+      "ties": 0,
+      "two_sided_sign_p": 0.007812,
+      "wins": 8
+    }
+  },
+  "precision": "BF16_NATIVE_CUDA_ZERO_Q4",
+  "schema": "deli_overlay_02.reproducible_receipt.v1",
+  "sealed_reads": 0,
+  "verdict": "PARTIAL_CAUSAL_LOCALIZATION_PASS_AND_STRONG_NESTED_RECURRENCE_EFFECT"
+}
