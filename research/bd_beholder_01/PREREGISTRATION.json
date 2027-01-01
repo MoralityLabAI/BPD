@@ -1,0 +1,129 @@
+{
+  "experiment_id": "BD-BEHOLDER-01",
+  "schema": "bd_beholder_01.preregistration.v2",
+  "objective": "Construct chart-deconfounded ground-truth representation-vs-computation matrix-sequence pairs with exact invertible gauges (O(d) and GL(d)), exact rectangular intertwiners with retained subspaces and active null-complement nuisance dynamics, deliberately changed task operators, same-spectrum/different-function adversarial negatives, and step-shuffled/matched-norm shams. Ensure identical chart-transformation marginals across positive and negative classes so random coordinate-distance shortcuts yield chance performance. Train small Beholder observers (Beholder_Looped_BAE, BAE_Transition, SAE_Static, PCA_Matched, Linear_Observer, Random_Control, Beholder_StepShuffled_Sham, plus an explicitly tagged pair-supervised ceiling) with strictly matched byte/token exposure on CPU, hold out entire generator families (including Astra KP/Sylvester arcs) and entire ranks, and require both recovery of known invariants and genuine live targeted counterfactual intervention fidelity beyond shams.",
+  "compute_policy": {
+    "cpu_first_synthetic": true,
+    "device": "cpu",
+    "gpu_vram_mib": 0,
+    "paid_compute_usd": 0.0
+  },
+  "commit_pins": {
+    "astra_rsitopology_commit": "b2bc6bfff489c2cb32d8029b6f3cef705a17e407",
+    "astra_pinned_files": {
+      "research/kdv-holonomy-01/fixed/witness.py": {
+        "bytes": 3671,
+        "sha256": "82acb6b078d4529096d1c992d24c5d4956571620f772fa2391159c8e0c88892c",
+        "git_blob_sha1": "2fefbc5058a4261a97027b1bc33b67ad9173d74f"
+      },
+      "research/kdv-holonomy-01/fixed/witness.json": {
+        "bytes": 21323,
+        "sha256": "8c02a80bd4b84d045413520b62deb0569c159ccf09885206a294e39a1c73ec41",
+        "git_blob_sha1": "13479298a9c505d0b141658d4a8fd55e80a8237a"
+      },
+      "research/kdv-holonomy-01/newton/predictions.json": {
+        "bytes": 53352,
+        "sha256": "337e18f417e0b75bb3f956a0059f264ab549023bfb003739863a3cf7c4800b31",
+        "git_blob_sha1": "7319c8e9b86f4651d222a56ecc82d994096b2220"
+      },
+      "research/kdv-holonomy-01/resolution/depth.json": {
+        "bytes": 11837,
+        "sha256": "81b50bc54ac7bd74a2a12f778bfdf023937fb6bf1ff38431e5a94b0a21df1d60",
+        "git_blob_sha1": "24deba6c79c52c696f6ef24a6ad33a19174ad788"
+      }
+    },
+    "bpd_pr480_nanbeholder_qual_01": "024613e37214d545fec556aa512e4931dad4f56f",
+    "bpd_pr482_bae_harden_01": "4c89d3d3f01c224104c5072cc787a1f1f64b881a",
+    "evalmath_preflight_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150"
+  },
+  "synthetic_benchmark": {
+    "ambient_dim": 8,
+    "seq_len_steps": 8,
+    "token_layout": "[h_t (8), M_t h_t (8), p_t (8), M_t p_t (8), b (8), c (8)] = 48 floats",
+    "token_dim_floats": 48,
+    "token_wire_bytes_fp16": 96,
+    "seq_wire_bytes_fp16": 768,
+    "intervention_step_idx": 4,
+    "chart_deconfounding": "Positive and negative classes undergo matched O(d) / GL(d, cond in [2.0, 3.0]) / null-reembedding chart transformations so raw coordinate distances carry zero shortcut signal.",
+    "train_families": [
+      "rotational_oscillator",
+      "hyperbolic_contraction",
+      "companion_polynomial"
+    ],
+    "heldout_families": [
+      "jordan_nonnormal_transient",
+      "astra_kp_sylvester_arc"
+    ],
+    "train_ranks": [2, 4, 6],
+    "heldout_ranks": [3, 5, 7],
+    "transformation_classes": [
+      "invertible_gauge_orth",
+      "invertible_gauge_gl",
+      "rectangular_intertwiner",
+      "changed_operator_spectral",
+      "same_spectrum_diff_function",
+      "sham_shuffled_or_matched_norm"
+    ],
+    "splits": {
+      "train_seen": {"roots": 180, "pairs": 1080, "unique_sequences": 1260},
+      "cal_seen": {"roots": 36, "pairs": 216},
+      "eval_in_dist": {"roots": 63, "pairs": 378},
+      "eval_heldout_rank": {"roots": 63, "pairs": 378},
+      "eval_heldout_family": {"roots": 60, "pairs": 360},
+      "eval_double_ood": {"roots": 60, "pairs": 360}
+    },
+    "algebraic_verification_tol": 1e-10
+  },
+  "observer_suite": {
+    "latent_bottleneck_dim_per_step": 16,
+    "latent_wire_bytes_per_step_fp16": 32,
+    "latent_wire_bytes_per_seq_fp16": 256,
+    "matched_training_epochs": 30,
+    "matched_training_unique_sequences": 1260,
+    "matched_training_step_tokens": 302400,
+    "matched_training_bytes_fp16": 29030400,
+    "tier_a_coordinate_only_unsupervised_arms": [
+      "Beholder_Looped_BAE",
+      "BAE_Transition",
+      "SAE_Static",
+      "PCA_Matched",
+      "Linear_Observer",
+      "Random_Control",
+      "Beholder_StepShuffled_Sham"
+    ],
+    "tier_a_explicitly_labeled_pair_supervised_arm": [
+      "Beholder_PairEquiv_Supervised"
+    ],
+    "tier_b_intrinsic_bilinear_stem_unsupervised_arms": [
+      "Beholder_Bilinear_BAE",
+      "SAE_Bilinear",
+      "PCA_Bilinear",
+      "Linear_Bilinear",
+      "Beholder_Bilinear_StepShuffled_Sham"
+    ]
+  },
+  "qualification_gates": {
+    "gate1_invariant_recovery": {
+      "required_splits": ["eval_heldout_rank", "eval_heldout_family", "eval_double_ood"],
+      "required_metrics": [
+        "same_computation_auroc",
+        "hard_quadrant_auroc_diffchart_vs_isospec_shuf",
+        "transformation_6way_acc",
+        "rank_recovery_r2_and_mae",
+        "conserved_markov_and_cf_effect_r2"
+      ],
+      "must_beat_controls": ["Random_Control", "Beholder_StepShuffled_Sham"]
+    },
+    "gate2_live_counterfactual_intervention": {
+      "sparse_targeted_k": 4,
+      "full_latent_k": 16,
+      "sham_draws_per_root": 20,
+      "sham_types": ["dose_matched_ortho", "dose_matched_null_complement"],
+      "bootstrap_unit": "independent_root",
+      "bootstrap_draws": 5000,
+      "multiple_testing": "Holm-Bonferroni",
+      "alpha": 0.05,
+      "require_evalmath_preflight": true
+    }
+  }
+}

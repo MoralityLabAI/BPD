@@ -1,0 +1,127 @@
+{
+  "schema": "bd_beholder_01.reproducible_receipt.v1",
+  "experiment_id": "BD-BEHOLDER-01",
+  "verdict": "MIXED / CONDITIONAL_NEGATIVE_FOR_SINGLE_WIRE_BEHOLDER",
+  "compute_policy": {
+    "cpu_first_synthetic": true,
+    "device": "cpu",
+    "gpu_vram_mib": 0,
+    "paid_compute_usd": 0.0,
+    "runner_wall_seconds": 1615.5
+  },
+  "commit_pins": {
+    "astra_rsitopology_commit": "b2bc6bfff489c2cb32d8029b6f3cef705a17e407",
+    "bpd_pr480_nanbeholder_qual_01": "024613e37214d545fec556aa512e4931dad4f56f",
+    "bpd_pr482_bae_harden_01": "4c89d3d3f01c224104c5072cc787a1f1f64b881a",
+    "evalmath_preflight_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150",
+    "astra_pinned_files": {
+      "research/kdv-holonomy-01/fixed/witness.py": {
+        "bytes": 3671,
+        "git_blob_sha1": "2fefbc5058a4261a97027b1bc33b67ad9173d74f",
+        "sha256": "82acb6b078d4529096d1c992d24c5d4956571620f772fa2391159c8e0c88892c"
+      },
+      "research/kdv-holonomy-01/fixed/witness.json": {
+        "bytes": 21323,
+        "git_blob_sha1": "13479298a9c505d0b141658d4a8fd55e80a8237a",
+        "sha256": "8c02a80bd4b84d045413520b62deb0569c159ccf09885206a294e39a1c73ec41"
+      },
+      "research/kdv-holonomy-01/newton/predictions.json": {
+        "bytes": 53352,
+        "git_blob_sha1": "7319c8e9b86f4651d222a56ecc82d994096b2220",
+        "sha256": "337e18f417e0b75bb3f956a0059f264ab549023bfb003739863a3cf7c4800b31"
+      },
+      "research/kdv-holonomy-01/resolution/depth.json": {
+        "bytes": 11837,
+        "git_blob_sha1": "24deba6c79c52c696f6ef24a6ad33a19174ad788",
+        "sha256": "81b50bc54ac7bd74a2a12f778bfdf023937fb6bf1ff38431e5a94b0a21df1d60"
+      }
+    }
+  },
+  "astra_verification_summary": {
+    "exact_sympy_identities_zero_residual": true,
+    "n_sympy_identities": 6,
+    "bezout_sylvester_L_to_B": {
+      "2": {"B": 5, "sylvester_rank": 91},
+      "3": {"B": 6, "sylvester_rank": 103},
+      "4": {"B": 7, "sylvester_rank": 115}
+    },
+    "witness_json_paths_verified": 6,
+    "depth_json_paths_verified": 10,
+    "depth_json_sharp_verified": 24,
+    "predictions_json_cases_verified": 10
+  },
+  "dataset_summary": {
+    "n_roots_total": 462,
+    "n_pairs_total": 2772,
+    "ambient_dim": 8,
+    "seq_len_steps": 8,
+    "token_dim": 48,
+    "token_wire_bytes_fp16": 96,
+    "seq_wire_bytes_fp16": 768,
+    "chart_deconfounded": true,
+    "splits": {
+      "train_seen": {"n_roots": 180, "n_pairs": 1080},
+      "cal_seen": {"n_roots": 36, "n_pairs": 216},
+      "eval_in_dist": {"n_roots": 63, "n_pairs": 378},
+      "eval_heldout_rank": {"n_roots": 63, "n_pairs": 378},
+      "eval_heldout_family": {"n_roots": 60, "n_pairs": 360},
+      "eval_double_ood": {"n_roots": 60, "n_pairs": 360}
+    },
+    "algebraic_audit": {
+      "max_markov_diff_same_computation_pos": 1.4691065764191896e-14,
+      "max_cf_effect_err_same_computation_pos": 1.2656542480726785e-14,
+      "max_rectangular_intertwiner_frob_defect": 4.06870342689413e-15,
+      "max_charpoly_diff_isospectral_pairs": 1.9390832792360108e-10,
+      "max_trace_diff_isospectral_pairs": 2.0456999222837516e-11,
+      "median_markov_diff_different_computation_neg": 0.7196308945159481
+    }
+  },
+  "exposure_summary": {
+    "n_observers_total": 13,
+    "n_gradient_trained_matched": 10,
+    "latent_bottleneck_k": 16,
+    "latent_wire_bytes_per_seq_fp16": 256,
+    "matched_total_step_tokens": 302400,
+    "matched_total_bytes_fp16": 29030400
+  },
+  "oracle_identifiability_ceiling": {
+    "model": "ORACLE_Exact_Bilinear_21d",
+    "eval_in_dist": {"same_comp_auroc": 0.99625, "hard_quadrant_auroc": 0.98936, "tnr_isospec": 0.9683, "markov_r2": 0.98926},
+    "eval_heldout_rank": {"same_comp_auroc": 0.99152, "hard_quadrant_auroc": 0.9797, "tnr_isospec": 0.9841, "markov_r2": 0.98709},
+    "eval_heldout_family": {"same_comp_auroc": 0.99062, "hard_quadrant_auroc": 0.9775, "tnr_isospec": 0.9833, "markov_r2": 0.98797},
+    "eval_double_ood": {"same_comp_auroc": 0.99485, "hard_quadrant_auroc": 0.98694, "tnr_isospec": 0.9833, "markov_r2": 0.98654}
+  },
+  "gate1_headline_double_ood": {
+    "status": "FAILS_FULL_INVARIANT_RECOVERY_ALL_COMPRESSED_K16",
+    "SAE_Bilinear": {"same_comp_auroc": 0.8411, "hard_quadrant_auroc": 0.6459, "acc_6way": 0.4278, "rank_r2": 0.027, "markov_r2": 0.480},
+    "PCA_Matched": {"same_comp_auroc": 0.8357, "hard_quadrant_auroc": 0.6243, "acc_6way": 0.4722, "rank_r2": -0.418, "markov_r2": 0.406},
+    "SAE_Static": {"same_comp_auroc": 0.7945, "hard_quadrant_auroc": 0.5965, "acc_6way": 0.4000, "rank_r2": -0.283, "markov_r2": 0.314},
+    "Random_Control": {"same_comp_auroc": 0.7502, "hard_quadrant_auroc": 0.5521, "acc_6way": 0.3528, "rank_r2": -0.240, "markov_r2": 0.104},
+    "Beholder_Bilinear_BAE": {"same_comp_auroc": 0.7561, "hard_quadrant_auroc": 0.5577, "acc_6way": 0.3806, "rank_r2": 0.103, "markov_r2": 0.257},
+    "Beholder_Looped_BAE": {"same_comp_auroc": 0.7142, "hard_quadrant_auroc": 0.4866, "acc_6way": 0.3194, "rank_r2": -0.339, "markov_r2": 0.136},
+    "Beholder_PairEquiv_Supervised": {"same_comp_auroc": 0.7360, "hard_quadrant_auroc": 0.5369, "acc_6way": 0.3222, "rank_r2": -2.076, "markov_r2": -0.118}
+  },
+  "gate2_headline_double_ood": {
+    "status": "PASS_FOR_PCA_AND_SAE_STATIC__FAIL_FOR_BEHOLDER_SPARSE_AND_TIER_B",
+    "oracle_retained_splice_max_abs_err": 7.771561172376096e-16,
+    "evalmath_preflight_total": 104,
+    "evalmath_sham_quantile_uncalibrated": 0,
+    "evalmath_pilot_above_floor": 86,
+    "SAE_Static": {"k16_fid": 0.8268, "k16_ret": 0.936, "k4_fid": 0.3632},
+    "PCA_Matched": {"k16_fid": 0.7855, "k16_ret": 0.993, "k4_fid": 0.6792},
+    "Linear_Observer": {"k16_fid": 0.7296, "k16_ret": 0.971, "k4_fid": 0.5204},
+    "Beholder_Looped_BAE": {"k16_fid": 0.5211, "k16_ret": 0.932, "k4_fid": 0.4726},
+    "Beholder_StepShuffled_Sham": {"k16_fid": 0.3425, "k16_ret": 0.913, "k4_fid": 0.5804},
+    "Random_Control_JL_Floor": {"k16_fid": 0.2754, "k16_ret": 0.729, "k4_fid": 0.2016},
+    "SAE_Bilinear": {"k16_fid": 0.6247, "k16_ret": 0.800, "k4_fid": 0.2945},
+    "PCA_Bilinear": {"k16_fid": 0.6423, "k16_ret": 0.812, "k4_fid": 0.4539},
+    "Beholder_Bilinear_BAE": {"k16_fid": 0.2848, "k16_ret": 0.743, "k4_fid": 0.1741},
+    "key_paired_contrasts_double_ood": {
+      "Beholder_Looped_BAE_minus_PCA_Matched_k4": {"mean": -0.206536, "ci95": [-0.27588, -0.13831], "holm_p": 2e-05},
+      "Beholder_Looped_BAE_minus_StepShuffled_Sham_k4": {"mean": -0.107745, "ci95": [-0.181941, -0.02885], "holm_p": 0.039368},
+      "Beholder_Looped_BAE_minus_SAE_Static_k4": {"mean": 0.109452, "ci95": [0.038848, 0.178593], "holm_p": 0.039368},
+      "Beholder_Bilinear_BAE_minus_Beholder_Looped_BAE_k4": {"mean": -0.298515, "ci95": [-0.379024, -0.227786], "holm_p": 0.0}
+    }
+  },
+  "recommendation": "Decouple Beholder into a dual-channel wire (dedicated zero-label bilinear/Markov invariant audit channel + dedicated PCA/SAE coordinate-equivariant causal splice channel) and re-qualify on BD-BEHOLDER-01 before any real-model expansion."
+}
