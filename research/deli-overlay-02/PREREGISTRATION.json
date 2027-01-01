@@ -1,0 +1,68 @@
+{
+  "experiment_id": "DELI-OVERLAY-02",
+  "schema": "deli_overlay_02.preregistration.v1",
+  "objective": "Qualify semantic localization on the trained 100M Q2_ord checkpoint in native BF16 (zero Q4 quantization) and test whether nested recurrence (Q2) specifically differs from flat recurrence (Q1) using the matched 30M Q1_ord / 30M Q2_ord pair on 2-hop KV attention recall and logic dependency with balanced answer-changing and answer-preserving counterfactuals. Require targeted live ablation (and counterfactual patching) to strictly outperform dose-matched shams on held-out roots before calling any heatmap semantic.",
+  "checkpoints_bf16": {
+    "100M_Q2_ord": {
+      "role": "primary_localization_pilot",
+      "schedule_arm": "Q2",
+      "lsa_word": "P4 ((A4)^2 B4 M4)^2 C8",
+      "num_visits": 44,
+      "steps_completed": 916,
+      "cumulative_positions": 60004352,
+      "weights_bytes": 1504827520,
+      "weights_sha256": "26cdcd9f34726353ad2c406374eb43be3f80da7b2df41cc9ed43a7eb9a078b73",
+      "schedule_fingerprint": "2d5b9a5cc3b89a973f445eec510cb29691ed0302c905f06ae2bc3b960d2b3029"
+    },
+    "30M_Q2_ord": {
+      "role": "matched_recurrence_nested",
+      "schedule_arm": "Q2",
+      "lsa_word": "P4 ((A4)^2 B4 M4)^2 C8",
+      "num_visits": 44,
+      "steps_completed": 610,
+      "cumulative_positions": 29988864,
+      "weights_bytes": 1504827520,
+      "weights_sha256": "947c2e5bcf074ef5a0a90b1be88af3a2fb91375696f4535b665c6abd773c3180",
+      "schedule_fingerprint": "2d5b9a5cc3b89a973f445eec510cb29691ed0302c905f06ae2bc3b960d2b3029"
+    },
+    "30M_Q1_ord": {
+      "role": "matched_recurrence_flat",
+      "schedule_arm": "Q1",
+      "lsa_word": "P4 A4^4 B4^2 M4^2 C8",
+      "num_visits": 44,
+      "steps_completed": 610,
+      "cumulative_positions": 29988864,
+      "weights_bytes": 1504827520,
+      "weights_sha256": "00f03ac87a0ed24af7caa79a7163013e87542a2302e49fd6c8e470361fbd7f3d",
+      "schedule_fingerprint": "3df0c8f88f54cd49ed9db99e0ab2e7851e95067082e245faba59152bcedf042b"
+    }
+  },
+  "commit_pins": {
+    "base_model_hf": "Qwen/Qwen3.5-0.8B@2fc06364715b967f1860aea9cf38778875588b17",
+    "datagoblin_gimme_02": "MoralityLabAI/DataGoblin@af53fb3ff549e753a115a687f8c36dee51268d66",
+    "deli_overlay_01_pr483": "MoralityLabAI/BPD@f3fb60c732d026f2c48dc4438ff23164279de7da",
+    "anti_goodhart_audit_481": "MoralityLabAI/BPD@3f5fc8121777d226f3256b74a35e6be97bbcc1c4",
+    "evalmath_preflight_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150"
+  },
+  "cohort": {
+    "n_roots_total": 64,
+    "n_kv_recall_roots": 32,
+    "n_logic_dependency_roots": 32,
+    "plays_per_root": 4,
+    "n_plays_total": 256,
+    "kv_recall_seed_range": [730001, 730032],
+    "logic_dependency_seed_range": [740001, 740032],
+    "balanced_counterfactual_design": "2 answer-changing edges + 2 matched 1-edit answer-preserving edges per root",
+    "cv_protocol": "4-fold root-grouped cross-validation (48 train / 16 held-out roots per fold; fold 3 reserved for live causal validation)",
+    "sealed_reads_allowed": 0
+  },
+  "causal_semantic_gate": {
+    "precision": "native_bf16_zero_q4",
+    "require_task_competence_before_localization": true,
+    "require_live_ablation_beats_ortho_sham_ci_gt_0": true,
+    "require_live_ablation_beats_block_sham_ci_gt_0": true,
+    "require_holm_bonferroni_and_evalmath_reporting": true,
+    "anti_goodhart_481_equal_rank_and_readout_blind_codecs": true,
+    "bootstrap_unit": "independent_root"
+  }
+}
