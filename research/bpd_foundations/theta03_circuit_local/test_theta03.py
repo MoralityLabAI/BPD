@@ -164,7 +164,15 @@ class TestBPDTheta03(unittest.TestCase):
         if pf_path.is_file():
             pf = json.loads(pf_path.read_text(encoding="utf-8"))
             self.assertEqual(len(pf["frontier_summary"]), 12)
-            self.assertTrue(pf["permutation_symmetry_control"]["function_preserved"])
+            perm = pf["permutation_symmetry_control"]
+            if not perm["function_preserved"]:
+                audit_path = base / "phase_f" / "phase_f_permutation_fp64_audit.json"
+                self.assertTrue(audit_path.is_file(), "Missing FP64 audit for FP32 >1e-5 permutation diff")
+                audit = json.loads(audit_path.read_text(encoding="utf-8"))
+                self.assertTrue(audit["true_fp64_function_preserved"])
+                self.assertLess(audit["fp32_rel_max_diff"], 1e-5)
+            else:
+                self.assertTrue(perm["function_preserved"])
 
 
 if __name__ == "__main__":

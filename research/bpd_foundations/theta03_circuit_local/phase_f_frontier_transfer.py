@@ -74,7 +74,7 @@ def apply_function_preserving_permutation(
     """
     rng = np.random.default_rng(seed)
     d = model.d_model
-    nh = model.n_heads
+    nh = model.core.n_heads
     hd = d // nh
     sd = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
     mlp_h = int(sd["core.mlp_up.weight"].shape[0])
@@ -91,9 +91,10 @@ def apply_function_preserving_permutation(
     p_qkv_rows = torch.cat([p_attn_d, p_attn_d + d, p_attn_d + 2 * d], dim=0)
 
     new_sd = dict(sd)
-    # Prelude: tok_emb (V, d), pos_emb (1, L, d)
-    new_sd["tok_emb.weight"] = sd["tok_emb.weight"][:, p_res]
-    new_sd["pos_emb"] = sd["pos_emb"][:, :, p_res]
+    # Prelude: prelude_embed (V, d), prelude_pos (1, L, d), prelude_norm (d,)
+    new_sd["prelude_embed.weight"] = sd["prelude_embed.weight"][:, p_res]
+    new_sd["prelude_pos"] = sd["prelude_pos"][:, :, p_res]
+    new_sd["prelude_norm.weight"] = sd["prelude_norm.weight"][p_res]
     # Core norms: (d,)
     new_sd["core.norm1.weight"] = sd["core.norm1.weight"][p_res]
     new_sd["core.norm2.weight"] = sd["core.norm2.weight"][p_res]
@@ -113,8 +114,8 @@ def apply_function_preserving_permutation(
         new_sd["coda_head.bias"] = sd["coda_head.bias"].clone()
 
     perm_model = RecurrentCircuitNet(
-        vocab_size=sd["tok_emb.weight"].shape[0],
-        seq_len=sd["pos_emb"].shape[1],
+        vocab_size=sd["prelude_embed.weight"].shape[0],
+        seq_len=sd["prelude_pos"].shape[1],
         out_classes=sd["coda_head.weight"].shape[0],
         d_model=d,
         n_heads=nh,

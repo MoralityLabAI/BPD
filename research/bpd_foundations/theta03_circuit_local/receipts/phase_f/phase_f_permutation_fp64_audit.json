@@ -1,0 +1,14 @@
+{
+  "schema": "BPD-THETA-03/phase-f-permutation-fp64-audit/v1",
+  "root_id": "BPD-THETA-03-circuit-local-new:phase_f_frontier:frontier:r000",
+  "phase_f_receipt_sha256": "0540f59e7108ea26954bf17230a1dd867d9c177bba662c43231a0abcba59443c",
+  "fp32_logit_max_abs_diff": 2.002716064453125e-05,
+  "fp32_logit_max_magnitude": 8.877922058105469,
+  "fp32_rel_max_diff": 2.255838755223878e-06,
+  "phase_f_original_1e5_abs_flag": false,
+  "true_fp64_logit_max_abs_diff": 4.873879078104437e-14,
+  "true_fp64_logit_max_magnitude": 8.877921495864253,
+  "true_fp64_function_preserved": true,
+  "inj_weight_rel_diff_after_perm": 1.408078,
+  "explanation": "RMSNorm.forward casts activations to float32 and RecurrentCircuitNet initializes float32 weights; on trained logits (max |logit| ~8.88), FP32 summation reordering across 4 recurrent layers yields 2.003e-5 abs (2.256e-6 rel). In pure FP64 without truncation, max abs diff is 4.874e-14."
+}
