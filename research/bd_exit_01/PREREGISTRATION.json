@@ -1,0 +1,448 @@
+{
+  "cohort_manifest": {
+    "disjoint_entity_pools_per_split": true,
+    "false_convergence_families": [
+      "F2_kv_late_overwrite",
+      "F4_lineage_revocation_override",
+      "F5_kv_double_flip"
+    ],
+    "families": [
+      "F1_kv_direct_recall",
+      "F2_kv_late_overwrite",
+      "F3_lineage_chain_2hop",
+      "F4_lineage_revocation_override",
+      "F5_kv_double_flip"
+    ],
+    "firewall": {
+      "n_verified_stagecraft_seeds": 320,
+      "sealed_reads": 0,
+      "stagecraft_seed_max": 2027800320,
+      "stagecraft_seed_min": 2027800001
+    },
+    "schema": "bd-exit-01-cohort-manifest-v2",
+    "seed_band": [
+      2027800001,
+      2027800320
+    ],
+    "splits": {
+      "cal": {
+        "n_plays": 120,
+        "n_roots": 60,
+        "roots_per_family": {
+          "F1_kv_direct_recall": 12,
+          "F2_kv_late_overwrite": 12,
+          "F3_lineage_chain_2hop": 12,
+          "F4_lineage_revocation_override": 12,
+          "F5_kv_double_flip": 12
+        },
+        "sha256": "76a859832c52164a3a2c50e1fa631261e78e9ddb2261339c4022c6881b154d9d"
+      },
+      "confirm": {
+        "n_plays": 240,
+        "n_roots": 120,
+        "roots_per_family": {
+          "F1_kv_direct_recall": 24,
+          "F2_kv_late_overwrite": 24,
+          "F3_lineage_chain_2hop": 24,
+          "F4_lineage_revocation_override": 24,
+          "F5_kv_double_flip": 24
+        },
+        "sha256": "782c9914f9e7179ce9c5b415c9784174251bf57975be0a9f8eef76c836780ad5"
+      },
+      "dev": {
+        "n_plays": 80,
+        "n_roots": 40,
+        "roots_per_family": {
+          "F1_kv_direct_recall": 8,
+          "F2_kv_late_overwrite": 8,
+          "F3_lineage_chain_2hop": 8,
+          "F4_lineage_revocation_override": 8,
+          "F5_kv_double_flip": 8
+        },
+        "sha256": "15512a921f66e14b9331abd8fe870cdb2b3d856b72a532eede437c0087783e15"
+      },
+      "train": {
+        "n_plays": 200,
+        "n_roots": 100,
+        "roots_per_family": {
+          "F1_kv_direct_recall": 20,
+          "F2_kv_late_overwrite": 20,
+          "F3_lineage_chain_2hop": 20,
+          "F4_lineage_revocation_override": 20,
+          "F5_kv_double_flip": 20
+        },
+        "sha256": "5b4e035e4949138c09f0c313906120f2df0b883cd03f1e9782ae80c427bbe23f"
+      }
+    }
+  },
+  "compute_billing_protocol": {
+    "full_depth_visits": 44,
+    "jvp_full_3dir_overhead_per_evaluated_exit": "24.0 / seq_len (6 centered FD single-token 4-layer stage evals: tangent + ortho + readout)",
+    "jvp_tangent_only_overhead_per_evaluated_exit": "8.0 / seq_len (2 centered FD single-token 4-layer stage evals)",
+    "net_saved_visits_formula": "gross_saved_visits(exit_step) - sum_{evaluated_exits <= exit_step} overhead_visits(play_seq_len)",
+    "note": "Every equal-compute comparison matches NET effective visits (including exact JVP probe overhead!).",
+    "tuned_lens_linear_probe_overhead_per_evaluated_exit": 0.0,
+    "unit": "sequence_equivalent_visits"
+  },
+  "confirm_split_touched_before_lock": false,
+  "equal_compute_operating_grid": {
+    "Q1_target_net_saved_visits": [
+      4.0,
+      8.0,
+      12.0,
+      16.0
+    ],
+    "Q2_target_net_saved_visits": [
+      4.0,
+      8.0,
+      12.0,
+      16.0
+    ],
+    "conformal_risk_alphas": [
+      0.02,
+      0.05,
+      0.1
+    ],
+    "primary_equal_compute_budget_saved_visits": 8.0
+  },
+  "experiment_id": "BD-EXIT-01",
+  "false_convergence_audit_definition": {
+    "false_convergence_event": "A play whose full-depth (44v) prediction matches ground truth (`pred_full == y_true`) while the policy's chosen early exit (`depth < 44v`) predicts the WRONG answer (`pred_exit != y_true`).",
+    "stationary_false_convergence_trap_subset": "Plays in false-convergence families (`F2_kv_late_overwrite`, `F4_lineage_revocation_override`, `F5_kv_double_flip`) where an early exit exhibits below-median state displacement `disp_rel` (appears geometrically stationary!) while still predicting the wrong answer relative to full depth."
+  },
+  "locked_at_utc": "2027-01-01T12:43:06.164703+00:00",
+  "models": {
+    "30m_q1_ord": {
+      "base_weight_updates_allowed": 0,
+      "lsa_typed_decision_ladder": [
+        {
+          "decision_visit": 7,
+          "gross_saved_visits": 20,
+          "name": "D0_24v",
+          "stage": "A4_1",
+          "step": 0,
+          "tail_stages": [
+            "B4",
+            "M4",
+            "C8"
+          ],
+          "total_visits": 24
+        },
+        {
+          "decision_visit": 11,
+          "gross_saved_visits": 16,
+          "name": "D1_28v",
+          "stage": "A4_2",
+          "step": 1,
+          "tail_stages": [
+            "B4",
+            "M4",
+            "C8"
+          ],
+          "total_visits": 28
+        },
+        {
+          "decision_visit": 15,
+          "gross_saved_visits": 12,
+          "name": "D2_32v",
+          "stage": "A4_3",
+          "step": 2,
+          "tail_stages": [
+            "B4",
+            "M4",
+            "C8"
+          ],
+          "total_visits": 32
+        },
+        {
+          "decision_visit": 23,
+          "gross_saved_visits": 8,
+          "name": "D3_36v",
+          "stage": "B4_1",
+          "step": 3,
+          "tail_stages": [
+            "M4",
+            "C8"
+          ],
+          "total_visits": 36
+        },
+        {
+          "decision_visit": 31,
+          "gross_saved_visits": 4,
+          "name": "D4_40v",
+          "stage": "M4_1",
+          "step": 4,
+          "tail_stages": [
+            "C8"
+          ],
+          "total_visits": 40
+        },
+        {
+          "decision_visit": 35,
+          "gross_saved_visits": 0,
+          "name": "D5_44v",
+          "stage": "M4_2",
+          "step": 5,
+          "tail_stages": [
+            "C8"
+          ],
+          "total_visits": 44
+        }
+      ],
+      "physical_order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        4,
+        5,
+        6,
+        7,
+        4,
+        5,
+        6,
+        7,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "schedule_name": "P4 A4^4 B4^2 M4^2 C8",
+      "total_visits": 44,
+      "weights_sha256": "00f03ac87a0ed24af7caa79a7163013e87542a2302e49fd6c8e470361fbd7f3d"
+    },
+    "30m_q2_ord": {
+      "base_weight_updates_allowed": 0,
+      "lsa_typed_decision_ladder": [
+        {
+          "decision_visit": 7,
+          "gross_saved_visits": 20,
+          "name": "D0_24v",
+          "stage": "A4_1_c1",
+          "step": 0,
+          "tail_stages": [
+            "B4",
+            "M4",
+            "C8"
+          ],
+          "total_visits": 24
+        },
+        {
+          "decision_visit": 19,
+          "gross_saved_visits": 16,
+          "name": "D1_28v",
+          "stage": "M4_1_c1",
+          "step": 1,
+          "tail_stages": [
+            "C8"
+          ],
+          "total_visits": 28
+        },
+        {
+          "decision_visit": 23,
+          "gross_saved_visits": 4,
+          "name": "D2_40v",
+          "stage": "A4_1_c2",
+          "step": 2,
+          "tail_stages": [
+            "B4",
+            "M4",
+            "C8"
+          ],
+          "total_visits": 40
+        },
+        {
+          "decision_visit": 35,
+          "gross_saved_visits": 0,
+          "name": "D3_44v",
+          "stage": "M4_2_c2",
+          "step": 3,
+          "tail_stages": [
+            "C8"
+          ],
+          "total_visits": 44
+        }
+      ],
+      "physical_order": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        4,
+        5,
+        6,
+        7,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "schedule_name": "P4 ((A4)^2 B4 M4)^2 C8",
+      "total_visits": 44,
+      "weights_sha256": "947c2e5bcf074ef5a0a90b1be88af3a2fb91375696f4535b665c6abd773c3180"
+    }
+  },
+  "non_triviality_gates": {
+    "disqualification_rule": "Any operating point failing ANY non-triviality gate (all-continue saving < 2.0 net visits, all-exit > 95% early exit, or zero variance std < 1.0 visits) is explicitly marked DISQUALIFIED and CANNOT claim a win.",
+    "max_early_exit_rate": 0.95,
+    "min_early_exit_rate": 0.05,
+    "min_exit_visit_std": 1.0,
+    "min_mean_net_saved_visits": 2.0,
+    "prohibit_trivial_all_exit_or_all_continue": true
+  },
+  "phase0_architectural_finding": {
+    "incompetent_family_replaced_before_lock": "Original F5_lineage_3hop_branch scored 50.0% (0% both-polarities) on Q1 in Phase 0 and was replaced BEFORE lock with competence-verified F5_kv_double_flip (75.0% full-depth on Q1 and Q2).",
+    "naive_stage_skipping_collapse": "Exiting directly from A4 or B4 into C8 skips the LSA-typed B4/M4 pipeline and collapses accuracy to 50.0% chance on both Q1 and Q2 (phase0_competence_probe.json). Preserving the P4 -> A4^r_A -> B4^r_B -> M4^r_M -> C8 type contract restores smooth, online-causal depth progression (Q1: 63.3% at 24v -> 93.3% at 44v; Q2: 68.3% at 24v -> 88.3% at 44v)."
+  },
+  "pinned_references": {
+    "astra_commit": "b2bc6bfff489c2cb32d8029b6f3cef705a17e407",
+    "astra_core_mandate": "Long resolution trajectories can retain fixed flux (e.g., KDV-HOLONOMY-07 d=4 (4,1) flux-retaining fixed field), so stationary geometry (||Delta h_v|| ~ 0) MUST NEVER be equated with correctness.",
+    "astra_files": [
+      "resolution/PROOF.md",
+      "fixed/README.md",
+      "fixed/GAP.md"
+    ],
+    "astra_theory_repo": "https://github.com/MoralityLabAI/RSITopology/tree/b2bc6bfff489c2cb32d8029b6f3cef705a17e407/research/kdv-holonomy-01",
+    "checkpoint_mirror_commit": "051b3bacec69efaff875b9889216bba679101d5b",
+    "checkpoint_mirror_url": "https://huggingface.co/AlephFunk/qwen-gimme-02-30m-checkpoints/tree/051b3bacec69efaff875b9889216bba679101d5b",
+    "deli_overlay_commit": "f3fb60c732d026f2c48dc4438ff23164279de7da",
+    "deli_overlay_pr": "https://github.com/MoralityLabAI/BPD/pull/483",
+    "phase0_receipt_sha256": "51874d9fc9429c29b91f7076b4057b32248f3683fe1b0a83c86d714673e7df53",
+    "phase0b_receipt_sha256": "e0cc4f0afff1a36fe4817b58159e42fbdc64f9c902ed598c855c4071aea113b2"
+  },
+  "policies_and_baselines": [
+    {
+      "description": "Compute-matched convex interpolation between adjacent fixed depths on the LSA ladder",
+      "id": "fixed_depth_interp",
+      "jvp_dirs": 0,
+      "kind": "baseline"
+    },
+    {
+      "description": "Deterministic compute-matched random exit distribution (mean over 200 seeded draws)",
+      "id": "random_exit",
+      "jvp_dirs": 0,
+      "kind": "baseline"
+    },
+    {
+      "description": "Stationary state-displacement criterion ONLY (-disp_rel, i.e., exit when ||Delta h||/||h|| <= tau) \u2014 tests Astra 04-07 stationary-geometry fallacy!",
+      "id": "ordinary_convergence",
+      "jvp_dirs": 0,
+      "kind": "baseline"
+    },
+    {
+      "description": "Raw zero-cost pre-Coda lm_head |margin_lens| threshold ONLY",
+      "id": "margin_only_raw",
+      "jvp_dirs": 0,
+      "kind": "baseline"
+    },
+    {
+      "description": "Adversarial strong train-only linear tuned-lens |margin_probe| threshold ONLY (0 extra layer visits)",
+      "id": "margin_only_tuned",
+      "jvp_dirs": 0,
+      "kind": "baseline"
+    },
+    {
+      "description": "Trajectory energy features ONLY (train-only L2 logistic risk model)",
+      "id": "energy_only",
+      "jvp_dirs": 0,
+      "kind": "ablation"
+    },
+    {
+      "description": "Matched local JVP transport residual & transverse flux features ONLY (billed at 24/S per evaluated exit)",
+      "id": "jvp_flux_only",
+      "jvp_dirs": 3,
+      "kind": "ablation"
+    },
+    {
+      "description": "Calibrated exit policy with tuned-lens margin + displacement + energy (NO JVP signals; 0 JVP overhead)",
+      "id": "bd_exit_no_jvp",
+      "jvp_dirs": 0,
+      "kind": "ablation"
+    },
+    {
+      "description": "Calibrated exit policy with tuned-lens margin + displacement + energy + matched local JVP tangent transport residual (billed at 8/S per evaluated exit)",
+      "id": "bd_exit_jvp_tangent",
+      "jvp_dirs": 1,
+      "kind": "candidate"
+    },
+    {
+      "description": "Full BD-EXIT-01 calibrated adaptive loop-depth policy (tuned-lens margin + displacement + trajectory energy + matched local JVP transport residual + Astra 04-07 transverse/readout flux; billed at 24/S per evaluated exit)",
+      "id": "bd_exit_calibrated",
+      "jvp_dirs": 3,
+      "kind": "primary"
+    }
+  ],
+  "schema": "bd-exit-01-preregistration-v1",
+  "strict_train_cal_confirm_separation": {
+    "hyperparameter_sanity_split": "dev ONLY (40 roots / 80 plays; zero confirm peeks)",
+    "policy_parameter_fitting_split": "train ONLY (100 roots / 200 plays; including linear tuned-lens probe, logistic/ridge risk scorers, and normalization stats)",
+    "sealed_evaluation_split": "confirm ONLY (120 roots / 240 plays; disjoint entity vocabularies; evaluated ONCE after frozen policy SHA lock)",
+    "threshold_and_conformal_calibration_split": "cal ONLY (60 roots / 120 plays; equal-compute thresholds and split-conformal risk bounds)"
+  },
+  "title": "Calibrated Adaptive Loop Depth with Matched Local JVP Transport & False-Convergence Auditing",
+  "verdict_criteria": {
+    "CONDITIONAL": "Passes non-triviality gates and beats `fixed_depth_interp`, `random_exit`, and `ordinary_convergence` with >= 95% task preservation on at least one arm, OR succeeds on one schedule architecture (e.g. Q1 vs Q2) but not both, OR JVP marginal lift over `bd_exit_no_jvp` / `margin_only_tuned` is modest / CI spans 0.",
+    "CONFIRMED": "On disjoint `confirm` (120 roots / 240 plays), at the primary equal-compute budget (8.0 net saved visits) OR calibrated risk-controlled operating point (`alpha = 0.05`), at least one arm (`30m_q1_ord` or `30m_q2_ord`) passes ALL non-triviality gates AND `bd_exit_calibrated` (or `bd_exit_jvp_tangent`) achieves: (1) >= 95% exact task preservation vs full depth AND worst-family accuracy regression >= -5.0 pp, (2) strictly higher exact preservation (paired root bootstrap 95% CI > 0) than `fixed_depth_interp`, `random_exit`, AND `ordinary_convergence` at matched net compute, AND (3) strictly lower false-convergence error rate than `ordinary_convergence` AND `margin_only_raw` AND positive JVP value-add over `bd_exit_no_jvp` (or clearly superior worst-family/false-convergence control).",
+    "REFUTED": "Fails to outperform equal-compute `fixed_depth_interp`, `ordinary_convergence`, or `margin_only_tuned` while passing non-triviality gates, OR suffers unacceptable worst-family regression (< -10 pp) or high false-convergence failure rates across both Q1 and Q2."
+  }
+}
