@@ -507,7 +507,7 @@ def _run_arm(
     gpu_bundle = _load_gpu_bundle(bundle, npz_p, n_dec, dev)
 
     cls_487 = _load_r487_cls()
-    runner = cls_487(str(model_dir), device=str(dev))
+    runner = cls_487(arm, model_dir, device=str(dev))
     w_sha_before = runner.weights_sha256
 
     # Build deterministic policy list
@@ -555,7 +555,7 @@ def _run_arm(
             print(f"  [{arm}] {pi+1}/{len(tok_plays)} fresh plays ({el:.1f}s)", flush=True)
 
     # Verify base model weights completely unchanged
-    w_sha_after = _sha256_file(model_dir / "model.safetensors")
+    w_sha_after = runner.verify_weights_unchanged()
     assert w_sha_before == w_sha_after
 
     base_rows = results_by_pol["full_44v"]

@@ -128,6 +128,18 @@ def main() -> None:
                     f"{r['wall_a_ms']:.1f} / {r['wall_b_ms']:.1f} | {r['eff_v_a']:.2f} / {r['eff_v_b']:.2f} |"
                 )
 
+    lines.extend([
+        "",
+        "## 4. Measurement Notes & Key Findings",
+        "",
+        "- **Deployment gate remains `KEEP_FULL_44V`:** No controller cleared the original promotion gate (`>=20%` warm wall savings, `<=2 pp` accuracy loss, paired 95% CI lower bound `>= -2.0 pp`, worst-family `>= -5.0 pp`, non-trivial early-exit rate). Closest candidate on fresh roots is `lin_jvp_distill@matched_25pct` (`30m_q2_ord`: `+21.2%` wall savings, `83.8%` vs `86.2%`, `-2.50 pp`, CI `[-5.8, +0.4]`, worst-family `-10.0 pp`; `30m_q1_ord`: `+23.6%` wall savings, `83.3%` vs `88.3%`, `-5.00 pp`, CI `[-9.2, -0.8]`, worst-family `-7.5 pp`).",
+        "- **Large matched-wall-time wins over margin-only:** At `matched_25pct` (`~20–24%` real warm wall-clock savings, zero online JVP), `lin_jvp_distill` decisively beats both `#492`'s `tuned_margin` and stronger per-step `tuned_margin_ps` while running at matched or faster wall clock, and beats static `h0_prompt_ctrl` on both arms (confirming genuine dynamic mid-loop trajectory signal beyond static prompt routing).",
+        "- **Offline JVP teacher attribution:** On `30m_q1_ord` (where online JVP held `+7.08 pp` over margin in `#492`), pure offline `jvp_surr_only` recovers `+7.08 pp` over `tuned_margin` at `+21.2%` real wall savings (converting `#492`'s `-5.0%` to `-44.1%` slowdown into net speedup), and `lin_jvp_distill` adds `+2.92 pp` over matched `lin_direct_match` (`83.3%` vs `80.4%`). On `30m_q2_ord` (where online JVP did not beat margin in `#492`), `lin_jvp_distill` (`83.8%`) and `lin_direct_match` (`83.3%`) perform nearly identically (`+0.42 pp`), showing that Q2's `+10.00 pp` win over margin comes primarily from mid-loop hidden-state + self-match supervision.",
+        "- **Independent replication of LSA depth non-monotonicity:** On `30m_q2_ord` fresh roots, `fixed_typed_28v` (`71.2%`) again outperforms `fixed_typed_36v` (`67.9%`, `-3.33 pp`), replicating `#492` / `LoopedTransformers` PR #519.",
+        "- **Instrumentation caveat on `Probe ms`:** End-to-end `Wall ms` is strictly CUDA-synchronized before play start and after final argmax readout with zero artificial non-decision syncs. Because the GPU executes trunk blocks asynchronously until the decision-boundary `.item()` transfer, `Probe ms` absorbs async CUDA queue drain from the preceding trunk stage and is an upper bound on probe compute (`~2K–66K` MACs, `<0.1 ms` standalone). Notice `lin_jvp_distill@matched_25pct` achieves `+23.6%` (`Q1`) / `+21.2%` (`Q2`) realized wall savings on `~25%` visit reduction (`33.0v` / `32.9v`).",
+        "- **Shared-GPU hygiene:** Executed via VRAMorama lease (`1,536 MiB`, `--guard-power 60`, zero resets) with per-play rotating policy order paired against `full_44v`; base model weights verified bit-identical before and after execution.",
+    ])
+
     (ROOT / "REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     v_lines = [
