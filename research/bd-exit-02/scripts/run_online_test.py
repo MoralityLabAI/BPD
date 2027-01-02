@@ -784,7 +784,7 @@ def run_cell(
         "runner": runner_tag,
         "schedule_type": st,
         "frozen_bundle_sha256": frozen["bundle_sha256"],
-        "weights_sha256": runner.weights_sha256,
+        "weights_sha256": getattr(runner, "weights_sha256", None) or runner.weights_sha256_before,
         "n_test_plays": len(test_plays),
         "r488_jvp_roots_per_fam": r488_jvp_roots if runner_tag == "r488" else -1,
         "elapsed_s": round(time.perf_counter() - t_cell0, 2),
@@ -821,6 +821,7 @@ def main() -> None:
     ap.add_argument("--frozen-dir", type=Path, default=ROOT / "frozen_policies")
     ap.add_argument("--out-dir", type=Path, default=ROOT / "receipts")
     ap.add_argument("--device", type=str, default="cuda")
+    ap.add_argument("--skip-existing", action="store_true", help="Skip cells whose online_test_*.json already exists")
     args = ap.parse_args()
 
     arms = [x.strip() for x in args.arms.split(",") if x.strip()]
@@ -851,14 +852,21 @@ def main() -> None:
     for arm in arms:
         mdir = model_dirs[arm]
         for rtag in runners:
+            pending_sts = [
+                st for st in schedules
+                if not (args.skip_existing and (args.out_dir / f"online_test_{arm}_{rtag}_{st}.json").exists())
+            ]
+            if not pending_sts:
+                print(f"[OnlineTest] Skipping {arm}/{rtag} (all receipts exist)", flush=True)
+                continue
             if rtag == "r487":
                 runner = R487(arm, mdir, device=args.device)
                 sha_before = runner.weights_sha256
             else:
                 runner = R488(arm, mdir, device=args.device, weight_dtype="bf16")
-                sha_before = runner.weights_sha256
+                sha_before = runner.weights_sha256_before
             try:
-                for st in schedules:
+                for st in pending_sts:
                     run_cell(
                         runner, rtag, arm, st, frozens[(arm, st)], tok, test_plays,
                         args.r488_jvp_roots, ops, runner.device, args.out_dir,

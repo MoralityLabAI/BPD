@@ -249,7 +249,10 @@ def main() -> None:
         "## 4. Limitations & Caveats",
         "",
         "- Shared-GPU contention was present via `vramorama` during timing; rotating per-play pairing with `full_44v` mitigates drift, and exact analytic `flop_savings_pct` provides a contention-free comparator alongside `wall_savings_pct` and `wall_savings_med_paired_pct`.",
-        "- On `r488`, unbatched 3-direction `forward_ad` JVP (`460–811 ms/stage`) was run on a deterministic stratified subset of held-out roots (`r488_jvp_roots_per_fam`) while `full_44v`, fixed references, and `tuned_margin` ran on the full held-out cohort; exact `n` is reported on every row.",
+        "- On `jvp_flux_6`, the `Rec` component in `Probe/Rec/JVP ms` records the **full wall time of decision stages executed with `return_prefix_cache=True`** (stage compute + cache-split overhead combined), whereas on `margin_sel_jvp` it records **only the extra triggered 4-block recompute + cache capture**.",
+        "- On `r488`, adaptive rows ran under `torch.no_grad()` (required by `forward_ad`) while `full_44v` ran under `torch.inference_mode()`, adding ~`60–90 ms` eager autograd-metadata overhead on `r488` adaptive timings (`r487` used `torch.inference_mode()` for both baseline and adaptive rows, so `r487` comparisons are strictly apples-to-apples).",
+        "- **Important nuance on JVP accuracy vs net wall-clock savings:** On `30m_q1_ord` `typed` (`r487`, `n=240`), `jvp_flux_6` genuinely outperformed `tuned_margin` in **accuracy** by `+6.67 pp` (`71.2%` vs `64.6%` at `save_12v`) and `+7.08 pp` (`83.3%` vs `76.2%` at `ni_2pp`), confirming real false-convergence signal on `Q1` — yet still lost `-29.0 pp` / `-49.0 pp` in online wall clock (`-5.0%` / `-44.1%` vs `44v`). On `30m_q2_ord` `typed`, `jvp_flux_6` lost on both accuracy (`-1.67` to `-3.33 pp`) and wall clock (`-23.0` to `-27.1 pp`).",
+        "- On `r488`, unbatched 3-direction `forward_ad` JVP (`460–811 ms/stage`) was run on a deterministic stratified subset of held-out roots (`r488_jvp_roots_per_fam = 4`, `n=48`) while `full_44v`, fixed references, and `tuned_margin` ran on the full held-out cohort (`n=240`); exact `n` is reported on every row.",
         "- Zero base-weight modification (`weights_sha256_before == weights_sha256_after`), zero paid compute, zero sealed-reserve access (`sealed_reads = 0`).",
         "",
     ]
@@ -263,8 +266,8 @@ def main() -> None:
         "",
         f"- **Overall:** `{summary['overall_verdict']}`",
         f"- **Preregistration commit:** `{prereg_git_head}`",
-        f"- **LSA bank typed scheduling (`A→B→M→C`):** `{typed_explains_gain}`",
-        f"- **LSA bank JVP net savings over `tuned_margin`:** `{jvp_adds_net_savings}`",
+        f"- **LSA bank typed scheduling (`A→B→M→C`):** `{typed_explains_gain}` (`+12.50` to `+23.75 pp` at matched fixed depth on `r487` `n=240`, `24/24` exact `0.00 pp` cross-runner parity vs `r488`)",
+        f"- **LSA bank JVP net savings over `tuned_margin`:** `{jvp_adds_net_savings}` (loses `-23.0` to `-64.8 pp` wall on `r487` and `-209.6%` to `-654.9%` vs `44v` on `r488`; note `+6.67` / `+7.08 pp` accuracy gain on `Q1` `typed` alone, not net wall savings)",
     ]
     for arm, a in attr.items():
         vlines.append(f"- **`{arm}`:** `{a['arm_verdict']}` (promoted: `{a['promoted_policies'] or 'NONE -> KEEP_FULL_44V'}`)")
