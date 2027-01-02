@@ -1,0 +1,87 @@
+{
+  "experiment_id": "CATERPILLAR-CACHE-02",
+  "schema": "caterpillar_cache_02.preregistration.v1",
+  "locked_utc": "2027-01-02T04:47:00Z",
+  "parent_experiment": {
+    "id": "CATERPILLAR-CACHE-01",
+    "pr": "https://github.com/MoralityLabAI/BPD/pull/491",
+    "commit_sha": "2bf1f2d138a9fdc25a58a81accc1a72af6f502b4",
+    "bankable_finding_carried_forward": "Calibrated static boundary-state residual reuse (not latent temporal transition modeling) drives the +10.8 to +43.3 pp lift over residual-norm and fixed-skip baselines and 1.359x CUDA speedup on Qwen Q2."
+  },
+  "clean_room_and_accounting_boundary": {
+    "clean_room_guarantee": "100% clean-room PyTorch/BF16 implementation atop our own BPD/CATERPILLAR-CACHE-01 harness. Zero FoldRT code, kernels, or repositories read, cloned, or copied.",
+    "strict_accounting_separation": [
+      "strict_fixed_work (FULL_EXACT: 44/44 visits on Qwen Q2; 24/24 visits on Aleph-A-1B = 1.000x reference)",
+      "approximate_recurrent_reuse (per-layer Caterpillar cached residual updates h += alpha * cached_delta[phys] gated by a fused GPU-native cheap static boundary-state gate)",
+      "reduced_work_skipping (zero-update layer skipping Delta = 0)"
+    ],
+    "separate_bpd_bae_comparison": "BPD-20d vs temporal BAE vs CTRL_SHUFFLED_BAE comparison is strictly separated into its own dedicated audit arm and receipt (`receipts/bpd_vs_bae_separate_audit.json`), never conflated with the fused static-gate systems acceleration claims."
+  },
+  "checkpoints": {
+    "qwen_100m_q2_ord": {
+      "role": "primary_trained_qwen_q2",
+      "schedule": "Q2: P4 ((A4)^2 B4 M4)^2 C8 (44 visits, 24 phys layers, BF16)",
+      "weights_sha256": "26cdcd9f34726353ad2c406374eb43be3f80da7b2df41cc9ed43a7eb9a078b73",
+      "base_weight_updates": 0
+    },
+    "qwen_30m_q2_ord": {
+      "role": "secondary_training_scale_replication",
+      "schedule": "Q2: P4 ((A4)^2 B4 M4)^2 C8 (44 visits, 24 phys layers, BF16)",
+      "weights_sha256": "947c2e5bcf074ef5a0a90b1be88af3a2fb91375696f4535b665c6abd773c3180",
+      "base_weight_updates": 0
+    },
+    "aleph_s1_500m_scale06": {
+      "role": "cross_architecture_full_attention_competent_multitoken",
+      "schedule": "ALEPH_SCHEDULE_R2: P1 + Core10_pass1 + Core10_pass2 + A3 (24 visits, 14 phys blocks, BF16, 24-slot KV cache)",
+      "parent_sha256": "cca5dc2d35a6c2d7eede0fa99f57dd5d00978594de85c433b4dc07c78337b271",
+      "adapter_sha256": "088b5f233249596ca9b2164e73bd4942fcff4c33e6f0311104b52498b3354022",
+      "base_weight_updates": 0
+    }
+  },
+  "pins": {
+    "evalmath_preflight_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150",
+    "caterpillar_cache_01_pr491": "2bf1f2d138a9fdc25a58a81accc1a72af6f502b4"
+  },
+  "fresh_disjoint_cohorts": {
+    "cf5_fresh_02": {
+      "seed_band": [2028010001, 2028010320],
+      "splits": {"train": 100, "cal": 60, "dev": 40, "confirm_sealed": 120},
+      "disjoint_from_pr491": true,
+      "disjoint_entity_pools": true
+    },
+    "mt_kvjson_02": {
+      "seed_band": [2028050001, 2028050200],
+      "splits": {"mt_train": 60, "mt_cal": 40, "mt_dev": 20, "mt_confirm_sealed": 80},
+      "task": "Actual KV+GDN-cached multi-token greedy JSON decoding (~20-26 tokens/play) across 1-hop direct and 2-hop override/decoy families",
+      "disjoint_from_pr491": true
+    },
+    "aleph_competent_02": {
+      "distillbench_fresh_02": {
+        "seed": 2028090001,
+        "fresh_domains": ["fjord_lock", "glacier_probe", "kelp_buoy", "alpine_truss", "canyon_weir", "tidal_sluice", "quarry_crane", "atoll_radar"],
+        "splits": {"db_fit": 48, "db_cal": 32, "db_confirm_sealed": 80},
+        "sealed_distillbench_confirmation_touched": false
+      },
+      "mrmb_lmcb_nonsealed_dev": {
+        "sources": ["mrmb/data/dev.jsonl (96)", "lmcb/data/dev_roots.jsonl (48)"],
+        "splits": {"ms_fit": 48, "ms_cal": 32, "ms_eval": 64}
+      }
+    },
+    "sealed_reads_before_freeze": 0
+  },
+  "tracks": {
+    "track_1_fused_static_gate_qwen": {
+      "goal": "Eliminate PR #491 multi-boundary unfused Python sync regression (0.982x at 12v) via GPU-native zero-host-sync FusedStaticLinearGate & FusedStaticMLPGate while preserving >= 98-100% agreement and >= 1.20x real CUDA speedup across GateA, 8v, and 12v.",
+      "timing_method": "End-to-end synchronized torch.cuda.Event around full forward ONLY (zero mid-forward torch.cuda.synchronize)."
+    },
+    "track_2_actual_multitoken_decode_qwen": {
+      "goal": "Test actual KV+GDN-cached multi-token greedy JSON decoding on 80 fresh sealed roots (160 plays), comparing FULL_44v, FIXED_SKIP, FIXED_REUSE, RESID_NORM_REUSE, FUSED_PROMPT_GATE, and FUSED_TOKEN_GATE on strict JSON exactness and synchronized CUDA ms/prompt & tok/s."
+    },
+    "track_3_aleph_competent_multitoken": {
+      "goal": "Extend to Aleph-A-1B genuinely competent multi-token JSON suites (DistillBench-Fresh-02 + MRMB_DEV + LMCB_DEV, >= 75-100% FULL_24v GT accuracy) with 24-slot KV-cached greedy decoding, signed per-block Caterpillar reuse, and fused static boundary gating."
+    },
+    "track_4_separate_bpd_vs_bae_audit": {
+      "goal": "Keep BPD-20d vs temporal BAE vs CTRL_SHUFFLED_BAE vs FusedStaticLinear/MLP in a strictly separate scientific comparison receipt across fresh Qwen and competent Aleph roots."
+    }
+  }
+}
