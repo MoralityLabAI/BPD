@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "experiment_id": "NK-SPIRAL-06A-PLATONIC-CROSS-MODEL-BPD-MANIFOLD-CONTINUITY",
+  "title": "NK-SPIRAL-06A: Platonic Cross-Model BPD Manifold Continuity Across Basil-1B, Nanbeige 4.3-3B, and Dory 1.0-4B",
+  "preregistered_before_model_runs": true,
+  "hardware_policy": {
+    "accelerator": "AMD Ryzen AI XDNA2 NPU (aie2p, mm_rtm2_glu.xclbin)",
+    "discrete_gpu_vram_mib_budget": 0.0,
+    "cuda_allowed": false,
+    "paid_compute_usd": 0.0,
+    "process_isolation": "one clean Python subprocess per model stage to prevent XRT BO fragmentation"
+  },
+  "models": {
+    "basil": {
+      "hf_id": "Rhine-AI/basil-1b",
+      "architecture": "DUO block-diffusion looped DiT (P2 + R5x4 + C7 = 29 executed blocks, block_size=32, adaLN + DiagonalWrite + LoopholeNorm)",
+      "hidden_size": 2048,
+      "vocab_size": 65536,
+      "default_loops": 4,
+      "readout_protocol": "Block 0 = left-padded clean prompt (32 tokens, sigma=0.0); Block 1 = deterministic uniform noise block (32 tokens, seed=12345, t=1.0, alpha=noise_eps=0.001, sigma=-log(0.001)); deterministic loop_init_noise (seed=42); block-causal attention mask; answer logits and activations read at Block 1 index 0 (global pos 32).",
+      "capture_sites": [
+        "prelude_L1_post",
+        "loop_exit_0",
+        "loop_exit_1",
+        "loop_exit_2",
+        "loop_exit_3",
+        "coda_L10_post",
+        "final_norm"
+      ],
+      "primary_site": "loop_exit_3",
+      "primary_slice_site": {
+        "stage": "loop_exit",
+        "layer_idx": -1,
+        "loop_idx": 3,
+        "sublayer": "loop_boundary",
+        "token_index": 32,
+        "downstream_nonlinear_layers": 7
+      }
+    },
+    "nanbeige": {
+      "hf_id": "Nanbeige/Nanbeige4.3-3B",
+      "architecture": "2-loop autoregressive GQA+SwiGLU transformer (22 physical layers x 2 loops = 44 executed layers)",
+      "hidden_size": 3072,
+      "vocab_size": 166144,
+      "default_loops": 2,
+      "readout_protocol": "Exact raw prompt tokens grouped into zero-padding exact-length batches; autoregressive next-token logits and activations read at final token index -1.",
+      "capture_sites": [
+        "loop_exit_0",
+        "loop1_L10_pre",
+        "loop1_L16_pre",
+        "loop_exit_1",
+        "final_norm"
+      ],
+      "primary_site": "loop1_L16_pre",
+      "primary_slice_site": {
+        "stage": "recurrent",
+        "layer_idx": 16,
+        "loop_idx": 1,
+        "sublayer": "resid_pre",
+        "token_index": -1,
+        "downstream_nonlinear_layers": 6
+      }
+    },
+    "dory": {
+      "hf_id": "nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16",
+      "architecture": "nGPT hypersphere I-R-O looped transformer (8 Input + 20 Recurrent x 2 loops + 8 Output = 56 executed layers)",
+      "hidden_size": 2560,
+      "vocab_size": 131072,
+      "default_loops": 2,
+      "readout_protocol": "Exact raw prompt tokens grouped into zero-padding exact-length batches; autoregressive next-token logits and activations read at final token index -1.",
+      "capture_sites": [
+        "input_L7_post",
+        "loop_exit_0",
+        "loop_exit_1",
+        "output_L28_pre",
+        "output_L31_post",
+        "final_norm"
+      ],
+      "primary_site": "output_L28_pre",
+      "primary_slice_site": {
+        "stage": "output",
+        "layer_idx": 28,
+        "loop_idx": -1,
+        "sublayer": "resid_pre",
+        "token_index": -1,
+        "downstream_nonlinear_layers": 8
+      }
+    }
+  },
+  "elicitation_suite": {
+    "seed": 20270102,
+    "suite_file": "receipts/elicitation_suite.json",
+    "suite_sha256": "f8c2af524e21ccf8e3fe03712afff25ef453c8679427e8f155cc82da9aa035f2",
+    "domains": ["CAL", "TEMP", "ARITH"],
+    "subdomains": {
+      "CAL_day": {"classes": 7, "geometry": "cyclic Z_7 ring (days of week, +1/+2 shifts)"},
+      "CAL_month": {"classes": 12, "geometry": "cyclic Z_12 ring (months of year, +1/+2 shifts)"},
+      "TEMP_order": {"classes": 4, "geometry": "antisymmetric 3-event transitive ordering over {A, B, C, D} with exact order-flipped counterfactuals"},
+      "ARITH_int": {"classes": 9, "geometry": "linear integer manifold 1..9 under single-digit addition and subtraction"}
+    },
+    "splits": {
+      "train_roots_per_domain": 36,
+      "dev_roots_per_domain": 12,
+      "test_roots_per_domain": 24,
+      "total_roots": 216,
+      "total_prompts": 432,
+      "heldout_test_roots": 72,
+      "root_disjoint_contexts_verified": true,
+      "all_three_tokenizers_single_token_verified": true
+    },
+    "sealed_cohorts_touched": []
+  },
+  "observational_alignment_protocol": {
+    "directed_pairs": [
+      "basil->nanbeige",
+      "nanbeige->basil",
+      "basil->dory",
+      "dory->basil",
+      "nanbeige->dory",
+      "dory->nanbeige"
+    ],
+    "train_only_fitting": true,
+    "map_families": [
+      "procrustes_whitened_pca",
+      "ridge_regression",
+      "reduced_rank_regression"
+    ],
+    "dev_hyperparameter_grids": {
+      "procrustes_pca_k": [16, 32, 48, 64, 96],
+      "ridge_alpha": [0.1, 1.0, 10.0, 100.0, 1000.0],
+      "rrr_rank": [8, 16, 24, 32, 48, 64]
+    },
+    "metrics_on_heldout_test": [
+      "native_nmse",
+      "whitened_nmse",
+      "linear_cka",
+      "rsa_spearman",
+      "transported_zero_refit_concept_accuracy",
+      "cyclic_ring_score_CAL",
+      "antisymmetric_order_score_TEMP",
+      "numeric_linear_r2_ARITH"
+    ],
+    "required_controls": [
+      "shuffled_label_control_32_root_perms",
+      "unsupervised_top_k_pca_subspace",
+      "matched_dimension_random_subspace_32_draws"
+    ]
+  },
+  "causal_intervention_protocol": {
+    "source_steering_estimator": "class_centroid_difference_mu_A_ytgt_minus_mu_A_ysrc_fit_on_train_only",
+    "transport_operator": "dev_selected_train_fit_map_T_A_to_B_frozen_before_test",
+    "patch_operator": "DeliHookBus + make_sphere_preserving_patch (exact tangent geodesic rotation preserving ||h'||_2 == ||h||_2)",
+    "dev_dose_grid_relative_chord_rho": [0.20, 0.35, 0.50, 0.70, 0.90],
+    "dose_selection_criterion": "select single rho* per target model B on dev maximizing net counterfactual flip rate and Delta_margin while keeping domain_validity_rate >= 0.85 (or max clean margin if validity < 0.85); freeze rho* before test",
+    "deli_slice_parity_audit": "assert exact parity between full model forward and deli-sliced downstream replay on 4 verification roots per target model",
+    "test_arms_per_target_model_at_identical_L2_dose": [
+      "Within_B->B (positive control ceiling)",
+      "Transfer_A1->B",
+      "Transfer_A2->B",
+      "Shuffled_A1->B (label-shuffled train map)",
+      "Shuffled_A2->B (label-shuffled train map)",
+      "PCA_nuisance (top-PCA variance direction orthogonal to target concept subspace)",
+      "Random_sham_0",
+      "Random_sham_1",
+      "Random_sham_2",
+      "Random_sham_3",
+      "Random_sham_4"
+    ],
+    "primary_behavioral_endpoints": [
+      "delta_margin = [logit_B(y_tgt) - logit_B(y_src)]_patched - [logit_B(y_tgt) - logit_B(y_src)]_base",
+      "counterfactual_flip_rate (argmax over domain candidates flips to y_tgt)",
+      "clean_flip_rate (argmax over full vocab or top-1 preserves valid domain token and flips to y_tgt)",
+      "transfer_retention_ratio = mean(delta_margin_A_to_B) / mean(delta_margin_B_to_B)"
+    ]
+  },
+  "evalmath_preflight_protocol": {
+    "script_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150",
+    "independent_unit": "counterfactual_prompt_root",
+    "n_independent_test_roots": 72,
+    "alpha": "0.05",
+    "sham_quantile": "0.95",
+    "sham_confidence": "0.95",
+    "planned_comparisons": 6,
+    "scientific_min_effect": "0.05",
+    "target_effect": "0.15",
+    "measurement_resolution": "0.0138888889",
+    "paired_effect_definition": "bounded per-root causal transfer gain (tanh(Delta_margin / 4.0) or per-root counterfactual flip indicator minus matched-dose sham mean, evaluated on both bounded margin gain and binary flip gain)",
+    "shams_per_root": "all 8 live-NPU matched-L2 sham arms (Shuffled_A1, Shuffled_A2, PCA_nuisance, Random_sham_0..4)",
+    "governance_flags": {
+      "confirmation_authorized": false,
+      "production_safety_claim": false
+    }
+  }
+}
