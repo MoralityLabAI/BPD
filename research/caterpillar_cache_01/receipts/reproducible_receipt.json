@@ -1,0 +1,162 @@
+{
+  "schema": "caterpillar_cache_01.reproducible_receipt.v1",
+  "experiment_id": "CATERPILLAR-CACHE-01",
+  "verdict": "PASS_CONDITIONAL",
+  "clean_room_guarantee": {
+    "foldrt_code_read_or_copied": false,
+    "foldrt_benchmarks_replayed": false,
+    "strict_accounting_categories": [
+      "strict_fixed_work (FULL_EXACT = 1.000x reference)",
+      "approximate_recurrent_reuse (per-layer Caterpillar residual caching gated by BAE/BPD boundary observers)",
+      "reduced_work_skipping (zero-update layer skipping Delta = 0)"
+    ]
+  },
+  "seal_timeline_utc": {
+    "preregistration_locked": "2027-01-02T00:08:00Z",
+    "train_cal_dev_extracted_100m": "2027-01-02T00:56:39Z",
+    "train_cal_dev_extracted_30m": "2027-01-02T01:07:36Z",
+    "gates_frozen": "2027-01-02T01:21:48Z",
+    "confirm_extracted_100m": "2027-01-02T01:57:33Z",
+    "confirm_extracted_30m": "2027-01-02T02:04:11Z",
+    "confirm_evaluated": "2027-01-02T02:06:58Z",
+    "evalmath_dev_preflight": "2027-01-02T02:42:31Z",
+    "aleph_phase4_evaluated": "2027-01-02T02:59:39Z",
+    "sealed_reads_before_freeze": 0
+  },
+  "pins": {
+    "qwen_100m_q2_ord_sha256": "26cdcd9f34726353ad2c406374eb43be3f80da7b2df41cc9ed43a7eb9a078b73",
+    "qwen_30m_q2_ord_sha256": "947c2e5bcf074ef5a0a90b1be88af3a2fb91375696f4535b665c6abd773c3180",
+    "aleph_parent_sha256": "cca5dc2d35a6c2d7eede0fa99f57dd5d00978594de85c433b4dc07c78337b271",
+    "aleph_adapter_sha256": "088b5f233249596ca9b2164e73bd4942fcff4c33e6f0311104b52498b3354022",
+    "evalmath_preflight_git_blob_sha1": "bc45006d675378ab963aae42dd3270939e25e150",
+    "hook_zero_drift_parity": 0.0
+  },
+  "headline_sealed_confirm_cf5_n120_roots": {
+    "100M_Q2_ord": {
+      "full_44v_gt_acc": 0.8917,
+      "gate_A_bae_bpd_combined": {
+        "passes_gate_A": true,
+        "mean_saved_visits": 14.1,
+        "nominal_speedup": 1.4716,
+        "gt_acc": 0.8917,
+        "exact_agreement": 0.9833,
+        "worst_fam_reg_pp": -2.08
+      },
+      "gate_A_resid_norm_reuse": {
+        "passes_gate_A": true,
+        "mean_saved_visits": 0.53,
+        "nominal_speedup": 1.0122,
+        "gt_acc": 0.8875,
+        "exact_agreement": 0.9958
+      },
+      "budget_8v_bae_bpd_combined": {
+        "mean_saved_visits": 7.9,
+        "exact_agreement": 1.0,
+        "vs_fixed_skip_pp": 32.11,
+        "vs_fixed_skip_holm_p": 0.0,
+        "vs_resid_norm_pp": 10.83,
+        "vs_resid_norm_holm_p": 1.7e-06,
+        "bae_vs_shuffled_bae_pp": 0.0,
+        "bae_vs_shuffled_bae_holm_p": 1.0
+      },
+      "budget_12v_bae_bpd_combined": {
+        "mean_saved_visits": 11.57,
+        "gt_acc": 0.9,
+        "exact_agreement": 0.9917,
+        "vs_fixed_skip_pp": 26.42,
+        "vs_fixed_skip_holm_p": 0.0,
+        "vs_resid_norm_pp": 11.25,
+        "vs_resid_norm_holm_p": 1.4e-06,
+        "bae_vs_shuffled_bae_pp": 0.83,
+        "bae_vs_shuffled_bae_holm_p": 1.0
+      }
+    },
+    "30M_Q2_ord": {
+      "full_44v_gt_acc": 0.9833,
+      "gate_A_bae_boundary": {
+        "passes_gate_A": true,
+        "mean_saved_visits": 11.73,
+        "nominal_speedup": 1.3636,
+        "gt_acc": 0.9875,
+        "exact_agreement": 0.9875,
+        "worst_fam_reg_pp": -2.08
+      },
+      "gate_A_bae_bpd_combined": {
+        "passes_gate_A": true,
+        "mean_saved_visits": 8.63,
+        "nominal_speedup": 1.244,
+        "gt_acc": 0.9833,
+        "exact_agreement": 1.0,
+        "worst_fam_reg_pp": 0.0
+      },
+      "gate_A_resid_norm_reuse": {
+        "passes_gate_A": false,
+        "mean_saved_visits": 1.33,
+        "nominal_speedup": 1.0312,
+        "gt_acc": 0.9458,
+        "exact_agreement": 0.9625,
+        "worst_fam_reg_pp": -16.67
+      },
+      "budget_8v_bae_bpd_combined": {
+        "mean_saved_visits": 7.4,
+        "exact_agreement": 1.0,
+        "vs_fixed_skip_pp": 41.77,
+        "vs_fixed_skip_holm_p": 0.0,
+        "vs_resid_norm_pp": 15.83,
+        "vs_resid_norm_holm_p": 0.0,
+        "bae_vs_shuffled_bae_pp": 0.0,
+        "bae_vs_shuffled_bae_holm_p": 1.0
+      },
+      "budget_12v_bae_bpd_combined": {
+        "mean_saved_visits": 12.15,
+        "gt_acc": 0.9792,
+        "exact_agreement": 0.9875,
+        "vs_fixed_skip_pp": 25.8,
+        "vs_fixed_skip_holm_p": 0.0,
+        "vs_resid_norm_pp": 13.75,
+        "vs_resid_norm_holm_p": 7e-08,
+        "bae_vs_shuffled_bae_pp": -0.42,
+        "bae_vs_shuffled_bae_holm_p": 1.0
+      }
+    }
+  },
+  "live_cuda_wallclock_100m_n60": {
+    "FULL_EXACT_44v": {"mean_cuda_ms": 820.1, "real_speedup": 1.0, "gt_acc": 0.9, "exact_agr": 1.0},
+    "BPD_BOUNDARY_REUSE_GateA": {"mean_cuda_ms": 603.36, "gate_ms": 14.66, "real_speedup": 1.3592, "gt_acc": 0.9, "exact_agr": 1.0},
+    "BAE_BPD_COMBINED_GateA": {"mean_cuda_ms": 654.71, "gate_ms": 34.04, "real_speedup": 1.2526, "gt_acc": 0.9, "exact_agr": 1.0},
+    "BAE_BPD_COMBINED_12v_unfused_sync": {"mean_cuda_ms": 835.47, "gate_ms": 43.69, "real_speedup": 0.9816, "gt_acc": 0.9, "exact_agr": 1.0},
+    "FIXED_REUSE_12v": {"mean_cuda_ms": 573.88, "real_speedup": 1.429, "gt_acc": 0.8, "exact_agr": 0.9},
+    "FIXED_SKIP_12v": {"mean_cuda_ms": 611.36, "real_speedup": 1.3414, "gt_acc": 0.65, "exact_agr": 0.75}
+  },
+  "kv_json_multitoken_confirm_n64": {
+    "FULL_44v": {"val_acc": 0.9531, "key_acc": 1.0, "real_speedup": 1.0},
+    "SKIP_A4c1_4v": {"val_acc": 0.9531, "key_acc": 1.0, "real_speedup": 1.1026},
+    "REUSEa_B4c1_4v": {"val_acc": 0.75, "key_acc": 0.9219, "real_speedup": 1.0725},
+    "SKIP_B4c1_4v": {"val_acc": 0.4531, "key_acc": 0.5469, "real_speedup": 1.0753}
+  },
+  "aleph_cross_arch_phase4": {
+    "n_total": 144,
+    "n_eval": 68,
+    "full_24v_acc_eval": 0.5735,
+    "nl_custody_acc_eval": 0.7778,
+    "phase_inverted_entry_alphas": {"11": -0.712829, "12": -0.853532, "13": -0.596058},
+    "save_6v_bae_bpd_reuse_a": {"saved": 6.35, "nominal_speedup": 1.36, "exact_agr": 0.9706},
+    "save_6v_resid_norm_reuse_a": {"saved": 6.0, "nominal_speedup": 1.3333, "exact_agr": 0.8382},
+    "save_6v_resid_norm_skip": {"saved": 6.0, "nominal_speedup": 1.3333, "exact_agr": 0.6765},
+    "conformal_a05_bae_bpd_reuse_a": {"saved": 8.03, "nominal_speedup": 1.5028, "exact_agr": 0.9559},
+    "live_cuda_reuse_a_6v_speedup": 1.3786,
+    "live_cuda_reuse_a_8v_speedup": 1.4224
+  },
+  "receipt_files": [
+    "receipts/phase0_physics_probe.json",
+    "receipts/phase0b_layer_and_aleph_probe.json",
+    "receipts/extraction_100M_Q2_ord_train_cal_dev.json",
+    "receipts/extraction_30M_Q2_ord_train_cal_dev.json",
+    "receipts/frozen_caterpillar_gates.json",
+    "receipts/extraction_100M_Q2_ord_confirm.json",
+    "receipts/extraction_30M_Q2_ord_confirm.json",
+    "receipts/confirm_evaluation.json",
+    "receipts/evalmath_dev_preflight_summary.json",
+    "receipts/aleph_cross_arch_validation.json"
+  ]
+}
